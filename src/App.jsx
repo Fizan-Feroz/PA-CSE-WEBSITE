@@ -14,7 +14,7 @@ import AccountModal from './components/AccountModal';
 import AcademicChatbotModal from './components/AcademicChatbotModal';
 import { COLLEGE_INFO, SECTION_TIMETABLES, COURSES_SYLLABI } from './data/cseData';
 import { SUBJECT_CORPUS } from './data/academicCorpus';
-import { loadPortalOverrides, savePortalOverrides, fetchLivePortalData } from './utils/portalStore';
+import { loadPortalOverrides, savePortalOverrides } from './utils/portalStore';
 import { loadRbacState, saveRbacState, hasPermission, isManagerRole } from './utils/rbac';
 import { Search, Compass, Phone, Mail, MapPin, BookOpen, Cpu } from 'lucide-react';
 
@@ -45,13 +45,6 @@ export default function App() {
   }
 
   useEffect(() => {
-    let active = true;
-    fetchLivePortalData(SECTION_TIMETABLES, COURSES_SYLLABI).then((res) => {
-      if (!active || res.source !== 'supabase') return;
-      setTimetables(res.timetables);
-      setCourses(res.courses);
-    });
-
     function syncFromStore() {
       const overrides = loadPortalOverrides();
       setTimetables(overrides.timetables || SECTION_TIMETABLES);
@@ -59,7 +52,6 @@ export default function App() {
     }
     window.addEventListener('pace-portal-updated', syncFromStore);
     return () => {
-      active = false;
       window.removeEventListener('pace-portal-updated', syncFromStore);
     };
   }, []);
@@ -111,7 +103,7 @@ export default function App() {
         const words = s.title.toLowerCase().split(/\s+/).filter(w => w.length >= 5);
         return words.some(w => titleLower.includes(w));
       });
-      setAssistantCourse(match ? match.courseCode : 'ALL');
+      setAssistantCourse(match ? match.courseCode : (courseOrCode.code || 'ALL'));
     } else {
       setAssistantCourse('ALL');
     }
@@ -135,6 +127,7 @@ export default function App() {
         isOpen={isAssistantOpen}
         onClose={() => setIsAssistantOpen(false)}
         defaultCourse={assistantCourse}
+        courses={courses}
       />
 
       {/* Account Sign-In & Role Permissions Modal */}

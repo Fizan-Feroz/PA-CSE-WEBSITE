@@ -1,0 +1,20 @@
+{
+  "name": "PA-CSE Student Portal | PACE Mangaluru",
+  "short_name": "PA-CSE",
+  "description": "Department of Computer Science & Engineering at P.A. College of Engineering (PACE), Mangaluru. Offline-ready VTU Course Materials Vault, Class Timetables, SGPA Calculator, AI Tutor & Local AI Workbench.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#E6DED4",
+  "theme_color": "#102D69",
+  "orientation": "any",
+  "categories": ["education", "productivity", "utilities"],
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

@@ -43,9 +43,27 @@ function createChatMessage(sender, text, extra = {}) {
   return { id, sender, text, timestamp: time, ...extra };
 }
 
-export default function AcademicChatbotModal({ isOpen, onClose, defaultCourse = 'ALL' }) {
+export default function AcademicChatbotModal({ isOpen, onClose, defaultCourse = 'ALL', courses = [] }) {
   const [selectedCourse, setSelectedCourse] = useState(defaultCourse);
   const [prevDefaultCourse, setPrevDefaultCourse] = useState(defaultCourse);
+
+  const courseOptions = React.useMemo(() => {
+    const seen = new Set();
+    const list = [];
+    SUBJECT_CORPUS.forEach((c) => {
+      if (!seen.has(c.courseCode)) {
+        seen.add(c.courseCode);
+        list.push({ code: c.courseCode, label: `${c.courseCode} (${c.shortTitle.split(' ')[0]})`, title: c.title });
+      }
+    });
+    courses.forEach((c) => {
+      if (c?.code && !seen.has(c.code)) {
+        seen.add(c.code);
+        list.push({ code: c.code, label: c.code, title: c.title });
+      }
+    });
+    return list;
+  }, [courses]);
   const [activeMode, setActiveMode] = useState('all');
   const [inputValue, setInputValue] = useState('');
   const [isLoading, setIsLoading] = useState(false);
@@ -102,6 +120,7 @@ export default function AcademicChatbotModal({ isOpen, onClose, defaultCourse = 
         query: trimmed,
         activeCourse: selectedCourse,
         mode: activeMode,
+        courses,
         endpointConfig: {
           useLocalLLM,
           url: localLLMUrl
@@ -259,18 +278,18 @@ Ready for new queries across **${selectedCourse === 'ALL' ? 'All CSE Subjects' :
             >
               ALL COURSES
             </button>
-            {SUBJECT_CORPUS.map(c => (
+            {courseOptions.map(c => (
               <button
-                key={c.courseCode}
-                onClick={() => setSelectedCourse(c.courseCode)}
+                key={c.code}
+                onClick={() => setSelectedCourse(c.code)}
                 className={`px-2 py-1 rounded-[2px] font-tech text-xs font-bold uppercase tracking-wider border border-[#111111] transition-all cursor-pointer shrink-0 ${
-                  selectedCourse === c.courseCode
+                  selectedCourse === c.code
                     ? 'bg-[#102D69] text-[#F6F2EB] shadow-print-sm'
                     : 'bg-[#F6F2EB] text-[#111111] hover:bg-[#E6DED4]'
                 }`}
                 title={c.title}
               >
-                {c.courseCode} ({c.shortTitle.split(' ')[0]})
+                {c.label}
               </button>
             ))}
           </div>

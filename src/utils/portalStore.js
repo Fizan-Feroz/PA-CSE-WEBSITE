@@ -1,7 +1,5 @@
-// Client-side portal state, Supabase cloud sync & Local AI Vision parser
-// Gracefully falls back to localStorage + cseData.js when Supabase env vars are not set.
-
-import { supabase, isSupabaseConfigured } from '../lib/supabaseClient';
+// Client-side portal state & Local AI Vision parser
+// Persists customizations to browser localStorage with JSON export support.
 
 const STORAGE_KEY = 'pace_cse_portal_overrides_v1';
 
@@ -34,99 +32,12 @@ export function clearPortalOverrides() {
 }
 
 export async function fetchLivePortalData(defaultTimetables, defaultCourses) {
-  if (!isSupabaseConfigured() || !supabase) {
-    const local = loadPortalOverrides();
-    return {
-      timetables: local.timetables || defaultTimetables,
-      courses: local.courses || defaultCourses,
-      source: 'local'
-    };
-  }
-
-  try {
-    const [{ data: ttData, error: ttErr }, { data: cData, error: cErr }] = await Promise.all([
-      supabase.from('section_timetables').select('*').order('section', { ascending: true }),
-      supabase.from('courses').select('*').order('semester', { ascending: true })
-    ]);
-
-    if (ttErr || cErr) throw new Error(ttErr?.message || cErr?.message);
-
-    // Merge remote rows over defaults by key so seeded defaults still appear if DB is fresh
-    const mergedTimetables = mergeByKey(defaultTimetables, ttData || [], 'section');
-    const mergedCourses = mergeByKey(defaultCourses, cData || [], 'code');
-
-    return {
-      timetables: mergedTimetables,
-      courses: mergedCourses,
-      source: 'supabase'
-    };
-  } catch {
-    const local = loadPortalOverrides();
-    return {
-      timetables: local.timetables || defaultTimetables,
-      courses: local.courses || defaultCourses,
-      source: 'local'
-    };
-  }
-}
-
-function mergeByKey(defaults, remoteRows, keyField) {
-  const map = new Map();
-  defaults.forEach(item => map.set(item[keyField], item));
-  remoteRows.forEach(item => map.set(item[keyField], item));
-  return Array.from(map.values());
-}
-
-export async function upsertTimetableToSupabase(entry) {
-  if (!isSupabaseConfigured() || !supabase) return { ok: false, reason: 'not_configured' };
-  const { error } = await supabase.from('section_timetables').upsert(
-    {
-      section: entry.section,
-      semester: entry.semester,
-      room: entry.room,
-      schedule: entry.schedule,
-      updated_at: new Date().toISOString()
-    },
-    { onConflict: 'section' }
-  );
-  if (error) return { ok: false, reason: error.message };
-  return { ok: true };
-}
-
-export async function upsertCourseToSupabase(course) {
-  if (!isSupabaseConfigured() || !supabase) return { ok: false, reason: 'not_configured' };
-  const { error } = await supabase.from('courses').upsert(
-    {
-      code: course.code,
-      title: course.title,
-      semester: course.semester,
-      scheme: course.scheme || 'VTU 2022 Scheme',
-      credits: course.credits || 3,
-      domain: course.domain,
-      topics: course.topics || [],
-      materials: course.materials || [],
-      updated_at: new Date().toISOString()
-    },
-    { onConflict: 'code' }
-  );
-  if (error) return { ok: false, reason: error.message };
-  return { ok: true };
-}
-
-export async function uploadFileToSupabaseStorage(file, folder = 'materials') {
-  if (!isSupabaseConfigured() || !supabase) {
-    throw new Error('Supabase is not configured (.env.local missing).');
-  }
-  const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, '_');
-  const path = `${folder}/${Date.now()}_${safeName}`;
-  const { error } = await supabase.storage.from('course-materials').upload(path, file, {
-    cacheControl: '3600',
-    upsert: false
-  });
-  if (error) throw new Error(error.message);
-
-  const { data } = supabase.storage.from('course-materials').getPublicUrl(path);
-  return data.publicUrl;
+  const local = loadPortalOverrides();
+  return {
+    timetables: local.timetables || defaultTimetables,
+    courses: local.courses || defaultCourses,
+    source: 'local'
+  };
 }
 
 export function fileToBase64(file) {

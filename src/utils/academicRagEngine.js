@@ -47,10 +47,17 @@ export function classifyQueryIntent(query, forcedMode = 'all') {
   return 'concept';
 }
 
-// Extract targeted course code from query (e.g. "21CS401", "DAA", "OS", "DBMS")
-export function extractCourseFilter(query, activeFilter) {
+// Extract targeted course code from query (e.g. "21CS401", "BCS304", "DAA", "OS", "DBMS")
+export function extractCourseFilter(query, activeFilter, courses = []) {
   if (activeFilter && activeFilter !== 'ALL') return activeFilter;
   const q = query.toUpperCase();
+
+  // Check dynamic vault courses first (e.g. BCS304, BPOPS103, custom codes)
+  for (const c of courses) {
+    if (c?.code && q.includes(c.code.toUpperCase())) {
+      return c.code;
+    }
+  }
 
   const match = q.match(/21CS\d{3}/);
   if (match) return match[0];
@@ -77,11 +84,11 @@ export function extractMarks(query) {
 
 // Hybrid Keyword & Semantic Overlap Retrieval
 export function retrieveRelevantKnowledge(query, options = {}) {
-  const { courseFilter = null, intent = 'concept' } = options;
+  const { courseFilter = null, intent = 'concept', courses = [] } = options;
   const queryTokens = tokenize(query);
   const qLower = query.toLowerCase();
 
-  const targetCourse = courseFilter || extractCourseFilter(query, null);
+  const targetCourse = courseFilter || extractCourseFilter(query, null, courses);
 
   const scoredResults = [];
 
@@ -169,6 +176,55 @@ export function retrieveRelevantKnowledge(query, options = {}) {
     }
   });
 
+  // 4. Search in Dynamic Course Materials Vault (cseData.js + faculty-added courses)
+  courses.forEach(course => {
+    if (targetCourse && course.code !== targetCourse) return;
+
+    const courseTitleLower = String(course.title || '').toLowerCase();
+    const courseCodeLower = String(course.code || '').toLowerCase();
+    const topicsText = (course.topics || []).join(' ').toLowerCase();
+
+    (course.materials || []).forEach(mat => {
+      let score = 0;
+      const matTitleLower = String(mat.title || '').toLowerCase();
+      const matContentLower = String(mat.content || '').toLowerCase();
+      const matTypeLower = String(mat.type || '').toLowerCase();
+
+      if (intent === 'code' && matTypeLower.includes('lab')) score += 35;
+      if (intent === 'exam' && matTypeLower.includes('pyq')) score += 35;
+      if (intent === 'syllabus' && matTypeLower.includes('syllabus')) score += 35;
+
+      if (courseCodeLower && qLower.includes(courseCodeLower)) score += 60;
+      if (matTitleLower && (matTitleLower.includes(qLower) || qLower.includes(matTitleLower))) score += 70;
+
+      queryTokens.forEach(token => {
+        if (courseCodeLower.includes(token)) score += 45;
+        if (courseTitleLower.includes(token)) score += 25;
+        if (topicsText.includes(token)) score += 20;
+        if (matTitleLower.includes(token)) score += 25;
+        if (matContentLower.includes(token)) score += 10;
+      });
+
+      if (score > 18) {
+        scoredResults.push({
+          type: 'vault_material',
+          item: {
+            courseCode: course.code,
+            courseTitle: course.title,
+            semester: course.semester,
+            scheme: course.scheme || 'VTU 2022 Scheme',
+            credits: course.credits,
+            domain: course.domain,
+            topics: course.topics || [],
+            material: mat
+          },
+          score,
+          confidence: Math.min(0.97, Math.max(0.5, score / 130))
+        });
+      }
+    });
+  });
+
   // Sort by hybrid score descending
   scoredResults.sort((a, b) => b.score - a.score);
   return scoredResults.slice(0, 5);
@@ -179,15 +235,17 @@ export async function generateAcademicResponse({
   query,
   activeCourse = 'ALL',
   mode = 'all',
+  courses = [],
   endpointConfig = { useLocalLLM: false, url: 'http://localhost:11434/api/generate' }
 }) {
   const intent = classifyQueryIntent(query, mode);
-  const targetCourse = extractCourseFilter(query, activeCourse);
+  const targetCourse = extractCourseFilter(query, activeCourse, courses);
   const requestedMarks = extractMarks(query);
 
   const searchResults = retrieveRelevantKnowledge(query, {
     courseFilter: targetCourse,
-    intent
+    intent,
+    courses
   });
 
   // If local LLM connection is requested and enabled, attempt LAN API call
@@ -248,6 +306,16 @@ Use Markdown formatting and LaTeX for formulas.`;
       return formatCourseOverview(courseMatch, intent);
     }
 
+    const vaultCourseMatch = courses.find(c =>
+      c.code === targetCourse ||
+      query.toLowerCase().includes(String(c.title || '').toLowerCase()) ||
+      query.toLowerCase().includes(String(c.code || '').toLowerCase())
+    );
+
+    if (vaultCourseMatch) {
+      return formatVaultCourseOverview(vaultCourseMatch, intent);
+    }
+
     return {
       text: `### Department Academic Repository Query
 
@@ -276,7 +344,25 @@ No direct syllabus match was found in the indexed repository for: **"${query}"**
     confidence: Math.round(r.confidence * 100)
   }));
 
-  if (topResult.type === 'lab') {
+  if (topResult.type === 'vault_material') {
+    const vm = topResult.item;
+    const mat = vm.material;
+    const body = mat.content
+      ? mat.content
+      : mat.url
+        ? `External resource attached: [Open ${mat.title}](${mat.url})`
+        : `Course material registered under **${vm.courseCode}**.`;
+
+    formattedText = `## 📚 ${vm.courseCode}: ${vm.courseTitle}
+### **${mat.title}** (${mat.type})
+
+> **Semester**: ${vm.semester} | **Scheme**: ${vm.scheme} | **Format**: ${mat.format || 'Study Guide'}
+
+${body}
+
+---
+**Covered Topics**: ${(vm.topics || []).join(' · ') || 'See Course Materials Vault'}`;
+  } else if (topResult.type === 'lab') {
     const lab = topResult.item;
     formattedText = `## 💻 ${lab.labTitle} — ${lab.labNumber}
 ### **${lab.title}**
@@ -395,6 +481,33 @@ ${m.topics.map(t => `  - ${t}`).join('\n')}`).join('\n\n')}
       source: 'PACE CSE Academic Regulations & Syllabus Manual',
       courseCode: course.courseCode,
       module: 'All Modules',
+      confidence: 100
+    }],
+    mode: 'in-house-indexed',
+    confidence: 1.0
+  };
+}
+
+function formatVaultCourseOverview(course, intent) {
+  return {
+    text: `## 📚 ${course.code}: ${course.title}
+> **Semester**: ${course.semester} | **Scheme**: ${course.scheme || 'VTU 2022 Scheme'} | **Credits**: ${course.credits || 3}  
+> **Track**: ${course.domain || 'Computer Science & Engineering'}
+
+### **Key Topics**
+${(course.topics || []).map(t => `- ${t}`).join('\n') || '- Core VTU Syllabus Topics'}
+
+### **Available Course Materials (${(course.materials || []).length})**
+${(course.materials || []).map(m => `- **${m.type}**: ${m.title}${m.url ? ` ([Link](${m.url}))` : ''}`).join('\n') || '- No materials attached yet'}
+
+---
+*Tip: Ask about any topic or lab manual for \`${course.code}\`, or open it in the Course Materials Vault.*`,
+    intent,
+    citations: [{
+      title: `${course.code} Course Materials Vault`,
+      source: 'PACE CSE Course Materials Vault',
+      courseCode: course.code,
+      module: course.semester,
       confidence: 100
     }],
     mode: 'in-house-indexed',

@@ -32,7 +32,7 @@ export const PERMISSION_CATALOG = [
     key: 'upload_files',
     label: 'Upload Files to Storage',
     group: 'Storage',
-    desc: 'Upload PDFs and timetable screenshots to Supabase Storage.'
+    desc: 'Attach PDFs, markdown study guides, and timetable screenshots.'
   },
   {
     key: 'export_data',

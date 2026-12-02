@@ -117,6 +117,10 @@ function MarkdownStudyView({ content }) {
     i++;
   }
 
+  const codeBlocks = blocks
+    .map((b, blockIdx) => ({ ...b, blockIdx }))
+    .filter((b) => b.type === 'code');
+
   function handleCopyCode(code, idx) {
     if (navigator.clipboard) {
       navigator.clipboard.writeText(code);
@@ -125,8 +129,46 @@ function MarkdownStudyView({ content }) {
     }
   }
 
+  function handleCopyAllCode() {
+    if (!codeBlocks.length) return;
+    const combined = codeBlocks
+      .map((b, idx) => `// === Snippet ${idx + 1} (${b.lang}) ===\n${b.code}`)
+      .join('\n\n');
+    handleCopyCode(combined, 'all');
+  }
+
   return (
     <div className="space-y-3 font-sans text-xs sm:text-sm text-[#111111] leading-relaxed">
+      {codeBlocks.length > 0 && (
+        <div className="p-3 bg-[#E6DED4] border-2 border-[#111111] rounded-[2px] flex flex-wrap items-center justify-between gap-2 print:hidden">
+          <div className="flex flex-wrap items-center gap-1.5">
+            <span className="font-tech text-[11px] font-bold uppercase tracking-wider text-[#102D69] flex items-center gap-1 mr-1">
+              <Terminal className="w-3.5 h-3.5" />
+              {codeBlocks.length} LAB CODE {codeBlocks.length === 1 ? 'SNIPPET' : 'SNIPPETS'}:
+            </span>
+            {codeBlocks.map((cb, idx) => (
+              <button
+                key={cb.blockIdx}
+                onClick={() => handleCopyCode(cb.code, cb.blockIdx)}
+                className="inline-flex items-center gap-1 px-2 py-1 rounded-[2px] bg-[#F6F2EB] hover:bg-[#F5B700] text-[#111111] border border-[#111111] font-mono text-[10px] font-bold uppercase cursor-pointer"
+                title={`Copy Snippet #${idx + 1} (${cb.lang})`}
+              >
+                {copiedBlock === cb.blockIdx ? <Check className="w-3 h-3 text-[#102D69]" /> : <Copy className="w-3 h-3" />}
+                <span>#{idx + 1} {cb.lang}</span>
+              </button>
+            ))}
+          </div>
+          {codeBlocks.length > 1 && (
+            <button
+              onClick={handleCopyAllCode}
+              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-[2px] bg-[#102D69] hover:bg-[#111111] text-[#F6F2EB] border border-[#111111] font-tech text-[11px] font-bold uppercase cursor-pointer"
+            >
+              {copiedBlock === 'all' ? <Check className="w-3 h-3 text-[#F5B700]" /> : <Copy className="w-3 h-3" />}
+              <span>{copiedBlock === 'all' ? 'ALL COPIED' : 'COPY ALL CODE'}</span>
+            </button>
+          )}
+        </div>
+      )}
       {blocks.map((block, idx) => {
         if (block.type === 'h1') {
           return (

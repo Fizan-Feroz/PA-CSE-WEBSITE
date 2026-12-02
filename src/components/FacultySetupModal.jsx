@@ -1,19 +1,15 @@
 import React, { useState, useEffect } from 'react';
 import {
   X, Upload, Sparkles, Calendar, BookOpen, Download, RotateCcw,
-  Plus, CheckCircle2, AlertCircle, Image as ImageIcon, Cloud, LogIn, LogOut, Shield, Lock
+  Plus, CheckCircle2, AlertCircle, Image as ImageIcon, Cloud, Shield, Lock
 } from 'lucide-react';
-import { supabase, isSupabaseConfigured } from '../lib/supabaseClient';
 import { resolveDriveUrls } from '../utils/driveHelper';
 import { hasPermission } from '../utils/rbac';
 import RoleManagerPanel from './RoleManagerPanel';
 import {
   fileToBase64,
   parseTimetableImageWithOllama,
-  clearPortalOverrides,
-  upsertTimetableToSupabase,
-  upsertCourseToSupabase,
-  uploadFileToSupabaseStorage
+  clearPortalOverrides
 } from '../utils/portalStore';
 
 const DAYS = ['MON', 'TUE', 'WED', 'THU', 'FRI'];
@@ -33,10 +29,6 @@ export default function FacultySetupModal({
   const canManageTimetables = hasPermission(activeRole, 'manage_timetables');
   const canManageCourses = hasPermission(activeRole, 'manage_courses');
   const canManageRoles = hasPermission(activeRole, 'manage_roles');
-  const supabaseReady = isSupabaseConfigured();
-  const [userEmail, setUserEmail] = useState('');
-  const [authEmailInput, setAuthEmailInput] = useState('');
-  const [authStatus, setAuthStatus] = useState('');
 
   // Timetable state
   const [sectionName, setSectionName] = useState('CSE-3A');
@@ -66,19 +58,7 @@ export default function FacultySetupModal({
   const [matTitle, setMatTitle] = useState('');
   const [matUrl, setMatUrl] = useState('');
   const [matContent, setMatContent] = useState('');
-  const [uploadingFile, setUploadingFile] = useState(false);
   const [statusToast, setStatusToast] = useState('');
-
-  useEffect(() => {
-    if (!supabaseReady || !supabase) return;
-    supabase.auth.getUser().then(({ data }) => {
-      setUserEmail(data?.user?.email || '');
-    });
-    const { data: sub } = supabase.auth.onAuthStateChange((_event, session) => {
-      setUserEmail(session?.user?.email || '');
-    });
-    return () => sub?.subscription?.unsubscribe();
-  }, [supabaseReady]);
 
   useEffect(() => {
     function onKey(e) {
@@ -93,28 +73,6 @@ export default function FacultySetupModal({
   function showToast(msg) {
     setStatusToast(msg);
     setTimeout(() => setStatusToast(''), 3500);
-  }
-
-  async function handleSendMagicLink(e) {
-    e.preventDefault();
-    if (!supabase || !authEmailInput.trim()) return;
-    setAuthStatus('Sending login link...');
-    const { error } = await supabase.auth.signInWithOtp({
-      email: authEmailInput.trim(),
-      options: { emailRedirectTo: window.location.origin }
-    });
-    if (error) {
-      setAuthStatus(`Error: ${error.message}`);
-    } else {
-      setAuthStatus('Magic link sent! Check your @pace.edu.in inbox.');
-    }
-  }
-
-  async function handleSignOut() {
-    if (!supabase) return;
-    await supabase.auth.signOut();
-    setUserEmail('');
-    setAuthStatus('');
   }
 
   function handleLoadExistingSection(sec) {
@@ -197,34 +155,7 @@ export default function FacultySetupModal({
       : [...timetables, newEntry];
 
     onSaveTimetables(updated);
-
-    if (supabaseReady && userEmail) {
-      const res = await upsertTimetableToSupabase(newEntry);
-      if (res.ok) {
-        showToast(`Published ${cleanSec} to Supabase Cloud & Student Hub!`);
-        return;
-      }
-      showToast(`Saved locally (Supabase sync failed: ${res.reason})`);
-      return;
-    }
-
     showToast(`Saved timetable for ${cleanSec}! Live in Student Hub.`);
-  }
-
-  async function handleUploadPdfToSupabase(e) {
-    const file = e.target.files?.[0];
-    if (!file) return;
-    setUploadingFile(true);
-    try {
-      const publicUrl = await uploadFileToSupabaseStorage(file, selectedCourseCode || 'general');
-      setMatUrl(publicUrl);
-      setMatTitle(prev => prev || file.name.replace(/\.[^/.]+$/, ''));
-      showToast('Uploaded file to Supabase Storage!');
-    } catch (err) {
-      showToast(`Upload error: ${err.message}`);
-    } finally {
-      setUploadingFile(false);
-    }
   }
 
   async function handleTextFileAttach(e) {
@@ -275,17 +206,6 @@ export default function FacultySetupModal({
     setMatTitle('');
     setMatUrl('');
     setMatContent('');
-
-    if (supabaseReady && userEmail && targetCourse) {
-      const res = await upsertCourseToSupabase(targetCourse);
-      if (res.ok) {
-        showToast(`Synced "${newMat.title}" to Supabase Cloud!`);
-        return;
-      }
-      showToast(`Saved locally (Supabase sync failed: ${res.reason})`);
-      return;
-    }
-
     showToast(`Added "${newMat.title}" to ${selectedCourseCode}!`);
   }
 
@@ -314,10 +234,6 @@ export default function FacultySetupModal({
     setSelectedCourseCode(code);
     setNewCourseCode('');
     setNewCourseTitle('');
-
-    if (supabaseReady && userEmail) {
-      await upsertCourseToSupabase(newCourse);
-    }
 
     showToast(`Created course ${code}! Now attach files to it above.`);
   }
@@ -368,25 +284,13 @@ export default function FacultySetupModal({
           </button>
         </div>
 
-        {/* Supabase Cloud & Faculty Auth Strip */}
+        {/* Portal Storage & Active Role Strip */}
         <div className="px-4 py-2 border-b-2 border-[#111111] bg-[#F6F2EB] flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
           <div className="flex items-center gap-2 font-tech font-bold uppercase">
             <Cloud className="w-4 h-4 text-[#102D69]" />
-            {supabaseReady ? (
-              userEmail ? (
-                <span className="text-[#102D69]">
-                  SUPABASE CLOUD CONNECTED · SIGNED IN AS <span className="font-mono text-[#111111]">{userEmail}</span>
-                </span>
-              ) : (
-                <span className="text-[#111111]">
-                  SUPABASE CONFIGURED — SIGN IN WITH <span className="font-mono">@pace.edu.in</span> TO PUBLISH TO ALL STUDENTS
-                </span>
-              )
-            ) : (
-              <span className="text-[#111111]/75">
-                LOCAL PREVIEW MODE (ADD <code className="font-mono bg-[#E6DED4] px-1">VITE_SUPABASE_URL</code> IN <code className="font-mono bg-[#E6DED4] px-1">.env.local</code> FOR LIVE CLOUD SYNC)
-              </span>
-            )}
+            <span className="text-[#111111]/80">
+              BROWSER STORAGE MODE · EXPORT JSON BELOW TO COMMIT &amp; PUBLISH SITE-WIDE
+            </span>
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
@@ -397,7 +301,7 @@ export default function FacultySetupModal({
               </span>
             )}
 
-            {!supabaseReady && rbacState && onUpdateRbac && (
+            {rbacState && onUpdateRbac && (
               <select
                 aria-label="Preview account role"
                 value={rbacState.activeRoleId}
@@ -410,37 +314,6 @@ export default function FacultySetupModal({
                   </option>
                 ))}
               </select>
-            )}
-
-            {supabaseReady && (
-              userEmail ? (
-                <button
-                  onClick={handleSignOut}
-                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded-[2px] bg-[#E6DED4] border border-[#111111] font-tech text-[11px] font-bold uppercase cursor-pointer self-start sm:self-auto"
-                >
-                  <LogOut className="w-3 h-3" />
-                  <span>SIGN OUT</span>
-                </button>
-              ) : (
-                <form onSubmit={handleSendMagicLink} className="flex items-center gap-1.5">
-                  <input
-                    type="email"
-                    required
-                    value={authEmailInput}
-                    onChange={(e) => setAuthEmailInput(e.target.value)}
-                    placeholder="faculty@pace.edu.in"
-                    className="px-2 py-1 rounded-[2px] bg-[#E6DED4] border border-[#111111] font-mono text-[11px] w-44"
-                  />
-                  <button
-                    type="submit"
-                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded-[2px] bg-[#102D69] text-[#F6F2EB] font-tech text-[11px] font-bold uppercase cursor-pointer"
-                  >
-                    <LogIn className="w-3 h-3" />
-                    <span>SIGN IN</span>
-                  </button>
-                  {authStatus && <span className="font-sans text-[11px] text-[#102D69] font-semibold">{authStatus}</span>}
-                </form>
-              )
             )}
           </div>
         </div>
@@ -663,7 +536,7 @@ export default function FacultySetupModal({
           ) : (
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
 
-              {/* Left: Attach Notes / Drive Link / Supabase PDF to Course */}
+              {/* Left: Attach Notes / Drive Link / Study Guide to Course */}
               <div className="lg:col-span-7 bg-[#F6F2EB] border-2 border-[#111111] shadow-print-sm rounded-[2px] p-4 space-y-4">
                 <span className="font-tech text-xs font-bold uppercase text-[#102D69] block pb-2 border-b-2 border-[#111111]">
                   ATTACH SYLLABUS, NOTES, LAB MANUAL OR PYQ TO A COURSE
@@ -715,12 +588,6 @@ export default function FacultySetupModal({
                     <label className="font-tech text-[11px] font-bold uppercase">
                       GOOGLE DRIVE (FILE/FOLDER/DOCS) OR PDF URL
                     </label>
-                    {supabaseReady && userEmail && (
-                      <label className="font-mono text-[10px] font-bold uppercase px-2 py-0.5 bg-[#102D69] text-[#F6F2EB] rounded-[2px] cursor-pointer">
-                        {uploadingFile ? 'UPLOADING...' : 'UPLOAD PDF TO SUPABASE'}
-                        <input type="file" accept=".pdf,.doc,.docx,.ppt,.pptx" onChange={handleUploadPdfToSupabase} className="hidden" />
-                      </label>
-                    )}
                   </div>
                   <input
                     type="url"
@@ -838,9 +705,7 @@ export default function FacultySetupModal({
         {/* Bottom Persistence & Export Bar */}
         <div className="px-4 py-2.5 border-t-2 border-[#111111] bg-[#E6DED4] flex flex-col sm:flex-row sm:items-center justify-between gap-2">
           <span className="font-sans text-[11px] font-medium text-[#111111]/80">
-            {supabaseReady
-              ? 'Supabase configured: signed-in faculty changes sync live to all students.'
-              : 'Local preview mode: changes save in this browser; export JSON or configure .env.local for Supabase.'}
+            Changes save immediately in this browser; click Export Portal JSON to commit updates to GitHub.
           </span>
           <div className="flex items-center gap-2 shrink-0">
             <button

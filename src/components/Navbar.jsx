@@ -11,7 +11,7 @@ export default function Navbar({
   canManagePortal
 }) {
   return (
-    <header className="sticky top-0 z-40 w-full border-b-2 border-[#111111] bg-[#E6DED4] backdrop-blur-md transition-all">
+    <header className="sticky top-0 z-40 w-full border-b-2 border-[#111111] bg-[#E6DED4] [transform:translateZ(0)]">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between h-16 gap-2 sm:gap-3">
           
@@ -35,7 +35,7 @@ export default function Navbar({
             </div>
           </a>
 
-          {/* Central Search Omnibar (INNOVEX Brutalist Print Input) */}
+          {/* Central search omnibar (print-brutalist input) */}
           <div className="hidden md:block flex-1 max-w-xs lg:max-w-sm min-w-0 mx-1">
             <button
               onClick={onOpenSearch}

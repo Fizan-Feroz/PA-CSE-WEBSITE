@@ -245,8 +245,8 @@ export default function TimelineObservatory3D() {
     const scene = new THREE.Scene();
 
     const camera = new THREE.PerspectiveCamera(45, width / height, 0.1, 1000);
-    camera.position.set(0, 21, 39);
-    camera.lookAt(0, -3, 0);
+    camera.position.set(0, 18, 38);
+    camera.lookAt(0, 2, 0);
 
     const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
     renderer.setClearColor(0x000000, 0);
@@ -1088,6 +1088,7 @@ export default function TimelineObservatory3D() {
         if (resource && typeof resource.dispose === 'function') resource.dispose();
       });
       renderer.dispose();
+      renderer.forceContextLoss();
     };
   }, [viewMode, milestones]);
 

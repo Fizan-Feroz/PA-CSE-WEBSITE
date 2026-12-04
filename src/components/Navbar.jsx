@@ -118,11 +118,11 @@ export default function Navbar({
               ) : (
                 <button
                   onClick={onOpenAccount}
-                  title="Sign In to Portal"
+                  title="Preview a role (local only)"
                   className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-[2px] bg-[#102D69] hover:bg-[#163A96] text-[#F6F2EB] border-2 border-[#111111] shadow-print-sm font-tech text-xs font-bold uppercase tracking-wider transition-all hover:-translate-x-px hover:-translate-y-px cursor-pointer whitespace-nowrap"
                 >
                   <LogIn className="w-3.5 h-3.5 text-[#F5B700]" />
-                  <span className="hidden sm:inline">SIGN IN</span>
+                  <span className="hidden sm:inline">ROLE PREVIEW</span>
                 </button>
               )
             )}

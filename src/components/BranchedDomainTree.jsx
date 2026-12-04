@@ -112,6 +112,7 @@ export default function BranchedDomainTree({ activeDomainId, onSelectDomain }) {
               return (
                 <button
                   key={d.id}
+                  id={`domain-${d.id}`}
                   onClick={() => onSelectDomain && onSelectDomain(d)}
                   onMouseEnter={() => setHoveredId(d.id)}
                   onMouseLeave={() => setHoveredId(null)}

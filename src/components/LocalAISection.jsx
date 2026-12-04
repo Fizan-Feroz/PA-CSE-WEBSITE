@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { Cpu, Terminal, Copy, Check, Download, Sparkles, Activity, Layers, Code2 } from 'lucide-react';
 import { LOCAL_AI_PROFILES } from '../data/cseData';
 
@@ -20,6 +20,11 @@ export default function LocalAISection() {
   const [goalId, setGoalId] = useState('coding');
   const [copiedKey, setCopiedKey] = useState('');
   const [ollamaState, setOllamaState] = useState({ status: 'idle', message: '', models: [] });
+  const copyTimerRef = useRef(null);
+
+  useEffect(() => () => {
+    if (copyTimerRef.current) window.clearTimeout(copyTimerRef.current);
+  }, []);
 
   const activeOs = OS_OPTIONS.find(o => o.id === osId) || OS_OPTIONS[0];
   const activeTier = LOCAL_AI_PROFILES[tierIdx] || LOCAL_AI_PROFILES[0];
@@ -31,7 +36,8 @@ export default function LocalAISection() {
     if (navigator.clipboard) {
       navigator.clipboard.writeText(text);
       setCopiedKey(key);
-      setTimeout(() => setCopiedKey(''), 1800);
+      if (copyTimerRef.current) window.clearTimeout(copyTimerRef.current);
+      copyTimerRef.current = window.setTimeout(() => setCopiedKey(''), 1800);
     }
   }
 

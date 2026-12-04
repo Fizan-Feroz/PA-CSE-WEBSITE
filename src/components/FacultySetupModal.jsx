@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import {
   X, Upload, Sparkles, Calendar, BookOpen, Download, RotateCcw,
   Plus, CheckCircle2, AlertCircle, Image as ImageIcon, Cloud, Shield, Lock
@@ -59,6 +59,7 @@ export default function FacultySetupModal({
   const [matUrl, setMatUrl] = useState('');
   const [matContent, setMatContent] = useState('');
   const [statusToast, setStatusToast] = useState('');
+  const toastTimerRef = useRef(null);
 
   useEffect(() => {
     function onKey(e) {
@@ -68,11 +69,16 @@ export default function FacultySetupModal({
     return () => window.removeEventListener('keydown', onKey);
   }, [isOpen, onClose]);
 
+  useEffect(() => () => {
+    if (toastTimerRef.current) window.clearTimeout(toastTimerRef.current);
+  }, []);
+
   if (!isOpen) return null;
 
   function showToast(msg) {
     setStatusToast(msg);
-    setTimeout(() => setStatusToast(''), 3500);
+    if (toastTimerRef.current) window.clearTimeout(toastTimerRef.current);
+    toastTimerRef.current = window.setTimeout(() => setStatusToast(''), 3500);
   }
 
   function handleLoadExistingSection(sec) {
@@ -289,7 +295,7 @@ export default function FacultySetupModal({
           <div className="flex items-center gap-2 font-tech font-bold uppercase">
             <Cloud className="w-4 h-4 text-[#102D69]" />
             <span className="text-[#111111]/80">
-              BROWSER STORAGE MODE · EXPORT JSON BELOW TO COMMIT &amp; PUBLISH SITE-WIDE
+              LOCAL ROLE PREVIEW · NO AUTHENTICATION OR REAL ACCESS · CHANGES STAY IN THIS BROWSER
             </span>
           </div>
 
@@ -303,14 +309,15 @@ export default function FacultySetupModal({
 
             {rbacState && onUpdateRbac && (
               <select
-                aria-label="Preview account role"
+                aria-label="Preview role (local only)"
+                title="Local preview only — this does not grant real access"
                 value={rbacState.activeRoleId}
                 onChange={(e) => onUpdateRbac({ ...rbacState, activeRoleId: e.target.value })}
                 className="px-2 py-1 rounded-[2px] bg-[#E6DED4] border border-[#111111] font-tech text-[11px] font-bold uppercase cursor-pointer"
               >
                 {rbacState.roles.map(r => (
                   <option key={r.id} value={r.id}>
-                    Switch Account: {r.name}
+                    Preview role: {r.name}
                   </option>
                 ))}
               </select>

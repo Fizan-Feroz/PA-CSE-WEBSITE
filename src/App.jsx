@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef, lazy, Suspense } from 'react';
 import Navbar from './components/Navbar';
 import SearchModal from './components/SearchModal';
 import BranchedDomainTree from './components/BranchedDomainTree';
@@ -6,18 +6,22 @@ import FacultySection from './components/FacultySection';
 import LabsSection from './components/LabsSection';
 import CurriculumSection from './components/CurriculumSection';
 import ProjectsAndEventsSection from './components/ProjectsAndEventsSection';
-import TimelineObservatory3D from './components/TimelineObservatory3D';
 import StudentHubSection from './components/StudentHubSection';
 import LocalAISection from './components/LocalAISection';
-import FacultySetupModal from './components/FacultySetupModal';
 import AccountModal from './components/AccountModal';
-import AcademicChatbotModal from './components/AcademicChatbotModal';
 import { COLLEGE_INFO, SECTION_TIMETABLES, COURSES_SYLLABI } from './data/cseData';
 import { SUBJECT_CORPUS } from './data/academicCorpus';
 import { loadPortalOverrides, savePortalOverrides } from './utils/portalStore';
 import { loadRbacState, saveRbacState, hasPermission, isManagerRole } from './utils/rbac';
 import { Search, Compass, Phone, Mail, MapPin, BookOpen, Cpu } from 'lucide-react';
 
+// Heavy, interaction-dependent views are split out of the initial bundle.
+const TimelineObservatory3D = lazy(() => import('./components/TimelineObservatory3D'));
+const FacultySetupModal = lazy(() => import('./components/FacultySetupModal'));
+const AcademicChatbotModal = lazy(() => import('./components/AcademicChatbotModal'));
+
+const prefersReducedMotion = typeof window !== 'undefined' &&
+  Boolean(window.matchMedia?.('(prefers-reduced-motion: reduce)').matches);
 const CURRENT_YEAR = new Date().getFullYear();
 
 export default function App() {
@@ -32,6 +36,7 @@ export default function App() {
   const [timetables, setTimetables] = useState(() => loadPortalOverrides().timetables || SECTION_TIMETABLES);
   const [courses, setCourses] = useState(() => loadPortalOverrides().courses || COURSES_SYLLABI);
   const [rbacState, setRbacState] = useState(() => loadRbacState());
+  const rbacStateRef = useRef(rbacState);
 
   const isLoggedIn = Boolean(rbacState.loggedInEmail);
   const activeRole = rbacState.roles.find(r => r.id === rbacState.activeRoleId) || rbacState.roles[rbacState.roles.length - 1];
@@ -39,9 +44,14 @@ export default function App() {
   const canManageTimetables = isLoggedIn && hasPermission(activeRole, 'manage_timetables');
   const canManageCourses = isLoggedIn && hasPermission(activeRole, 'manage_courses');
 
+  // RoleManagerPanel sends partial updates (roles/assignments/activeRoleId).
+  // Merge against the latest state so loggedInEmail is never dropped, which
+  // used to sign the manager out on every permissions edit.
   function handleUpdateRbac(nextState) {
-    setRbacState(nextState);
-    saveRbacState(nextState);
+    const merged = { ...rbacStateRef.current, ...nextState };
+    rbacStateRef.current = merged;
+    setRbacState(merged);
+    saveRbacState(merged);
   }
 
   useEffect(() => {
@@ -123,14 +133,17 @@ export default function App() {
       />
 
       {/* VTU Academic Knowledge Assistant Modal */}
-      <AcademicChatbotModal
-        isOpen={isAssistantOpen}
-        onClose={() => setIsAssistantOpen(false)}
-        defaultCourse={assistantCourse}
-        courses={courses}
-      />
+      <Suspense fallback={null}>
+        <AcademicChatbotModal
+          key={assistantCourse}
+          isOpen={isAssistantOpen}
+          onClose={() => setIsAssistantOpen(false)}
+          defaultCourse={assistantCourse}
+          courses={courses}
+        />
+      </Suspense>
 
-      {/* Account Sign-In & Role Permissions Modal */}
+      {/* Account & Role Permissions Modal (local preview) */}
       <AccountModal
         isOpen={isAccountOpen}
         onClose={() => setIsAccountOpen(false)}
@@ -140,18 +153,20 @@ export default function App() {
         onOpenManage={() => setIsFacultySetupOpen(true)}
       />
 
-      {/* Portal Manager Modal (Shown only when signed in with management permissions) */}
-      <FacultySetupModal
-        isOpen={isFacultySetupOpen}
-        onClose={() => setIsFacultySetupOpen(false)}
-        timetables={timetables}
-        onSaveTimetables={handleSaveTimetables}
-        courses={courses}
-        onSaveCourses={handleSaveCourses}
-        rbacState={rbacState}
-        activeRole={activeRole}
-        onUpdateRbac={handleUpdateRbac}
-      />
+      {/* Portal Manager Modal (local preview gated by previewed role) */}
+      <Suspense fallback={null}>
+        <FacultySetupModal
+          isOpen={isFacultySetupOpen}
+          onClose={() => setIsFacultySetupOpen(false)}
+          timetables={timetables}
+          onSaveTimetables={handleSaveTimetables}
+          courses={courses}
+          onSaveCourses={handleSaveCourses}
+          rbacState={rbacState}
+          activeRole={activeRole}
+          onUpdateRbac={handleUpdateRbac}
+        />
+      </Suspense>
 
       {/* Top Navbar */}
       <Navbar
@@ -207,11 +222,13 @@ export default function App() {
               <g transform="rotate(-20)">
                 <ellipse rx="100" ry="32" fill="none" stroke="#111111" strokeWidth="1.5" strokeDasharray="3 4" opacity="0.6" />
                 <circle r="4" fill="#F5B700" stroke="#111111" strokeWidth="1.5">
-                  <animateMotion 
-                    path="M100 0A100 32 0 1 1 -100 0A100 32 0 1 1 100 0Z" 
-                    dur="8s" 
-                    repeatCount="indefinite" 
-                  />
+                  {!prefersReducedMotion && (
+                    <animateMotion
+                      path="M100 0A100 32 0 1 1 -100 0A100 32 0 1 1 100 0Z"
+                      dur="8s"
+                      repeatCount="indefinite"
+                    />
+                  )}
                 </circle>
               </g>
 
@@ -219,11 +236,13 @@ export default function App() {
               <g transform="rotate(25)">
                 <ellipse rx="90" ry="36" fill="none" stroke="#102D69" strokeWidth="1.5" opacity="0.7" />
                 <circle r="4" fill="#102D69" stroke="#111111" strokeWidth="1.5">
-                  <animateMotion 
-                    path="M90 0A90 36 0 1 1 -90 0A90 36 0 1 1 90 0Z" 
-                    dur="11s" 
-                    repeatCount="indefinite" 
-                  />
+                  {!prefersReducedMotion && (
+                    <animateMotion
+                      path="M90 0A90 36 0 1 1 -90 0A90 36 0 1 1 90 0Z"
+                      dur="11s"
+                      repeatCount="indefinite"
+                    />
+                  )}
                 </circle>
               </g>
 
@@ -392,7 +411,9 @@ export default function App() {
       </section>
 
       {/* 3D Astronomical Clock / Department Chronology Observatory */}
-      <TimelineObservatory3D />
+      <Suspense fallback={<div className="h-96 border-t-2 border-[#111111] bg-[#E6DED4]" aria-hidden="true" />}>
+        <TimelineObservatory3D />
+      </Suspense>
 
       {/* Faculty Directory Section with Pill Filters */}
       <FacultySection />
@@ -445,7 +466,7 @@ export default function App() {
               onClick={() => setIsAccountOpen(true)}
               className="text-[#F6F2EB]/70 hover:text-[#F5B700] underline cursor-pointer"
             >
-              {isLoggedIn ? `Account (${activeRole.name})` : 'Account Sign In'}
+              {isLoggedIn ? `Role Preview (${activeRole.name})` : 'Role Preview'}
             </button>
           </div>
         </div>

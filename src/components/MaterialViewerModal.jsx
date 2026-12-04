@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { X, Download, FileText, BookOpen, Terminal, HelpCircle, ExternalLink, Printer, Copy, Check } from 'lucide-react';
 import { resolveDriveUrls } from '../utils/driveHelper';
 
@@ -125,7 +125,7 @@ function MarkdownStudyView({ content }) {
     if (navigator.clipboard) {
       navigator.clipboard.writeText(code);
       setCopiedBlock(idx);
-      setTimeout(() => setCopiedBlock(null), 1600);
+      scheduleCleanup(() => setCopiedBlock(null), 1600);
     }
   }
 
@@ -274,8 +274,13 @@ function MarkdownStudyView({ content }) {
 export default function MaterialViewerModal({ course, onClose }) {
   const materials = course?.materials || [];
   const [activeIdx, setActiveIdx] = useState(0);
+  const timersRef = useRef([]);
+  const scheduleCleanup = (fn, ms) => {
+    timersRef.current.push(window.setTimeout(fn, ms));
+  };
 
   useEffect(() => {
+    const timers = timersRef.current;
     function handleKey(e) {
       if (e.key === 'Escape') onClose();
     }
@@ -288,13 +293,14 @@ export default function MaterialViewerModal({ course, onClose }) {
       window.removeEventListener('keydown', handleKey);
       window.removeEventListener('afterprint', handleAfterPrint);
       document.body.classList.remove('printing-material');
+      timers.forEach(window.clearTimeout);
     };
   }, [onClose]);
 
   function handlePrintStudyPack() {
     document.body.classList.add('printing-material');
     window.print();
-    setTimeout(() => document.body.classList.remove('printing-material'), 500);
+    scheduleCleanup(() => document.body.classList.remove('printing-material'), 500);
   }
 
   if (!course) return null;

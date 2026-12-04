@@ -45,7 +45,8 @@ function createChatMessage(sender, text, extra = {}) {
 
 export default function AcademicChatbotModal({ isOpen, onClose, defaultCourse = 'ALL', courses = [] }) {
   const [selectedCourse, setSelectedCourse] = useState(defaultCourse);
-  const [prevDefaultCourse, setPrevDefaultCourse] = useState(defaultCourse);
+  const focusTimerRef = useRef(null);
+  const copyTimerRef = useRef(null);
 
   const courseOptions = React.useMemo(() => {
     const seen = new Set();
@@ -77,16 +78,18 @@ export default function AcademicChatbotModal({ isOpen, onClose, defaultCourse = 
   const messagesEndRef = useRef(null);
   const inputRef = useRef(null);
 
-  if (defaultCourse !== prevDefaultCourse) {
-    setPrevDefaultCourse(defaultCourse);
-    setSelectedCourse(defaultCourse);
-  }
-
   useEffect(() => {
     if (isOpen) {
-      setTimeout(() => inputRef.current?.focus(), 100);
+      focusTimerRef.current = window.setTimeout(() => inputRef.current?.focus(), 100);
     }
+    return () => {
+      if (focusTimerRef.current) window.clearTimeout(focusTimerRef.current);
+    };
   }, [isOpen]);
+
+  useEffect(() => () => {
+    if (copyTimerRef.current) window.clearTimeout(copyTimerRef.current);
+  }, []);
 
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
@@ -149,7 +152,8 @@ export default function AcademicChatbotModal({ isOpen, onClose, defaultCourse = 
   function handleCopy(text, index) {
     navigator.clipboard.writeText(text);
     setCopiedIndex(index);
-    setTimeout(() => setCopiedIndex(null), 2000);
+    if (copyTimerRef.current) window.clearTimeout(copyTimerRef.current);
+    copyTimerRef.current = window.setTimeout(() => setCopiedIndex(null), 2000);
   }
 
   function handleReset() {
@@ -357,7 +361,7 @@ Ready for new queries across **${selectedCourse === 'ALL' ? 'All CSE Subjects' :
                     </div>
 
                     {/* Markdown Body Text */}
-                    <div className="font-sans text-xs sm:text-sm leading-relaxed prose prose-sm max-w-none text-current">
+                    <div className="font-sans text-xs sm:text-sm leading-relaxed text-current">
                       <MessageTextRenderer content={msg.text} isBot={isBot} />
                     </div>
 

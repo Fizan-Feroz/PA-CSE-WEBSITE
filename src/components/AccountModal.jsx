@@ -64,7 +64,7 @@ export default function AccountModal({
               PACE PORTAL
             </span>
             <span className="font-tech text-sm font-bold uppercase text-[#111111]">
-              {isLoggedIn ? 'ACCOUNT & PERMISSIONS' : 'SIGN IN TO YOUR ACCOUNT'}
+              {isLoggedIn ? 'ROLE PREVIEW & PERMISSIONS' : 'LOCAL ROLE PREVIEW'}
             </span>
           </div>
           <button
@@ -77,12 +77,16 @@ export default function AccountModal({
 
         {/* Body */}
         <div className="p-5 space-y-5 bg-[#E6DED4]">
+          <div className="px-3 py-2 rounded-[2px] border-2 border-[#111111] bg-[#F5B700]/20 font-sans text-[11px] leading-relaxed text-[#111111]/85">
+            <strong className="font-tech uppercase tracking-wider">Demo notice:</strong> role selection is stored only in this browser. It is a UI preview for exploring permissions — it is not authentication and grants no real access to department data.
+          </div>
+
           {isLoggedIn ? (
             <div className="space-y-4">
               <div className="bg-[#F6F2EB] border-2 border-[#111111] shadow-print-sm rounded-[2px] p-4 flex items-center justify-between gap-3">
                 <div className="min-w-0">
                   <span className="font-mono text-[10px] font-bold uppercase text-[#111111]/60 block">
-                    SIGNED IN ACCOUNT
+                    PREVIEWED ACCOUNT
                   </span>
                   <p className="font-mono text-sm font-bold text-[#111111] truncate">
                     {rbacState.loggedInEmail}
@@ -143,7 +147,7 @@ export default function AccountModal({
             <div className="space-y-4">
               <form onSubmit={handleSubmit} className="bg-[#F6F2EB] border-2 border-[#111111] shadow-print-sm rounded-[2px] p-4 space-y-3">
                 <label className="font-tech text-xs font-bold uppercase text-[#102D69] block">
-                  ENTER YOUR INSTITUTIONAL EMAIL (@PACE.EDU.IN)
+                  PREVIEW A ROLE USING AN INSTITUTIONAL EMAIL (@PACE.EDU.IN)
                 </label>
                 <div className="flex gap-2">
                   <input
@@ -159,17 +163,17 @@ export default function AccountModal({
                     className="inline-flex items-center gap-1.5 px-4 py-2 rounded-[2px] bg-[#102D69] hover:bg-[#163A96] text-[#F6F2EB] border-2 border-[#111111] font-tech text-xs font-bold uppercase cursor-pointer shrink-0"
                   >
                     <LogIn className="w-3.5 h-3.5" />
-                    <span>SIGN IN</span>
+                    <span>PREVIEW</span>
                   </button>
                 </div>
                 <p className="font-sans text-[11px] text-[#111111]/70">
-                  Pages and edit controls appear dynamically based on your assigned role (HOD, Faculty, Class Rep, Club Lead, or Student).
+                  Edit controls appear dynamically based on the previewed role (HOD, Faculty, Class Rep, Club Lead, or Student). No credentials are checked.
                 </p>
               </form>
 
               <div className="bg-[#F6F2EB] border-2 border-[#111111] rounded-[2px] p-4 space-y-2.5">
                 <span className="font-tech text-[11px] font-bold uppercase text-[#111111]/70 block">
-                  QUICK ACCOUNT PREVIEW (TEST DYNAMIC ROLES)
+                  QUICK ROLE PREVIEWS (LOCAL ONLY)
                 </span>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                   {[

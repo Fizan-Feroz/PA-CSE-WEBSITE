@@ -1,12 +1,11 @@
 import React, { useState, useEffect, useRef, useMemo, useCallback } from 'react';
-import { 
-  Search, X, User, BookOpen, Cpu, Rocket, Calendar, ArrowRight, 
-  CornerDownLeft, Sparkles, Bell 
+import {
+  Search, X, User, BookOpen, Cpu, Rocket, Calendar, ArrowRight,
+  CornerDownLeft, Sparkles, Bell
 } from 'lucide-react';
-import { 
-  FACULTY_MEMBERS, COURSES_SYLLABI, LABORATORIES, 
-  STUDENT_PROJECTS, UPCOMING_EVENTS, CSE_DOMAINS,
-  STUDENT_NOTICES, LOCAL_AI_PROFILES, SECTION_TIMETABLES
+import { useDepartmentData } from '../context/DepartmentContextCore';
+import {
+  COURSES_SYLLABI, STUDENT_NOTICES, LOCAL_AI_PROFILES, SECTION_TIMETABLES
 } from '../data/cseData';
 
 export default function SearchModal({
@@ -16,6 +15,9 @@ export default function SearchModal({
   courses = COURSES_SYLLABI,
   timetables = SECTION_TIMETABLES
 }) {
+  // Index the same data the rendered sections use, so local edits stay in sync.
+  const { domains, faculty, labs, projects, events } = useDepartmentData();
+
   const [query, setQuery] = useState('');
   const [activeCategory, setActiveCategory] = useState('all');
   const [selectedIndex, setSelectedIndex] = useState(0);
@@ -42,9 +44,10 @@ export default function SearchModal({
     const list = [];
 
     // Domains
-    CSE_DOMAINS.forEach(d => {
+    domains.forEach(d => {
       list.push({
         id: `domain-${d.id}`,
+        code: d.code,
         category: 'Domains',
         type: 'domain',
         title: d.name,
@@ -58,7 +61,7 @@ export default function SearchModal({
     });
 
     // Faculty
-    FACULTY_MEMBERS.forEach(f => {
+    faculty.forEach(f => {
       list.push({
         id: `fac-${f.id}`,
         category: 'Faculty',
@@ -78,6 +81,7 @@ export default function SearchModal({
       const matKeywords = (c.materials || []).flatMap(m => [m.type, m.title]);
       list.push({
         id: `course-${c.code}`,
+        code: c.code,
         category: 'Courses',
         type: 'course',
         courseCode: c.code,
@@ -143,9 +147,10 @@ export default function SearchModal({
     });
 
     // Labs
-    LABORATORIES.forEach(l => {
+    labs.forEach(l => {
       list.push({
         id: `lab-${l.id}`,
+        code: l.code,
         category: 'Labs',
         type: 'lab',
         title: l.name,
@@ -159,7 +164,7 @@ export default function SearchModal({
     });
 
     // Projects
-    STUDENT_PROJECTS.forEach(p => {
+    projects.forEach(p => {
       list.push({
         id: `proj-${p.id}`,
         category: 'Projects',
@@ -175,7 +180,7 @@ export default function SearchModal({
     });
 
     // Events
-    UPCOMING_EVENTS.forEach(e => {
+    events.forEach(e => {
       list.push({
         id: `event-${e.id}`,
         category: 'Events',
@@ -191,7 +196,7 @@ export default function SearchModal({
     });
 
     return list;
-  }, [courses, timetables]);
+  }, [courses, timetables, domains, faculty, labs, projects, events]);
 
   const filteredResults = useMemo(() => {
     let items = allItems;
@@ -205,18 +210,26 @@ export default function SearchModal({
     const scored = [];
     items.forEach(item => {
       let score = 0;
-      const titleLower = item.title.toLowerCase();
-      const subLower = item.subtitle.toLowerCase();
-      const descLower = item.description.toLowerCase();
+      const titleLower = String(item.title || '').toLowerCase();
+      const subLower = String(item.subtitle || '').toLowerCase();
+      const descLower = String(item.description || '').toLowerCase();
 
+      // Documented weighted scoring protocol (AGENTS.md §4).
       if (titleLower === cleanQuery) score += 100;
       else if (titleLower.startsWith(cleanQuery)) score += 60;
       else if (titleLower.includes(cleanQuery)) score += 40;
+
+      if (item.code) {
+        const codeLower = item.code.toLowerCase();
+        if (codeLower === cleanQuery) score += 80;
+        else if (codeLower.includes(cleanQuery)) score += 50;
+      }
 
       if (subLower.includes(cleanQuery)) score += 20;
       if (descLower.includes(cleanQuery)) score += 10;
 
       for (const kw of item.keywords) {
+        if (typeof kw !== 'string') continue;
         const kwLower = kw.toLowerCase();
         if (kwLower === cleanQuery) score += 30;
         else if (kwLower.includes(cleanQuery)) score += 15;

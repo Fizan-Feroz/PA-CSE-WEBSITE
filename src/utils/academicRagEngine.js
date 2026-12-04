@@ -254,7 +254,11 @@ export async function generateAcademicResponse({
       const promptContext = searchResults.map(r => {
         if (r.type === 'chunk') return `${r.item.contextHeader}\n${r.item.content}`;
         if (r.type === 'lab') return `[LAB ${r.item.labNumber}: ${r.item.title}]\n${r.item.sourceCode}`;
-        return `[EXAM QUESTION]: ${r.item.question}\nAnswer Scheme: ${r.item.modelAnswerKey.join('\n')}`;
+        if (r.type === 'vault_material') {
+          const mat = r.item.material || {};
+          return `[COURSE MATERIAL ${r.item.courseCode}: ${mat.title || 'Study guide'}]\n${mat.content || mat.url || 'No attached content.'}`;
+        }
+        return `[EXAM QUESTION]: ${r.item.question}\nAnswer Scheme: ${(r.item.modelAnswerKey || []).join('\n')}`;
       }).join('\n\n---\n\n');
 
       const systemPrompt = `You are the PACE CSE Academic Bot (P.A. College of Engineering Mangaluru). 
@@ -364,6 +368,7 @@ ${body}
 **Covered Topics**: ${(vm.topics || []).join(' · ') || 'See Course Materials Vault'}`;
   } else if (topResult.type === 'lab') {
     const lab = topResult.item;
+    const outputBinary = lab.compilation?.split('-o ')[1]?.trim().split(/\s+/)[0];
     formattedText = `## 💻 ${lab.labTitle} — ${lab.labNumber}
 ### **${lab.title}**
 
@@ -382,7 +387,7 @@ ${lab.sourceCode}
 Run in Linux terminal / GCC:
 \`\`\`bash
 ${lab.compilation}
-./${lab.compilation.split('-o ')[1]}
+${outputBinary ? `./${outputBinary}` : '# Add an -o <binary> flag to run the compiled output'}
 \`\`\`
 
 #### **4. Viva Voce Questions & Model Answers**

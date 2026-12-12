@@ -95,6 +95,68 @@ body {
   }
 }
 
+/* Silkscreen halftone dot field (hero print plate) */
+.halftone {
+  background-image: radial-gradient(rgba(17, 17, 17, 0.13) 0.9px, transparent 1.1px);
+  background-size: 9px 9px;
+}
+
+/* Printer's registration crosshairs on a plate's corners */
+.reg-mark {
+  position: absolute;
+  width: 14px;
+  height: 14px;
+  pointer-events: none;
+}
+.reg-mark::before,
+.reg-mark::after {
+  content: '';
+  position: absolute;
+  background: #111111;
+}
+.reg-mark::before {
+  left: 6px;
+  top: 0;
+  width: 2px;
+  height: 14px;
+}
+.reg-mark::after {
+  top: 6px;
+  left: 0;
+  width: 14px;
+  height: 2px;
+}
+
+/* Broadside ticker band under the hero */
+.ticker-track {
+  display: flex;
+  width: max-content;
+  animation: tickerScroll 38s linear infinite;
+}
+
+@keyframes tickerScroll {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+/* Hero 3D stage fades in over its printed SVG poster */
+.stage-fade-in {
+  animation: stageFadeIn 0.6s ease-out both;
+}
+
+@keyframes stageFadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
 /* Custom Paper Scrollbar */
 ::-webkit-scrollbar {
   width: 8px;
@@ -115,7 +177,8 @@ body {
     transition-duration: 0.01ms !important;
   }
   .circuit-pulse,
-  .auto-cycle-progress {
+  .auto-cycle-progress,
+  .ticker-track {
     animation: none !important;
   }
 }

@@ -9,11 +9,12 @@ import ProjectsAndEventsSection from './components/ProjectsAndEventsSection';
 import StudentHubSection from './components/StudentHubSection';
 import LocalAISection from './components/LocalAISection';
 import AccountModal from './components/AccountModal';
-import { COLLEGE_INFO, SECTION_TIMETABLES, COURSES_SYLLABI } from './data/cseData';
-import { SUBJECT_CORPUS } from './data/academicCorpus';
+import LoadWhenNear from './components/LoadWhenNear';
+import HeroLanding from './components/HeroLanding';
+import { COLLEGE_INFO, CSE_DOMAINS, SECTION_TIMETABLES, COURSES_SYLLABI } from './data/cseData';
 import { loadPortalOverrides, savePortalOverrides } from './utils/portalStore';
 import { loadRbacState, saveRbacState, hasPermission, isManagerRole } from './utils/rbac';
-import { Search, Compass, Phone, Mail, MapPin, BookOpen, Cpu } from 'lucide-react';
+import { Phone, Mail, MapPin } from 'lucide-react';
 
 // Heavy, interaction-dependent views are split out of the initial bundle.
 const TimelineObservatory3D = lazy(() => import('./components/TimelineObservatory3D'));
@@ -22,6 +23,12 @@ const AcademicChatbotModal = lazy(() => import('./components/AcademicChatbotModa
 
 const prefersReducedMotion = typeof window !== 'undefined' &&
   Boolean(window.matchMedia?.('(prefers-reduced-motion: reduce)').matches);
+
+// The role picker is a development aid, not authentication. Keep it out of
+// production builds unless a staging deployment explicitly opts in.
+const ROLE_PREVIEW_ENABLED = import.meta.env.DEV ||
+  import.meta.env.VITE_ENABLE_ROLE_PREVIEW === 'true';
+
 const CURRENT_YEAR = new Date().getFullYear();
 
 export default function App() {
@@ -29,7 +36,11 @@ export default function App() {
   const [isFacultySetupOpen, setIsFacultySetupOpen] = useState(false);
   const [isAccountOpen, setIsAccountOpen] = useState(false);
   const [isAssistantOpen, setIsAssistantOpen] = useState(false);
-  const [assistantCourse, setAssistantCourse] = useState('ALL');
+  // { code, title } of the course the tutor was opened from; the tutor maps it
+  // to an indexed subject itself so the corpus stays out of the main bundle.
+  const [assistantCourse, setAssistantCourse] = useState({ code: 'ALL' });
+  // Load the tutor chunk on first open instead of on page load.
+  const [hasOpenedAssistant, setHasOpenedAssistant] = useState(false);
   const [activeDomainId, setActiveDomainId] = useState(null);
   const [selectedSection, setSelectedSection] = useState(null);
   const [activeCourseCode, setActiveCourseCode] = useState(null);
@@ -38,7 +49,7 @@ export default function App() {
   const [rbacState, setRbacState] = useState(() => loadRbacState());
   const rbacStateRef = useRef(rbacState);
 
-  const isLoggedIn = Boolean(rbacState.loggedInEmail);
+  const isLoggedIn = ROLE_PREVIEW_ENABLED && Boolean(rbacState.loggedInEmail);
   const activeRole = rbacState.roles.find(r => r.id === rbacState.activeRoleId) || rbacState.roles[rbacState.roles.length - 1];
   const canManagePortal = isLoggedIn && isManagerRole(activeRole);
   const canManageTimetables = isLoggedIn && hasPermission(activeRole, 'manage_timetables');
@@ -104,19 +115,24 @@ export default function App() {
     }
   }
 
+  // Clicking a track in the hero selects it in the circuit tree and scrolls there.
+  function handleSelectTrackFromHero(domainId) {
+    setActiveDomainId(domainId);
+    window.requestAnimationFrame(() => {
+      const el = document.getElementById(`domain-${domainId}`) || document.getElementById('domains-section');
+      el?.scrollIntoView({ behavior: prefersReducedMotion ? 'auto' : 'smooth', block: 'center' });
+    });
+  }
+
   function handleOpenAssistant(courseOrCode = 'ALL') {
     if (typeof courseOrCode === 'string') {
-      setAssistantCourse(courseOrCode);
+      setAssistantCourse({ code: courseOrCode || 'ALL' });
     } else if (courseOrCode && typeof courseOrCode === 'object') {
-      const titleLower = String(courseOrCode.title || '').toLowerCase();
-      const match = SUBJECT_CORPUS.find((s) => {
-        const words = s.title.toLowerCase().split(/\s+/).filter(w => w.length >= 5);
-        return words.some(w => titleLower.includes(w));
-      });
-      setAssistantCourse(match ? match.courseCode : (courseOrCode.code || 'ALL'));
+      setAssistantCourse({ code: courseOrCode.code || 'ALL', title: courseOrCode.title });
     } else {
-      setAssistantCourse('ALL');
+      setAssistantCourse({ code: 'ALL' });
     }
+    setHasOpenedAssistant(true);
     setIsAssistantOpen(true);
   }
 
@@ -133,199 +149,66 @@ export default function App() {
       />
 
       {/* VTU Academic Knowledge Assistant Modal */}
-      <Suspense fallback={null}>
-        <AcademicChatbotModal
-          key={assistantCourse}
-          isOpen={isAssistantOpen}
-          onClose={() => setIsAssistantOpen(false)}
-          defaultCourse={assistantCourse}
-          courses={courses}
-        />
-      </Suspense>
+      {hasOpenedAssistant && (
+        <Suspense fallback={null}>
+          <AcademicChatbotModal
+            key={assistantCourse.code}
+            isOpen={isAssistantOpen}
+            onClose={() => setIsAssistantOpen(false)}
+            defaultCourse={assistantCourse}
+            courses={courses}
+          />
+        </Suspense>
+      )}
 
-      {/* Account & Role Permissions Modal (local preview) */}
-      <AccountModal
-        isOpen={isAccountOpen}
-        onClose={() => setIsAccountOpen(false)}
-        rbacState={rbacState}
-        activeRole={activeRole}
-        onUpdateRbac={handleUpdateRbac}
-        onOpenManage={() => setIsFacultySetupOpen(true)}
-      />
-
-      {/* Portal Manager Modal (local preview gated by previewed role) */}
-      <Suspense fallback={null}>
-        <FacultySetupModal
-          isOpen={isFacultySetupOpen}
-          onClose={() => setIsFacultySetupOpen(false)}
-          timetables={timetables}
-          onSaveTimetables={handleSaveTimetables}
-          courses={courses}
-          onSaveCourses={handleSaveCourses}
+      {/* Account & role preview — development/staging only */}
+      {ROLE_PREVIEW_ENABLED && (
+        <AccountModal
+          isOpen={isAccountOpen}
+          onClose={() => setIsAccountOpen(false)}
           rbacState={rbacState}
           activeRole={activeRole}
           onUpdateRbac={handleUpdateRbac}
+          onOpenManage={() => setIsFacultySetupOpen(true)}
         />
-      </Suspense>
+      )}
+
+      {/* Portal manager — development/staging only */}
+      {ROLE_PREVIEW_ENABLED && (
+        <Suspense fallback={null}>
+          <FacultySetupModal
+            isOpen={isFacultySetupOpen}
+            onClose={() => setIsFacultySetupOpen(false)}
+            timetables={timetables}
+            onSaveTimetables={handleSaveTimetables}
+            courses={courses}
+            onSaveCourses={handleSaveCourses}
+            rbacState={rbacState}
+            activeRole={activeRole}
+            onUpdateRbac={handleUpdateRbac}
+          />
+        </Suspense>
+      )}
 
       {/* Top Navbar */}
       <Navbar
         onOpenSearch={() => setIsSearchOpen(true)}
         onOpenAssistant={() => handleOpenAssistant('ALL')}
-        onOpenAccount={() => setIsAccountOpen(true)}
-        onOpenManage={() => setIsFacultySetupOpen(true)}
+        onOpenAccount={ROLE_PREVIEW_ENABLED ? () => setIsAccountOpen(true) : undefined}
+        onOpenManage={ROLE_PREVIEW_ENABLED ? () => setIsFacultySetupOpen(true) : undefined}
         isLoggedIn={isLoggedIn}
         activeRole={activeRole}
         canManagePortal={canManagePortal}
       />
 
-      {/* Poster Hero Section (Print Brutalist Visual Engine with SMIL Orbiting Eye & Spark) */}
-      <section className="relative overflow-hidden pt-12 pb-16 sm:pt-16 sm:pb-24 border-b-2 border-[#111111]">
-        
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-          
-          {/* Technical Coordinates & Top Metadata Strip */}
-          <div className="flex flex-wrap items-center justify-between gap-3 mb-6 pb-3 border-b-2 border-[#111111]/20 font-tech text-xs tracking-widest uppercase font-bold text-[#111111]/70">
-            <div className="flex items-center gap-2">
-              <span className="w-2 h-2 rounded-full bg-[#102D69] animate-ping" />
-              <span>{COLLEGE_INFO.coordinates} · NADUPADAV, MANGALURU</span>
-            </div>
-            <div className="flex items-center gap-2">
-              <span className="hidden sm:inline">ESTD 2000 · VTU BELAGAVI · AICTE APPROVED</span>
-              <span className="bg-[#102D69] text-[#F6F2EB] px-2 py-0.5 rounded-[2px] font-mono">
-                NBA TIER-1
-              </span>
-            </div>
-          </div>
-
-          {/* Search Quick Callout Plaque */}
-          <div className="flex justify-center mb-6">
-            <button
-              onClick={() => setIsSearchOpen(true)}
-              className="inline-flex items-center gap-2 px-4 py-2 rounded-[2px] bg-[#F6F2EB] border-2 border-[#111111] shadow-print-sm hover:shadow-print hover:-translate-x-px hover:-translate-y-px transition-all font-tech text-xs sm:text-sm font-bold uppercase tracking-wider text-[#111111] cursor-pointer"
-            >
-              <Search className="w-4 h-4 text-[#102D69]" />
-              <span>LAUNCH CSE SPOTLIGHT SEARCH DIRECTORY</span>
-              <span className="bg-[#111111] text-[#F6F2EB] px-1.5 py-0.2 rounded-[2px] font-mono text-[11px]">
-                CTRL + K
-              </span>
-            </button>
-          </div>
-
-          {/* Central Mechanical Eye Graphic with Continuous SMIL Orbits */}
-          <div className="relative mx-auto w-40 h-28 sm:w-48 sm:h-32 mb-4 flex items-center justify-center">
-            <svg 
-              className="w-full h-full overflow-visible" 
-              viewBox="-120 -80 240 160"
-            >
-              {/* Elliptical Orbit 1 with continuous SMIL revolution */}
-              <g transform="rotate(-20)">
-                <ellipse rx="100" ry="32" fill="none" stroke="#111111" strokeWidth="1.5" strokeDasharray="3 4" opacity="0.6" />
-                <circle r="4" fill="#F5B700" stroke="#111111" strokeWidth="1.5">
-                  {!prefersReducedMotion && (
-                    <animateMotion
-                      path="M100 0A100 32 0 1 1 -100 0A100 32 0 1 1 100 0Z"
-                      dur="8s"
-                      repeatCount="indefinite"
-                    />
-                  )}
-                </circle>
-              </g>
-
-              {/* Elliptical Orbit 2 with continuous SMIL revolution */}
-              <g transform="rotate(25)">
-                <ellipse rx="90" ry="36" fill="none" stroke="#102D69" strokeWidth="1.5" opacity="0.7" />
-                <circle r="4" fill="#102D69" stroke="#111111" strokeWidth="1.5">
-                  {!prefersReducedMotion && (
-                    <animateMotion
-                      path="M90 0A90 36 0 1 1 -90 0A90 36 0 1 1 90 0Z"
-                      dur="11s"
-                      repeatCount="indefinite"
-                    />
-                  )}
-                </circle>
-              </g>
-
-              {/* Central Focal Eye / Academic Pupil */}
-              <circle r="16" fill="#F6F2EB" stroke="#111111" strokeWidth="2.5" />
-              <circle r="8" fill="#102D69" />
-              <circle r="3" fill="#F5B700" />
-            </svg>
-          </div>
-
-          {/* Giant Brutalist Poster Heading */}
-          <div className="text-center max-w-5xl mx-auto space-y-3">
-            <p className="font-tech text-sm sm:text-base font-bold uppercase tracking-[0.25em] text-[#102D69]">
-              P.A. COLLEGE OF ENGINEERING · NADUPADAV, MANGALURU
-            </p>
-            <h1 className="font-heading text-5xl sm:text-7xl lg:text-9xl font-bold tracking-tight uppercase leading-[0.88] text-[#111111]">
-              COMPUTER SCIENCE <br />
-              <span className="text-[#102D69] underline decoration-[#F5B700] decoration-4 underline-offset-8">
-                &amp; ENGINEERING
-              </span>
-            </h1>
-            <p className="font-sans text-xs sm:text-base text-[#111111]/80 max-w-2xl mx-auto pt-2 leading-relaxed font-medium">
-              Autonomous engineering curricula, air-gapped cyber defense laboratories, VTU-recognized doctoral research center, and student innovation bodies ASCII &amp; GLUG PACE.
-            </p>
-          </div>
-
-          {/* Action Buttons */}
-          <div className="flex flex-wrap items-center justify-center gap-3.5 mt-8">
-            <button
-              onClick={() => setIsSearchOpen(true)}
-              className="w-full sm:w-auto px-5 py-3.5 rounded-[2px] bg-[#102D69] hover:bg-[#163A96] text-[#F6F2EB] font-tech text-sm sm:text-base font-bold uppercase tracking-wider flex items-center justify-center gap-2 border-2 border-[#111111] shadow-print hover:shadow-print-cobalt hover:-translate-x-px hover:-translate-y-px active:translate-x-0 active:translate-y-0 transition-all cursor-pointer"
-            >
-              <Search className="w-4 h-4 text-[#F5B700]" />
-              <span>SEARCH EVERYTHING (CTRL + K)</span>
-            </button>
-
-            <a
-              href="#curriculum-section"
-              className="w-full sm:w-auto px-5 py-3.5 rounded-[2px] bg-[#F5B700] hover:bg-[#e0a800] text-[#111111] font-tech text-sm sm:text-base font-bold uppercase tracking-wider flex items-center justify-center gap-2 border-2 border-[#111111] shadow-print hover:-translate-x-px hover:-translate-y-px transition-all"
-            >
-              <BookOpen className="w-4 h-4 text-[#111111]" />
-              <span>COURSE MATERIALS (SEM 1–8)</span>
-            </a>
-
-            <a
-              href="#local-ai-section"
-              className="w-full sm:w-auto px-5 py-3.5 rounded-[2px] bg-[#F6F2EB] hover:bg-[#E6DED4] text-[#111111] font-tech text-sm sm:text-base font-bold uppercase tracking-wider flex items-center justify-center gap-2 border-2 border-[#111111] shadow-print hover:-translate-x-px hover:-translate-y-px transition-all"
-            >
-              <Cpu className="w-4 h-4 text-[#102D69]" />
-              <span>LOCAL AI SETUP</span>
-            </a>
-
-            <a
-              href="#timeline-observatory"
-              className="w-full sm:w-auto px-5 py-3.5 rounded-[2px] bg-[#F6F2EB] hover:bg-[#E6DED4] text-[#111111] font-tech text-sm sm:text-base font-bold uppercase tracking-wider flex items-center justify-center gap-2 border-2 border-[#111111] shadow-print hover:-translate-x-px hover:-translate-y-px transition-all"
-            >
-              <Compass className="w-4 h-4 text-[#102D69]" />
-              <span>3D OBSERVATORY</span>
-            </a>
-          </div>
-
-          {/* Technical Metric Placards */}
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mt-12 max-w-4xl mx-auto">
-            <div className="p-4 rounded-[2px] bg-[#F6F2EB] border-2 border-[#111111] shadow-print-sm text-center">
-              <span className="font-heading text-4xl sm:text-5xl font-bold text-[#102D69] leading-none block">NBA</span>
-              <p className="font-tech text-xs font-bold uppercase tracking-wider text-[#111111]/70 mt-1">TIER-1 ACCREDITED</p>
-            </div>
-            <div className="p-4 rounded-[2px] bg-[#F6F2EB] border-2 border-[#111111] shadow-print-sm text-center">
-              <span className="font-heading text-4xl sm:text-5xl font-bold text-[#111111] leading-none block">VTU</span>
-              <p className="font-tech text-xs font-bold uppercase tracking-wider text-[#111111]/70 mt-1">RESEARCH CENTRE</p>
-            </div>
-            <div className="p-4 rounded-[2px] bg-[#F6F2EB] border-2 border-[#111111] shadow-print-sm text-center">
-              <span className="font-heading text-4xl sm:text-5xl font-bold text-[#102D69] leading-none block">06</span>
-              <p className="font-tech text-xs font-bold uppercase tracking-wider text-[#111111]/70 mt-1">SPECIALIZED LABS</p>
-            </div>
-            <div className="p-4 rounded-[2px] bg-[#F6F2EB] border-2 border-[#111111] shadow-print-sm text-center">
-              <span className="font-heading text-4xl sm:text-5xl font-bold text-[#111111] leading-none block">25+</span>
-              <p className="font-tech text-xs font-bold uppercase tracking-wider text-[#111111]/70 mt-1">YEARS OF EXCELLENCE</p>
-            </div>
-          </div>
-
-        </div>
-      </section>
+      {/* Landing hero: poster type + 3D print plate of the five tracks */}
+      <HeroLanding
+        collegeInfo={COLLEGE_INFO}
+        domains={CSE_DOMAINS}
+        prefersReducedMotion={prefersReducedMotion}
+        onOpenSearch={() => setIsSearchOpen(true)}
+        onSelectDomain={handleSelectTrackFromHero}
+      />
 
       {/* Vision & Mission Callout Plaque (Direct from pace.edu.in) */}
       <section className="py-8 bg-[#F6F2EB] border-b-2 border-[#111111]">
@@ -383,7 +266,7 @@ export default function App() {
         selectedSection={selectedSection}
         onSelectSection={setSelectedSection}
         canManageTimetables={canManageTimetables}
-        onOpenFacultySetup={() => setIsFacultySetupOpen(true)}
+        onOpenFacultySetup={ROLE_PREVIEW_ENABLED ? () => setIsFacultySetupOpen(true) : undefined}
         onOpenAssistant={handleOpenAssistant}
       />
 
@@ -391,7 +274,7 @@ export default function App() {
       <CurriculumSection
         courses={courses}
         canManageCourses={canManageCourses}
-        onOpenFacultySetup={() => setIsFacultySetupOpen(true)}
+        onOpenFacultySetup={ROLE_PREVIEW_ENABLED ? () => setIsFacultySetupOpen(true) : undefined}
         onOpenAssistant={handleOpenAssistant}
         activeCourseCode={activeCourseCode}
         onSelectCourseCode={setActiveCourseCode}
@@ -411,9 +294,15 @@ export default function App() {
       </section>
 
       {/* 3D Astronomical Clock / Department Chronology Observatory */}
-      <Suspense fallback={<div className="h-96 border-t-2 border-[#111111] bg-[#E6DED4]" aria-hidden="true" />}>
-        <TimelineObservatory3D />
-      </Suspense>
+      {/* Mounted (and three.js downloaded) only when a visitor scrolls near it */}
+      <LoadWhenNear
+        anchorId="timeline-observatory"
+        placeholder={<div className="h-96 border-t-2 border-[#111111] bg-[#E6DED4]" aria-hidden="true" />}
+      >
+        <Suspense fallback={<div className="h-96 border-t-2 border-[#111111] bg-[#E6DED4]" aria-hidden="true" />}>
+          <TimelineObservatory3D />
+        </Suspense>
+      </LoadWhenNear>
 
       {/* Faculty Directory Section with Pill Filters */}
       <FacultySection />
@@ -462,12 +351,14 @@ export default function App() {
             >
               Spotlight Search (Ctrl+K)
             </button>
-            <button
-              onClick={() => setIsAccountOpen(true)}
-              className="text-[#F6F2EB]/70 hover:text-[#F5B700] underline cursor-pointer"
-            >
-              {isLoggedIn ? `Role Preview (${activeRole.name})` : 'Role Preview'}
-            </button>
+            {ROLE_PREVIEW_ENABLED && (
+              <button
+                onClick={() => setIsAccountOpen(true)}
+                className="text-[#F6F2EB]/70 hover:text-[#F5B700] underline cursor-pointer"
+              >
+                {isLoggedIn ? `Role Preview (${activeRole.name})` : 'Role Preview'}
+              </button>
+            )}
           </div>
         </div>
 

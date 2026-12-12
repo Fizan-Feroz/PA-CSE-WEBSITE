@@ -76,7 +76,7 @@ export default function SearchModal({
       });
     });
 
-    // Courses & Materials (live from state/Supabase)
+    // Courses & materials from portal state
     courses.forEach(c => {
       const matKeywords = (c.materials || []).flatMap(m => [m.type, m.title]);
       list.push({
@@ -86,16 +86,16 @@ export default function SearchModal({
         type: 'course',
         courseCode: c.code,
         title: `${c.code}: ${c.title}`,
-        subtitle: `${c.semester} · ${c.credits} Credits · ${(c.materials || []).length} Materials`,
+        subtitle: `${c.semester || 'Semester —'} · ${c.credits ?? '—'} Credits · ${(c.materials || []).length} Materials`,
         description: `Topics: ${(c.topics || []).join(', ')}`,
         icon: BookOpen,
-        badge: c.semester.toUpperCase(),
+        badge: String(c.semester || 'COURSE').toUpperCase(),
         targetId: 'curriculum-section',
-        keywords: [c.code, c.title, c.semester, c.domain, ...(c.topics || []), ...matKeywords, 'notes', 'pyq', 'syllabus']
+        keywords: [c.code, c.title, c.semester, c.domain, ...(c.topics || []), ...matKeywords, 'notes', 'pyq', 'syllabus'].filter(Boolean)
       });
     });
 
-    // Section Timetables (live from state/Supabase)
+    // Section timetables from portal state
     timetables.forEach(tt => {
       const slotWords = (tt.schedule || []).flatMap(r => r.slots || []);
       list.push({
@@ -332,7 +332,7 @@ export default function SearchModal({
           />
           {query && (
             <button
-              onClick={() => setQuery('')}
+              onClick={() => { setQuery(''); setSelectedIndex(0); }}
               className="p-1 text-[#111111]/60 hover:text-[#111111] border border-[#111111]/20 hover:border-[#111111] rounded-[2px]"
             >
               <X className="w-4 h-4" />

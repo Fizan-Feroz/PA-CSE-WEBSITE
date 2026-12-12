@@ -51,12 +51,14 @@ export default function CurriculumSection({
         selectedType === 'All' ||
         (c.materials && c.materials.some(m => m.type === selectedType));
       const cleanQ = query.toLowerCase().trim();
+      // Courses added through the portal manager may lack optional fields.
+      const has = (value) => String(value || '').toLowerCase().includes(cleanQ);
       const matchQ = !cleanQ ||
-        c.code.toLowerCase().includes(cleanQ) ||
-        c.title.toLowerCase().includes(cleanQ) ||
-        c.domain.toLowerCase().includes(cleanQ) ||
-        c.topics.some(t => t.toLowerCase().includes(cleanQ)) ||
-        (c.materials && c.materials.some(m => m.title.toLowerCase().includes(cleanQ)));
+        has(c.code) ||
+        has(c.title) ||
+        has(c.domain) ||
+        (c.topics || []).some(has) ||
+        (c.materials || []).some(m => has(m.title));
       return matchSem && matchType && matchQ;
     });
   }, [courses, selectedSemester, selectedType, query]);

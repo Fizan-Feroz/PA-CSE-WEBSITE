@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { X, Download, FileText, BookOpen, Terminal, HelpCircle, ExternalLink, Printer, Copy, Check } from 'lucide-react';
 import { resolveDriveUrls } from '../utils/driveHelper';
+import { renderInlineMarkdown } from '../utils/inlineMarkdown';
 
 const TYPE_ICONS = {
   Syllabus: BookOpen,
@@ -9,29 +10,13 @@ const TYPE_ICONS = {
   PYQ: HelpCircle
 };
 
-function renderInlineMarkdown(text) {
-  const parts = String(text || '').split(/(`[^`]+`|\*\*[^*]+\*\*)/g);
-  return parts.map((part, i) => {
-    if (part.startsWith('`') && part.endsWith('`') && part.length >= 2) {
-      return (
-        <code key={i} className="px-1.5 py-0.5 mx-0.5 rounded-[2px] bg-[#E6DED4] border border-[#111111]/30 font-mono text-[11px] sm:text-xs font-bold text-[#102D69]">
-          {part.slice(1, -1)}
-        </code>
-      );
-    }
-    if (part.startsWith('**') && part.endsWith('**') && part.length >= 4) {
-      return (
-        <strong key={i} className="font-bold text-[#111111]">
-          {part.slice(2, -2)}
-        </strong>
-      );
-    }
-    return <React.Fragment key={i}>{part}</React.Fragment>;
-  });
-}
-
 function MarkdownStudyView({ content }) {
   const [copiedBlock, setCopiedBlock] = useState(null);
+  const copyTimerRef = useRef(null);
+
+  useEffect(() => () => {
+    if (copyTimerRef.current) window.clearTimeout(copyTimerRef.current);
+  }, []);
   const lines = String(content || 'No preview available for this item.').split('\n');
   const blocks = [];
   let i = 0;
@@ -122,11 +107,12 @@ function MarkdownStudyView({ content }) {
     .filter((b) => b.type === 'code');
 
   function handleCopyCode(code, idx) {
-    if (navigator.clipboard) {
-      navigator.clipboard.writeText(code);
+    if (!navigator.clipboard?.writeText) return;
+    navigator.clipboard.writeText(code).then(() => {
       setCopiedBlock(idx);
-      scheduleCleanup(() => setCopiedBlock(null), 1600);
-    }
+      if (copyTimerRef.current) window.clearTimeout(copyTimerRef.current);
+      copyTimerRef.current = window.setTimeout(() => setCopiedBlock(null), 1600);
+    }).catch(() => {});
   }
 
   function handleCopyAllCode() {
@@ -226,7 +212,7 @@ function MarkdownStudyView({ content }) {
                   <tr>
                     {header.map((cell, cIdx) => (
                       <th key={cIdx} className="px-3 py-2 border-b-2 border-[#111111] uppercase font-bold">
-                        {cell}
+                        {renderInlineMarkdown(cell)}
                       </th>
                     ))}
                   </tr>

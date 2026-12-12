@@ -4,8 +4,9 @@ import {
   HelpCircle, Server, CheckCircle2, Copy, Check, RotateCcw,
   CornerDownLeft
 } from 'lucide-react';
-import { CHATBOT_MODES, generateAcademicResponse } from '../utils/academicRagEngine';
+import { CHATBOT_MODES, generateAcademicResponse, resolveTutorCourse } from '../utils/academicRagEngine';
 import { SUBJECT_CORPUS } from '../data/academicCorpus';
+import { renderInlineMarkdown } from '../utils/inlineMarkdown';
 
 const SAMPLE_PROMPTS = [
   { label: "Dijkstra 8M Exam Trace", query: "Explain Dijkstra's algorithm for 8 marks with an example and derive its time complexity." },
@@ -23,7 +24,7 @@ const INITIAL_MESSAGES = [
     text: `## 🎓 Welcome to PACE CSE Academic Knowledge Assistant
 **Department of Computer Science & Engineering · P.A. College of Engineering (PACE) Mangaluru**
 
-I am indexed with official **VTU Autonomous curriculum courseware**, prescribed textbooks, faculty notes, and laboratory code repositories.
+I search the department's indexed **VTU Autonomous syllabus notes, reference material and lab exercises** and answer with source references.
 
 ### What would you like to explore today?
 - **VTU Exam Prep**: Ask for any topic with marks weightage (e.g. *"Explain Dijkstra for 8 marks"*).
@@ -33,18 +34,20 @@ I am indexed with official **VTU Autonomous curriculum courseware**, prescribed 
     citations: [
       { title: 'PACE Autonomous Syllabus Scheme 2021', source: 'VTU Belagavi & PACE BOS', courseCode: 'AUTONOMOUS', confidence: 100 }
     ],
-    timestamp: '10:00 AM'
+    timestamp: ''
   }
 ];
 
+let messageCounter = 0;
+
 function createChatMessage(sender, text, extra = {}) {
   const time = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-  const id = `${sender}-${Date.now()}`;
-  return { id, sender, text, timestamp: time, ...extra };
+  messageCounter += 1;
+  return { id: `${sender}-${Date.now()}-${messageCounter}`, sender, text, timestamp: time, ...extra };
 }
 
 export default function AcademicChatbotModal({ isOpen, onClose, defaultCourse = 'ALL', courses = [] }) {
-  const [selectedCourse, setSelectedCourse] = useState(defaultCourse);
+  const [selectedCourse, setSelectedCourse] = useState(() => resolveTutorCourse(defaultCourse));
   const focusTimerRef = useRef(null);
   const copyTimerRef = useRef(null);
 
@@ -72,6 +75,7 @@ export default function AcademicChatbotModal({ isOpen, onClose, defaultCourse = 
   const [showConfig, setShowConfig] = useState(false);
   const [useLocalLLM, setUseLocalLLM] = useState(false);
   const [localLLMUrl, setLocalLLMUrl] = useState('http://localhost:11434/api/generate');
+  const [localLLMModel, setLocalLLMModel] = useState('qwen2.5:14b');
 
   const [messages, setMessages] = useState(INITIAL_MESSAGES);
 
@@ -126,7 +130,8 @@ export default function AcademicChatbotModal({ isOpen, onClose, defaultCourse = 
         courses,
         endpointConfig: {
           useLocalLLM,
-          url: localLLMUrl
+          url: localLLMUrl.trim(),
+          model: localLLMModel.trim()
         }
       });
 
@@ -150,10 +155,13 @@ export default function AcademicChatbotModal({ isOpen, onClose, defaultCourse = 
   }
 
   function handleCopy(text, index) {
-    navigator.clipboard.writeText(text);
-    setCopiedIndex(index);
-    if (copyTimerRef.current) window.clearTimeout(copyTimerRef.current);
-    copyTimerRef.current = window.setTimeout(() => setCopiedIndex(null), 2000);
+    // The Clipboard API is missing on non-secure origins; fail quietly there.
+    if (!navigator.clipboard?.writeText) return;
+    navigator.clipboard.writeText(text).then(() => {
+      setCopiedIndex(index);
+      if (copyTimerRef.current) window.clearTimeout(copyTimerRef.current);
+      copyTimerRef.current = window.setTimeout(() => setCopiedIndex(null), 2000);
+    }).catch(() => {});
   }
 
   function handleReset() {
@@ -188,10 +196,10 @@ Ready for new queries across **${selectedCourse === 'ALL' ? 'All CSE Subjects' :
             <div className="min-w-0">
               <div className="flex items-center gap-2">
                 <h2 className="font-heading text-xl sm:text-2xl font-bold tracking-wider uppercase leading-none truncate">
-                  NEURAL SYLLABUS &amp; ACADEMIC ASSISTANT
+                  SYLLABUS &amp; ACADEMIC ASSISTANT
                 </h2>
                 <span className="hidden sm:inline-block font-tech text-[10px] font-bold uppercase px-1.5 py-0.2 rounded-[2px] bg-[#E6DED4] text-[#111111] border border-[#111111] shrink-0">
-                  LAB-101 HPC
+                  VTU SCHEME
                 </span>
               </div>
               <p className="font-tech text-xs uppercase tracking-widest text-[#F6F2EB]/80 font-semibold truncate hidden sm:block">
@@ -227,16 +235,16 @@ Ready for new queries across **${selectedCourse === 'ALL' ? 'All CSE Subjects' :
           </div>
         </div>
 
-        {/* Local HPC Server Configuration Drawer */}
+        {/* Optional self-hosted model configuration */}
         {showConfig && (
           <div className="bg-[#F6F2EB] border-b-2 border-[#111111] p-3 px-4 font-tech text-xs animate-in slide-in-from-top duration-150 shrink-0">
             <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
               <div>
                 <span className="font-bold uppercase tracking-wider text-[#102D69] block">
-                  IN-HOUSE HPC SERVER CONNECTION (PACE LAB-101)
+                  OPTIONAL SELF-HOSTED MODEL
                 </span>
                 <p className="text-[#111111]/70 font-sans text-xs">
-                  Toggle between high-speed in-house pre-indexed cache (0ms latency) and live Ollama/vLLM on campus LAN.
+                  By default answers come from the in-site index. You can optionally connect an Ollama-compatible endpoint you run yourself.
                 </p>
               </div>
               <div className="flex items-center gap-3 w-full sm:w-auto">
@@ -247,16 +255,27 @@ Ready for new queries across **${selectedCourse === 'ALL' ? 'All CSE Subjects' :
                     onChange={(e) => setUseLocalLLM(e.target.checked)}
                     className="accent-[#102D69]"
                   />
-                  <span>LAN Model Mode</span>
+                  <span>Use my endpoint</span>
                 </label>
                 {useLocalLLM && (
-                  <input
-                    type="text"
-                    value={localLLMUrl}
-                    onChange={(e) => setLocalLLMUrl(e.target.value)}
-                    placeholder="http://localhost:11434/api/generate"
-                    className="px-2 py-1 bg-[#E6DED4] border border-[#111111] rounded-[2px] font-mono text-xs w-48"
-                  />
+                  <>
+                    <input
+                      type="url"
+                      value={localLLMUrl}
+                      onChange={(e) => setLocalLLMUrl(e.target.value)}
+                      placeholder="http://localhost:11434/api/generate"
+                      aria-label="Endpoint URL"
+                      className="px-2 py-1 bg-[#E6DED4] border border-[#111111] rounded-[2px] font-mono text-xs w-48"
+                    />
+                    <input
+                      type="text"
+                      value={localLLMModel}
+                      onChange={(e) => setLocalLLMModel(e.target.value)}
+                      placeholder="qwen2.5:14b"
+                      aria-label="Model name"
+                      className="px-2 py-1 bg-[#E6DED4] border border-[#111111] rounded-[2px] font-mono text-xs w-28"
+                    />
+                  </>
                 )}
               </div>
             </div>
@@ -353,7 +372,7 @@ Ready for new queries across **${selectedCourse === 'ALL' ? 'All CSE Subjects' :
                       <div className="flex items-center gap-2">
                         {isBot && msg.confidence && (
                           <span className="font-mono text-[10px] bg-[#E6DED4] text-[#102D69] px-1 rounded-[2px] border border-[#111111]/30">
-                            {Math.round(msg.confidence * 100)}% MATCH
+                            RELEVANCE {Math.round(msg.confidence * 100)}
                           </span>
                         )}
                         <span>{msg.timestamp}</span>
@@ -370,7 +389,7 @@ Ready for new queries across **${selectedCourse === 'ALL' ? 'All CSE Subjects' :
                       <div className="mt-4 pt-3 border-t border-[#111111]/15">
                         <span className="font-tech text-xs font-bold uppercase tracking-wider text-[#102D69] flex items-center gap-1 mb-1.5">
                           <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
-                          VERIFIED INSTITUTIONAL CITATIONS &amp; SYLLABUS REFERENCES
+                          SYLLABUS SOURCES &amp; REFERENCES
                         </span>
                         <div className="flex flex-wrap gap-1.5">
                           {msg.citations.map((cite, cIdx) => (
@@ -397,7 +416,7 @@ Ready for new queries across **${selectedCourse === 'ALL' ? 'All CSE Subjects' :
                     {isBot && (
                       <div className="mt-3 pt-2 border-t border-[#111111]/10 flex items-center justify-between text-xs font-tech font-bold">
                         <span className="text-[#111111]/60 uppercase tracking-widest text-[10px]">
-                          LAB-101 DUAL INDEXED (BGE-M3 + BM25)
+                          IN-SITE KEYWORD INDEX
                         </span>
                         <button
                           onClick={() => handleCopy(msg.text, index)}
@@ -439,7 +458,7 @@ Ready for new queries across **${selectedCourse === 'ALL' ? 'All CSE Subjects' :
               </div>
               <div className="p-3 bg-[#F6F2EB] border-2 border-[#111111] rounded-[2px] shadow-print text-xs font-tech font-bold uppercase tracking-wider flex items-center gap-2">
                 <span className="w-2 h-2 rounded-full bg-[#102D69] animate-ping" />
-                <span>Searching PACE Syllabus Chunks &amp; LAB-101 HPC Model...</span>
+                <span>Searching indexed syllabus material...</span>
               </div>
             </div>
           )}
@@ -500,7 +519,7 @@ Ready for new queries across **${selectedCourse === 'ALL' ? 'All CSE Subjects' :
           </form>
 
           <div className="flex items-center justify-between mt-2 font-tech text-[11px] text-[#111111]/60 uppercase tracking-widest font-semibold">
-            <span>PACE CSE IN-HOUSE RAG · VERIFIED AUTONOMOUS VTU SCHEME</span>
+            <span>PACE CSE SYLLABUS ASSISTANT · VTU AUTONOMOUS SCHEME</span>
             <span className="font-mono text-[10px]">ESC to close · ENTER to query</span>
           </div>
         </div>
@@ -510,88 +529,144 @@ Ready for new queries across **${selectedCourse === 'ALL' ? 'All CSE Subjects' :
   );
 }
 
-// Lightweight Markdown / Text renderer for academic formulas and code blocks
+// Lightweight Markdown renderer for tutor answers: headings, quotes, lists,
+// tables, fenced code and inline bold/italic/code/links. All text goes through
+// React, so nothing is injected as HTML.
 function MessageTextRenderer({ content }) {
   if (!content) return null;
 
-  // Split by code blocks
-  const parts = content.split(/(```[\s\S]*?```)/g);
+  const lines = String(content).split('\n');
+  const blocks = [];
+  let i = 0;
+
+  while (i < lines.length) {
+    const line = lines[i];
+    const trimmed = line.trim();
+
+    if (trimmed.startsWith('```')) {
+      const lang = trimmed.slice(3).trim() || 'code';
+      const codeLines = [];
+      i++;
+      while (i < lines.length && !lines[i].trim().startsWith('```')) {
+        codeLines.push(lines[i]);
+        i++;
+      }
+      i++;
+      blocks.push({ type: 'code', lang, code: codeLines.join('\n') });
+      continue;
+    }
+
+    if (trimmed.startsWith('|') && i + 1 < lines.length && lines[i + 1].trim().startsWith('|')) {
+      const rows = [];
+      while (i < lines.length && lines[i].trim().startsWith('|')) {
+        const row = lines[i].trim();
+        if (!/^\|[\s:|-]+\|$/.test(row)) {
+          rows.push(row.replace(/^\|/, '').replace(/\|$/, '').split('|').map(c => c.trim()));
+        }
+        i++;
+      }
+      blocks.push({ type: 'table', rows });
+      continue;
+    }
+
+    blocks.push({ type: 'line', line });
+    i++;
+  }
 
   return (
-    <div className="space-y-2">
-      {parts.map((part, pIdx) => {
-        if (part.startsWith('```')) {
-          const firstLineBreak = part.indexOf('\n');
-          const lang = part.slice(3, firstLineBreak).trim() || 'code';
-          const code = part.slice(firstLineBreak + 1, -3);
-
+    <div className="space-y-1.5">
+      {blocks.map((block, idx) => {
+        if (block.type === 'code') {
           return (
-            <div key={pIdx} className="my-2 rounded-[2px] border-2 border-[#111111] bg-[#111111] text-[#F6F2EB] overflow-hidden shadow-print-sm">
-              <div className="bg-[#1A1A1A] px-3 py-1 text-[10px] font-mono uppercase tracking-wider text-[#F5B700] border-b border-[#333333] flex justify-between items-center">
-                <span>{lang} SOURCE CODE</span>
-                <span className="text-[#888888]">GCC / POSIX COMPLIANT</span>
+            <div key={idx} className="my-2 rounded-[2px] border-2 border-[#111111] bg-[#111111] text-[#F6F2EB] overflow-hidden shadow-print-sm">
+              <div className="bg-[#1A1A1A] px-3 py-1 text-[10px] font-mono uppercase tracking-wider text-[#F5B700] border-b border-[#333333]">
+                {block.lang}
               </div>
               <pre className="p-3 text-xs font-mono overflow-x-auto leading-relaxed text-[#E6DED4]">
-                <code>{code}</code>
+                <code>{block.code}</code>
               </pre>
             </div>
           );
         }
 
-        // Render standard text with simple markdown styling
-        const lines = part.split('\n');
+        if (block.type === 'table' && block.rows.length > 0) {
+          const [header, ...body] = block.rows;
+          return (
+            <div key={idx} className="overflow-x-auto border-2 border-[#111111] rounded-[2px] my-2">
+              <table className="w-full text-left border-collapse text-xs">
+                <thead className="bg-[#102D69] text-[#F6F2EB] font-tech uppercase">
+                  <tr>
+                    {header.map((cell, cIdx) => (
+                      <th key={cIdx} className="px-3 py-1.5 font-bold">{renderInlineMarkdown(cell)}</th>
+                    ))}
+                  </tr>
+                </thead>
+                <tbody>
+                  {body.map((row, rIdx) => (
+                    <tr key={rIdx} className={rIdx % 2 === 0 ? 'bg-[#F6F2EB]' : 'bg-[#E6DED4]'}>
+                      {row.map((cell, cIdx) => (
+                        <td key={cIdx} className="px-3 py-1.5 border-t border-[#111111]/30">{renderInlineMarkdown(cell)}</td>
+                      ))}
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          );
+        }
+
+        const line = block.line;
+        const trimmed = line.trim();
+
+        if (line.startsWith('## ')) {
+          return (
+            <h2 key={idx} className="font-heading text-xl sm:text-2xl font-bold uppercase tracking-wide text-[#102D69] pt-2 border-b border-[#111111]/15 pb-1">
+              {renderInlineMarkdown(line.slice(3))}
+            </h2>
+          );
+        }
+        if (line.startsWith('### ')) {
+          return (
+            <h3 key={idx} className="font-heading text-lg sm:text-xl font-bold uppercase tracking-wide text-[#111111] pt-1.5">
+              {renderInlineMarkdown(line.slice(4))}
+            </h3>
+          );
+        }
+        if (line.startsWith('#### ')) {
+          return (
+            <h4 key={idx} className="font-tech text-xs sm:text-sm font-bold uppercase tracking-wider text-[#102D69] pt-1">
+              {renderInlineMarkdown(line.slice(5))}
+            </h4>
+          );
+        }
+        if (trimmed.startsWith('>')) {
+          const quote = trimmed.replace(/^>\s?/, '').replace(/^\[!\w+\]\s*/, '');
+          if (!quote) return null;
+          return (
+            <blockquote key={idx} className="pl-3 border-l-2 border-[#102D69] text-xs font-sans text-[#111111]/80 my-1 bg-[#E6DED4]/50 py-1 pr-2">
+              {renderInlineMarkdown(quote)}
+            </blockquote>
+          );
+        }
+        if (/^[-*]\s+/.test(trimmed)) {
+          const indent = line.length - line.trimStart().length;
+          return (
+            <div key={idx} className="flex items-start gap-2 text-xs sm:text-sm" style={{ paddingLeft: `${0.5 + Math.min(indent, 6) * 0.25}rem` }}>
+              <span className="text-[#102D69] font-bold">•</span>
+              <span>{renderInlineMarkdown(trimmed.replace(/^[-*]\s+/, ''))}</span>
+            </div>
+          );
+        }
+        if (trimmed === '---') {
+          return <hr key={idx} className="border-t border-[#111111]/20 my-2" />;
+        }
+        if (!trimmed) {
+          return <div key={idx} className="h-1" />;
+        }
         return (
-          <div key={pIdx} className="space-y-1.5">
-            {lines.map((line, lIdx) => {
-              if (line.startsWith('## ')) {
-                return (
-                  <h2 key={lIdx} className="font-heading text-xl sm:text-2xl font-bold uppercase tracking-wide text-[#102D69] pt-2 border-b border-[#111111]/15 pb-1">
-                    {line.replace('## ', '')}
-                  </h2>
-                );
-              }
-              if (line.startsWith('### ')) {
-                return (
-                  <h3 key={lIdx} className="font-heading text-lg sm:text-xl font-bold uppercase tracking-wide text-[#111111] pt-1.5">
-                    {line.replace('### ', '')}
-                  </h3>
-                );
-              }
-              if (line.startsWith('#### ')) {
-                return (
-                  <h4 key={lIdx} className="font-tech text-xs sm:text-sm font-bold uppercase tracking-wider text-[#102D69] pt-1">
-                    {line.replace('#### ', '')}
-                  </h4>
-                );
-              }
-              if (line.startsWith('> ')) {
-                return (
-                  <blockquote key={lIdx} className="pl-3 border-l-2 border-[#102D69] text-xs font-sans italic text-[#111111]/80 my-1 bg-[#E6DED4]/50 py-1 pr-2">
-                    {line.replace('> ', '')}
-                  </blockquote>
-                );
-              }
-              if (line.startsWith('- ') || line.startsWith('* ')) {
-                return (
-                  <div key={lIdx} className="flex items-start gap-2 text-xs sm:text-sm pl-2">
-                    <span className="text-[#102D69] font-bold">•</span>
-                    <span>{line.replace(/^[-*]\s+/, '')}</span>
-                  </div>
-                );
-              }
-              if (line.trim() === '---') {
-                return <hr key={lIdx} className="border-t border-[#111111]/20 my-2" />;
-              }
-              if (!line.trim()) {
-                return <div key={lIdx} className="h-1" />;
-              }
-              return (
-                <p key={lIdx} className="text-xs sm:text-sm leading-relaxed">
-                  {line}
-                </p>
-              );
-            })}
-          </div>
+          <p key={idx} className="text-xs sm:text-sm leading-relaxed whitespace-pre-wrap">
+            {renderInlineMarkdown(line)}
+          </p>
         );
       })}
     </div>

@@ -32,7 +32,7 @@ You are operating on the official web portal for the **Department of Computer Sc
      - **Inter** for legible body copy.
 
 3. **Three.js WebGL Lifecycle Invariants**:
-   - The 3D Astrolabe Observatory in [`src/components/TimelineObservatory3D.jsx`](file:///d:/Projects/PA-CSE-WEBSITE/src/components/TimelineObservatory3D.jsx) must properly dispose of all geometries, materials, event listeners, and render loops inside the `useEffect` cleanup return function.
+   - The 3D Astrolabe Observatory in [`src/components/TimelineObservatory3D.jsx`](src/components/TimelineObservatory3D.jsx) must properly dispose of all geometries, materials, event listeners, and render loops inside the `useEffect` cleanup return function.
    - Do not leak WebGL contexts or leave unbounded requestAnimationFrame loops running.
 
 4. **Code Quality & Lint Standards**:
@@ -47,11 +47,14 @@ You are operating on the official web portal for the **Department of Computer Sc
 ```
 src/
 ├── main.jsx                          # Root React 19 entry point
-├── App.jsx                           # Master layout, Hero SMIL orbits, Vision & Mission, Footer
+├── App.jsx                           # Master layout, Vision & Mission, Footer
 ├── index.css                         # Tailwind v4 import, theme CSS variables, shadow-print utilities
 ├── data/
 │   └── cseData.js                    # Single Source of Truth: domains, faculty, labs, courses, projects, events, timeline
 └── components/
+    ├── HeroLanding.jsx               # Landing hero: poster type, print plate, track legend, ticker band
+    ├── HeroStage3D.jsx               # Three.js hero scene: C·S·E keycaps + five orbiting track objects
+    ├── LoadWhenNear.jsx              # Mounts heavy sections only when scrolled near (defers three.js)
     ├── Navbar.jsx                    # Header with PACE seal, search omnibar launcher, navigation links
     ├── SearchModal.jsx               # Spotlight search palette (Ctrl+K / /) with fuzzy scoring & keyboard navigation
     ├── StudentHubSection.jsx         # One-stop student notice board, quick portals & student chapters
@@ -69,7 +72,7 @@ src/
 
 ## 3. Data Contracts & Canonical Schema (`src/data/cseData.js`)
 
-All dynamic content is strictly governed by [`src/data/cseData.js`](file:///d:/Projects/PA-CSE-WEBSITE/src/data/cseData.js). Agents modifying or adding data must satisfy these TypeScript-equivalent shapes:
+All dynamic content is strictly governed by [`src/data/cseData.js`](src/data/cseData.js). Agents modifying or adding data must satisfy these TypeScript-equivalent shapes:
 
 ### Domain Schema (`CSE_DOMAINS`)
 ```typescript
@@ -118,7 +121,7 @@ interface Milestone {
 
 ## 4. Search Engine Scoring Protocol (`SearchModal.jsx`)
 
-When enhancing or refactoring [`src/components/SearchModal.jsx`](file:///d:/Projects/PA-CSE-WEBSITE/src/components/SearchModal.jsx), preserve the weighted scoring formula:
+When enhancing or refactoring [`src/components/SearchModal.jsx`](src/components/SearchModal.jsx), preserve the weighted scoring formula:
 
 1. **Title Exact Match**: `+100` points
 2. **Title Prefix / Starts With**: `+60` points
@@ -136,7 +139,7 @@ Sorting is purely descending by `score`, sliced to the top 12 results for zero l
 
 ## 5. Three.js 3D Astrolabe Operating Rules
 
-The 3D Astrolabe in [`src/components/TimelineObservatory3D.jsx`](file:///d:/Projects/PA-CSE-WEBSITE/src/components/TimelineObservatory3D.jsx) uses:
+The 3D Astrolabe in [`src/components/TimelineObservatory3D.jsx`](src/components/TimelineObservatory3D.jsx) uses:
 - Canvas background: `0xE6DED4` (Warm print paper)
 - Camera: `PerspectiveCamera(45, width / height, 0.1, 1000)` at `(0, 18, 38)` looking at `(0, 2, 0)`
 - Materials:
@@ -156,4 +159,4 @@ Before concluding any turn modifying this codebase:
 - [ ] Run `npm run build` and ensure bundle output builds cleanly under 1 second.
 - [ ] Verify that no stray hackathon terms ("prize pool", "admit one", "entry pass", "hackathon clock") are reintroduced.
 - [ ] Ensure all hyperlinks use valid anchors (`#domains-section`, `#faculty-section`, `#labs-section`, `#curriculum-section`, `#timeline-observatory`).
-- [ ] Ensure all file links in documentation use Markdown `file:///` format with forward slashes.
+- [ ] Ensure all file links in documentation are repository-relative Markdown links with forward slashes.

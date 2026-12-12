@@ -1,6 +1,6 @@
 import React, { useState, useMemo } from 'react';
-import { Bell, ExternalLink, Compass, Users, ArrowRight, Calendar, Smartphone, CheckCircle2, AlertTriangle, Calculator, Plus, Trash2, Bot, Upload } from 'lucide-react';
-import { COLLEGE_INFO, STUDENT_NOTICES, STUDENT_QUICK_LINKS, SECTION_TIMETABLES, DHI_ERP_SYSTEM } from '../data/cseData';
+import { Bell, ExternalLink, Compass, Users, ArrowRight, Calendar, CheckCircle2, AlertTriangle, Calculator, Plus, Trash2, Bot, Upload } from 'lucide-react';
+import { COLLEGE_INFO, STUDENT_NOTICES, STUDENT_QUICK_LINKS, SECTION_TIMETABLES } from '../data/cseData';
 
 const NOTICE_CATEGORIES = ['ALL', 'EXAMS', 'PLACEMENTS', 'CIRCULARS', 'EVENTS'];
 const DAY_MAP = ['SUN', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT'];
@@ -8,7 +8,7 @@ const TODAY_KEY = DAY_MAP[new Date().getDay()];
 
 function marksToGradePoint(marks) {
   const m = Number(marks);
-  if (Number.isNaN(m) || m < 0) return { gp: 0, grade: 'F' };
+  if (marks === '' || Number.isNaN(m) || m < 0 || m > 100) return { gp: 0, grade: '—', invalid: true };
   if (m >= 90) return { gp: 10, grade: 'O' };
   if (m >= 80) return { gp: 9, grade: 'A+' };
   if (m >= 70) return { gp: 8, grade: 'A' };
@@ -29,7 +29,7 @@ export default function StudentHubSection({
 }) {
   const [selectedCat, setSelectedCat] = useState('ALL');
   const [localSectionIdx, setLocalSectionIdx] = useState(0);
-  const [erpTab, setErpTab] = useState('attendance'); // 'attendance' | 'sgpa'
+  const [toolTab, setToolTab] = useState('attendance'); // 'attendance' | 'sgpa'
   const [totalClasses, setTotalClasses] = useState(40);
   const [daysPresent, setDaysPresent] = useState(34);
 
@@ -43,19 +43,28 @@ export default function StudentHubSection({
   const sgpaStats = useMemo(() => {
     let totalCreds = 0;
     let weightedSum = 0;
+    let failed = 0;
+    let invalid = 0;
     sgpaRows.forEach(r => {
       const c = Math.max(0, Number(r.credits) || 0);
-      const { gp } = marksToGradePoint(r.marks);
+      const result = marksToGradePoint(r.marks);
+      if (result.invalid) {
+        invalid += 1;
+        return;
+      }
+      if (result.grade === 'F') failed += 1;
       totalCreds += c;
-      weightedSum += c * gp;
+      weightedSum += c * result.gp;
     });
     const sgpa = totalCreds > 0 ? Math.round((weightedSum / totalCreds) * 100) / 100 : 0;
-    const vtuPct = sgpa > 0 ? Math.max(0, Math.round(sgpa * 10 * 10) / 10) : 0;
+    // VTU conversion: Percentage = (SGPA - 0.75) x 10
+    const vtuPct = sgpa > 0.75 ? Math.round((sgpa - 0.75) * 10 * 10) / 10 : 0;
     const division =
+      invalid > 0 ? `Enter marks between 0 and 100 (${invalid} invalid)` :
+      failed > 0 ? `${failed} subject${failed > 1 ? 's' : ''} below pass mark` :
       sgpa >= 7.75 ? 'First Class with Distinction' :
-      sgpa >= 6.75 ? 'First Class' :
-      sgpa >= 5.0 ? 'Second Class' : 'Needs Improvement';
-    return { totalCreds, sgpa: sgpa.toFixed(2), vtuPct: vtuPct.toFixed(1), division };
+      sgpa >= 6.75 ? 'First Class' : 'Second Class';
+    return { totalCreds, sgpa: sgpa.toFixed(2), vtuPct: vtuPct.toFixed(1), division, hasIssue: failed > 0 || invalid > 0 };
   }, [sgpaRows]);
 
   const safeTotal = Math.max(1, Number(totalClasses) || 1);
@@ -298,16 +307,16 @@ export default function StudentHubSection({
           </div>
         )}
 
-        {/* Dhi Academic ERP: Attendance & Scheduling Integration Panel */}
-        <div id="dhi-erp-panel" className="bg-[#F6F2EB] border-2 border-[#111111] shadow-print rounded-[2px] p-5 mb-10">
+        {/* Student academic calculators: attendance eligibility and VTU SGPA */}
+        <div id="academic-tools-panel" className="bg-[#F6F2EB] border-2 border-[#111111] shadow-print rounded-[2px] p-5 mb-10">
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 pb-3 mb-4 border-b-2 border-[#111111]">
             <div>
               <span className="font-tech text-sm font-bold uppercase tracking-wider text-[#102D69] flex items-center gap-1.5">
-                <Smartphone className="w-4 h-4" />
-                {DHI_ERP_SYSTEM.appName} · ATTENDANCE &amp; SCHEDULING
+                <Calculator className="w-4 h-4" />
+                ATTENDANCE &amp; SGPA CALCULATORS
               </span>
-              <p className="font-mono text-[11px] text-[#111111]/70 mt-0.5">
-                {DHI_ERP_SYSTEM.packageId} · v{DHI_ERP_SYSTEM.version} · {DHI_ERP_SYSTEM.architecture}
+              <p className="font-sans text-[11px] text-[#111111]/70 mt-0.5">
+                Quick eligibility checks for VTU attendance requirements and semester grade point average.
               </p>
             </div>
             <div className="flex flex-wrap items-center gap-2 self-start md:self-auto">
@@ -320,60 +329,26 @@ export default function StudentHubSection({
                   <span>ASK VTU AI TUTOR</span>
                 </button>
               )}
-              <a
-                href={DHI_ERP_SYSTEM.playStoreUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[2px] bg-[#102D69] hover:bg-[#0B1E47] text-[#F6F2EB] border-2 border-[#111111] shadow-print-sm font-tech text-xs font-bold uppercase tracking-wider"
-              >
-                <span>GET DHI APP</span>
-                <ExternalLink className="w-3.5 h-3.5" />
-              </a>
             </div>
           </div>
 
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
-            {/* Left: Extracted Dhi Modules (7 cols) */}
-            <div className="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-3">
-              {DHI_ERP_SYSTEM.modules.map((mod) => (
-                <div key={mod.code} className="p-3.5 rounded-[2px] bg-[#E6DED4] border-2 border-[#111111] flex flex-col justify-between">
-                  <div>
-                    <div className="flex items-center justify-between gap-2 mb-1">
-                      <span className="font-mono text-[10px] font-bold px-1.5 py-0.5 bg-[#F5B700] text-[#111111] border border-[#111111] rounded-[2px]">
-                        {mod.code}
-                      </span>
-                      <span className="font-mono text-[10px] text-[#111111]/70 font-semibold">
-                        {mod.roles.join(' · ')}
-                      </span>
-                    </div>
-                    <h4 className="font-tech text-sm font-bold uppercase text-[#102D69]">
-                      {mod.title}
-                    </h4>
-                    <p className="font-sans text-[11px] text-[#111111]/80 mt-1 leading-relaxed font-medium">
-                      {mod.desc}
-                    </p>
-                  </div>
-                </div>
-              ))}
-            </div>
-
-            {/* Right: Attendance Simulator + VTU SGPA Calculator (5 cols) */}
-            <div className="lg:col-span-5 p-4 rounded-[2px] bg-[#E6DED4] border-2 border-[#111111] flex flex-col justify-between">
+            <div className="lg:col-span-12 p-4 rounded-[2px] bg-[#E6DED4] border-2 border-[#111111] flex flex-col justify-between">
               <div>
                 <div className="flex items-center justify-between gap-2 pb-2 mb-3 border-b border-[#111111]/30">
                   <div className="flex items-center gap-1.5">
                     <button
-                      onClick={() => setErpTab('attendance')}
+                      onClick={() => setToolTab('attendance')}
                       className={`px-2.5 py-1 rounded-[2px] font-tech text-[11px] font-bold uppercase border border-[#111111] cursor-pointer transition-colors ${
-                        erpTab === 'attendance' ? 'bg-[#102D69] text-[#F6F2EB]' : 'bg-[#F6F2EB] text-[#111111]'
+                        toolTab === 'attendance' ? 'bg-[#102D69] text-[#F6F2EB]' : 'bg-[#F6F2EB] text-[#111111]'
                       }`}
                     >
                       ATTENDANCE
                     </button>
                     <button
-                      onClick={() => setErpTab('sgpa')}
+                      onClick={() => setToolTab('sgpa')}
                       className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-[2px] font-tech text-[11px] font-bold uppercase border border-[#111111] cursor-pointer transition-colors ${
-                        erpTab === 'sgpa' ? 'bg-[#102D69] text-[#F6F2EB]' : 'bg-[#F6F2EB] text-[#111111]'
+                        toolTab === 'sgpa' ? 'bg-[#102D69] text-[#F6F2EB]' : 'bg-[#F6F2EB] text-[#111111]'
                       }`}
                     >
                       <Calculator className="w-3 h-3" />
@@ -381,11 +356,11 @@ export default function StudentHubSection({
                     </button>
                   </div>
                   <span className="font-mono text-[10px] font-bold px-1.5 py-0.5 bg-[#F6F2EB] border border-[#111111] rounded-[2px]">
-                    {erpTab === 'attendance' ? 'VTU 85% / 75%' : '2022 SCHEME'}
+                    {toolTab === 'attendance' ? 'VTU 85% / 75%' : '2022 SCHEME'}
                   </span>
                 </div>
 
-                {erpTab === 'attendance' ? (
+                {toolTab === 'attendance' ? (
                   <div className="grid grid-cols-3 gap-2 mb-3">
                     <label className="block">
                       <span className="font-mono text-[10px] font-bold uppercase text-[#111111]/75 block mb-1">
@@ -476,7 +451,7 @@ export default function StudentHubSection({
                 )}
               </div>
 
-              {erpTab === 'attendance' ? (
+              {toolTab === 'attendance' ? (
                 <div className="p-3 rounded-[2px] bg-[#F6F2EB] border-2 border-[#111111] flex items-center justify-between gap-3">
                   <div>
                     <span className="font-heading text-3xl font-bold leading-none text-[#102D69]">
@@ -506,7 +481,11 @@ export default function StudentHubSection({
                       {sgpaStats.totalCreds} Credits · {sgpaStats.vtuPct}% Equiv · {sgpaStats.division}
                     </p>
                   </div>
-                  <CheckCircle2 className="w-6 h-6 text-[#102D69] shrink-0" />
+                  {sgpaStats.hasIssue ? (
+                    <AlertTriangle className="w-6 h-6 text-[#B91C1C] shrink-0" />
+                  ) : (
+                    <CheckCircle2 className="w-6 h-6 text-[#102D69] shrink-0" />
+                  )}
                 </div>
               )}
             </div>

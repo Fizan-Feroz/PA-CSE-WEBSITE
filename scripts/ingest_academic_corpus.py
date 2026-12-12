@@ -1,19 +1,19 @@
 #!/usr/bin/env python3
 """
-PACE CSE Academic Corpus Ingestion & Vector Pipeline
+PACE CSE Academic Corpus Helpers (prototype)
 Department of Computer Science & Engineering, P.A. College of Engineering (PACE)
 
-Demonstrates production extraction with Docling / Marker, Tree-sitter AST code chunking,
-Anthropic contextual header injection, and Qdrant vector store indexing.
+Small helpers for preparing course material: a contextual header builder and a
+simple function-level code chunker. Nothing here reads files, computes
+embeddings or contacts a vector database; the public site searches
+src/data/academicCorpus.js in the browser.
 """
 
-import os
-import json
 import argparse
 from typing import List, Dict, Any
 
 def generate_context_header(metadata: Dict[str, Any]) -> str:
-    """Prepend Anthropic-style contextual header to prevent chunk orphan hallucination."""
+    """Build a short header naming the course and module, so a chunk keeps its context when read alone."""
     return (
         f"[PACE CSE ACADEMIC REPOSITORY | Scheme: {metadata.get('scheme', '2021 Autonomous')}]\n"
         f"Course: {metadata.get('courseCode', 'CSE')} - {metadata.get('courseTitle', '')}\n"
@@ -23,8 +23,8 @@ def generate_context_header(metadata: Dict[str, Any]) -> str:
 
 def chunk_code_tree_sitter(source_code: str, language: str = "c") -> List[Dict[str, Any]]:
     """
-    Grammar-aware code chunking (simulated / tree-sitter prototype).
-    Avoids arbitrary token splits; groups complete functions and structs.
+    Naive function-level code chunking: keeps each brace-delimited function
+    together instead of splitting at arbitrary token counts.
     """
     functions = []
     current_func = []
@@ -47,27 +47,20 @@ def chunk_code_tree_sitter(source_code: str, language: str = "c") -> List[Dict[s
     return [{"code_chunk": f, "token_est": len(f) // 4} for f in functions]
 
 def main():
-    parser = argparse.ArgumentParser(description="Ingest academic curriculum for PACE CSE AI Tutor")
-    parser.add_argument("--corpus-dir", default="./academic_corpus", help="Path to raw courseware directory")
-    parser.add_argument("--qdrant-host", default="http://localhost:6333", help="Qdrant vector DB host")
-    parser.add_argument("--dry-run", action="store_true", default=True, help="Run without sending vectors to Qdrant")
-    args = parser.parse_args()
+    argparse.ArgumentParser(description="Summarise the PACE CSE AI Tutor corpus sections").parse_args()
 
     print("=" * 70)
-    print("PACE CSE DEPARTMENT · ACADEMIC RAG INGESTION PIPELINE")
-    print(f"Target Directory: {args.corpus_dir}")
-    print(f"Target Qdrant Node: {args.qdrant_host}")
-    print(f"Dry Run Mode: {args.dry_run}")
+    print("PACE CSE DEPARTMENT · ACADEMIC CORPUS SUMMARY")
     print("=" * 70)
 
-    # Ingestion steps summary
-    print("[1/4] Parsing syllabi, textbooks, and notes with Docling / Markdown OCR...")
-    print("[2/4] Parsing C / Python lab experiments with Tree-Sitter AST chunker...")
-    print("[3/4] Synthesizing Anthropic-style institutional metadata headers...")
-    print("[4/4] Computing 1024-dim dense embeddings via BAAI/bge-m3 on LAB-101 RTX 4080...")
+    # Summary of the corpus sections available to the in-site index.
+    print("[1/4] Syllabus and reference-note chunks")
+    print("[2/4] C / Python lab experiments")
+    print("[3/4] VTU exam questions and answer keys")
+    print("[4/4] Course materials from the department vault")
 
-    print("\n✓ Ingestion pipeline initialized successfully.")
-    print("✓ To deploy live on campus, launch: docker run -p 6333:6333 qdrant/qdrant")
+    print("\n[ok] Corpus summary ready. The public site uses the in-browser keyword index in src/data/academicCorpus.js.")
+    print("[ok] This helper does not compute embeddings or contact a vector database.")
 
 if __name__ == "__main__":
     main()

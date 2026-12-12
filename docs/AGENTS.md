@@ -1,6 +1,6 @@
 # AGENTS.md — Autonomous Agent Operating Protocol (docs mirror)
 
-> **Notice**: The authoritative root copy is located at [`AGENTS.md`](file:///d:/Projects/PA-CSE-WEBSITE/AGENTS.md).  
+> **Notice**: The authoritative root copy is located at [`AGENTS.md`](../AGENTS.md).  
 > **Source of Truth**: [pace.edu.in](https://pace.edu.in) · P.A. College of Engineering (PACE), Mangaluru  
 > **Architecture**: React 19 + Vite + Tailwind CSS v4 + Three.js + Lucide React  
 
@@ -12,4 +12,4 @@
 3. **Three.js WebGL Resource Cleanup**: Always clean up geometry, materials, animations, and event listeners on component unmount in `TimelineObservatory3D.jsx`.
 4. **Code Quality**: Oxlint must pass with 0 warnings and 0 errors (`npm run lint`). Production build must compile cleanly (`npm run build`).
 
-Refer to [`AGENTS.md`](file:///d:/Projects/PA-CSE-WEBSITE/AGENTS.md) and [`THEME.md`](file:///d:/Projects/PA-CSE-WEBSITE/THEME.md) for complete specifications.
+Refer to [`AGENTS.md`](../AGENTS.md) and [`THEME.md`](../THEME.md) for complete specifications.

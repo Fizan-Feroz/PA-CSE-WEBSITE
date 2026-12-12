@@ -282,7 +282,7 @@ export const SUBJECT_CORPUS = [
   }
 ];
 
-// Pre-indexed Knowledge Chunks with Anthropic-Style Contextual Headers
+// Pre-indexed knowledge chunks with contextual headers
 export const INDEXED_CHUNKS = [
   // 21CS401: Algorithms Chunks
   {

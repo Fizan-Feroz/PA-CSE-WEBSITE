@@ -44,7 +44,11 @@ export function resolveDriveUrls(url) {
     };
   }
 
-  // 4. Direct PDF / Supabase Storage / External URL
+  // 4. Direct PDF / external URL. Only http(s) is allowed into the iframe and
+  // download link; javascript:, data: and similar schemes are dropped.
+  if (!/^https?:\/\//i.test(trimmed)) {
+    return { previewUrl: '', downloadUrl: '', kind: 'none' };
+  }
   return {
     previewUrl: trimmed,
     downloadUrl: trimmed,

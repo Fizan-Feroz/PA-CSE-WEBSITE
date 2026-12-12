@@ -946,6 +946,11 @@ export default function TimelineObservatory3D() {
     // Animation
     // ---------------------------------------------------------------------
     let animationFrameId;
+    let canvasVisible = true;
+    const visibilityObserver = typeof IntersectionObserver === 'undefined'
+      ? null
+      : new IntersectionObserver(([entry]) => { canvasVisible = entry.isIntersecting; });
+    visibilityObserver?.observe(container);
     const clock = new THREE.Clock();
     let orbitTime = 0;
     let pulseTime = 0;
@@ -955,6 +960,8 @@ export default function TimelineObservatory3D() {
     function animate() {
       animationFrameId = requestAnimationFrame(animate);
       const delta = Math.min(clock.getDelta(), 0.05);
+      // Skip GPU work while the canvas is scrolled away or the tab is hidden.
+      if (!canvasVisible || document.hidden) return;
       pulseTime += delta;
 
       const isPausedNow = pausedRef.current;
@@ -1078,6 +1085,7 @@ export default function TimelineObservatory3D() {
     return () => {
       cancelAnimationFrame(animationFrameId);
       resizeObserver.disconnect();
+      visibilityObserver?.disconnect();
       domEl.removeEventListener('pointerdown', onPointerDown);
       domEl.removeEventListener('pointerleave', onPointerLeave);
       window.removeEventListener('pointermove', onPointerMove);

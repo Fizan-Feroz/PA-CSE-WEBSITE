@@ -13,9 +13,17 @@ createRoot(document.getElementById('root')).render(
 )
 
 if ('serviceWorker' in navigator) {
-  window.addEventListener('load', () => {
-    navigator.serviceWorker.register('/sw.js').catch(() => {
-      // Service worker registration failed or unsupported in current context
+  if (import.meta.env.PROD) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('/sw.js').catch(() => {
+        // Service worker registration failed or unsupported in current context
+      });
     });
-  });
+  } else {
+    // A worker left over from a production preview would serve stale
+    // modules to the dev server, so remove it during development.
+    navigator.serviceWorker.getRegistrations()
+      .then((registrations) => registrations.forEach((r) => r.unregister()))
+      .catch(() => {});
+  }
 }

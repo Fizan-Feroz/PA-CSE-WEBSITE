@@ -106,6 +106,10 @@ export default function FacultySection() {
                       <img
                         src={f.image}
                         alt={f.name}
+                        loading="lazy"
+                        decoding="async"
+                        width="64"
+                        height="64"
                         className="w-14 sm:w-16 h-14 sm:h-16 rounded-[2px] object-cover border-2 border-[#111111] shrink-0 shadow-print-sm"
                       />
                     ) : (

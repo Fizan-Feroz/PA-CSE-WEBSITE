@@ -74,7 +74,7 @@ export default function LocalAISection() {
     } catch {
       setOllamaState({
         status: 'offline',
-        message: 'Could not reach Ollama on 127.0.0.1:11434. Start Ollama or set OLLAMA_ORIGINS="*" if testing from a browser.',
+        message: `Could not reach Ollama on 127.0.0.1:11434. Start Ollama, and allow this site with OLLAMA_ORIGINS="${window.location.origin}" (avoid "*", which lets any website use your models).`,
         models: []
       });
     }

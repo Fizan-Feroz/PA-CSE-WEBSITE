@@ -564,7 +564,6 @@ export const STUDENT_NOTICES = [
 ];
 
 export const STUDENT_QUICK_LINKS = [
-  { label: 'Dhi Academic ERP (PACE)', sub: 'com.heraizen.dhi v1.0.696 · Attendance & Timetable', url: '#dhi-erp-panel', tag: 'ERP APP' },
   { label: 'VTU Exam Results Portal', sub: 'results.vtu.ac.in', url: 'https://results.vtu.ac.in/', tag: 'OFFICIAL' },
   { label: 'VTU Academic Circulars', sub: 'vtu.ac.in/en/category/circulars', url: 'https://vtu.ac.in/en/category/circulars/', tag: 'VTU' },
   { label: 'PACE Official Portal', sub: 'pace.edu.in · Notices & Admissions', url: 'https://pace.edu.in/', tag: 'CAMPUS' },
@@ -572,42 +571,6 @@ export const STUDENT_QUICK_LINKS = [
   { label: 'Course Notes & Lab Vault', sub: 'Semesters 1–8 View & Download', url: '#curriculum-section', tag: 'STUDY' },
   { label: 'Local AI Student Setup', sub: 'Offline LLMs on Any Laptop', url: '#local-ai-section', tag: 'AI TOOLKIT' }
 ];
-
-export const DHI_ERP_SYSTEM = {
-  appName: 'Dhi Academic ERP',
-  packageId: 'com.heraizen.dhi',
-  version: '1.0.696',
-  vendor: 'Heraizen Technologies',
-  architecture: 'Multi-tenant Capacitor / Ionic ERP (nameresolver.dhi-edu.com)',
-  playStoreUrl: 'https://play.google.com/store/apps/details?id=com.heraizen.dhi',
-  attendanceFields: ['Total Classes', 'Days Present', 'Days Absent', 'Subject-Wise %', 'Day-Wise Log'],
-  modules: [
-    {
-      code: 'ATT-01',
-      title: 'Attendance & Shortage Tracking',
-      desc: 'Subject-wise and day-wise attendance logs, degree/course-level attendance configuration, and shortage/condonation tracking.',
-      roles: ['Student', 'Faculty', 'HOD', 'Principal']
-    },
-    {
-      code: 'SCH-02',
-      title: 'Timetable, IA & UE Schedules',
-      desc: 'Day-wise section timetables, Internal Assessment (IA) schedules, University Exam (UE) schedules, and faculty class transfer requests.',
-      roles: ['Student', 'Faculty', 'HOD']
-    },
-    {
-      code: 'PLN-03',
-      title: 'Overall Lesson Plan & CO-PO',
-      desc: 'Planned vs. actual topic coverage (DOC/LWD), CO-PO-PSO mapping, tutorials, assignments, MCQ tests, and study material links.',
-      roles: ['Faculty', 'HOD', 'Student']
-    },
-    {
-      code: 'SVC-04',
-      title: 'Campus & Student Services',
-      desc: 'Course enrollment, mentoring/counseling history, co-curricular records, leave management, exam registration, fee details, and grievances.',
-      roles: ['Student', 'Class Coordinator', 'Faculty']
-    }
-  ]
-};
 
 export const LOCAL_AI_PROFILES = [
   {

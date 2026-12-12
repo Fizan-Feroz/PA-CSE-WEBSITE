@@ -134,14 +134,16 @@ active:translate-x-0.5 active:translate-y-0.5 active:shadow-print-sm
 
 ## 6. Motion & Visual Animation Protocols
 
-### 1. SMIL Orbital Mechanics (Hero Eye Graphic)
-The hero banner features SVG vector orbits driven by native SMIL `<animateMotion>`:
-- **Orbit 1**: Ellipse rotated at `-20°` (`rx="100" ry="32"`), moving a saffron electron (`#F5B700`) over an 8-second indefinite cycle.
-- **Orbit 2**: Ellipse rotated at `+25°` (`rx="90" ry="36"`), moving a cobalt electron (`#102D69`) over an 11-second indefinite cycle.
-- **Central Core**: Concentric print circles representing the department's academic focus.
+### 1. Hero Print Plate (`HeroLanding.jsx` + `HeroStage3D.jsx`)
+The landing hero pairs poster type with a framed "Fig. 01" plate holding a Three.js scene:
+- **Centrepiece**: three keycaps (cobalt `C`, saffron `S`, paper `E`) on a keyboard plate that "type" in sequence.
+- **Orbiters**: the five tracks as objects on a dashed ink ellipse — neural lattice (AI/ML), padlock (Cybersecurity), cloud with server blades (Cloud), terminal (Systems), microchip (IoT).
+- **Print rendering**: `MeshToonMaterial` with a three-step gradient for silkscreen banding, inverted-hull `#111111` outlines, and hard ink shadows on a transparent `ShadowMaterial` floor. Plate has a halftone dot field and registration crosshairs.
+- **Interaction**: drag to spin, hover or focus a legend entry to lift and label a track, click to jump to it in the circuit tree.
+- **Loading**: headline and an SVG poster (SMIL orbits) render first; the 3D stage loads at idle and fades in. No WebGL keeps the SVG. `prefers-reduced-motion` stops typing, orbiting and the ticker.
 
 ### 2. Three.js 3D Astrolabe Gimbal
-Located in [`src/components/TimelineObservatory3D.jsx`](file:///d:/Projects/PA-CSE-WEBSITE/src/components/TimelineObservatory3D.jsx):
+Located in [`src/components/TimelineObservatory3D.jsx`](src/components/TimelineObservatory3D.jsx):
 - Base cylinder with 12 cobalt pillars and saffron finials.
 - 3 nested concentric brass rings counter-rotating in 3 axes (`elapsed * 0.15`, `0.2`, `0.18`).
 - Interactive mouse/pointer drag allowing horizontal and clamped vertical tilt rotation.

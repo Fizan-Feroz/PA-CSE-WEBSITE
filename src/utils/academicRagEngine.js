@@ -1,8 +1,23 @@
 // In-House Academic RAG Engine & Hybrid Retrieval Pipeline
 // Designed for Department of CSE, P.A. College of Engineering (PACE) Mangaluru
-// Supports standalone in-browser indexed retrieval and live LAN connection to LAB-101 HPC (vLLM / Ollama)
+// Supports in-browser keyword-indexed retrieval and an optional self-hosted Ollama-compatible endpoint.
 
 import { SUBJECT_CORPUS, INDEXED_CHUNKS, LAB_EXPERIMENTS, VTU_QUESTION_BANK } from '../data/academicCorpus';
+
+// Map the course the tutor was opened from to an indexed subject. A vault
+// course maps only on a strong title match (two shared words), so
+// "Software Engineering & Project Management" does not open DBMS.
+export function resolveTutorCourse(course) {
+  if (!course || typeof course === 'string') return course || 'ALL';
+  const titleWords = new Set(
+    String(course.title || '').toLowerCase().split(/[^a-z]+/).filter(w => w.length >= 5)
+  );
+  const match = titleWords.size > 0 && SUBJECT_CORPUS.find((s) => {
+    const shared = s.title.toLowerCase().split(/[^a-z]+/).filter(w => w.length >= 5 && titleWords.has(w));
+    return shared.length >= 2;
+  });
+  return match ? match.courseCode : (course.code || 'ALL');
+}
 
 export const CHATBOT_MODES = [
   { id: 'all', label: 'Adaptive Tutor', icon: 'Sparkles', desc: 'Auto-detects intent across theory, code, and exam rubrics' },
@@ -11,7 +26,7 @@ export const CHATBOT_MODES = [
   { id: 'viva', label: 'Viva Voce Drill', icon: 'HelpCircle', desc: 'Rapid oral examination questions with direct, concise answers' }
 ];
 
-// Stopwords for cleaner BM25 token matching
+// Stopwords for cleaner keyword token matching
 const STOPWORDS = new Set([
   'a', 'an', 'the', 'and', 'or', 'in', 'on', 'at', 'to', 'for', 'of', 'with',
   'by', 'from', 'what', 'is', 'are', 'was', 'were', 'how', 'why', 'can', 'you',
@@ -38,7 +53,7 @@ export function classifyQueryIntent(query, forcedMode = 'all') {
   if (/viva|oral|interview|quiz|frequently asked/.test(q)) {
     return 'viva';
   }
-  if (/marks|\b(\d+)\s*m\b|exam|vtu question|solve this question|marking scheme|rubric/.test(q)) {
+  if (/marks|\b(\d+)\s*m\b|exam|vtu question|previous year|\bpyq|solve this question|marking scheme|rubric/.test(q)) {
     return 'exam';
   }
   if (/syllabus|course outcomes|credits|textbook|modules|hours|faculty in charge/.test(q)) {
@@ -62,24 +77,96 @@ export function extractCourseFilter(query, activeFilter, courses = []) {
   const match = q.match(/21CS\d{3}/);
   if (match) return match[0];
 
-  if (/\b(DAA|ALGORITHMS?|ALGO)\b/.test(q)) return '21CS401';
+  // Only subject names/abbreviations narrow the search. Generic words such as
+  // "algorithm" or "network" appear across subjects (Banker's algorithm,
+  // neural networks) and must not lock the query to one course.
+  if (/\b(DAA|DESIGN (?:AND|&) ANALYSIS|ANALYSIS (?:AND|&) DESIGN)\b/.test(q)) return '21CS401';
   if (/\b(OS|OPERATING SYSTEMS?)\b/.test(q)) return '21CS402';
-  if (/\b(CN|NETWORKS?)\b/.test(q)) return '21CS501';
+  if (/\b(CN|COMPUTER NETWORKS?)\b/.test(q)) return '21CS501';
   if (/\b(DBMS|DATABASE|SQL)\b/.test(q)) return '21CS502';
   if (/\b(ML|MACHINE LEARNING)\b/.test(q)) return '21CS601';
-  if (/\b(CRYPTO|SECURITY)\b/.test(q)) return '21CS602';
 
   return null;
 }
 
-// Extract requested marks from student query (e.g., "for 8 marks", "10m")
+// Extract requested marks from student query (e.g., "for 8 marks", "10m").
+// Returns null when the student did not ask for a mark value.
 export function extractMarks(query) {
-  const match = query.match(/(\d+)\s*(?:marks?|m\b)/i);
+  const match = query.match(/(\d+)\s*(?:marks?\b|m\b)/i);
   if (match) {
     const marks = parseInt(match[1], 10);
     return Math.min(Math.max(marks, 2), 20);
   }
-  return 8; // Default standard VTU engineering long answer marks
+  return null;
+}
+
+// Words too generic to link a topic to a question or lab
+const GENERIC_TOPIC_WORDS = new Set([
+  'algorithm', 'algorithms', 'using', 'problem', 'with', 'and', 'the', 'for',
+  'example', 'examples', 'suitable', 'program', 'explain', 'derive'
+]);
+
+function topicKeywords(text) {
+  return new Set(tokenize(text).filter(t => t.length > 3 && !GENERIC_TOPIC_WORDS.has(t)));
+}
+
+function sharesKeyword(a, b) {
+  const keysA = topicKeywords(a);
+  return [...topicKeywords(b)].some(t => keysA.has(t));
+}
+
+function findQuestionForTopic(courseCode, topicText) {
+  return VTU_QUESTION_BANK.find(qb => qb.courseCode === courseCode && sharesKeyword(qb.question, topicText)) || null;
+}
+
+function findChunkForQuestion(qb) {
+  return INDEXED_CHUNKS.find(c => c.courseCode === qb.courseCode && sharesKeyword(c.topic, qb.question)) || null;
+}
+
+function findLabsForTopic(courseCode, topicText) {
+  return LAB_EXPERIMENTS.filter(l => l.courseCode === courseCode && sharesKeyword(l.title, topicText));
+}
+
+// First sentence(s) of a chunk, used as a short spoken-style definition
+function leadSentence(content) {
+  const firstPara = String(content || '').split('\n').find(l => l.trim()) || '';
+  const match = firstPara.match(/^(.+?[.!?])(\s|$)/);
+  return (match ? match[1] : firstPara).trim();
+}
+
+// Short factual lines from a chunk (numbered steps, bullets, labelled facts)
+function recallPoints(content, limit = 5) {
+  return String(content || '')
+    .split('\n')
+    .map(l => l.trim())
+    .filter(l => /^(\d+\.|-)\s+\S/.test(l) || /^(Limitation|Complexity|Time Complexity|Space Complexity|Interpretation)\b/i.test(l))
+    .filter(l => !l.endsWith(':') && l.length < 220)
+    .map(l => l.replace(/^(\d+\.|-)\s+/, ''))
+    .slice(0, limit);
+}
+
+// Marking scheme: use the question bank's model answer key when one exists,
+// otherwise a proportional split that suits any subject.
+function buildMarkingScheme(marks, qb) {
+  if (qb?.modelAnswerKey?.length) {
+    const note = qb.marks !== marks
+      ? `\n\n*This key is for the ${qb.marks}-mark version of the question; scale each part to ${marks} marks.*`
+      : '';
+    return `${qb.modelAnswerKey.map(k => `- ${k.replace(/^\d+\.\s*/, '')}`).join('\n')}${note}`;
+  }
+  if (marks <= 3) {
+    return `| Assessment Component | Weightage |
+| :--- | :--- |
+| Precise definition and one key point | ${marks} Marks |`;
+  }
+  const definition = Math.max(1, Math.round(marks * 0.25));
+  const illustration = Math.max(1, Math.round(marks * 0.25));
+  const core = marks - definition - illustration;
+  return `| Assessment Component | Weightage |
+| :--- | :--- |
+| Definition and context | ${definition} Marks |
+| Core explanation, steps or derivation | ${core} Marks |
+| Example, diagram or worked illustration | ${illustration} Marks |`;
 }
 
 // Hybrid Keyword & Semantic Overlap Retrieval
@@ -248,7 +335,9 @@ export async function generateAcademicResponse({
     courses
   });
 
-  // If local LLM connection is requested and enabled, attempt LAN API call
+  let endpointNote = '';
+
+  // Optional self-hosted model: send the retrieved context to the student's endpoint
   if (endpointConfig.useLocalLLM && endpointConfig.url) {
     try {
       const promptContext = searchResults.map(r => {
@@ -262,23 +351,31 @@ export async function generateAcademicResponse({
       }).join('\n\n---\n\n');
 
       const systemPrompt = `You are the PACE CSE Academic Bot (P.A. College of Engineering Mangaluru). 
-You assist engineering students with verified VTU autonomous courseware.
+You assist engineering students using VTU autonomous course material.
 Answer truthfully based ONLY on the provided institutional context. 
-If marks are specified (${requestedMarks} marks), provide a strict marking scheme and rubric breakdown.
+${requestedMarks ? `The student asked for a ${requestedMarks}-mark answer: structure it to that length and include a marking scheme.` : 'Match the answer length to the question.'}
+If the context does not cover the question, say so instead of guessing.
 Use Markdown formatting and LaTeX for formulas.`;
 
+      const model = endpointConfig.model || 'qwen2.5:14b';
       const response = await fetch(endpointConfig.url, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          model: 'qwen2.5:14b',
+          model,
           prompt: `${systemPrompt}\n\n[CONTEXT]:\n${promptContext}\n\n[STUDENT QUERY]: ${query}`,
           stream: false
         })
       });
 
-      if (response.ok) {
-        const data = await response.json();
+      if (!response.ok) {
+        endpointNote = `Your endpoint returned HTTP ${response.status} (is the model "${model}" pulled?), so this answer comes from the in-site index.`;
+      }
+      const data = response.ok ? await response.json() : null;
+      if (response.ok && typeof data?.response !== 'string') {
+        endpointNote = 'Your endpoint replied in an unexpected format (expected Ollama /api/generate), so this answer comes from the in-site index.';
+      }
+      if (typeof data?.response === 'string') {
         return {
           text: data.response,
           intent,
@@ -288,16 +385,24 @@ Use Markdown formatting and LaTeX for formulas.`;
             courseCode: r.item.courseCode,
             confidence: r.confidence
           })),
-          mode: 'lab-101-gpu',
-          confidence: 0.95
+          mode: 'self-hosted-model',
+          confidence: searchResults[0]?.confidence ?? 0.5
         };
       }
     } catch {
-      // Fallback silently to in-house deterministic academic engine
+      endpointNote = `Could not reach your endpoint at ${endpointConfig.url} (check that it is running and allows this site's origin), so this answer comes from the in-site index.`;
     }
   }
 
-  // Standalone Deterministic In-House Retrieval Engine
+  const result = answerFromIndex({ query, intent, targetCourse, requestedMarks, searchResults, courses });
+  if (endpointNote) {
+    result.text = `> ${endpointNote}\n\n${result.text}`;
+  }
+  return result;
+}
+
+// Standalone deterministic answer built from the in-site index
+function answerFromIndex({ query, intent, targetCourse, requestedMarks, searchResults, courses }) {
   if (searchResults.length === 0) {
     // Check if query is about a course overview
     const courseMatch = SUBJECT_CORPUS.find(c => 
@@ -341,8 +446,8 @@ No direct syllabus match was found in the indexed repository for: **"${query}"**
   // Format response based on intent and retrieved knowledge
   let formattedText = '';
   const citations = searchResults.map(r => ({
-    title: r.item.topic || r.item.title || r.item.question,
-    source: r.item.source || `PACE CSE ${r.item.courseCode} Repository`,
+    title: r.item.topic || r.item.title || r.item.question || r.item.material?.title,
+    source: r.item.source || r.item.frequency || `PACE CSE ${r.item.courseCode} Repository`,
     courseCode: r.item.courseCode,
     module: r.item.module || 'Lab / Practical',
     confidence: Math.round(r.confidence * 100)
@@ -366,93 +471,14 @@ ${body}
 
 ---
 **Covered Topics**: ${(vm.topics || []).join(' · ') || 'See Course Materials Vault'}`;
-  } else if (topResult.type === 'lab') {
-    const lab = topResult.item;
-    const outputBinary = lab.compilation?.split('-o ')[1]?.trim().split(/\s+/)[0];
-    formattedText = `## 💻 ${lab.labTitle} — ${lab.labNumber}
-### **${lab.title}**
-
-> **Course Code**: \`${lab.courseCode}\` | **Language**: \`${lab.language}\`  
-> **Target Lab**: LAB-105 / LAB-101 Open Source & Systems Studio
-
-#### **1. Objective & Prerequisites**
-${lab.objectives}
-
-#### **2. Complete Verified Source Code**
-\`\`\`${lab.language.toLowerCase()}
-${lab.sourceCode}
-\`\`\`
-
-#### **3. Compilation & Execution Command**
-Run in Linux terminal / GCC:
-\`\`\`bash
-${lab.compilation}
-${outputBinary ? `./${outputBinary}` : '# Add an -o <binary> flag to run the compiled output'}
-\`\`\`
-
-#### **4. Viva Voce Questions & Model Answers**
-${lab.vivaQuestions.map((vq, idx) => `**Q${idx + 1}: ${vq.q}**  
-*Answer:* ${vq.a}\n`).join('\n')}`;
-  } else if (intent === 'exam' || requestedMarks >= 6) {
-    const chunk = topResult.item;
-    formattedText = `## 📝 VTU / Autonomous Exam Model Solution [${requestedMarks} Marks]
-### **${chunk.topic || chunk.question}**
-
-> **Affiliation**: VTU Belagavi · P.A. College of Engineering (Autonomous Scheme)  
-> **Course**: \`${chunk.courseCode}\` ${chunk.courseTitle || ''} | **Module**: ${chunk.module || 2}  
-> **Canonical Source**: *${chunk.source || 'Prescribed VTU Reference'}*
-
----
-
-### **Official Marking Scheme & Rubrics Breakdown**
-| Assessment Component | Weightage | Criteria |
-| :--- | :--- | :--- |
-| **Concept Definition & Principles** | 2 Marks | Exact theoretical definition & preconditions |
-| **Algorithm / Pseudocode Formulation** | 3 Marks | Structured algorithmic steps or mathematical proof |
-| **Step-by-Step Graph / Matrix Trace** | 2 Marks | Execution table with intermediate states |
-| **Time & Space Complexity Proof** | 1 Mark | Asymptotic bound derivation ($O$-notation) |
-
----
-
-### **Model Academic Solution**
-
-${chunk.content}
-
-${chunk.examRelevance ? `\n> [!NOTE]\n> **Exam Trend**: ${chunk.examRelevance.vtuFrequency}.\n> **Standard Formulation**: "${chunk.examRelevance.standardQuestion}"` : ''}`;
+  } else if (topResult.type === 'lab' && intent !== 'viva') {
+    formattedText = formatLabAnswer(topResult.item);
   } else if (intent === 'viva') {
-    const chunk = topResult.item;
-    formattedText = `## ⚡ Viva Voce & Technical Oral Drill
-### **Topic: ${chunk.topic || chunk.title}** (\`${chunk.courseCode}\`)
-
-Here are the key examiner questions frequently asked in semester lab evaluations and viva:
-
-1. **What is the fundamental working principle of ${chunk.topic || 'this concept'}?**  
-   *Answer:* It operates deterministically using the prescribed bounds defined in Module ${chunk.module || 1}.
-   
-2. **What are the edge cases or failure conditions?**  
-   *Answer:* ${chunk.content.includes('negative') ? 'Fails when negative weight edges or cycles exist.' : 'Requires strict mutual exclusion and atomic state handling.'}
-
-3. **What is the space-time tradeoff?**  
-   *Answer:* As detailed in CLRS, the balance is governed by priority queue heap structures versus contiguous matrix memory.
-
-> **Source**: Verified from PACE CSE Faculty Question Repository · ${chunk.source || chunk.courseCode}`;
+    formattedText = formatVivaDrill(topResult, searchResults);
+  } else if (intent === 'exam' || requestedMarks !== null || topResult.type === 'question_bank') {
+    formattedText = formatExamAnswer(topResult, requestedMarks);
   } else {
-    // Standard Concept Explainer
-    const chunk = topResult.item;
-    formattedText = `## 📘 Academic Subject Concept
-### **${chunk.topic}** (\`${chunk.courseCode}\`)
-
-> **Module ${chunk.module}**: ${chunk.moduleTitle || ''}  
-> **Reference**: *${chunk.source}*
-
-${chunk.content}
-
----
-
-### **Key Exam Takeaways**
-- **Syllabus Module**: Module ${chunk.module} of \`${chunk.courseCode}\`.
-- **Bloom's Taxonomy Level**: L2 (Understand) & L3 (Apply).
-- **Core Dependencies**: Ensure mastery of prior module fundamentals before examination.`;
+    formattedText = formatConceptAnswer(topResult.item);
   }
 
   return {
@@ -462,6 +488,136 @@ ${chunk.content}
     mode: 'in-house-indexed',
     confidence: topResult.confidence
   };
+}
+
+function formatLabAnswer(lab) {
+  const outputBinary = lab.compilation?.split('-o ')[1]?.trim().split(/\s+/)[0];
+  return `## 💻 ${lab.labTitle} — ${lab.labNumber}
+### ${lab.title}
+
+> **Course Code**: \`${lab.courseCode}\` | **Language**: \`${lab.language}\`
+
+#### 1. Objective
+${lab.objectives}
+
+#### 2. Source Code
+\`\`\`${lab.language.toLowerCase()}
+${lab.sourceCode}
+\`\`\`
+
+#### 3. Compile & Run
+\`\`\`bash
+${lab.compilation}
+${outputBinary ? `./${outputBinary}` : '# Add an -o <binary> flag to run the compiled output'}
+\`\`\`
+
+#### 4. Viva Questions
+${lab.vivaQuestions.map((vq, idx) => `**Q${idx + 1}: ${vq.q}**
+*Answer:* ${vq.a}\n`).join('\n')}`;
+}
+
+// Viva drill built only from material in the index: a definition, recall
+// points from the notes, lab viva questions and the matching exam question.
+function formatVivaDrill(topResult, searchResults) {
+  const item = topResult.item;
+
+  if (topResult.type === 'lab') {
+    return `## ⚡ Viva Drill: ${item.title} (\`${item.courseCode}\`)
+
+${item.vivaQuestions.map((vq, idx) => `**Q${idx + 1}: ${vq.q}**
+*Answer:* ${vq.a}\n`).join('\n')}
+> **Source**: ${item.labTitle} · ${item.labNumber}`;
+  }
+
+  const chunk = topResult.type === 'question_bank' ? findChunkForQuestion(item) : (topResult.type === 'chunk' ? item : null);
+  const topic = chunk?.topic || item.question || item.material?.title || item.courseTitle;
+  const courseCode = item.courseCode;
+  const questions = [];
+
+  if (chunk) {
+    questions.push({ q: `What is ${chunk.topic}?`, a: leadSentence(chunk.content) });
+  }
+
+  const labs = findLabsForTopic(courseCode, topic);
+  searchResults.filter(r => r.type === 'lab' && r.item.courseCode === courseCode).forEach(r => {
+    if (!labs.includes(r.item)) labs.push(r.item);
+  });
+  labs.forEach(lab => lab.vivaQuestions.forEach(vq => questions.push(vq)));
+
+  const qb = topResult.type === 'question_bank' ? item : findQuestionForTopic(courseCode, topic);
+  const points = chunk ? recallPoints(chunk.content) : [];
+
+  let text = `## ⚡ Viva Drill: ${topic} (\`${courseCode}\`)\n\n`;
+  if (questions.length) {
+    text += questions.slice(0, 5).map((vq, idx) => `**Q${idx + 1}: ${vq.q}**\n*Answer:* ${vq.a}\n`).join('\n');
+  }
+  if (points.length) {
+    text += `\n#### Quick recall points\n${points.map(p => `- ${p}`).join('\n')}\n`;
+  }
+  if (qb) {
+    text += `\n#### Examiners also ask\n- ${qb.question} (${qb.marks} marks, ${qb.frequency})\n`;
+  } else if (chunk?.examRelevance?.standardQuestion) {
+    text += `\n#### Examiners also ask\n- ${chunk.examRelevance.standardQuestion}\n`;
+  }
+  if (!questions.length && !points.length) {
+    text += item.material?.content || 'The index has no viva material for this topic yet. Try the Adaptive Tutor mode for an explanation.';
+  }
+  return `${text}\n> **Source**: ${chunk?.source || item.source || `PACE CSE ${courseCode} notes`}`;
+}
+
+function formatExamAnswer(topResult, requestedMarks) {
+  const item = topResult.item;
+  const isQuestion = topResult.type === 'question_bank';
+  const chunk = isQuestion ? findChunkForQuestion(item) : (topResult.type === 'chunk' ? item : null);
+  const qb = isQuestion ? item : (chunk ? findQuestionForTopic(chunk.courseCode, chunk.topic) : null);
+  const marks = requestedMarks ?? qb?.marks ?? chunk?.examRelevance?.marks ?? 8;
+  const heading = isQuestion ? item.question : (chunk?.topic || item.material?.title || item.courseTitle);
+  const courseTitle = chunk?.courseTitle || item.courseTitle || '';
+  const module = chunk?.module || item.module;
+
+  const body = chunk?.content
+    || item.material?.content
+    || (qb ? 'The index has no worked notes for this question yet; use the marking scheme above as the outline of your answer.' : 'No worked notes are indexed for this topic yet.');
+
+  const trend = chunk?.examRelevance
+    ? `\n> **Exam trend**: ${chunk.examRelevance.vtuFrequency}.\n> **Typical question**: "${chunk.examRelevance.standardQuestion}"`
+    : (qb ? `\n> **Asked in**: ${qb.frequency}` : '');
+
+  return `## 📝 Exam Answer [${marks} Marks]
+### ${heading}
+
+> **Course**: \`${item.courseCode}\` ${courseTitle}${module ? ` | **Module**: ${module}` : ''}
+${chunk?.source ? `> **Reference**: *${chunk.source}*\n` : ''}
+---
+
+### Marking Scheme
+${buildMarkingScheme(marks, qb)}
+
+---
+
+### Model Answer
+
+${body}
+${trend}`;
+}
+
+function formatConceptAnswer(item) {
+  if (item.material) {
+    return `## 📚 ${item.courseCode}: ${item.courseTitle}\n### ${item.material.title}\n\n${item.material.content || 'See the Course Materials Vault.'}`;
+  }
+  const standardQuestion = item.examRelevance?.standardQuestion;
+  return `## 📘 ${item.topic} (\`${item.courseCode}\`)
+
+> **Module ${item.module}**: ${item.moduleTitle || ''}
+> **Reference**: *${item.source}*
+
+${item.content}
+${standardQuestion ? `
+---
+
+### For the exam
+- **Typical question**: ${standardQuestion}
+- Ask for a mark value (e.g. "for 8 marks") to get a structured answer with a marking scheme.` : ''}`;
 }
 
 function formatCourseOverview(course, intent) {

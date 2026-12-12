@@ -1,10 +1,14 @@
 #!/usr/bin/env node
 /**
- * Academic Corpus Chunker & Indexing Pipeline
+ * Academic Corpus Manifest Exporter
  * Department of Computer Science & Engineering, P.A. College of Engineering (PACE)
- * 
+ *
+ * Flattens src/data/academicCorpus.js into one JSON manifest of text records
+ * (chunks, labs, exam questions). It computes no embeddings and talks to no
+ * database; the public site searches the corpus in the browser.
+ *
  * Usage:
- *   node scripts/chunk_and_index.js [--export-json] [--target-qdrant]
+ *   node scripts/chunk_and_index.js
  */
 
 import fs from 'node:fs';
@@ -16,7 +20,7 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
 console.log('='.repeat(70));
-console.log(' PACE CSE ACADEMIC CORPUS INGESTION & INDEXING PIPELINE');
+console.log(' PACE CSE ACADEMIC CORPUS MANIFEST EXPORT');
 console.log(' Department of Computer Science & Engineering · pace.edu.in');
 console.log('='.repeat(70));
 
@@ -87,10 +91,10 @@ function buildVectorPayload() {
 const points = buildVectorPayload();
 
 console.log(`\n✓ Ingested ${SUBJECT_CORPUS.length} Pilot Engineering Courses`);
-console.log(`✓ Processed ${INDEXED_CHUNKS.length} Contextual Knowledge Chunks (with Anthropic-style headers)`);
+console.log(`✓ Processed ${INDEXED_CHUNKS.length} Contextual Knowledge Chunks`);
 console.log(`✓ Processed ${LAB_EXPERIMENTS.length} Full Laboratory Code Experiments`);
 console.log(`✓ Processed ${VTU_QUESTION_BANK.length} VTU Exam Question Bank Entries`);
-console.log(`✓ Total Vector Points Formatted: ${points.length}`);
+console.log(`✓ Total records: ${points.length}`);
 
 // Output summary manifest
 const distDir = path.resolve(__dirname, '../dist');
@@ -98,16 +102,14 @@ if (!fs.existsSync(distDir)) {
   fs.mkdirSync(distDir, { recursive: true });
 }
 
-const manifestPath = path.resolve(distDir, 'academic_qdrant_manifest.json');
+const manifestPath = path.resolve(distDir, 'academic_corpus_manifest.json');
 fs.writeFileSync(manifestPath, JSON.stringify({
   collectionName: 'pace_cse_academic_corpus',
-  vectorSize: 1024,
-  distanceMetric: 'Cosine',
   generatedAt: new Date().toISOString(),
   totalPoints: points.length,
   points
 }, null, 2));
 
-console.log(`\n📦 Vector payload exported to: ${manifestPath}`);
-console.log(' Ready for Qdrant / pgvector loading on LAB-101 GPU server.');
+console.log(`\n📦 Manifest written to: ${manifestPath}`);
+console.log(' Note: dist/ is cleared by the next "npm run build".');
 console.log('='.repeat(70));

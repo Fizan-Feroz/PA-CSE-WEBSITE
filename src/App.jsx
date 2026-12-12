@@ -9,6 +9,8 @@ import ProjectsAndEventsSection from './components/ProjectsAndEventsSection';
 import StudentHubSection from './components/StudentHubSection';
 import LocalAISection from './components/LocalAISection';
 import AccountModal from './components/AccountModal';
+import StudentLoginModal from './components/StudentLoginModal';
+import { loadStudentProfile, saveStudentProfile } from './utils/usn';
 import LoadWhenNear from './components/LoadWhenNear';
 import HeroLanding from './components/HeroLanding';
 import { COLLEGE_INFO, SECTION_TIMETABLES, COURSES_SYLLABI } from './data/cseData';
@@ -35,6 +37,8 @@ export default function App() {
   const [isSearchOpen, setIsSearchOpen] = useState(false);
   const [isFacultySetupOpen, setIsFacultySetupOpen] = useState(false);
   const [isAccountOpen, setIsAccountOpen] = useState(false);
+  const [isStudentOpen, setIsStudentOpen] = useState(false);
+  const [studentProfile, setStudentProfile] = useState(() => loadStudentProfile());
   const [isAssistantOpen, setIsAssistantOpen] = useState(false);
   // { code, title } of the course the tutor was opened from; the tutor maps it
   // to an indexed subject itself so the corpus stays out of the main bundle.
@@ -115,6 +119,11 @@ export default function App() {
     }
   }
 
+  function handleSaveStudent(profile) {
+    setStudentProfile(profile);
+    saveStudentProfile(profile);
+  }
+
   function handleOpenAssistant(courseOrCode = 'ALL') {
     if (typeof courseOrCode === 'string') {
       setAssistantCourse({ code: courseOrCode || 'ALL' });
@@ -152,6 +161,14 @@ export default function App() {
         </Suspense>
       )}
 
+      {/* USN sign-in: picks the semester shown in the hero (browser only) */}
+      <StudentLoginModal
+        isOpen={isStudentOpen}
+        onClose={() => setIsStudentOpen(false)}
+        profile={studentProfile}
+        onSave={handleSaveStudent}
+      />
+
       {/* Account & role preview — development/staging only */}
       {ROLE_PREVIEW_ENABLED && (
         <AccountModal
@@ -187,17 +204,21 @@ export default function App() {
         onOpenAssistant={() => handleOpenAssistant('ALL')}
         onOpenAccount={ROLE_PREVIEW_ENABLED ? () => setIsAccountOpen(true) : undefined}
         onOpenManage={ROLE_PREVIEW_ENABLED ? () => setIsFacultySetupOpen(true) : undefined}
+        onOpenStudent={() => setIsStudentOpen(true)}
+        studentUsn={studentProfile?.usn}
         isLoggedIn={isLoggedIn}
         activeRole={activeRole}
         canManagePortal={canManagePortal}
       />
 
-      {/* Landing hero: poster type + 3D print plate of the core subjects */}
+      {/* Landing hero: poster type + 3D print plate of a semester's courses */}
       <HeroLanding
         collegeInfo={COLLEGE_INFO}
         prefersReducedMotion={prefersReducedMotion}
+        studentProfile={studentProfile}
+        onOpenStudent={() => setIsStudentOpen(true)}
         onOpenSearch={() => setIsSearchOpen(true)}
-        onOpenSubject={(code) => handleOpenAssistant(code)}
+        onOpenSubject={(course) => handleOpenAssistant(course)}
       />
 
       {/* Vision & Mission Callout Plaque (Direct from pace.edu.in) */}

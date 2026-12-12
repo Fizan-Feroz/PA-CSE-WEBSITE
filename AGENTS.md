@@ -50,11 +50,13 @@ src/
 ├── App.jsx                           # Master layout, Vision & Mission, Footer
 ├── index.css                         # Tailwind v4 import, theme CSS variables, shadow-print utilities
 ├── data/
+│   ├── vtuSchemes.js                 # VTU 2022 & 2025 CSE courses per semester (sources in file header)
 │   └── cseData.js                    # Single Source of Truth: domains, faculty, labs, courses, projects, events, timeline
 └── components/
-    ├── HeroLanding.jsx               # Landing hero: poster type, print plate, subject legend, ticker band
-    ├── HeroStage3D.jsx               # Three.js hero scene: C·S·E keycaps + five orbiting core-subject objects
+    ├── HeroLanding.jsx               # Landing hero: print plate of one semester's courses (USN or year tab), ticker
+    ├── HeroStage3D.jsx               # Three.js hero scene: C·S·E keycaps + orbiting course objects (rebuilt per semester)
     ├── LoadWhenNear.jsx              # Mounts heavy sections only when scrolled near (defers three.js)
+    ├── StudentLoginModal.jsx         # "Sign in with USN": browser-only; picks scheme & semester, no auth
     ├── Navbar.jsx                    # Header with PACE seal, search omnibar launcher, navigation links
     ├── SearchModal.jsx               # Spotlight search palette (Ctrl+K / /) with fuzzy scoring & keyboard navigation
     ├── StudentHubSection.jsx         # One-stop student notice board, quick portals & student chapters

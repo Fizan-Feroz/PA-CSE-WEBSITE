@@ -1,11 +1,13 @@
 import React from 'react';
-import { Search, Bot, LogIn, Shield, Settings } from 'lucide-react';
+import { Search, Bot, LogIn, Shield, Settings, IdCard } from 'lucide-react';
 
 export default function Navbar({
   onOpenSearch,
   onOpenAssistant,
   onOpenAccount,
   onOpenManage,
+  onOpenStudent,
+  studentUsn,
   isLoggedIn,
   activeRole,
   canManagePortal
@@ -87,6 +89,19 @@ export default function Navbar({
               >
                 <Bot className="w-3.5 h-3.5 text-[#102D69]" />
                 <span className="hidden sm:inline">AI TUTOR</span>
+              </button>
+            )}
+
+            {onOpenStudent && (
+              <button
+                onClick={onOpenStudent}
+                title={studentUsn ? `Signed in as ${studentUsn}` : 'Sign in with your USN to see your semester'}
+                className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-[2px] border-2 border-[#111111] shadow-print-sm font-tech text-xs font-bold uppercase tracking-wider transition-all hover:-translate-x-px hover:-translate-y-px cursor-pointer whitespace-nowrap ${
+                  studentUsn ? 'bg-[#F5B700] hover:bg-[#e0a800] text-[#111111]' : 'bg-[#102D69] hover:bg-[#163A96] text-[#F6F2EB]'
+                }`}
+              >
+                <IdCard className={`w-3.5 h-3.5 ${studentUsn ? 'text-[#102D69]' : 'text-[#F5B700]'}`} />
+                <span className={studentUsn ? 'hidden sm:inline font-mono' : 'hidden sm:inline'}>{studentUsn || 'Sign in'}</span>
               </button>
             )}
 

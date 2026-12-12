@@ -2,9 +2,9 @@ import React, { useEffect, useRef } from 'react';
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 
-// Hero "print plate": three typing keycaps spell C·S·E while five core CSE
-// subjects (the ones the AI tutor indexes) orbit them as ink-outlined
-// silkscreen objects.
+// Hero "print plate": three typing keycaps spell C·S·E while one semester's
+// courses orbit them as ink-outlined silkscreen objects. Each course has a
+// `kind` that picks its object; the orbit is rebuilt when the list changes.
 // Palette and line weight follow THEME.md (paper, ink, cobalt, saffron).
 
 const INK = 0x111111;
@@ -17,14 +17,12 @@ const COLORS = {
   ink: '#111111'
 };
 
-// Course codes of the AI tutor's indexed subjects; each gets its own object.
-const SUBJECT_ORDER = ['21CS401', '21CS402', '21CS502', '21CS501', '21CS601'];
-
 const ORBIT_A = 4.35;
 const ORBIT_B = 2.05;
 const FLOOR_Y = -1.35;
 
 export default function HeroStage3D({
+  items = [],
   itemLabels = {},
   highlightedId = null,
   onHoverItem,
@@ -37,6 +35,8 @@ export default function HeroStage3D({
   const labelRef = useRef(null);
   const labelTextRef = useRef(null);
   const itemLabelsRef = useRef(itemLabels);
+  const itemsRef = useRef(items);
+  const setItemsRef = useRef(null);
   const highlightRef = useRef(highlightedId);
   const callbacksRef = useRef({ onHoverItem, onSelectItem, onReady, onError });
 
@@ -47,6 +47,12 @@ export default function HeroStage3D({
   useEffect(() => {
     itemLabelsRef.current = itemLabels;
   }, [itemLabels]);
+
+  // Swap the orbiting objects without rebuilding the scene
+  useEffect(() => {
+    itemsRef.current = items;
+    setItemsRef.current?.(items);
+  }, [items]);
 
   useEffect(() => {
     callbacksRef.current = { onHoverItem, onSelectItem, onReady, onError };
@@ -79,9 +85,12 @@ export default function HeroStage3D({
     canvas.setAttribute('aria-hidden', 'true');
     container.appendChild(canvas);
 
+    // Resources go to the scene-wide list, or to one orbiter's list while
+    // that orbiter is being built, so it can be disposed on its own.
     const disposables = [];
+    let bucket = disposables;
     const track = (resource) => {
-      disposables.push(resource);
+      bucket.push(resource);
       return resource;
     };
 
@@ -241,7 +250,7 @@ export default function HeroStage3D({
     world.add(orbitLine);
 
     // --- Subject objects ---------------------------------------------------
-    // Machine Learning: a neural lattice with a saffron core
+    // AI, ML and vision: a neural lattice with a saffron core
     function buildNeuralLattice() {
       const g = new THREE.Group();
       const ico = track(new THREE.IcosahedronGeometry(0.78, 0));
@@ -278,7 +287,7 @@ export default function HeroStage3D({
       return g;
     }
 
-    // Algorithms: bars mid-sort, the tallest in saffron
+    // Algorithms and data structures: bars mid-sort, the tallest in saffron
     function buildSortBars() {
       const g = new THREE.Group();
       const base = inkMesh(new RoundedBoxGeometry(1.5, 0.12, 0.5, 2, 0.03), mat.paperDark, { outline: outlineThin });
@@ -292,7 +301,7 @@ export default function HeroStage3D({
       return g;
     }
 
-    // DBMS: the classic stacked-disk database drum
+    // Databases and data analytics: the stacked-disk database drum
     function buildDatabase() {
       const g = new THREE.Group();
       [-0.42, 0, 0.42].forEach((y, i) => {
@@ -307,6 +316,7 @@ export default function HeroStage3D({
       return g;
     }
 
+    // Networks and cloud: a cloud over server blades
     function buildCloud() {
       const g = new THREE.Group();
       [
@@ -320,7 +330,7 @@ export default function HeroStage3D({
         puff.position.set(x, y, z);
         g.add(puff);
       });
-      // Computer Networks: a cloud over two server blades
+      // Two server blades under the cloud
       [-0.55, -0.72].forEach((y, i) => {
         const blade = inkMesh(new RoundedBoxGeometry(0.8, 0.13, 0.36, 2, 0.03), i === 0 ? mat.cobalt : mat.cobaltLight, { outline: outlineThin });
         blade.position.y = y;
@@ -329,8 +339,9 @@ export default function HeroStage3D({
       return g;
     }
 
-    // Operating Systems: a shell window
-    function buildTerminal() {
+    // Programming, systems and online courses: a shell window
+    function buildTerminal(item) {
+      const [line1, line2] = item?.screen?.length ? item.screen : ['$ make', 'ok'];
       const g = new THREE.Group();
       const body = inkMesh(new RoundedBoxGeometry(1.5, 1.05, 0.22, 3, 0.05), mat.cobalt);
       g.add(body);
@@ -340,9 +351,9 @@ export default function HeroStage3D({
         ctx.fillStyle = COLORS.saffron;
         ctx.font = '700 34px ui-monospace, Consolas, monospace';
         ctx.textBaseline = 'top';
-        ctx.fillText('$ ./fork', 18, 22);
+        ctx.fillText(line1, 18, 22);
         ctx.fillStyle = COLORS.paper;
-        ctx.fillText('child 4021', 18, 72);
+        ctx.fillText(line2, 18, 72);
         ctx.fillStyle = COLORS.saffron;
         ctx.fillRect(18, 128, 22, 36);
       });
@@ -360,33 +371,150 @@ export default function HeroStage3D({
       return g;
     }
 
+    // Security: a padlock
+    function buildPadlock() {
+      const g = new THREE.Group();
+      const body = inkMesh(new RoundedBoxGeometry(1.0, 0.8, 0.46, 3, 0.08), mat.saffron);
+      body.position.y = -0.2;
+      g.add(body);
+      const shackle = inkMesh(new THREE.TorusGeometry(0.32, 0.085, 12, 28, Math.PI), mat.paperDark, { outline: outlineThin });
+      shackle.position.y = 0.32;
+      g.add(shackle);
+      [-0.32, 0.32].forEach((x) => {
+        const leg = inkMesh(new THREE.CylinderGeometry(0.085, 0.085, 0.22, 12), mat.paperDark, { outline: outlineThin });
+        leg.position.set(x, 0.22, 0);
+        g.add(leg);
+      });
+      const keyhole = new THREE.Mesh(track(new THREE.CylinderGeometry(0.085, 0.085, 0.04, 16)), mat.ink);
+      keyhole.rotation.x = Math.PI / 2;
+      keyhole.position.set(0, -0.12, 0.24);
+      g.add(keyhole);
+      const slot = new THREE.Mesh(track(new THREE.BoxGeometry(0.06, 0.2, 0.04)), mat.ink);
+      slot.position.set(0, -0.26, 0.24);
+      g.add(slot);
+      return g;
+    }
+
+    // Hardware, IoT and computer organization: a microchip
+    function buildChip() {
+      const g = new THREE.Group();
+      const body = inkMesh(new RoundedBoxGeometry(1.05, 0.24, 1.05, 2, 0.04), mat.paperDark);
+      g.add(body);
+      const die = inkMesh(new RoundedBoxGeometry(0.52, 0.08, 0.52, 2, 0.02), mat.cobalt, { outline: outlineThin });
+      die.position.y = 0.15;
+      g.add(die);
+      const pin1 = new THREE.Mesh(track(new THREE.CylinderGeometry(0.06, 0.06, 0.04, 16)), mat.saffron);
+      pin1.position.set(-0.36, 0.13, -0.36);
+      g.add(pin1);
+      const pinGeo = track(new THREE.BoxGeometry(0.08, 0.06, 0.24));
+      for (let i = 0; i < 5; i += 1) {
+        const offset = -0.36 + i * 0.18;
+        [
+          [offset, -0.6, 0],
+          [offset, 0.6, 0],
+          [-0.6, offset, Math.PI / 2],
+          [0.6, offset, Math.PI / 2]
+        ].forEach(([a, b, rot]) => {
+          const pin = new THREE.Mesh(pinGeo, mat.ink);
+          pin.position.set(a, -0.04, b);
+          pin.rotation.y = rot;
+          pin.castShadow = true;
+          g.add(pin);
+        });
+      }
+      g.rotation.x = 0.55;
+      return g;
+    }
+
+    // Mathematics and theory: a set of drafting solids
+    function buildSolids() {
+      const g = new THREE.Group();
+      const base = inkMesh(new RoundedBoxGeometry(1.5, 0.12, 0.8, 2, 0.03), mat.paperDark, { outline: outlineThin });
+      base.position.y = -0.55;
+      g.add(base);
+      const cone = inkMesh(new THREE.ConeGeometry(0.34, 0.85, 4), mat.saffron);
+      cone.position.set(-0.42, -0.07, 0);
+      g.add(cone);
+      const cube = inkMesh(new RoundedBoxGeometry(0.5, 0.5, 0.5, 2, 0.03), mat.cobalt);
+      cube.position.set(0.12, -0.24, 0.05);
+      cube.rotation.y = 0.5;
+      g.add(cube);
+      const ball = inkMesh(new THREE.SphereGeometry(0.22, 18, 14), mat.paper);
+      ball.position.set(0.52, -0.27, -0.05);
+      g.add(ball);
+      return g;
+    }
+
+    // Projects and internships: a kanban board with three cards
+    function buildBoard() {
+      const g = new THREE.Group();
+      const board = inkMesh(new RoundedBoxGeometry(1.5, 1.05, 0.12, 2, 0.03), mat.paper);
+      g.add(board);
+      [
+        [-0.45, 0.12, 0.34, mat.cobalt],
+        [0.02, 0.02, 0.54, mat.saffron],
+        [0.46, 0.18, 0.22, mat.paperDark]
+      ].forEach(([x, y, h, material]) => {
+        const card = inkMesh(new RoundedBoxGeometry(0.34, h, 0.06, 2, 0.02), material, { outline: outlineThin });
+        card.position.set(x, y, 0.09);
+        g.add(card);
+      });
+      const leg = inkMesh(new THREE.CylinderGeometry(0.05, 0.05, 0.5, 10), mat.paperDark, { outline: outlineThin });
+      leg.position.y = -0.75;
+      g.add(leg);
+      return g;
+    }
+
     const builders = {
-      '21CS401': buildSortBars,
-      '21CS402': buildTerminal,
-      '21CS502': buildDatabase,
-      '21CS501': buildCloud,
-      '21CS601': buildNeuralLattice
+      algo: buildSortBars,
+      terminal: buildTerminal,
+      data: buildDatabase,
+      network: buildCloud,
+      ai: buildNeuralLattice,
+      security: buildPadlock,
+      hardware: buildChip,
+      math: buildSolids,
+      project: buildBoard
     };
 
-    const orbiters = SUBJECT_ORDER.map((id, index) => {
-      const holder = new THREE.Group();
-      const model = builders[id]();
-      model.traverse((child) => {
-        child.userData.itemId = id;
+    let orbiters = [];
+    let pickables = [];
+    const keyCaps = keys.map((k) => k.cap);
+
+    function disposeOrbiter(o) {
+      world.remove(o.holder);
+      o.resources.forEach((resource) => resource.dispose?.());
+    }
+
+    function setItems(nextItems) {
+      orbiters.forEach(disposeOrbiter);
+      const list = Array.isArray(nextItems) ? nextItems.slice(0, 6) : [];
+      orbiters = list.map((item, index) => {
+        const holder = new THREE.Group();
+        const resources = [];
+        bucket = resources;
+        const model = (builders[item.kind] || buildTerminal)(item);
+        bucket = disposables;
+        model.traverse((child) => {
+          child.userData.itemId = item.id;
+        });
+        holder.add(model);
+        world.add(holder);
+        return {
+          id: item.id,
+          holder,
+          model,
+          resources,
+          phase: (index / list.length) * Math.PI * 2 + 0.35,
+          lift: 0,
+          scale: 1,
+          spin: index * 1.3
+        };
       });
-      holder.add(model);
-      world.add(holder);
-      return {
-        id,
-        holder,
-        model,
-        phase: (index / SUBJECT_ORDER.length) * Math.PI * 2 + 0.35,
-        lift: 0,
-        scale: 1,
-        spin: index * 1.3
-      };
-    });
-    const pickables = [...orbiters.map((o) => o.model), ...keys.map((k) => k.cap)];
+      pickables = [...orbiters.map((o) => o.model), ...keyCaps];
+    }
+    setItems(itemsRef.current);
+    setItemsRef.current = setItems;
 
     // --- Fit camera to the stage aspect ------------------------------------
     const target = new THREE.Vector3(0, -0.05, 0);
@@ -603,6 +731,8 @@ export default function HeroStage3D({
 
     return () => {
       cancelAnimationFrame(frameId);
+      setItemsRef.current = null;
+      orbiters.forEach(disposeOrbiter);
       resizeObserver.disconnect();
       visibilityObserver?.disconnect();
       canvas.removeEventListener('pointermove', onPointerMove);

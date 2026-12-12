@@ -137,9 +137,10 @@ active:translate-x-0.5 active:translate-y-0.5 active:shadow-print-sm
 ### 1. Hero Print Plate (`HeroLanding.jsx` + `HeroStage3D.jsx`)
 The landing hero pairs poster type with a framed "Fig. 01" plate holding a Three.js scene:
 - **Centrepiece**: three keycaps (cobalt `C`, saffron `S`, paper `E`) on a keyboard plate that "type" in sequence.
-- **Orbiters**: the five core subjects the AI tutor indexes, as objects on a dashed ink ellipse — sorting bars (Algorithms), shell window (Operating Systems), database drum (DBMS), cloud over server blades (Computer Networks), neural lattice (Machine Learning). The department offers no specialization tracks, so the hero must not present any.
+- **Orbiters**: one semester's courses from `src/data/vtuSchemes.js` (VTU 2022 or 2025 scheme), chosen by the student's USN or, for visitors, a 2nd/3rd/4th-year tab. Each course's `kind` picks its object: sorting bars (algo), shell window (terminal), database drum (data), cloud over server blades (network), neural lattice (ai), padlock (security), microchip (hardware), drafting solids (math), kanban board (project). The department offers no specialization tracks, so the hero must not present any.
 - **Print rendering**: `MeshToonMaterial` with a three-step gradient for silkscreen banding, inverted-hull `#111111` outlines, and hard ink shadows on a transparent `ShadowMaterial` floor. Plate has a halftone dot field and registration crosshairs.
-- **Interaction**: drag to spin, hover or focus a legend entry to lift and label a subject, click to open the AI tutor on that subject.
+- **Interaction**: drag to spin, hover or focus a legend entry to lift and label a course, click to open the AI tutor on it.
+- **USN sign-in**: stored only in `localStorage` (`pace-cse-student`); it is personalisation, not authentication. Admission year and lateral entry (roll 400–499) give the batch; the term (odd Aug–Jan, even Feb–Jul) gives the semester; students can override scheme and semester.
 - **Loading**: headline and an SVG poster (SMIL orbits) render first; the 3D stage loads at idle and fades in. No WebGL keeps the SVG. `prefers-reduced-motion` stops typing, orbiting and the ticker.
 
 ### 2. Three.js 3D Astrolabe Gimbal

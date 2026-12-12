@@ -1,5 +1,7 @@
 import React, { lazy, Suspense, useCallback, useEffect, useMemo, useState } from 'react';
-import { Search, BookOpen, Cpu, Compass, MousePointer2 } from 'lucide-react';
+import { Search, BookOpen, Cpu, Compass, MousePointer2, IdCard } from 'lucide-react';
+import { VTU_SCHEMES } from '../data/vtuSchemes';
+import { coursesFor, currentYearGroups, describeStudent } from '../utils/usn';
 
 const HeroStage3D = lazy(() => import('./HeroStage3D'));
 
@@ -13,21 +15,11 @@ const TICKER_ITEMS = [
   '12.85° N · 74.96° E'
 ];
 
-// Five core subjects indexed by the AI tutor (src/data/academicCorpus.js).
-// Kept here as plain data so the corpus stays out of the main bundle.
-const CORE_SUBJECTS = [
-  { code: '21CS401', name: 'Algorithms' },
-  { code: '21CS402', name: 'Operating Systems' },
-  { code: '21CS502', name: 'Database Systems' },
-  { code: '21CS501', name: 'Computer Networks' },
-  { code: '21CS601', name: 'Machine Learning' }
-];
-
-// Small 2D glyphs for the legend, mirroring the 3D objects
-function SubjectGlyph({ code }) {
+// Small 2D glyphs for the legend, one per object kind in the 3D stage
+function KindGlyph({ kind }) {
   const common = { width: 18, height: 18, viewBox: '0 0 24 24', fill: 'none', stroke: '#111111', strokeWidth: 2, 'aria-hidden': true };
-  switch (code) {
-    case '21CS401':
+  switch (kind) {
+    case 'algo':
       return (
         <svg {...common}>
           <path d="M3 21h18" />
@@ -36,14 +28,14 @@ function SubjectGlyph({ code }) {
           <rect x="16" y="5" width="3" height="14" fill="#F5B700" />
         </svg>
       );
-    case '21CS402':
+    case 'terminal':
       return (
         <svg {...common}>
           <rect x="3" y="4" width="18" height="15" rx="1" fill="#102D69" />
           <path d="m7 10 2.5 2L7 14M12 14h4" stroke="#F5B700" />
         </svg>
       );
-    case '21CS502':
+    case 'data':
       return (
         <svg {...common}>
           <ellipse cx="12" cy="6" rx="7" ry="2.5" fill="#102D69" />
@@ -51,11 +43,42 @@ function SubjectGlyph({ code }) {
           <path d="M5 12c0 1.4 3.1 2.5 7 2.5s7-1.1 7-2.5" stroke="#F5B700" />
         </svg>
       );
-    case '21CS501':
+    case 'network':
       return (
         <svg {...common}>
           <path d="M7 15h10a4 4 0 0 0 0-8 5 5 0 0 0-9.6-1.5A4 4 0 0 0 7 15z" fill="#F6F2EB" />
           <rect x="8" y="18" width="8" height="3" fill="#102D69" />
+        </svg>
+      );
+    case 'security':
+      return (
+        <svg {...common}>
+          <rect x="5" y="11" width="14" height="10" rx="1" fill="#F5B700" />
+          <path d="M8 11V8a4 4 0 0 1 8 0v3" />
+        </svg>
+      );
+    case 'hardware':
+      return (
+        <svg {...common}>
+          <rect x="6" y="6" width="12" height="12" fill="#DCD2C6" />
+          <rect x="9" y="9" width="6" height="6" fill="#102D69" />
+          <path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4" />
+        </svg>
+      );
+    case 'math':
+      return (
+        <svg {...common}>
+          <path d="M4 20 9 9l5 11z" fill="#F5B700" />
+          <rect x="13" y="4" width="7" height="7" fill="#102D69" />
+        </svg>
+      );
+    case 'project':
+      return (
+        <svg {...common}>
+          <rect x="3" y="4" width="18" height="16" fill="#F6F2EB" />
+          <rect x="6" y="7" width="4" height="5" fill="#102D69" />
+          <rect x="11" y="7" width="4" height="8" fill="#F5B700" />
+          <rect x="16" y="7" width="2.5" height="4" fill="#DCD2C6" />
         </svg>
       );
     default:
@@ -67,6 +90,22 @@ function SubjectGlyph({ code }) {
       );
   }
 }
+
+// Static class names so Tailwind keeps them
+const LEGEND_COLUMNS = {
+  1: 'sm:grid-cols-1',
+  2: 'sm:grid-cols-2',
+  3: 'sm:grid-cols-3',
+  4: 'sm:grid-cols-4',
+  5: 'sm:grid-cols-5'
+};
+
+const STATUS_NOTES = {
+  'first-year': 'First year is common to all branches. Showing 2nd-year courses until semester 3.',
+  alumni: 'Your batch has finished semester 8. Showing current courses.',
+  'other-branch': 'This site lists CSE (CS) courses. Showing current CSE courses.',
+  'old-scheme': 'Your batch follows a scheme before 2022. Pick a scheme in your USN settings.'
+};
 
 // Printed poster shown before (or instead of) the WebGL stage: keycaps and
 // the five orbits drawn flat, so the plate never looks empty.
@@ -119,6 +158,8 @@ function canUseWebGL() {
 export default function HeroLanding({
   collegeInfo,
   prefersReducedMotion = false,
+  studentProfile = null,
+  onOpenStudent,
   onOpenSearch,
   onOpenSubject
 }) {
@@ -141,9 +182,32 @@ export default function HeroLanding({
     return () => window.clearTimeout(timer);
   }, [stageFailed]);
 
+  // Which semester to show: the signed-in student's, else a year tab
+  const yearGroups = useMemo(() => currentYearGroups(), []);
+  const [yearTab, setYearTab] = useState(2);
+  const student = useMemo(() => describeStudent(studentProfile), [studentProfile]);
+  const studentView = student?.status === 'ok' && student.semester >= 3 && student.semester <= 8;
+  const group = yearGroups.find((g) => g.year === yearTab) || yearGroups[0];
+  const view = studentView
+    ? { scheme: student.scheme, semester: student.semester }
+    : { scheme: group.scheme, semester: group.semester };
+  const courses = useMemo(() => coursesFor(view.scheme, view.semester), [view.scheme, view.semester]);
+  const schemeName = VTU_SCHEMES[view.scheme]?.name || '';
+
+  const stageItems = useMemo(
+    () => courses.map((c) => ({ id: c.code, kind: c.kind, screen: c.screen })),
+    [courses]
+  );
   const itemLabels = useMemo(
-    () => Object.fromEntries(CORE_SUBJECTS.map((s) => [s.code, `${s.code} · ${s.name}`])),
-    []
+    () => Object.fromEntries(courses.map((c) => [c.code, `${c.code} · ${c.title}`])),
+    [courses]
+  );
+  const selectCourse = useCallback(
+    (code) => {
+      const course = courses.find((c) => c.code === code);
+      if (course) onOpenSubject?.({ code: course.code, title: course.title });
+    },
+    [courses, onOpenSubject]
   );
   const activeId = stageHoverId || legendId;
 
@@ -243,11 +307,11 @@ export default function HeroLanding({
                 {/* Plate header */}
                 <figcaption className="flex items-center justify-between gap-3 border-b-2 border-[#111111] bg-[#111111] px-3 py-1.5 font-tech text-[11px] font-bold uppercase tracking-widest text-[#F6F2EB]">
                   <span>
-                    <span className="text-[#F5B700]">Fig. 01</span> · Core subjects in orbit
+                    <span className="text-[#F5B700]">Fig. 01</span> · Sem {view.semester} · {schemeName}
                   </span>
                   <span className="hidden items-center gap-1 text-[#F6F2EB]/70 sm:inline-flex">
                     <MousePointer2 className="h-3 w-3" />
-                    Drag to spin · click to ask the AI tutor
+                    Drag to spin · click a course
                   </span>
                 </figcaption>
 
@@ -264,10 +328,11 @@ export default function HeroLanding({
                     <Suspense fallback={null}>
                       <div className={`absolute inset-0 ${stageReady ? 'stage-fade-in' : 'opacity-0'}`}>
                         <HeroStage3D
+                          items={stageItems}
                           itemLabels={itemLabels}
                           highlightedId={legendId}
                           onHoverItem={setStageHoverId}
-                          onSelectItem={onOpenSubject}
+                          onSelectItem={selectCourse}
                           onReady={handleReady}
                           onError={handleError}
                           reducedMotion={prefersReducedMotion}
@@ -277,29 +342,67 @@ export default function HeroLanding({
                   )}
                 </div>
 
+                {/* Whose semester: signed-in student, or a year tab */}
+                <div className="flex flex-wrap items-center justify-between gap-2 border-t-2 border-[#111111] bg-[#E6DED4] px-3 py-2">
+                  {studentView ? (
+                    <p className="font-tech text-xs font-bold uppercase tracking-wider text-[#111111]">
+                      <span className="font-mono text-[#102D69]">{student.usn}</span> · your courses
+                      {student.lateral ? ' · lateral entry' : ''}
+                    </p>
+                  ) : (
+                    <div className="flex items-center gap-1" role="group" aria-label="Show courses for year">
+                      {yearGroups.map((g) => (
+                        <button
+                          key={g.year}
+                          type="button"
+                          onClick={() => setYearTab(g.year)}
+                          aria-pressed={yearTab === g.year}
+                          className={`rounded-[2px] border-2 border-[#111111] px-2 py-0.5 font-tech text-[11px] font-bold uppercase tracking-wider cursor-pointer ${
+                            yearTab === g.year ? 'bg-[#102D69] text-[#F6F2EB]' : 'bg-[#F6F2EB] text-[#111111] hover:bg-[#DCD2C6]'
+                          }`}
+                        >
+                          {g.label}
+                        </button>
+                      ))}
+                    </div>
+                  )}
+                  <button
+                    type="button"
+                    onClick={onOpenStudent}
+                    className="inline-flex items-center gap-1 font-tech text-[11px] font-bold uppercase tracking-wider text-[#102D69] underline-offset-2 hover:underline cursor-pointer"
+                  >
+                    <IdCard className="h-3.5 w-3.5" />
+                    {student ? 'Change USN' : 'Sign in with USN for yours'}
+                  </button>
+                  {student && !studentView && STATUS_NOTES[student.status] && (
+                    <p className="w-full font-sans text-[11px] text-[#111111]/70">{STATUS_NOTES[student.status]}</p>
+                  )}
+                </div>
+
                 {/* Accessible legend: also drives the 3D highlight */}
-                <ul className="grid grid-cols-1 border-t-2 border-[#111111] sm:grid-cols-5">
-                  {CORE_SUBJECTS.map((t, i) => {
-                    const isActive = activeId === t.code;
+                <ul className={`grid grid-cols-1 border-t-2 border-[#111111] ${LEGEND_COLUMNS[Math.min(courses.length, 5)] || ''}`}>
+                  {courses.map((c, i) => {
+                    const isActive = activeId === c.code;
                     return (
-                      <li key={t.code} className={i > 0 ? 'border-t-2 border-[#111111] sm:border-t-0 sm:border-l-2' : ''}>
+                      <li key={c.code} className={i > 0 ? 'border-t-2 border-[#111111] sm:border-t-0 sm:border-l-2' : ''}>
                         <button
                           type="button"
-                          onClick={() => onOpenSubject?.(t.code)}
-                          aria-label={`Ask the AI tutor about ${t.name} (${t.code})`}
-                          onMouseEnter={() => setLegendId(t.code)}
+                          onClick={() => selectCourse(c.code)}
+                          aria-label={`Ask the AI tutor about ${c.title} (${c.code})`}
+                          title={c.title}
+                          onMouseEnter={() => setLegendId(c.code)}
                           onMouseLeave={() => setLegendId(null)}
-                          onFocus={() => setLegendId(t.code)}
+                          onFocus={() => setLegendId(c.code)}
                           onBlur={() => setLegendId(null)}
                           className={`flex h-full w-full items-center gap-2 px-3 py-2 text-left transition-colors cursor-pointer ${
                             isActive ? 'bg-[#F5B700]' : 'bg-[#F6F2EB] hover:bg-[#DCD2C6]'
                           }`}
                         >
-                          <SubjectGlyph code={t.code} />
+                          <span className="shrink-0"><KindGlyph kind={c.kind} /></span>
                           <span className="min-w-0">
-                            <span className="block font-mono text-[10px] font-bold text-[#102D69]">{t.code}</span>
-                            <span className="block truncate font-tech text-xs font-bold uppercase leading-tight text-[#111111]">
-                              {t.name}
+                            <span className="block font-mono text-[10px] font-bold text-[#102D69]">{c.code} · {c.type}</span>
+                            <span className="line-clamp-2 font-tech text-xs font-bold uppercase leading-tight text-[#111111]">
+                              {c.title}
                             </span>
                           </span>
                         </button>

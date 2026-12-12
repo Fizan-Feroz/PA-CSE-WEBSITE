@@ -2,8 +2,9 @@ import React, { useEffect, useRef } from 'react';
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 
-// Hero "print plate": three typing keycaps spell C·S·E while the department's
-// five specialization tracks orbit them as ink-outlined silkscreen objects.
+// Hero "print plate": three typing keycaps spell C·S·E while five core CSE
+// subjects (the ones the AI tutor indexes) orbit them as ink-outlined
+// silkscreen objects.
 // Palette and line weight follow THEME.md (paper, ink, cobalt, saffron).
 
 const INK = 0x111111;
@@ -16,18 +17,18 @@ const COLORS = {
   ink: '#111111'
 };
 
-// Track order matches CSE_DOMAINS ids; each gets its own object.
-const TRACK_ORDER = ['ai-ml', 'cybersecurity', 'cloud-devops', 'fullstack-systems', 'iot-robotics'];
+// Course codes of the AI tutor's indexed subjects; each gets its own object.
+const SUBJECT_ORDER = ['21CS401', '21CS402', '21CS502', '21CS501', '21CS601'];
 
 const ORBIT_A = 4.35;
 const ORBIT_B = 2.05;
 const FLOOR_Y = -1.35;
 
 export default function HeroStage3D({
-  trackLabels = {},
+  itemLabels = {},
   highlightedId = null,
-  onHoverTrack,
-  onSelectTrack,
+  onHoverItem,
+  onSelectItem,
   onReady,
   onError,
   reducedMotion = false
@@ -35,27 +36,27 @@ export default function HeroStage3D({
   const containerRef = useRef(null);
   const labelRef = useRef(null);
   const labelTextRef = useRef(null);
-  const trackLabelsRef = useRef(trackLabels);
+  const itemLabelsRef = useRef(itemLabels);
   const highlightRef = useRef(highlightedId);
-  const callbacksRef = useRef({ onHoverTrack, onSelectTrack, onReady, onError });
+  const callbacksRef = useRef({ onHoverItem, onSelectItem, onReady, onError });
 
   useEffect(() => {
     highlightRef.current = highlightedId;
   }, [highlightedId]);
 
   useEffect(() => {
-    trackLabelsRef.current = trackLabels;
-  }, [trackLabels]);
+    itemLabelsRef.current = itemLabels;
+  }, [itemLabels]);
 
   useEffect(() => {
-    callbacksRef.current = { onHoverTrack, onSelectTrack, onReady, onError };
-  }, [onHoverTrack, onSelectTrack, onReady, onError]);
+    callbacksRef.current = { onHoverItem, onSelectItem, onReady, onError };
+  }, [onHoverItem, onSelectItem, onReady, onError]);
 
   useEffect(() => {
     const container = containerRef.current;
     const label = labelRef.current;
     const labelText = labelTextRef.current;
-    let labelTrackId = null;
+    let labelItemId = null;
     if (!container) return undefined;
 
     let renderer;
@@ -239,7 +240,8 @@ export default function HeroStage3D({
     orbitLine.computeLineDistances();
     world.add(orbitLine);
 
-    // --- Track objects -----------------------------------------------------
+    // --- Subject objects ---------------------------------------------------
+    // Machine Learning: a neural lattice with a saffron core
     function buildNeuralLattice() {
       const g = new THREE.Group();
       const ico = track(new THREE.IcosahedronGeometry(0.78, 0));
@@ -276,26 +278,32 @@ export default function HeroStage3D({
       return g;
     }
 
-    function buildPadlock() {
+    // Algorithms: bars mid-sort, the tallest in saffron
+    function buildSortBars() {
       const g = new THREE.Group();
-      const body = inkMesh(new RoundedBoxGeometry(1.0, 0.8, 0.46, 3, 0.08), mat.saffron);
-      body.position.y = -0.2;
-      g.add(body);
-      const shackle = inkMesh(new THREE.TorusGeometry(0.32, 0.085, 12, 28, Math.PI), mat.paperDark, { outline: outlineThin });
-      shackle.position.y = 0.32;
-      g.add(shackle);
-      [-0.32, 0.32].forEach((x) => {
-        const leg = inkMesh(new THREE.CylinderGeometry(0.085, 0.085, 0.22, 12), mat.paperDark, { outline: outlineThin });
-        leg.position.set(x, 0.22, 0);
-        g.add(leg);
+      const base = inkMesh(new RoundedBoxGeometry(1.5, 0.12, 0.5, 2, 0.03), mat.paperDark, { outline: outlineThin });
+      base.position.y = -0.62;
+      g.add(base);
+      [0.35, 0.6, 0.85, 1.1, 1.35].forEach((h, i) => {
+        const bar = inkMesh(new RoundedBoxGeometry(0.2, h, 0.3, 2, 0.03), i === 4 ? mat.saffron : mat.cobalt, { outline: outlineThin });
+        bar.position.set(-0.56 + i * 0.28, -0.56 + h / 2, 0);
+        g.add(bar);
       });
-      const keyhole = new THREE.Mesh(track(new THREE.CylinderGeometry(0.085, 0.085, 0.04, 16)), mat.ink);
-      keyhole.rotation.x = Math.PI / 2;
-      keyhole.position.set(0, -0.12, 0.24);
-      g.add(keyhole);
-      const slot = new THREE.Mesh(track(new THREE.BoxGeometry(0.06, 0.2, 0.04)), mat.ink);
-      slot.position.set(0, -0.26, 0.24);
-      g.add(slot);
+      return g;
+    }
+
+    // DBMS: the classic stacked-disk database drum
+    function buildDatabase() {
+      const g = new THREE.Group();
+      [-0.42, 0, 0.42].forEach((y, i) => {
+        const disk = inkMesh(new THREE.CylinderGeometry(0.55, 0.55, 0.34, 32), i === 1 ? mat.saffron : mat.paper);
+        disk.position.y = y;
+        g.add(disk);
+      });
+      const lid = new THREE.Mesh(track(new THREE.CircleGeometry(0.42, 32)), mat.cobalt);
+      lid.rotation.x = -Math.PI / 2;
+      lid.position.y = 0.595;
+      g.add(lid);
       return g;
     }
 
@@ -312,7 +320,7 @@ export default function HeroStage3D({
         puff.position.set(x, y, z);
         g.add(puff);
       });
-      // Three stacked server blades hanging under the cloud
+      // Computer Networks: a cloud over two server blades
       [-0.55, -0.72].forEach((y, i) => {
         const blade = inkMesh(new RoundedBoxGeometry(0.8, 0.13, 0.36, 2, 0.03), i === 0 ? mat.cobalt : mat.cobaltLight, { outline: outlineThin });
         blade.position.y = y;
@@ -321,6 +329,7 @@ export default function HeroStage3D({
       return g;
     }
 
+    // Operating Systems: a shell window
     function buildTerminal() {
       const g = new THREE.Group();
       const body = inkMesh(new RoundedBoxGeometry(1.5, 1.05, 0.22, 3, 0.05), mat.cobalt);
@@ -331,9 +340,9 @@ export default function HeroStage3D({
         ctx.fillStyle = COLORS.saffron;
         ctx.font = '700 34px ui-monospace, Consolas, monospace';
         ctx.textBaseline = 'top';
-        ctx.fillText('> make lab', 18, 22);
+        ctx.fillText('$ ./fork', 18, 22);
         ctx.fillStyle = COLORS.paper;
-        ctx.fillText('gcc -O2 ok', 18, 72);
+        ctx.fillText('child 4021', 18, 72);
         ctx.fillStyle = COLORS.saffron;
         ctx.fillRect(18, 128, 22, 36);
       });
@@ -351,49 +360,19 @@ export default function HeroStage3D({
       return g;
     }
 
-    function buildChip() {
-      const g = new THREE.Group();
-      const body = inkMesh(new RoundedBoxGeometry(1.05, 0.24, 1.05, 2, 0.04), mat.paperDark);
-      g.add(body);
-      const die = inkMesh(new RoundedBoxGeometry(0.52, 0.08, 0.52, 2, 0.02), mat.cobalt, { outline: outlineThin });
-      die.position.y = 0.15;
-      g.add(die);
-      const pin1 = new THREE.Mesh(track(new THREE.CylinderGeometry(0.06, 0.06, 0.04, 16)), mat.saffron);
-      pin1.position.set(-0.36, 0.13, -0.36);
-      g.add(pin1);
-      const pinGeo = track(new THREE.BoxGeometry(0.08, 0.06, 0.24));
-      for (let i = 0; i < 5; i += 1) {
-        const offset = -0.36 + i * 0.18;
-        [
-          [offset, -0.6, 0],
-          [offset, 0.6, 0],
-          [-0.6, offset, Math.PI / 2],
-          [0.6, offset, Math.PI / 2]
-        ].forEach(([a, b, rot]) => {
-          const pin = new THREE.Mesh(pinGeo, mat.ink);
-          pin.position.set(a, -0.04, b);
-          pin.rotation.y = rot;
-          pin.castShadow = true;
-          g.add(pin);
-        });
-      }
-      g.rotation.x = 0.55;
-      return g;
-    }
-
     const builders = {
-      'ai-ml': buildNeuralLattice,
-      cybersecurity: buildPadlock,
-      'cloud-devops': buildCloud,
-      'fullstack-systems': buildTerminal,
-      'iot-robotics': buildChip
+      '21CS401': buildSortBars,
+      '21CS402': buildTerminal,
+      '21CS502': buildDatabase,
+      '21CS501': buildCloud,
+      '21CS601': buildNeuralLattice
     };
 
-    const orbiters = TRACK_ORDER.map((id, index) => {
+    const orbiters = SUBJECT_ORDER.map((id, index) => {
       const holder = new THREE.Group();
       const model = builders[id]();
       model.traverse((child) => {
-        child.userData.trackId = id;
+        child.userData.itemId = id;
       });
       holder.add(model);
       world.add(holder);
@@ -401,7 +380,7 @@ export default function HeroStage3D({
         id,
         holder,
         model,
-        phase: (index / TRACK_ORDER.length) * Math.PI * 2 + 0.35,
+        phase: (index / SUBJECT_ORDER.length) * Math.PI * 2 + 0.35,
         lift: 0,
         scale: 1,
         spin: index * 1.3
@@ -420,12 +399,13 @@ export default function HeroStage3D({
       if (!width || !height) return;
       const aspect = width / height;
       camera.aspect = aspect;
-      orbitA = aspect < 1.4 ? 3.1 : ORBIT_A;
+      const narrow = aspect < 1.2;
+      orbitA = narrow ? 3.1 : ORBIT_A;
       orbitLine.scale.x = orbitA / ORBIT_A;
       const tanHalf = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
       // Half-extents of the composition (orbit plus object size) to keep in frame
       const distForHeight = 2.75 / tanHalf;
-      const distForWidth = (orbitA + (aspect < 1.4 ? 1.0 : 1.2)) / (tanHalf * aspect);
+      const distForWidth = (orbitA + (narrow ? 1.0 : 1.3)) / (tanHalf * aspect);
       const dist = Math.max(distForHeight, distForWidth);
       camera.position.copy(target).addScaledVector(viewDir, dist);
       camera.lookAt(target);
@@ -442,7 +422,7 @@ export default function HeroStage3D({
     const pointer = { x: 0, y: 0, inside: false, down: false, startX: 0, lastX: 0, dragged: false };
     let spinOffset = 0;
     let spinVelocity = 0;
-    let hoveredTrack = null;
+    let hoveredItem = null;
     let hoveredKey = null;
 
     function updateNdc(event) {
@@ -456,14 +436,14 @@ export default function HeroStage3D({
     function pick() {
       raycaster.setFromCamera(ndc, camera);
       const hit = raycaster.intersectObjects(pickables, true)[0];
-      const trackId = hit?.object.userData.trackId || null;
+      const itemId = hit?.object.userData.itemId || null;
       const keyIndex = hit?.object.userData.keyIndex;
-      if (trackId !== hoveredTrack) {
-        hoveredTrack = trackId;
-        callbacksRef.current.onHoverTrack?.(trackId);
+      if (itemId !== hoveredItem) {
+        hoveredItem = itemId;
+        callbacksRef.current.onHoverItem?.(itemId);
       }
       hoveredKey = Number.isInteger(keyIndex) ? keyIndex : null;
-      canvas.style.cursor = pointer.down && pointer.dragged ? 'grabbing' : (trackId || hoveredKey !== null ? 'pointer' : 'grab');
+      canvas.style.cursor = pointer.down && pointer.dragged ? 'grabbing' : (itemId || hoveredKey !== null ? 'pointer' : 'grab');
     }
 
     function onPointerMove(event) {
@@ -495,8 +475,8 @@ export default function HeroStage3D({
       if (!pointer.down) return;
       pointer.down = false;
       if (!pointer.dragged) {
-        if (hoveredTrack) {
-          callbacksRef.current.onSelectTrack?.(hoveredTrack);
+        if (hoveredItem) {
+          callbacksRef.current.onSelectItem?.(hoveredItem);
         } else if (hoveredKey !== null) {
           keys[hoveredKey].press = 1;
         }
@@ -509,9 +489,9 @@ export default function HeroStage3D({
       pointer.x = 0;
       pointer.y = 0;
       ndc.set(10, 10);
-      if (hoveredTrack) {
-        hoveredTrack = null;
-        callbacksRef.current.onHoverTrack?.(null);
+      if (hoveredItem) {
+        hoveredItem = null;
+        callbacksRef.current.onHoverItem?.(null);
       }
       hoveredKey = null;
     }
@@ -568,7 +548,7 @@ export default function HeroStage3D({
         spinVelocity *= 0.93;
       }
 
-      const activeId = hoveredTrack || highlightRef.current;
+      const activeId = hoveredItem || highlightRef.current;
       const orbitSpeed = activeId ? 0.04 : 0.16;
       orbiters.forEach((o) => {
         o.phase += delta * orbitSpeed * motion;
@@ -598,13 +578,16 @@ export default function HeroStage3D({
           active.holder.getWorldPosition(labelAnchor);
           labelAnchor.y += 1.15 * active.scale;
           labelAnchor.project(camera);
-          const x = (labelAnchor.x * 0.5 + 0.5) * container.clientWidth;
-          const y = (-labelAnchor.y * 0.5 + 0.5) * container.clientHeight;
-          label.style.transform = `translate(${x}px, ${y}px) translate(-50%, -100%)`;
-          if (labelText && labelTrackId !== active.id) {
-            labelTrackId = active.id;
-            labelText.textContent = trackLabelsRef.current[active.id] || active.id;
+          if (labelText && labelItemId !== active.id) {
+            labelItemId = active.id;
+            labelText.textContent = itemLabelsRef.current[active.id] || active.id;
           }
+          // Keep the whole label inside the plate, even for edge objects
+          const halfLabel = (labelText?.offsetWidth || 0) / 2;
+          const rawX = (labelAnchor.x * 0.5 + 0.5) * container.clientWidth;
+          const x = Math.min(Math.max(rawX, halfLabel + 10), container.clientWidth - halfLabel - 10);
+          const y = Math.max((-labelAnchor.y * 0.5 + 0.5) * container.clientHeight, 40);
+          label.style.transform = `translate(${x}px, ${y}px) translate(-50%, -100%)`;
           label.style.opacity = '1';
         } else {
           label.style.opacity = '0';

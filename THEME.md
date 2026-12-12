@@ -137,9 +137,9 @@ active:translate-x-0.5 active:translate-y-0.5 active:shadow-print-sm
 ### 1. Hero Print Plate (`HeroLanding.jsx` + `HeroStage3D.jsx`)
 The landing hero pairs poster type with a framed "Fig. 01" plate holding a Three.js scene:
 - **Centrepiece**: three keycaps (cobalt `C`, saffron `S`, paper `E`) on a keyboard plate that "type" in sequence.
-- **Orbiters**: the five tracks as objects on a dashed ink ellipse — neural lattice (AI/ML), padlock (Cybersecurity), cloud with server blades (Cloud), terminal (Systems), microchip (IoT).
+- **Orbiters**: the five core subjects the AI tutor indexes, as objects on a dashed ink ellipse — sorting bars (Algorithms), shell window (Operating Systems), database drum (DBMS), cloud over server blades (Computer Networks), neural lattice (Machine Learning). The department offers no specialization tracks, so the hero must not present any.
 - **Print rendering**: `MeshToonMaterial` with a three-step gradient for silkscreen banding, inverted-hull `#111111` outlines, and hard ink shadows on a transparent `ShadowMaterial` floor. Plate has a halftone dot field and registration crosshairs.
-- **Interaction**: drag to spin, hover or focus a legend entry to lift and label a track, click to jump to it in the circuit tree.
+- **Interaction**: drag to spin, hover or focus a legend entry to lift and label a subject, click to open the AI tutor on that subject.
 - **Loading**: headline and an SVG poster (SMIL orbits) render first; the 3D stage loads at idle and fades in. No WebGL keeps the SVG. `prefers-reduced-motion` stops typing, orbiting and the ticker.
 
 ### 2. Three.js 3D Astrolabe Gimbal

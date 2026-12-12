@@ -11,7 +11,7 @@ import LocalAISection from './components/LocalAISection';
 import AccountModal from './components/AccountModal';
 import LoadWhenNear from './components/LoadWhenNear';
 import HeroLanding from './components/HeroLanding';
-import { COLLEGE_INFO, CSE_DOMAINS, SECTION_TIMETABLES, COURSES_SYLLABI } from './data/cseData';
+import { COLLEGE_INFO, SECTION_TIMETABLES, COURSES_SYLLABI } from './data/cseData';
 import { loadPortalOverrides, savePortalOverrides } from './utils/portalStore';
 import { loadRbacState, saveRbacState, hasPermission, isManagerRole } from './utils/rbac';
 import { Phone, Mail, MapPin } from 'lucide-react';
@@ -115,15 +115,6 @@ export default function App() {
     }
   }
 
-  // Clicking a track in the hero selects it in the circuit tree and scrolls there.
-  function handleSelectTrackFromHero(domainId) {
-    setActiveDomainId(domainId);
-    window.requestAnimationFrame(() => {
-      const el = document.getElementById(`domain-${domainId}`) || document.getElementById('domains-section');
-      el?.scrollIntoView({ behavior: prefersReducedMotion ? 'auto' : 'smooth', block: 'center' });
-    });
-  }
-
   function handleOpenAssistant(courseOrCode = 'ALL') {
     if (typeof courseOrCode === 'string') {
       setAssistantCourse({ code: courseOrCode || 'ALL' });
@@ -201,13 +192,12 @@ export default function App() {
         canManagePortal={canManagePortal}
       />
 
-      {/* Landing hero: poster type + 3D print plate of the five tracks */}
+      {/* Landing hero: poster type + 3D print plate of the core subjects */}
       <HeroLanding
         collegeInfo={COLLEGE_INFO}
-        domains={CSE_DOMAINS}
         prefersReducedMotion={prefersReducedMotion}
         onOpenSearch={() => setIsSearchOpen(true)}
-        onSelectDomain={handleSelectTrackFromHero}
+        onOpenSubject={(code) => handleOpenAssistant(code)}
       />
 
       {/* Vision & Mission Callout Plaque (Direct from pace.edu.in) */}

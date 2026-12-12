@@ -52,8 +52,8 @@ src/
 ├── data/
 │   └── cseData.js                    # Single Source of Truth: domains, faculty, labs, courses, projects, events, timeline
 └── components/
-    ├── HeroLanding.jsx               # Landing hero: poster type, print plate, track legend, ticker band
-    ├── HeroStage3D.jsx               # Three.js hero scene: C·S·E keycaps + five orbiting track objects
+    ├── HeroLanding.jsx               # Landing hero: poster type, print plate, subject legend, ticker band
+    ├── HeroStage3D.jsx               # Three.js hero scene: C·S·E keycaps + five orbiting core-subject objects
     ├── LoadWhenNear.jsx              # Mounts heavy sections only when scrolled near (defers three.js)
     ├── Navbar.jsx                    # Header with PACE seal, search omnibar launcher, navigation links
     ├── SearchModal.jsx               # Spotlight search palette (Ctrl+K / /) with fuzzy scoring & keyboard navigation

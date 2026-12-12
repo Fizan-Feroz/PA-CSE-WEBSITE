@@ -13,44 +13,56 @@ const TICKER_ITEMS = [
   '12.85° N · 74.96° E'
 ];
 
-// Small 2D glyphs for the track legend (mirroring the 3D objects)
-function TrackGlyph({ id }) {
+// Five core subjects indexed by the AI tutor (src/data/academicCorpus.js).
+// Kept here as plain data so the corpus stays out of the main bundle.
+const CORE_SUBJECTS = [
+  { code: '21CS401', name: 'Algorithms' },
+  { code: '21CS402', name: 'Operating Systems' },
+  { code: '21CS502', name: 'Database Systems' },
+  { code: '21CS501', name: 'Computer Networks' },
+  { code: '21CS601', name: 'Machine Learning' }
+];
+
+// Small 2D glyphs for the legend, mirroring the 3D objects
+function SubjectGlyph({ code }) {
   const common = { width: 18, height: 18, viewBox: '0 0 24 24', fill: 'none', stroke: '#111111', strokeWidth: 2, 'aria-hidden': true };
-  switch (id) {
-    case 'ai-ml':
+  switch (code) {
+    case '21CS401':
       return (
         <svg {...common}>
-          <path d="M12 3 20 8v8l-8 5-8-5V8z" />
-          <circle cx="12" cy="12" r="3" fill="#F5B700" />
+          <path d="M3 21h18" />
+          <rect x="5" y="14" width="3" height="5" fill="#102D69" />
+          <rect x="10.5" y="10" width="3" height="9" fill="#102D69" />
+          <rect x="16" y="5" width="3" height="14" fill="#F5B700" />
         </svg>
       );
-    case 'cybersecurity':
-      return (
-        <svg {...common}>
-          <path d="M8 11V8a4 4 0 0 1 8 0v3" />
-          <rect x="5" y="11" width="14" height="10" rx="1" fill="#F5B700" />
-        </svg>
-      );
-    case 'cloud-devops':
-      return (
-        <svg {...common}>
-          <path d="M7 17h10a4 4 0 0 0 0-8 5 5 0 0 0-9.6-1.5A4 4 0 0 0 7 17z" fill="#F6F2EB" />
-          <path d="M9 21h6" stroke="#102D69" />
-        </svg>
-      );
-    case 'fullstack-systems':
+    case '21CS402':
       return (
         <svg {...common}>
           <rect x="3" y="4" width="18" height="15" rx="1" fill="#102D69" />
           <path d="m7 10 2.5 2L7 14M12 14h4" stroke="#F5B700" />
         </svg>
       );
+    case '21CS502':
+      return (
+        <svg {...common}>
+          <ellipse cx="12" cy="6" rx="7" ry="2.5" fill="#102D69" />
+          <path d="M5 6v12c0 1.4 3.1 2.5 7 2.5s7-1.1 7-2.5V6" fill="#F6F2EB" />
+          <path d="M5 12c0 1.4 3.1 2.5 7 2.5s7-1.1 7-2.5" stroke="#F5B700" />
+        </svg>
+      );
+    case '21CS501':
+      return (
+        <svg {...common}>
+          <path d="M7 15h10a4 4 0 0 0 0-8 5 5 0 0 0-9.6-1.5A4 4 0 0 0 7 15z" fill="#F6F2EB" />
+          <rect x="8" y="18" width="8" height="3" fill="#102D69" />
+        </svg>
+      );
     default:
       return (
         <svg {...common}>
-          <rect x="6" y="6" width="12" height="12" rx="1" fill="#DCD2C6" />
-          <rect x="9.5" y="9.5" width="5" height="5" fill="#102D69" stroke="none" />
-          <path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4" />
+          <path d="M12 3 20 8v8l-8 5-8-5V8z" />
+          <circle cx="12" cy="12" r="3" fill="#F5B700" />
         </svg>
       );
   }
@@ -106,10 +118,9 @@ function canUseWebGL() {
 
 export default function HeroLanding({
   collegeInfo,
-  domains = [],
   prefersReducedMotion = false,
   onOpenSearch,
-  onSelectDomain
+  onOpenSubject
 }) {
   const [showStage, setShowStage] = useState(false);
   const [stageReady, setStageReady] = useState(false);
@@ -130,10 +141,9 @@ export default function HeroLanding({
     return () => window.clearTimeout(timer);
   }, [stageFailed]);
 
-  const tracks = useMemo(() => domains.map((d) => ({ id: d.id, code: d.code, name: d.shortName || d.name })), [domains]);
-  const trackLabels = useMemo(
-    () => Object.fromEntries(tracks.map((t) => [t.id, `${t.code} · ${t.name}`])),
-    [tracks]
+  const itemLabels = useMemo(
+    () => Object.fromEntries(CORE_SUBJECTS.map((s) => [s.code, `${s.code} · ${s.name}`])),
+    []
   );
   const activeId = stageHoverId || legendId;
 
@@ -174,7 +184,7 @@ export default function HeroLanding({
                 </span>
               </h1>
               <p className="mt-6 max-w-xl font-sans text-sm font-medium leading-relaxed text-[#111111]/80 sm:text-base">
-                Autonomous VTU curricula across five specialization tracks, a VTU-recognized research centre,
+                Autonomous VTU curriculum, a VTU-recognized research centre, an AI tutor for core subjects,
                 and the student bodies ASCII &amp; GLUG PACE.
               </p>
 
@@ -233,11 +243,11 @@ export default function HeroLanding({
                 {/* Plate header */}
                 <figcaption className="flex items-center justify-between gap-3 border-b-2 border-[#111111] bg-[#111111] px-3 py-1.5 font-tech text-[11px] font-bold uppercase tracking-widest text-[#F6F2EB]">
                   <span>
-                    <span className="text-[#F5B700]">Fig. 01</span> · Five tracks in orbit
+                    <span className="text-[#F5B700]">Fig. 01</span> · Core subjects in orbit
                   </span>
                   <span className="hidden items-center gap-1 text-[#F6F2EB]/70 sm:inline-flex">
                     <MousePointer2 className="h-3 w-3" />
-                    Drag to spin · click a track
+                    Drag to spin · click to ask the AI tutor
                   </span>
                 </figcaption>
 
@@ -254,10 +264,10 @@ export default function HeroLanding({
                     <Suspense fallback={null}>
                       <div className={`absolute inset-0 ${stageReady ? 'stage-fade-in' : 'opacity-0'}`}>
                         <HeroStage3D
-                          trackLabels={trackLabels}
+                          itemLabels={itemLabels}
                           highlightedId={legendId}
-                          onHoverTrack={setStageHoverId}
-                          onSelectTrack={onSelectDomain}
+                          onHoverItem={setStageHoverId}
+                          onSelectItem={onOpenSubject}
                           onReady={handleReady}
                           onError={handleError}
                           reducedMotion={prefersReducedMotion}
@@ -269,22 +279,23 @@ export default function HeroLanding({
 
                 {/* Accessible legend: also drives the 3D highlight */}
                 <ul className="grid grid-cols-1 border-t-2 border-[#111111] sm:grid-cols-5">
-                  {tracks.map((t, i) => {
-                    const isActive = activeId === t.id;
+                  {CORE_SUBJECTS.map((t, i) => {
+                    const isActive = activeId === t.code;
                     return (
-                      <li key={t.id} className={i > 0 ? 'border-t-2 border-[#111111] sm:border-t-0 sm:border-l-2' : ''}>
+                      <li key={t.code} className={i > 0 ? 'border-t-2 border-[#111111] sm:border-t-0 sm:border-l-2' : ''}>
                         <button
                           type="button"
-                          onClick={() => onSelectDomain?.(t.id)}
-                          onMouseEnter={() => setLegendId(t.id)}
+                          onClick={() => onOpenSubject?.(t.code)}
+                          aria-label={`Ask the AI tutor about ${t.name} (${t.code})`}
+                          onMouseEnter={() => setLegendId(t.code)}
                           onMouseLeave={() => setLegendId(null)}
-                          onFocus={() => setLegendId(t.id)}
+                          onFocus={() => setLegendId(t.code)}
                           onBlur={() => setLegendId(null)}
                           className={`flex h-full w-full items-center gap-2 px-3 py-2 text-left transition-colors cursor-pointer ${
                             isActive ? 'bg-[#F5B700]' : 'bg-[#F6F2EB] hover:bg-[#DCD2C6]'
                           }`}
                         >
-                          <TrackGlyph id={t.id} />
+                          <SubjectGlyph code={t.code} />
                           <span className="min-w-0">
                             <span className="block font-mono text-[10px] font-bold text-[#102D69]">{t.code}</span>
                             <span className="block truncate font-tech text-xs font-bold uppercase leading-tight text-[#111111]">

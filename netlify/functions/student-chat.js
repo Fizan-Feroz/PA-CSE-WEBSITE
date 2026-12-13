@@ -44,3 +44,7 @@ export default async function handler(request) {
     return json({ error: err?.message || 'Internal server error.' }, status);
   }
 }
+
+export const config = {
+  path: '/api/student-chat'
+};

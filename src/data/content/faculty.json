@@ -1,0 +1,139 @@
+[
+  {
+    "id": "fac-1",
+    "name": "Dr. Sharmila Kumari M.",
+    "designation": "Vice-Principal, Professor & Head of Department",
+    "department": "Artificial Intelligence & Machine Learning",
+    "qualification": "B.E., M.Tech., Ph.D.",
+    "experience": "24+ Years Academic & Research",
+    "specialization": "Pattern Recognition, Image Processing, AI & Machine Learning",
+    "email": "hod_cs@pace.edu.in",
+    "office": "Academic Block A, Ground Floor, Room 102",
+    "publications": 48,
+    "tags": [
+      "Ph.D. Supervisor",
+      "Image Processing",
+      "Pattern Recognition",
+      "VTU BOS Member"
+    ]
+  },
+  {
+    "id": "fac-2",
+    "name": "Prof. Mohammed Saifudeen",
+    "designation": "Assistant Professor & Lab In-charge",
+    "department": "Cybersecurity & Forensics",
+    "qualification": "B.E., M.Tech., (Ph.D.)",
+    "experience": "14+ Years",
+    "specialization": "Distributed Systems, Network Security & Ethical Hacking",
+    "email": "saifudeen@pace.edu.in",
+    "office": "Academic Block A, Level 2, Room 204",
+    "publications": 16,
+    "tags": [
+      "Cyber Range Lead",
+      "Network Security",
+      "Distributed Systems"
+    ]
+  },
+  {
+    "id": "fac-3",
+    "name": "Prof. Habeeb Ur Rehman P.B.",
+    "designation": "Assistant Professor & Industry Liaison",
+    "department": "Cloud & Distributed Systems",
+    "qualification": "B.E., M.Tech.",
+    "experience": "12+ Years",
+    "specialization": "Cloud Infrastructure, Microservices, Computer Networks & IoT",
+    "email": "habeeb@pace.edu.in",
+    "office": "Academic Block A, Level 3, Room 305",
+    "publications": 12,
+    "tags": [
+      "AWS Academy Lead",
+      "Cloud Architect",
+      "DevOps Mentor"
+    ]
+  },
+  {
+    "id": "fac-4",
+    "name": "Prof. Anushree Raj",
+    "designation": "Assistant Professor & Academic Coordinator",
+    "department": "Systems & Software Engineering",
+    "qualification": "B.E., M.Tech.",
+    "experience": "11+ Years",
+    "specialization": "Database Systems, Web Technologies, Data Mining & Analytics",
+    "email": "anushree@pace.edu.in",
+    "office": "Academic Block A, Level 1, Room 114",
+    "publications": 14,
+    "tags": [
+      "ASCII Faculty Mentor",
+      "Full-Stack Web",
+      "DBMS"
+    ]
+  },
+  {
+    "id": "fac-5",
+    "name": "Prof. Fathimath Zuhara V.",
+    "designation": "Assistant Professor & Project Coordinator",
+    "department": "Systems & Software Engineering",
+    "qualification": "B.E., M.Tech.",
+    "experience": "10+ Years",
+    "specialization": "Software Engineering, Object-Oriented Analysis & Compiler Design",
+    "email": "zuhara@pace.edu.in",
+    "office": "Academic Block A, Level 1, Room 116",
+    "publications": 9,
+    "tags": [
+      "Software Engineering",
+      "Algorithms",
+      "Final Year Projects"
+    ]
+  },
+  {
+    "id": "fac-6",
+    "name": "Prof. Mohammed Hafeez M.K.",
+    "designation": "Assistant Professor & Systems Administrator",
+    "department": "Systems & Software Engineering",
+    "qualification": "B.E., M.Tech.",
+    "experience": "9+ Years",
+    "specialization": "Operating Systems Internals, Linux Kernel, Computer Architecture",
+    "email": "hafeez@pace.edu.in",
+    "office": "Academic Block A, Ground Floor, Room 108",
+    "publications": 8,
+    "tags": [
+      "GLUG PACE Convener",
+      "Linux Kernel",
+      "Computer Organization"
+    ]
+  },
+  {
+    "id": "fac-7",
+    "name": "Prof. Afeefa Nazneen N. Z.",
+    "designation": "Assistant Professor & IoT Range In-charge",
+    "department": "IoT, Embedded & Blockchain",
+    "qualification": "B.E., M.Tech.",
+    "experience": "8+ Years",
+    "specialization": "IoT Sensors, Embedded Microcontrollers, Blockchain Architecture",
+    "email": "afeefa@pace.edu.in",
+    "office": "Academic Block A, Level 2, Room 210",
+    "publications": 11,
+    "tags": [
+      "ICSB In-charge",
+      "Blockchain",
+      "Smart Sensor Networks"
+    ]
+  },
+  {
+    "id": "fac-8",
+    "name": "Prof. Sakeena",
+    "designation": "Assistant Professor & Seminar In-charge",
+    "department": "Artificial Intelligence & Machine Learning",
+    "qualification": "B.E., M.Tech.",
+    "experience": "7+ Years",
+    "specialization": "Data Science, Applied Statistics, Machine Learning Models",
+    "email": "sakeena@pace.edu.in",
+    "office": "Academic Block A, Level 2, Room 212",
+    "publications": 7,
+    "tags": [
+      "Data Science",
+      "Machine Learning",
+      "Python Programming"
+    ]
+  }
+]

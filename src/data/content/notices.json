@@ -1,0 +1,42 @@
+[
+  {
+    "id": "not-1",
+    "category": "EXAMS",
+    "priority": "URGENT",
+    "date": "Nov 28, 2026",
+    "title": "VTU Odd Semester Practical Lab & Internal Assessment Schedule",
+    "summary": "Lab internals for Semesters 3, 5, and 7 commence next week in LAB-101, LAB-105, and LAB-204. Download lab manuals from the Course Materials Vault.",
+    "actionText": "OPEN COURSE MATERIALS",
+    "targetId": "curriculum-section"
+  },
+  {
+    "id": "not-2",
+    "category": "PLACEMENTS",
+    "priority": "NEW",
+    "date": "Nov 25, 2026",
+    "title": "Campus Placement Drive: Cloud, Full-Stack & AI Roles (2027 Batch)",
+    "summary": "Pre-placement mock interviews and DSA problem sprints organized by Training & Placement Cell + Coders Club in Academic Block A.",
+    "actionText": "VIEW UPCOMING EVENTS",
+    "targetId": "events-section"
+  },
+  {
+    "id": "not-3",
+    "category": "CIRCULARS",
+    "priority": "VTU",
+    "date": "Nov 22, 2026",
+    "title": "KSCST 48th Series Student Project Proposal Submissions Open",
+    "summary": "Final year and pre-final year student teams are invited to submit innovative hardware/software abstracts to Prof. Fathimath Zuhara V.",
+    "actionText": "VIEW KSCST PROJECTS",
+    "targetId": "projects-section"
+  },
+  {
+    "id": "not-4",
+    "category": "EVENTS",
+    "priority": "WORKSHOP",
+    "date": "Dec 02, 2026",
+    "title": "GLUG PACE Session: Running Local LLMs & Coding Copilots Offline",
+    "summary": "Hands-on install fest for Ollama, Qwen2.5-Coder, and Continue.dev on student laptops. Zero cloud API keys required.",
+    "actionText": "GO TO LOCAL AI SETUP",
+    "targetId": "local-ai-section"
+  }
+]

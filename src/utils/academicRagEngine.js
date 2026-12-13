@@ -312,6 +312,27 @@ export function retrieveRelevantKnowledge(query, options = {}) {
 }
 
 // Generate Institutional Response
+function buildPromptContext(searchResults) {
+  return searchResults.map(r => {
+    if (r.type === 'chunk') return `${r.item.contextHeader}\n${r.item.content}`;
+    if (r.type === 'lab') return `[LAB ${r.item.labNumber}: ${r.item.title}]\n${r.item.sourceCode}`;
+    if (r.type === 'vault_material') {
+      const mat = r.item.material || {};
+      return `[COURSE MATERIAL ${r.item.courseCode}: ${mat.title || 'Study guide'}]\n${mat.content || mat.url || 'No attached content.'}`;
+    }
+    return `[EXAM QUESTION]: ${r.item.question}\nAnswer Scheme: ${(r.item.modelAnswerKey || []).join('\n')}`;
+  }).join('\n\n---\n\n');
+}
+
+function buildCitations(searchResults) {
+  return searchResults.map(r => ({
+    title: r.item.topic || r.item.title || r.item.question,
+    source: r.item.source || r.item.courseCode,
+    courseCode: r.item.courseCode,
+    confidence: r.confidence
+  }));
+}
+
 export async function generateAcademicResponse({
   query,
   activeCourse = 'ALL',
@@ -334,15 +355,7 @@ export async function generateAcademicResponse({
   // Optional self-hosted model: send the retrieved context to the student's endpoint
   if (endpointConfig.useLocalLLM && endpointConfig.url) {
     try {
-      const promptContext = searchResults.map(r => {
-        if (r.type === 'chunk') return `${r.item.contextHeader}\n${r.item.content}`;
-        if (r.type === 'lab') return `[LAB ${r.item.labNumber}: ${r.item.title}]\n${r.item.sourceCode}`;
-        if (r.type === 'vault_material') {
-          const mat = r.item.material || {};
-          return `[COURSE MATERIAL ${r.item.courseCode}: ${mat.title || 'Study guide'}]\n${mat.content || mat.url || 'No attached content.'}`;
-        }
-        return `[EXAM QUESTION]: ${r.item.question}\nAnswer Scheme: ${(r.item.modelAnswerKey || []).join('\n')}`;
-      }).join('\n\n---\n\n');
+      const promptContext = buildPromptContext(searchResults);
 
       const systemPrompt = `You are the PACE CSE Academic Bot (P.A. College of Engineering Mangaluru). 
 You assist engineering students using VTU autonomous course material.
@@ -373,18 +386,41 @@ Use Markdown formatting and LaTeX for formulas.`;
         return {
           text: data.response,
           intent,
-          citations: searchResults.map(r => ({
-            title: r.item.topic || r.item.title || r.item.question,
-            source: r.item.source || r.item.courseCode,
-            courseCode: r.item.courseCode,
-            confidence: r.confidence
-          })),
+          citations: buildCitations(searchResults),
           mode: 'self-hosted-model',
           confidence: searchResults[0]?.confidence ?? 0.5
         };
       }
     } catch {
       endpointNote = `Could not reach your endpoint at ${endpointConfig.url} (check that it is running and allows this site's origin), so this answer comes from the in-site index.`;
+    }
+  } else {
+    // Cloud Gemini student endpoint (Vercel /api/student-chat or local server); falls back to index if unavailable.
+    try {
+      const response = await fetch('/api/student-chat', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          query,
+          course: targetCourse,
+          marks: requestedMarks,
+          context: buildPromptContext(searchResults)
+        })
+      });
+      if (response.ok) {
+        const data = await response.json();
+        if (typeof data?.reply === 'string' && data.reply.trim()) {
+          return {
+            text: data.reply,
+            intent,
+            citations: buildCitations(searchResults),
+            mode: 'gemini-api',
+            confidence: searchResults[0]?.confidence ?? 0.75
+          };
+        }
+      }
+    } catch {
+      // Quietly fall back to the built-in index when the API isn't running or reachable.
     }
   }
 

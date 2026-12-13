@@ -1,0 +1,56 @@
+{
+  "name": "P.A. College of Engineering",
+  "shortName": "PACE",
+  "department": "Department of Computer Science & Engineering",
+  "established": 2000,
+  "trust": "P.A. Educational Trust (Est. 1999 by Dr. P.A. Ibrahim Haji)",
+  "affiliation": "Affiliated to Visvesvaraya Technological University (VTU), Belagavi",
+  "approvals": "Approved by AICTE, New Delhi",
+  "accreditation": "Accredited by National Board of Accreditation (NBA), Tier-1",
+  "principal": "Dr. Ramis M. K.",
+  "vicePrincipalAndHod": "Dr. Sharmila Kumari M.",
+  "campusAddress": "Nadupadav, Montepadav Post, Kairangala, Mangalore - 574153, Karnataka, India",
+  "coordinates": "12.85° N · 74.96° E",
+  "contact": {
+    "phone": "0824-2284701 / 02 / 03 / 04",
+    "admissions": "+91 9980022000",
+    "email": "info@pace.edu.in",
+    "hodEmail": "hod_cs@pace.edu.in",
+    "admissionEmail": "admission@pace.edu.in",
+    "website": "https://pace.edu.in"
+  },
+  "vision": "To prosper the students as competent professionals in the field of Computer Science and Engineering for serving industry and society as a valuable human resource.",
+  "mission": [
+    "To impart quality education by implementing state-of-the-art teaching-learning methods to enrich academic competency.",
+    "To inculcate in the students to pursue careers in industry, academic, and research.",
+    "To enrich the aptitude of the students in Computer Science and Engineering to face real-world problems.",
+    "To foster computing skills with an emphasis on professional competency, interpersonal development, and ethics."
+  ],
+  "associations": [
+    {
+      "name": "ASCII",
+      "fullName": "Association of Computer Science Students Innovative Intellectuals",
+      "role": "Department Student Association · TechFests & Seminars"
+    },
+    {
+      "name": "GLUG PACE",
+      "fullName": "GNU/Linux Users Group PACE",
+      "role": "FOSS, Linux Kernel & Open-Source Tooling"
+    },
+    {
+      "name": "IEEE Student Branch",
+      "fullName": "IEEE PACE Student Chapter",
+      "role": "Research Publications, Workshops & IEEE Day"
+    },
+    {
+      "name": "CSI Chapter",
+      "fullName": "Computer Society of India Institutional Chapter",
+      "role": "National Coding Contests & Industry Talks"
+    },
+    {
+      "name": "Embed Club",
+      "fullName": "Embedded Systems & IoT Innovation Club",
+      "role": "Hardware Prototyping, ESP32 & Robotics"
+    }
+  ]
+}

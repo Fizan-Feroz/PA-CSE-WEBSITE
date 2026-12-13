@@ -1,0 +1,62 @@
+[
+  {
+    "id": "proj-1",
+    "title": "AuraNet: Decentralized Disaster Mesh Communication Network",
+    "team": "ASCII Student Innovation Cell",
+    "domain": "Internet of Things & Edge Systems",
+    "status": "Smart India Hackathon Finalist & KSCST Grantee",
+    "description": "Off-grid emergency communications system using LoRa peer-to-peer radio relaying coordinates and medical triage telemetry during cellular outages.",
+    "technologies": [
+      "ESP32",
+      "LoRa SX1262",
+      "React PWA",
+      "WebSockets",
+      "SQLite Embedded"
+    ]
+  },
+  {
+    "id": "proj-2",
+    "title": "DeepShield: Real-time Audio & Video Synthetic Media Sentinel",
+    "team": "SentinelX Research Group",
+    "domain": "Cybersecurity & Machine Learning",
+    "status": "Funded by KSCST 47th Series Student Project Scheme",
+    "description": "A browser extension and API pipeline that analyzes facial micro-movements and spectral voice artifacts to detect deepfake media.",
+    "technologies": [
+      "PyTorch",
+      "FastAPI",
+      "ONNX Runtime",
+      "WebExtension API",
+      "OpenCV"
+    ]
+  },
+  {
+    "id": "proj-3",
+    "title": "CampusPulse: AI-Powered Smart Campus Energy & Classroom Analytics",
+    "team": "PACE Green Campus Team",
+    "domain": "Artificial Intelligence & IoT",
+    "status": "Operational in PACE Academic Block A",
+    "description": "Computer vision camera nodes tracking room occupancy to dynamically regulate HVAC cooling and illumination, achieving 34% energy savings.",
+    "technologies": [
+      "YOLOv8",
+      "Edge TPU",
+      "MQTT",
+      "InfluxDB",
+      "Grafana Dashboard"
+    ]
+  },
+  {
+    "id": "proj-4",
+    "title": "MedChain: Decentralized Patient Health Records Ledger",
+    "team": "PACE ICSB Lab Cohort",
+    "domain": "Blockchain & Secure Systems",
+    "status": "Best Research Project Award @ PACE Annual Symposium",
+    "description": "Zero-knowledge authenticated electronic health record system allowing patients to grant temporary, auditable cryptographic consent to hospitals.",
+    "technologies": [
+      "Solidity",
+      "Ethereum L2",
+      "IPFS",
+      "Next.js",
+      "Ethers.js"
+    ]
+  }
+]

@@ -1,0 +1,34 @@
+[
+  {
+    "id": "ev-1",
+    "title": "NCETCIS: National Conference on Emerging Trends in Computing & Intelligent Systems",
+    "date": "Nov 20–21, 2026",
+    "venue": "PACE Central Auditorium & Seminar Hall",
+    "type": "National Conference",
+    "description": "Flagship academic symposium featuring peer-reviewed paper presentations, keynote talks by IISc & NITK professors, and technical research panels."
+  },
+  {
+    "id": "ev-2",
+    "title": "GLUG PACE: Hands-on Workshop on Linux Kernel & Systems Programming",
+    "date": "Nov 12, 2026",
+    "venue": "GLUG Open Source Lab (LAB-105)",
+    "type": "Hands-on Workshop",
+    "description": "Intensive full-day workshop covering Linux kernel modules, system calls, memory management internals, and contributing to upstream open-source projects."
+  },
+  {
+    "id": "ev-3",
+    "title": "ASCII TechFest: Annual Inter-Collegiate CSE Symposium & Code Sprint",
+    "date": "Dec 05, 2026",
+    "venue": "Academic Block A & Department Labs",
+    "type": "Technical Symposium",
+    "description": "Flagship departmental fest organized by ASCII featuring algorithmic code sprints, technical paper presentations, UI/UX design challenges, and debugging relays."
+  },
+  {
+    "id": "ev-4",
+    "title": "IEEE PACE Student Branch: Annual Project Expo & Research Colloquium",
+    "date": "Dec 18, 2026",
+    "venue": "PACE Central Auditorium & Seminar Hall",
+    "type": "IEEE Colloquium",
+    "description": "Annual exhibition of student hardware/software prototypes, IEEE paper presentations, and industry mentorship reviews."
+  }
+]

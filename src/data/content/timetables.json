@@ -1,0 +1,158 @@
+[
+  {
+    "section": "CSE-3A",
+    "semester": "Semester 3",
+    "room": "Academic Block A · Room 104",
+    "schedule": [
+      {
+        "day": "MON",
+        "slots": [
+          "09:00 Data Structures (1BCS305)",
+          "10:00 OS & Architecture",
+          "11:15 Discrete Math",
+          "02:00 DSA Lab (LAB-105)"
+        ]
+      },
+      {
+        "day": "TUE",
+        "slots": [
+          "09:00 Discrete Math",
+          "10:00 Data Structures (1BCS305)",
+          "11:15 OOP with Java",
+          "02:00 Java Lab (LAB-112)"
+        ]
+      },
+      {
+        "day": "WED",
+        "slots": [
+          "09:00 OS & Architecture",
+          "10:00 Digital Design",
+          "11:15 Data Structures (1BCS305)",
+          "02:00 Library / GLUG"
+        ]
+      },
+      {
+        "day": "THU",
+        "slots": [
+          "09:00 OOP with Java",
+          "10:00 Discrete Math",
+          "11:15 Digital Design",
+          "02:00 DSA Lab (LAB-105)"
+        ]
+      },
+      {
+        "day": "FRI",
+        "slots": [
+          "09:00 Data Structures (1BCS305)",
+          "10:00 OS & Architecture",
+          "11:15 Seminar / ASCII",
+          "02:00 Mentoring Hour"
+        ]
+      }
+    ]
+  },
+  {
+    "section": "CSE-5A",
+    "semester": "Semester 5",
+    "room": "Academic Block A · Room 202",
+    "schedule": [
+      {
+        "day": "MON",
+        "slots": [
+          "09:00 Computer Networks (BCS502)",
+          "10:00 SEPM (BCS501)",
+          "11:15 Theory of Computation",
+          "02:00 Networks Lab (LAB-204)"
+        ]
+      },
+      {
+        "day": "TUE",
+        "slots": [
+          "09:00 SEPM (BCS501)",
+          "10:00 Computer Networks (BCS502)",
+          "11:15 Web Tech",
+          "02:00 Web Lab (LAB-112)"
+        ]
+      },
+      {
+        "day": "WED",
+        "slots": [
+          "09:00 Theory of Computation",
+          "10:00 AI Foundations",
+          "11:15 Computer Networks (BCS502)",
+          "02:00 Mini Project"
+        ]
+      },
+      {
+        "day": "THU",
+        "slots": [
+          "09:00 Web Tech",
+          "10:00 SEPM (BCS501)",
+          "11:15 AI Foundations",
+          "02:00 Cloud Studio (LAB-305)"
+        ]
+      },
+      {
+        "day": "FRI",
+        "slots": [
+          "09:00 Computer Networks (BCS502)",
+          "10:00 Theory of Computation",
+          "11:15 Placement Prep",
+          "02:00 ASCII / Club Hour"
+        ]
+      }
+    ]
+  },
+  {
+    "section": "CSE-7A",
+    "semester": "Semester 7",
+    "room": "Academic Block A · Room 301",
+    "schedule": [
+      {
+        "day": "MON",
+        "slots": [
+          "09:00 Deep Learning",
+          "10:00 Cloud Security",
+          "11:15 Parallel Computing",
+          "02:00 AI/HPC Lab (LAB-101)"
+        ]
+      },
+      {
+        "day": "TUE",
+        "slots": [
+          "09:00 Parallel Computing",
+          "10:00 Deep Learning",
+          "11:15 Open Elective",
+          "02:00 Major Project Phase-1"
+        ]
+      },
+      {
+        "day": "WED",
+        "slots": [
+          "09:00 Cloud Security",
+          "10:00 Deep Learning",
+          "11:15 Seminar Prep",
+          "02:00 KSCST / R&D Review"
+        ]
+      },
+      {
+        "day": "THU",
+        "slots": [
+          "09:00 Open Elective",
+          "10:00 Parallel Computing",
+          "11:15 Cloud Security",
+          "02:00 AI/HPC Lab (LAB-101)"
+        ]
+      },
+      {
+        "day": "FRI",
+        "slots": [
+          "09:00 Project Review",
+          "10:00 Industry Mentoring",
+          "11:15 Technical Viva",
+          "02:00 Placement Drive"
+        ]
+      }
+    ]
+  }
+]

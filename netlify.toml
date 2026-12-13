@@ -2,6 +2,15 @@
   command = "npm run build"
   publish = "dist"
 
+[functions]
+  directory = "netlify/functions"
+
+# Route student chat API to Netlify Function before SPA fallback
+[[redirects]]
+  from = "/api/student-chat"
+  to = "/.netlify/functions/student-chat"
+  status = 200
+
 # SPA Fallback: Route all navigation requests to index.html
 [[redirects]]
   from = "/*"

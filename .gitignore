@@ -28,5 +28,5 @@ dist-ssr
 .orch/
 
 # runtime data & environment secrets
-data/
+/data/
 .env

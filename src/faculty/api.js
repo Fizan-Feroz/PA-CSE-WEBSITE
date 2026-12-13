@@ -232,6 +232,13 @@ async function apiRequest(path, { method = 'GET', token, body } = {}) {
   return parsed;
 }
 
+export function loginWithEmailPassword({ email, password }) {
+  return apiRequest('/api/faculty-login', {
+    method: 'POST',
+    body: { email, password }
+  });
+}
+
 export function fetchProposals(token) {
   return apiRequest('/api/proposals', { method: 'GET', token });
 }

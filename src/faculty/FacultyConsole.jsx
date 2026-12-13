@@ -29,15 +29,10 @@ import {
   readFilesAsAttachments,
   canUserUndo,
   fetchProposals,
+  loginWithEmailPassword,
   sendChatMessage,
   decideProposal
 } from './api';
-import {
-  GOOGLE_CLIENT_ID,
-  loadGoogleIdentityScript,
-  renderGoogleSignInButton,
-  disableGoogleAutoSelect
-} from './googleAuth';
 import ProposalPreviewCard from './ProposalPreviewCard';
 
 const STARTER_PROMPTS = [
@@ -86,9 +81,9 @@ function mergeProposalLists(pendingList, mineList) {
 
 export default function FacultyConsole() {
   const [token, setToken] = useState(() => getStoredToken());
-  const [gisStatus, setGisStatus] = useState('loading');
-  const [gisError, setGisError] = useState('');
-  const [gisReloadTick, setGisReloadTick] = useState(0);
+  const [loginEmail, setLoginEmail] = useState('');
+  const [loginPassword, setLoginPassword] = useState('');
+  const [isLoggingIn, setIsLoggingIn] = useState(false);
   const [authNotice, setAuthNotice] = useState('');
 
   // idle | loading | ready | denied | error
@@ -112,7 +107,6 @@ export default function FacultyConsole() {
   const [activeTab, setActiveTab] = useState('chat'); // mobile: chat | queue | history
   const [expandedMineIds, setExpandedMineIds] = useState({});
 
-  const signInContainerRef = useRef(null);
   const fileInputRef = useRef(null);
   const chatEndRef = useRef(null);
   const tokenRef = useRef(token);
@@ -142,7 +136,6 @@ export default function FacultyConsole() {
   }, []);
 
   const handleSignOut = useCallback(() => {
-    disableGoogleAutoSelect();
     clearStoredToken();
     lastEmailRef.current = '';
     tokenRef.current = '';
@@ -196,7 +189,7 @@ export default function FacultyConsole() {
   }, [handleSessionExpired]);
 
   useEffect(() => {
-    if (!GOOGLE_CLIENT_ID || !token) return;
+    if (!token) return;
     loadWorkspace(token);
   }, [token, loadWorkspace]);
 
@@ -220,37 +213,26 @@ export default function FacultyConsole() {
     setToken(credential);
   }, []);
 
-  const handleCredentialRef = useRef(handleCredential);
-  useEffect(() => {
-    handleCredentialRef.current = handleCredential;
-  }, [handleCredential]);
-
-  useEffect(() => {
-    if (!GOOGLE_CLIENT_ID || token) return;
-
-    let cancelled = false;
-
-    loadGoogleIdentityScript()
-      .then(() => {
-        if (cancelled) return;
-        setGisStatus('ready');
-        if (signInContainerRef.current) {
-          renderGoogleSignInButton(signInContainerRef.current, {
-            clientId: GOOGLE_CLIENT_ID,
-            onCredential: (cred) => handleCredentialRef.current(cred)
-          });
-        }
-      })
-      .catch((err) => {
-        if (cancelled) return;
-        setGisStatus('error');
-        setGisError(err.message || 'Failed to initialize Google Sign-In.');
-      });
-
-    return () => {
-      cancelled = true;
-    };
-  }, [token, gisReloadTick]);
+  async function handleEmailPasswordSubmit(e) {
+    e.preventDefault();
+    const email = loginEmail.trim();
+    if (!email || !loginPassword || isLoggingIn) return;
+    setIsLoggingIn(true);
+    setAuthNotice('');
+    try {
+      const data = await loginWithEmailPassword({ email, password: loginPassword });
+      if (!data?.token) {
+        setAuthNotice('Server did not return a session token.');
+        return;
+      }
+      setLoginPassword('');
+      handleCredential(data.token);
+    } catch (err) {
+      setAuthNotice(err?.message || 'Sign in failed. Check your email and password.');
+    } finally {
+      setIsLoggingIn(false);
+    }
+  }
 
   useEffect(() => {
     if (workspaceStatus === 'ready' && messages.length > 1) {
@@ -532,66 +514,7 @@ export default function FacultyConsole() {
     setExpandedMineIds((prev) => ({ ...prev, [id]: !prev[id] }));
   }
 
-  // 1. Missing VITE_GOOGLE_CLIENT_ID setup notice
-  if (!GOOGLE_CLIENT_ID) {
-    return (
-      <div className="min-h-screen bg-[#E6DED4] text-[#111111] flex flex-col">
-        <header className="border-b-2 border-[#111111] bg-[#E6DED4] px-4 py-3">
-          <div className="max-w-5xl mx-auto flex flex-wrap items-center justify-between gap-2">
-            <div className="flex items-center gap-2">
-              <span className="px-2 py-0.5 rounded-[2px] bg-[#102D69] border-2 border-[#111111] shadow-print-sm text-[#F6F2EB] font-heading text-xl font-bold tracking-wider">
-                PACE
-              </span>
-              <span className="font-heading text-xl sm:text-2xl font-bold uppercase tracking-wider">
-                FACULTY DESK
-              </span>
-            </div>
-            <a
-              href="/"
-              className="btn-print inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[2px] bg-[#F6F2EB] font-tech text-xs font-bold uppercase tracking-wider text-[#111111]"
-            >
-              <ArrowLeft className="w-3.5 h-3.5" />
-              <span>BACK TO PORTAL</span>
-            </a>
-          </div>
-        </header>
-
-        <main className="flex-1 flex items-center justify-center p-4">
-          <section className="w-full max-w-lg border-2 border-[#111111] rounded-[2px] bg-[#F6F2EB] shadow-print p-5 sm:p-7 space-y-4">
-            <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-[2px] bg-[#F5B700] border-2 border-[#111111] font-tech text-xs font-bold uppercase tracking-wider">
-              <AlertTriangle className="w-4 h-4" />
-              <span>SETUP REQUIRED</span>
-            </div>
-            <h1 className="font-heading text-3xl sm:text-4xl font-bold uppercase tracking-tight leading-none">
-              GOOGLE SIGN-IN NOT CONFIGURED
-            </h1>
-            <p className="text-sm text-[#111111]/85 leading-relaxed">
-              The faculty console requires a Google OAuth Web Client ID in{' '}
-              <code className="font-mono text-xs px-1 py-0.5 bg-[#E6DED4] border border-[#111111] rounded-[2px]">
-                VITE_GOOGLE_CLIENT_ID
-              </code>{' '}
-              before faculty members can sign in.
-            </p>
-            <div className="p-3 border-2 border-[#111111] rounded-[2px] bg-[#E6DED4] space-y-1.5 text-xs font-mono">
-              <p className="font-bold">To finish setup:</p>
-              <p>1. Create a Google OAuth 2.0 Web Client ID in Google Cloud Console.</p>
-              <p>2. Set VITE_GOOGLE_CLIENT_ID and GOOGLE_CLIENT_ID to that same client ID.</p>
-              <p>3. Seed the faculty allowlist blob and rebuild or restart the dev server.</p>
-            </div>
-            <a
-              href="/"
-              className="btn-print inline-flex items-center gap-2 px-4 py-2 rounded-[2px] bg-[#102D69] text-[#F6F2EB] font-tech text-xs font-bold uppercase tracking-wider"
-            >
-              <ArrowLeft className="w-4 h-4" />
-              <span>RETURN TO CSE PORTAL</span>
-            </a>
-          </section>
-        </main>
-      </div>
-    );
-  }
-
-  // 2. Unauthenticated Google Sign-In screen
+  // 1. Unauthenticated Email & Password Sign-In screen
   if (!token) {
     return (
       <div className="min-h-screen bg-[#E6DED4] text-[#111111] flex flex-col">
@@ -630,8 +553,8 @@ export default function FacultyConsole() {
                 SIGN IN TO UPDATE PORTAL
               </h1>
               <p className="text-sm text-[#111111]/80 leading-relaxed">
-                Sign in with your allowlisted Google account to post notices, events, timetables,
-                projects, or course material links through the AI assistant.
+                Sign in with your faculty email and password to post notices, events, timetables,
+                projects, or course material links.
               </p>
             </div>
 
@@ -642,41 +565,56 @@ export default function FacultyConsole() {
               </div>
             )}
 
-            <div className="p-4 border-2 border-[#111111] rounded-[2px] bg-[#E6DED4] flex flex-col items-center justify-center gap-3 min-h-[96px]">
-              {gisStatus === 'loading' && (
-                <p className="font-tech text-xs font-bold uppercase tracking-wider text-[#111111]/75">
-                  Loading Google Sign-In...
-                </p>
-              )}
+            <form onSubmit={handleEmailPasswordSubmit} className="space-y-3.5">
+              <div className="space-y-1">
+                <label
+                  htmlFor="faculty-email"
+                  className="block font-tech text-xs font-bold uppercase tracking-wider text-[#111111]"
+                >
+                  Faculty Email
+                </label>
+                <input
+                  id="faculty-email"
+                  type="email"
+                  required
+                  autoComplete="username"
+                  value={loginEmail}
+                  onChange={(e) => setLoginEmail(e.target.value)}
+                  placeholder="name@pace.edu.in"
+                  className="w-full px-3 py-2 bg-[#E6DED4] border-2 border-[#111111] rounded-[2px] text-sm font-sans focus:outline-none focus:bg-[#F6F2EB]"
+                />
+              </div>
 
-              {gisStatus === 'error' && (
-                <div className="text-center space-y-2.5">
-                  <p className="text-xs text-[#991B1B] font-medium break-words">
-                    {gisError}
-                  </p>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setGisStatus('loading');
-                      setGisError('');
-                      setGisReloadTick((t) => t + 1);
-                    }}
-                    className="btn-print inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[2px] bg-[#F6F2EB] font-tech text-xs font-bold uppercase tracking-wider cursor-pointer"
-                  >
-                    <RefreshCw className="w-3.5 h-3.5" />
-                    <span>RETRY GOOGLE SIGN-IN</span>
-                  </button>
-                </div>
-              )}
+              <div className="space-y-1">
+                <label
+                  htmlFor="faculty-password"
+                  className="block font-tech text-xs font-bold uppercase tracking-wider text-[#111111]"
+                >
+                  Password
+                </label>
+                <input
+                  id="faculty-password"
+                  type="password"
+                  required
+                  autoComplete="current-password"
+                  value={loginPassword}
+                  onChange={(e) => setLoginPassword(e.target.value)}
+                  placeholder="Enter your password"
+                  className="w-full px-3 py-2 bg-[#E6DED4] border-2 border-[#111111] rounded-[2px] text-sm font-sans focus:outline-none focus:bg-[#F6F2EB]"
+                />
+              </div>
 
-              <div
-                ref={signInContainerRef}
-                className="max-w-full overflow-hidden flex justify-center"
-              />
-            </div>
+              <button
+                type="submit"
+                disabled={isLoggingIn || !loginEmail.trim() || !loginPassword}
+                className="btn-print w-full py-2.5 px-4 rounded-[2px] bg-[#102D69] hover:bg-[#163A96] disabled:opacity-50 text-[#F6F2EB] font-tech text-xs font-bold uppercase tracking-widest cursor-pointer disabled:cursor-not-allowed"
+              >
+                {isLoggingIn ? 'SIGNING IN...' : 'SIGN IN TO FACULTY DESK'}
+              </button>
+            </form>
 
             <p className="font-mono text-[11px] text-[#111111]/70 leading-relaxed">
-              Your Google ID token stays in browser session memory only and is cleared on sign out
+              Your session token stays in browser session memory only and is cleared on sign out
               or tab close.
             </p>
           </section>

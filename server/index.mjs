@@ -10,6 +10,7 @@ import { createPipeline, loadBaseContent } from './lib/pipeline.mjs';
 import { createWhatsAppClient } from './lib/whatsapp.mjs';
 import { createContentHandler } from './handlers/content.mjs';
 import { createChatHandler, CHAT_MAX_BODY_BYTES } from './handlers/chat.mjs';
+import { createFacultyLoginHandler } from './handlers/facultyLogin.mjs';
 import { createStudentChatHandler } from './handlers/studentChat.mjs';
 import { createProposalsHandler } from './handlers/proposals.mjs';
 import { createDecideHandler, DECIDE_MAX_BODY_BYTES } from './handlers/decide.mjs';
@@ -147,6 +148,7 @@ export async function createApp({
     });
 
   const handleContent = createContentHandler({ pipeline });
+  const handleFacultyLogin = createFacultyLoginHandler({ findUser: pipeline.findUser });
   const handleChat = createChatHandler({ auth, pipeline });
   const handleStudentChat = createStudentChatHandler({
     apiKey: geminiApiKey,
@@ -170,6 +172,9 @@ export async function createApp({
 
     if (pathname === '/api/content') {
       return handleContent(request);
+    }
+    if (pathname === '/api/faculty-login') {
+      return handleFacultyLogin(request);
     }
     if (pathname === '/api/chat') {
       return handleChat(request);

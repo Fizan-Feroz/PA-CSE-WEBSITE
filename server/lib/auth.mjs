@@ -1,5 +1,81 @@
+import crypto from 'node:crypto';
+
 const GOOGLE_TOKENINFO_URL = 'https://oauth2.googleapis.com/tokeninfo';
 const VALID_ISSUERS = new Set(['https://accounts.google.com', 'accounts.google.com']);
+const DEFAULT_SESSION_TTL_SECONDS = 12 * 60 * 60;
+const EPHEMERAL_SECRET = crypto.randomBytes(32).toString('hex');
+
+function getSessionSecret(secret) {
+  return String(secret || process.env.FACULTY_AUTH_SECRET || EPHEMERAL_SECRET);
+}
+
+function timingSafeEqualStr(a, b) {
+  const bufA = Buffer.from(String(a));
+  const bufB = Buffer.from(String(b));
+  if (bufA.length !== bufB.length) return false;
+  return crypto.timingSafeEqual(bufA, bufB);
+}
+
+export function signFacultySessionToken({ email, name, role }, { secret, ttlSeconds = DEFAULT_SESSION_TTL_SECONDS, now = () => Date.now() } = {}) {
+  const header = Buffer.from(JSON.stringify({ alg: 'HS256', typ: 'JWT' })).toString('base64url');
+  const exp = Math.floor(now() / 1000) + ttlSeconds;
+  const payload = Buffer.from(JSON.stringify({ email, name, role, exp })).toString('base64url');
+  const signingInput = `${header}.${payload}`;
+  const sig = crypto.createHmac('sha256', getSessionSecret(secret)).update(signingInput).digest('base64url');
+  return `${signingInput}.${sig}`;
+}
+
+export function verifyFacultySessionToken(token, { secret, now = () => Date.now() } = {}) {
+  if (typeof token !== 'string') return null;
+  const parts = token.trim().split('.');
+  if (parts.length !== 3) return null;
+  const [headerB64, payloadB64, sigB64] = parts;
+  let header;
+  try {
+    header = JSON.parse(Buffer.from(headerB64, 'base64url').toString('utf8'));
+  } catch {
+    return null;
+  }
+  if (header?.alg !== 'HS256') return null;
+
+  const expectedSig = crypto
+    .createHmac('sha256', getSessionSecret(secret))
+    .update(`${headerB64}.${payloadB64}`)
+    .digest('base64url');
+  if (!timingSafeEqualStr(sigB64, expectedSig)) {
+    throw new AuthError(401, 'Invalid session token.');
+  }
+
+  let payload;
+  try {
+    payload = JSON.parse(Buffer.from(payloadB64, 'base64url').toString('utf8'));
+  } catch {
+    throw new AuthError(401, 'Malformed session token.');
+  }
+  if (!payload || typeof payload.email !== 'string' || !payload.email.trim()) {
+    throw new AuthError(401, 'Invalid session payload.');
+  }
+  if (typeof payload.exp !== 'number' || payload.exp * 1000 <= now()) {
+    throw new AuthError(401, 'Session expired. Please sign in again.');
+  }
+  return {
+    email: payload.email.trim().toLowerCase(),
+    name: typeof payload.name === 'string' && payload.name.trim() ? payload.name.trim() : payload.email.trim()
+  };
+}
+
+export function verifyFacultyPassword(user, password) {
+  if (typeof password !== 'string' || !password) return false;
+  if (typeof user?.password === 'string' && user.password) {
+    return timingSafeEqualStr(password, user.password);
+  }
+  const roleEnv =
+    user?.role === 'hod'
+      ? process.env.HOD_PASSWORD || process.env.FACULTY_PASSWORD || ''
+      : process.env.FACULTY_PASSWORD || '';
+  if (!roleEnv) return false;
+  return timingSafeEqualStr(password, roleEnv);
+}
 
 export class AuthError extends Error {
   constructor(status, message) {
@@ -102,14 +178,15 @@ export function createAuthenticator({
       throw new AuthError(401, 'Authorization Bearer token is required.');
     }
 
-    const identity = await verify(token);
+    const sessionIdentity = verifyFacultySessionToken(token, { now });
+    const identity = sessionIdentity || (await verify(token));
     if (!identity || typeof identity.email !== 'string' || !identity.email.trim()) {
       throw new AuthError(401, 'Invalid user identity.');
     }
 
     const allowlisted = await findUser({ email: identity.email });
     if (!allowlisted) {
-      throw new AuthError(403, 'Your Google account is not on the CSE faculty allowlist.');
+      throw new AuthError(403, 'Your account is not on the CSE faculty allowlist.');
     }
     if (allowlisted.role !== 'faculty' && allowlisted.role !== 'hod') {
       throw new AuthError(403, 'Allowlist entry has an invalid role.');

@@ -1,0 +1,289 @@
+import fs from 'node:fs';
+import http from 'node:http';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+import { createFileStore } from './lib/store.mjs';
+import { createAuthenticator } from './lib/auth.mjs';
+import { createGeminiAgent } from './lib/agent.mjs';
+import { createPipeline, loadBaseContent } from './lib/pipeline.mjs';
+import { createWhatsAppClient } from './lib/whatsapp.mjs';
+import { createContentHandler } from './handlers/content.mjs';
+import { createChatHandler, CHAT_MAX_BODY_BYTES } from './handlers/chat.mjs';
+import { createProposalsHandler } from './handlers/proposals.mjs';
+import { createDecideHandler, DECIDE_MAX_BODY_BYTES } from './handlers/decide.mjs';
+import { createFilesHandler } from './handlers/files.mjs';
+import { createWhatsAppHandler, WHATSAPP_MAX_BODY_BYTES } from './handlers/whatsapp.mjs';
+import { createStaticHandler } from './handlers/static.mjs';
+import { errorResponse, SECURITY_HEADERS } from './handlers/http.mjs';
+
+const DEFAULT_PORT = 8787;
+const DEFAULT_API_BODY_BYTES = 1024 * 1024;
+const ROOT_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+
+function loadLocalEnv() {
+  const envPath = path.join(ROOT_DIR, '.env');
+  if (fs.existsSync(envPath) && typeof process.loadEnvFile === 'function') {
+    try {
+      process.loadEnvFile(envPath);
+    } catch (err) {
+      console.warn('[server] could not load .env:', err.message);
+    }
+  }
+}
+
+function getBodyLimit(pathname) {
+  if (pathname === '/api/chat') return CHAT_MAX_BODY_BYTES;
+  if (pathname === '/api/decide') return DECIDE_MAX_BODY_BYTES;
+  if (pathname === '/api/whatsapp') return WHATSAPP_MAX_BODY_BYTES;
+  return DEFAULT_API_BODY_BYTES;
+}
+
+function readNodeRequestBody(req, maxBytes) {
+  return new Promise((resolve, reject) => {
+    const contentLengthHeader = req.headers['content-length'];
+    if (contentLengthHeader !== undefined) {
+      const declared = Number(contentLengthHeader);
+      if (!Number.isFinite(declared) || declared < 0 || declared > maxBytes) {
+        const err = new Error('Request body exceeds size limit.');
+        err.status = 413;
+        req.destroy();
+        reject(err);
+        return;
+      }
+    }
+
+    const chunks = [];
+    let total = 0;
+    let settled = false;
+
+    req.on('data', (chunk) => {
+      if (settled) return;
+      total += chunk.length;
+      if (total > maxBytes) {
+        settled = true;
+        const err = new Error('Request body exceeds size limit.');
+        err.status = 413;
+        req.destroy();
+        reject(err);
+        return;
+      }
+      chunks.push(chunk);
+    });
+
+    req.on('end', () => {
+      if (settled) return;
+      settled = true;
+      resolve(Buffer.concat(chunks));
+    });
+
+    req.on('error', (err) => {
+      if (settled) return;
+      settled = true;
+      reject(err);
+    });
+  });
+}
+
+async function sendWebResponse(res, webRes, method) {
+  const headers = {};
+  webRes.headers.forEach((value, key) => {
+    headers[key] = value;
+  });
+
+  if (method === 'HEAD') {
+    res.writeHead(webRes.status, headers);
+    res.end();
+    return;
+  }
+
+  const body = Buffer.from(await webRes.arrayBuffer());
+  res.writeHead(webRes.status, headers);
+  res.end(body);
+}
+
+export async function createApp({
+  dataDir = process.env.DATA_DIR || path.join(ROOT_DIR, 'data'),
+  distDir = process.env.DIST_DIR || path.join(ROOT_DIR, 'dist'),
+  contentDir,
+  store: customStore,
+  agent: customAgent,
+  baseContent: customBaseContent,
+  verifyToken,
+  googleClientId = process.env.GOOGLE_CLIENT_ID || '',
+  geminiApiKey = process.env.GEMINI_API_KEY || '',
+  geminiModel = process.env.GEMINI_MODEL || 'gemini-3.8-flash',
+  whatsappToken = process.env.WHATSAPP_TOKEN || '',
+  whatsappPhoneNumberId = process.env.WHATSAPP_PHONE_NUMBER_ID || '',
+  whatsappAppSecret = process.env.WHATSAPP_APP_SECRET || '',
+  whatsappVerifyToken = process.env.WHATSAPP_VERIFY_TOKEN || '',
+  whatsappClient,
+  whatsappFetch = fetch,
+  extraHandlers = {}
+} = {}) {
+  const store = customStore || createFileStore(dataDir);
+  const baseContent = customBaseContent || (await loadBaseContent(contentDir));
+  const agent =
+    customAgent ||
+    createGeminiAgent({
+      apiKey: geminiApiKey,
+      model: geminiModel
+    });
+
+  const pipeline = createPipeline({ store, agent, baseContent });
+  const auth = createAuthenticator({
+    findUser: pipeline.findUser,
+    clientId: googleClientId,
+    verifyToken
+  });
+
+  const whatsapp =
+    whatsappClient ||
+    createWhatsAppClient({
+      token: whatsappToken,
+      phoneNumberId: whatsappPhoneNumberId,
+      fetchImpl: whatsappFetch
+    });
+
+  const handleContent = createContentHandler({ pipeline });
+  const handleChat = createChatHandler({ auth, pipeline });
+  const handleProposals = createProposalsHandler({ auth, pipeline });
+  const handleDecide = createDecideHandler({ auth, pipeline });
+  const handleFiles = createFilesHandler({ store });
+  const handleWhatsApp = createWhatsAppHandler({
+    store,
+    pipeline,
+    whatsapp,
+    verifyToken: whatsappVerifyToken,
+    appSecret: whatsappAppSecret
+  });
+  const handleStatic = createStaticHandler({ distDir, dataDir: store.dataDir || dataDir });
+
+  async function handleRequest(request) {
+    const url = new URL(request.url);
+    const { pathname } = url;
+
+    if (pathname === '/api/content') {
+      return handleContent(request);
+    }
+    if (pathname === '/api/chat') {
+      return handleChat(request);
+    }
+    if (pathname === '/api/proposals') {
+      return handleProposals(request);
+    }
+    if (pathname === '/api/decide') {
+      return handleDecide(request);
+    }
+    if (pathname === '/api/whatsapp') {
+      if (Object.hasOwn(extraHandlers, pathname)) {
+        return extraHandlers[pathname](request, { store, pipeline, auth, whatsapp });
+      }
+      return handleWhatsApp(request);
+    }
+    if (pathname.startsWith('/api/files/')) {
+      return handleFiles(request);
+    }
+    if (Object.hasOwn(extraHandlers, pathname)) {
+      return extraHandlers[pathname](request, { store, pipeline, auth });
+    }
+    if (pathname === '/api' || pathname.startsWith('/api/')) {
+      return errorResponse(404, 'API endpoint not found.');
+    }
+
+    return handleStatic(request);
+  }
+
+  return {
+    store,
+    pipeline,
+    auth,
+    whatsapp,
+    drain: handleWhatsApp.drain,
+    handleRequest
+  };
+}
+
+export function createNodeServer(app, { port = Number(process.env.PORT) || DEFAULT_PORT } = {}) {
+  const server = http.createServer(async (req, res) => {
+    const method = (req.method || 'GET').toUpperCase();
+    const host = req.headers.host || `127.0.0.1:${port}`;
+    try {
+      // The client controls Host and the path; parsing must not escape this try.
+      const targetUrl = new URL(`http://${host}${req.url || '/'}`);
+
+      const headers = new Headers();
+      for (const [key, val] of Object.entries(req.headers)) {
+        if (Array.isArray(val)) {
+          val.forEach((v) => headers.append(key, v));
+        } else if (val !== undefined) {
+          headers.set(key, val);
+        }
+      }
+
+      let body;
+      if (method !== 'GET' && method !== 'HEAD') {
+        body = await readNodeRequestBody(req, getBodyLimit(targetUrl.pathname));
+      }
+
+      const request = new Request(targetUrl, {
+        method,
+        headers,
+        body
+      });
+
+      const response = await app.handleRequest(request);
+      await sendWebResponse(res, response, method);
+    } catch (err) {
+      if (err?.status === 413) {
+        const payload = JSON.stringify({ error: err.message });
+        res.writeHead(413, {
+          'Content-Type': 'application/json; charset=utf-8',
+          'Cache-Control': 'no-store',
+          ...SECURITY_HEADERS
+        });
+        res.end(payload);
+        return;
+      }
+
+      console.error('[server] request error:', err?.message || err);
+      if (!res.headersSent) {
+        const payload = JSON.stringify({ error: 'Internal server error.' });
+        res.writeHead(500, {
+          'Content-Type': 'application/json; charset=utf-8',
+          'Cache-Control': 'no-store',
+          ...SECURITY_HEADERS
+        });
+        res.end(payload);
+      } else {
+        res.end();
+      }
+    }
+  });
+
+  server.requestTimeout = 60000;
+  return server;
+}
+
+const isEntrypoint =
+  process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url);
+
+if (isEntrypoint) {
+  loadLocalEnv();
+  const port = Number(process.env.PORT) || DEFAULT_PORT;
+  const app = await createApp();
+  const server = createNodeServer(app, { port });
+
+  server.listen(port, () => {
+    console.log(`[pa-cse-server] listening on http://localhost:${port} (DATA_DIR=${app.store.dataDir})`);
+  });
+
+  const shutdown = () => {
+    server.close(async () => {
+      await app.drain();
+      process.exit(0);
+    });
+  };
+  process.on('SIGINT', shutdown);
+  process.on('SIGTERM', shutdown);
+}

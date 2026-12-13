@@ -1,6 +1,6 @@
 import React, { useState, useMemo } from 'react';
 import { BookOpen, Search, FileText, Eye, Download, Bot } from 'lucide-react';
-import { COURSES_SYLLABI } from '../data/cseData';
+import { useDepartmentData } from '../context/DepartmentContextCore';
 import { code2025For } from '../data/vtuSchemes';
 import MaterialViewerModal from './MaterialViewerModal';
 
@@ -19,13 +19,11 @@ const SEMESTERS = [
 const RESOURCE_TYPES = ['All', 'Syllabus', 'Notes', 'Lab Manual', 'PYQ'];
 
 export default function CurriculumSection({
-  courses = COURSES_SYLLABI,
-  canManageCourses = false,
-  onOpenFacultySetup,
   onOpenAssistant,
   activeCourseCode,
   onSelectCourseCode
 }) {
+  const { curriculum: courses } = useDepartmentData();
   const [selectedSemester, setSelectedSemester] = useState('All');
   const [selectedType, setSelectedType] = useState('All');
   const [query, setQuery] = useState('');
@@ -52,7 +50,7 @@ export default function CurriculumSection({
         selectedType === 'All' ||
         (c.materials && c.materials.some(m => m.type === selectedType));
       const cleanQ = query.toLowerCase().trim();
-      // Courses added through the portal manager may lack optional fields.
+      // Published courses may lack optional fields.
       const has = (value) => String(value || '').toLowerCase().includes(cleanQ);
       const matchQ = !cleanQ ||
         has(c.code) ||
@@ -115,7 +113,7 @@ export default function CurriculumSection({
           })}
         </div>
 
-        {/* Material Type Filter Pills + Faculty Quick Add */}
+        {/* Material Type Filter Pills */}
         <div className="flex flex-wrap items-center gap-2 mb-8 pb-4 border-b-2 border-[#111111]/20">
           <span className="font-tech text-xs font-bold uppercase tracking-wider text-[#111111]/70 mr-1">
             RESOURCE TYPE:
@@ -136,15 +134,6 @@ export default function CurriculumSection({
               </button>
             );
           })}
-
-          {canManageCourses && onOpenFacultySetup && (
-            <button
-              onClick={onOpenFacultySetup}
-              className="ml-auto px-3 py-1 rounded-[2px] bg-[#111111] hover:bg-[#102D69] text-[#F5B700] font-tech text-xs font-bold uppercase tracking-wider cursor-pointer"
-            >
-              + ADD / UPDATE COURSE FILES
-            </button>
-          )}
         </div>
 
         {/* Course Cards Grid */}

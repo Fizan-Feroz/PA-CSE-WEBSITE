@@ -44,9 +44,9 @@ export function resolveDriveUrls(url) {
     };
   }
 
-  // 4. Direct PDF / external URL. Only http(s) is allowed into the iframe and
-  // download link; javascript:, data: and similar schemes are dropped.
-  if (!/^https?:\/\//i.test(trimmed)) {
+  // 4. Direct PDF / external URL or a published upload (/api/files/<id>). Only
+  // these reach the iframe and download link; javascript:, data: etc. are dropped.
+  if (!/^(https?:\/\/|\/api\/files\/)/i.test(trimmed)) {
     return { previewUrl: '', downloadUrl: '', kind: 'none' };
   }
   return {

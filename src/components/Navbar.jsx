@@ -1,16 +1,11 @@
 import React from 'react';
-import { Search, Bot, LogIn, Shield, Settings, IdCard } from 'lucide-react';
+import { Search, Bot, IdCard, UserCog } from 'lucide-react';
 
 export default function Navbar({
   onOpenSearch,
   onOpenAssistant,
-  onOpenAccount,
-  onOpenManage,
   onOpenStudent,
-  studentUsn,
-  isLoggedIn,
-  activeRole,
-  canManagePortal
+  studentUsn
 }) {
   return (
     <header className="sticky top-0 z-40 w-full border-b-2 border-[#111111] bg-[#E6DED4] [transform:translateZ(0)]">
@@ -105,42 +100,15 @@ export default function Navbar({
               </button>
             )}
 
-            {isLoggedIn && canManagePortal && onOpenManage && (
-              <button
-                onClick={onOpenManage}
-                title="Manage Timetables, Courses & Roles"
-                className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-[2px] bg-[#F5B700] hover:bg-[#e0a800] text-[#111111] border-2 border-[#111111] shadow-print-sm font-tech text-xs font-bold uppercase tracking-wider transition-all hover:-translate-x-px hover:-translate-y-px cursor-pointer whitespace-nowrap"
-              >
-                <Settings className="w-3.5 h-3.5" />
-                <span className="hidden sm:inline">MANAGE</span>
-              </button>
-            )}
-
-            {onOpenAccount && (
-              isLoggedIn && activeRole ? (
-                <button
-                  onClick={onOpenAccount}
-                  title="View Account & Permissions"
-                  className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-[2px] border-2 border-[#111111] shadow-print-sm font-tech text-xs font-bold uppercase tracking-wider transition-all hover:-translate-x-px hover:-translate-y-px cursor-pointer whitespace-nowrap"
-                  style={{
-                    backgroundColor: activeRole.color,
-                    color: activeRole.color === '#F5B700' ? '#111111' : '#F6F2EB'
-                  }}
-                >
-                  <Shield className="w-3.5 h-3.5" />
-                  <span className="hidden sm:inline">{activeRole.name}</span>
-                </button>
-              ) : (
-                <button
-                  onClick={onOpenAccount}
-                  title="Preview a role (local only)"
-                  className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-[2px] bg-[#102D69] hover:bg-[#163A96] text-[#F6F2EB] border-2 border-[#111111] shadow-print-sm font-tech text-xs font-bold uppercase tracking-wider transition-all hover:-translate-x-px hover:-translate-y-px cursor-pointer whitespace-nowrap"
-                >
-                  <LogIn className="w-3.5 h-3.5 text-[#F5B700]" />
-                  <span className="hidden sm:inline">ROLE PREVIEW</span>
-                </button>
-              )
-            )}
+            <a
+              href="/faculty"
+              title="Faculty Desk"
+              aria-label="Faculty Desk"
+              className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-[2px] bg-[#F6F2EB] hover:bg-[#DCD2C6] text-[#111111] border-2 border-[#111111] shadow-print-sm font-tech text-xs font-bold uppercase tracking-wider transition-all hover:-translate-x-px hover:-translate-y-px whitespace-nowrap"
+            >
+              <UserCog className="w-3.5 h-3.5 text-[#102D69]" />
+              <span className="hidden sm:inline">FACULTY DESK</span>
+            </a>
 
             <button
               onClick={onOpenSearch}

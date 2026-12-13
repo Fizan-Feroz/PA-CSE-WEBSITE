@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef, lazy, Suspense } from 'react';
+import React, { useState, useEffect, lazy, Suspense } from 'react';
 import Navbar from './components/Navbar';
 import SearchModal from './components/SearchModal';
 import FacultySection from './components/FacultySection';
@@ -7,35 +7,25 @@ import CurriculumSection from './components/CurriculumSection';
 import ProjectsAndEventsSection from './components/ProjectsAndEventsSection';
 import StudentHubSection from './components/StudentHubSection';
 import LocalAISection from './components/LocalAISection';
-import AccountModal from './components/AccountModal';
 import StudentLoginModal from './components/StudentLoginModal';
 import { loadStudentProfile, saveStudentProfile } from './utils/usn';
 import LoadWhenNear from './components/LoadWhenNear';
 import HeroLanding from './components/HeroLanding';
-import { COLLEGE_INFO, SECTION_TIMETABLES, COURSES_SYLLABI } from './data/cseData';
-import { loadPortalOverrides, savePortalOverrides } from './utils/portalStore';
-import { loadRbacState, saveRbacState, hasPermission, isManagerRole } from './utils/rbac';
+import { useDepartmentData } from './context/DepartmentContextCore';
 import { Phone, Mail, MapPin } from 'lucide-react';
 
 // Heavy, interaction-dependent views are split out of the initial bundle.
 const TimelineObservatory3D = lazy(() => import('./components/TimelineObservatory3D'));
-const FacultySetupModal = lazy(() => import('./components/FacultySetupModal'));
 const AcademicChatbotModal = lazy(() => import('./components/AcademicChatbotModal'));
 
 const prefersReducedMotion = typeof window !== 'undefined' &&
   Boolean(window.matchMedia?.('(prefers-reduced-motion: reduce)').matches);
 
-// The role picker is a development aid, not authentication. Keep it out of
-// production builds unless a staging deployment explicitly opts in.
-const ROLE_PREVIEW_ENABLED = import.meta.env.DEV ||
-  import.meta.env.VITE_ENABLE_ROLE_PREVIEW === 'true';
-
 const CURRENT_YEAR = new Date().getFullYear();
 
 export default function App() {
+  const { collegeInfo } = useDepartmentData();
   const [isSearchOpen, setIsSearchOpen] = useState(false);
-  const [isFacultySetupOpen, setIsFacultySetupOpen] = useState(false);
-  const [isAccountOpen, setIsAccountOpen] = useState(false);
   const [isStudentOpen, setIsStudentOpen] = useState(false);
   const [studentProfile, setStudentProfile] = useState(() => loadStudentProfile());
   const [isAssistantOpen, setIsAssistantOpen] = useState(false);
@@ -46,50 +36,6 @@ export default function App() {
   const [hasOpenedAssistant, setHasOpenedAssistant] = useState(false);
   const [selectedSection, setSelectedSection] = useState(null);
   const [activeCourseCode, setActiveCourseCode] = useState(null);
-  const [timetables, setTimetables] = useState(() => loadPortalOverrides().timetables || SECTION_TIMETABLES);
-  const [courses, setCourses] = useState(() => loadPortalOverrides().courses || COURSES_SYLLABI);
-  const [rbacState, setRbacState] = useState(() => loadRbacState());
-  const rbacStateRef = useRef(rbacState);
-
-  const isLoggedIn = ROLE_PREVIEW_ENABLED && Boolean(rbacState.loggedInEmail);
-  const activeRole = rbacState.roles.find(r => r.id === rbacState.activeRoleId) || rbacState.roles[rbacState.roles.length - 1];
-  const canManagePortal = isLoggedIn && isManagerRole(activeRole);
-  const canManageTimetables = isLoggedIn && hasPermission(activeRole, 'manage_timetables');
-  const canManageCourses = isLoggedIn && hasPermission(activeRole, 'manage_courses');
-
-  // RoleManagerPanel sends partial updates (roles/assignments/activeRoleId).
-  // Merge against the latest state so loggedInEmail is never dropped, which
-  // used to sign the manager out on every permissions edit.
-  function handleUpdateRbac(nextState) {
-    const merged = { ...rbacStateRef.current, ...nextState };
-    rbacStateRef.current = merged;
-    setRbacState(merged);
-    saveRbacState(merged);
-  }
-
-  useEffect(() => {
-    function syncFromStore() {
-      const overrides = loadPortalOverrides();
-      setTimetables(overrides.timetables || SECTION_TIMETABLES);
-      setCourses(overrides.courses || COURSES_SYLLABI);
-    }
-    window.addEventListener('pace-portal-updated', syncFromStore);
-    return () => {
-      window.removeEventListener('pace-portal-updated', syncFromStore);
-    };
-  }, []);
-
-  function handleSaveTimetables(nextTimetables) {
-    setTimetables(nextTimetables);
-    const current = loadPortalOverrides();
-    savePortalOverrides({ ...current, timetables: nextTimetables });
-  }
-
-  function handleSaveCourses(nextCourses) {
-    setCourses(nextCourses);
-    const current = loadPortalOverrides();
-    savePortalOverrides({ ...current, courses: nextCourses });
-  }
 
   useEffect(() => {
     function handleKeyDown(e) {
@@ -139,8 +85,6 @@ export default function App() {
         isOpen={isSearchOpen}
         onClose={() => setIsSearchOpen(false)}
         onSelectResult={handleSelectResult}
-        courses={courses}
-        timetables={timetables}
       />
 
       {/* VTU Academic Knowledge Assistant Modal */}
@@ -151,7 +95,6 @@ export default function App() {
             isOpen={isAssistantOpen}
             onClose={() => setIsAssistantOpen(false)}
             defaultCourse={assistantCourse}
-            courses={courses}
           />
         </Suspense>
       )}
@@ -164,51 +107,16 @@ export default function App() {
         onSave={handleSaveStudent}
       />
 
-      {/* Account & role preview — development/staging only */}
-      {ROLE_PREVIEW_ENABLED && (
-        <AccountModal
-          isOpen={isAccountOpen}
-          onClose={() => setIsAccountOpen(false)}
-          rbacState={rbacState}
-          activeRole={activeRole}
-          onUpdateRbac={handleUpdateRbac}
-          onOpenManage={() => setIsFacultySetupOpen(true)}
-        />
-      )}
-
-      {/* Portal manager — development/staging only */}
-      {ROLE_PREVIEW_ENABLED && (
-        <Suspense fallback={null}>
-          <FacultySetupModal
-            isOpen={isFacultySetupOpen}
-            onClose={() => setIsFacultySetupOpen(false)}
-            timetables={timetables}
-            onSaveTimetables={handleSaveTimetables}
-            courses={courses}
-            onSaveCourses={handleSaveCourses}
-            rbacState={rbacState}
-            activeRole={activeRole}
-            onUpdateRbac={handleUpdateRbac}
-          />
-        </Suspense>
-      )}
-
       {/* Top Navbar */}
       <Navbar
         onOpenSearch={() => setIsSearchOpen(true)}
         onOpenAssistant={() => handleOpenAssistant('ALL')}
-        onOpenAccount={ROLE_PREVIEW_ENABLED ? () => setIsAccountOpen(true) : undefined}
-        onOpenManage={ROLE_PREVIEW_ENABLED ? () => setIsFacultySetupOpen(true) : undefined}
         onOpenStudent={() => setIsStudentOpen(true)}
         studentUsn={studentProfile?.usn}
-        isLoggedIn={isLoggedIn}
-        activeRole={activeRole}
-        canManagePortal={canManagePortal}
       />
 
       {/* Landing hero: poster type + 3D print plate of a semester's courses */}
       <HeroLanding
-        collegeInfo={COLLEGE_INFO}
         prefersReducedMotion={prefersReducedMotion}
         studentProfile={studentProfile}
         onOpenStudent={() => setIsStudentOpen(true)}
@@ -231,12 +139,12 @@ export default function App() {
                   COMPETENT PROFESSIONALS FOR INDUSTRY &amp; SOCIETY
                 </h3>
                 <p className="font-sans text-xs sm:text-sm text-[#111111]/85 font-medium leading-relaxed italic">
-                  "{COLLEGE_INFO.vision}"
+                  "{collegeInfo.vision}"
                 </p>
               </div>
               <div className="pt-4 mt-4 border-t border-[#111111]/20 flex items-center justify-between text-xs font-tech font-bold uppercase text-[#102D69]">
-                <span>Head of Department: {COLLEGE_INFO.vicePrincipalAndHod}</span>
-                <span className="font-mono text-[#111111]">hod_cs@pace.edu.in</span>
+                <span>Head of Department: {collegeInfo.vicePrincipalAndHod}</span>
+                <span className="font-mono text-[#111111]">{collegeInfo.contact.hodEmail}</span>
               </div>
             </div>
 
@@ -249,7 +157,7 @@ export default function App() {
                 FOUR PILLARS OF ACADEMIC EXCELLENCE
               </h3>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                {COLLEGE_INFO.mission.map((m, idx) => (
+                {collegeInfo.mission.map((m, idx) => (
                   <div key={idx} className="p-3 bg-[#F6F2EB] border border-[#111111] rounded-[2px] flex gap-2.5 items-start">
                     <span className="font-mono text-xs font-bold px-1.5 py-0.5 rounded-[2px] bg-[#102D69] text-[#F6F2EB] shrink-0">
                       M{idx + 1}
@@ -268,19 +176,13 @@ export default function App() {
 
       {/* One-Stop Student Hub: Notice Board, Quick Portals & Chapters */}
       <StudentHubSection
-        timetables={timetables}
         selectedSection={selectedSection}
         onSelectSection={setSelectedSection}
-        canManageTimetables={canManageTimetables}
-        onOpenFacultySetup={ROLE_PREVIEW_ENABLED ? () => setIsFacultySetupOpen(true) : undefined}
         onOpenAssistant={handleOpenAssistant}
       />
 
       {/* Autonomous Curriculum & Course Materials Vault (Semesters 1–8) */}
       <CurriculumSection
-        courses={courses}
-        canManageCourses={canManageCourses}
-        onOpenFacultySetup={ROLE_PREVIEW_ENABLED ? () => setIsFacultySetupOpen(true) : undefined}
         onOpenAssistant={handleOpenAssistant}
         activeCourseCode={activeCourseCode}
         onSelectCourseCode={setActiveCourseCode}
@@ -324,10 +226,10 @@ export default function App() {
             </p>
             <div className="flex flex-wrap items-center gap-4 pt-2 text-[#F6F2EB]/70 font-mono text-[11px]">
               <span className="flex items-center gap-1">
-                <Phone className="w-3.5 h-3.5 text-[#F5B700]" /> 0824-2284701 / 02 / 03
+                <Phone className="w-3.5 h-3.5 text-[#F5B700]" /> {collegeInfo.contact.phone}
               </span>
               <span className="flex items-center gap-1">
-                <Mail className="w-3.5 h-3.5 text-[#F5B700]" /> hod_cs@pace.edu.in
+                <Mail className="w-3.5 h-3.5 text-[#F5B700]" /> {collegeInfo.contact.hodEmail}
               </span>
               <span className="flex items-center gap-1">
                 <MapPin className="w-3.5 h-3.5 text-[#F5B700]" /> 12.85° N · 74.96° E
@@ -347,14 +249,9 @@ export default function App() {
             >
               Spotlight Search (Ctrl+K)
             </button>
-            {ROLE_PREVIEW_ENABLED && (
-              <button
-                onClick={() => setIsAccountOpen(true)}
-                className="text-[#F6F2EB]/70 hover:text-[#F5B700] underline cursor-pointer"
-              >
-                {isLoggedIn ? `Role Preview (${activeRole.name})` : 'Role Preview'}
-              </button>
-            )}
+            <a href="/faculty" className="text-[#F6F2EB]/70 hover:text-[#F5B700] underline">
+              FACULTY DESK
+            </a>
           </div>
         </div>
 

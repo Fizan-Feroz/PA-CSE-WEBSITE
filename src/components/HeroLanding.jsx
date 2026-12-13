@@ -2,6 +2,7 @@ import React, { lazy, Suspense, useCallback, useEffect, useMemo, useState } from
 import { Search, BookOpen, Cpu, Compass, MousePointer2, IdCard } from 'lucide-react';
 import { VTU_SCHEMES } from '../data/vtuSchemes';
 import { coursesFor, currentYearGroups, describeStudent } from '../utils/usn';
+import { useDepartmentData } from '../context/DepartmentContextCore';
 
 const HeroStage3D = lazy(() => import('./HeroStage3D'));
 
@@ -156,13 +157,13 @@ function canUseWebGL() {
 }
 
 export default function HeroLanding({
-  collegeInfo,
   prefersReducedMotion = false,
   studentProfile = null,
   onOpenStudent,
   onOpenSearch,
   onOpenSubject
 }) {
+  const { collegeInfo } = useDepartmentData();
   const [showStage, setShowStage] = useState(false);
   const [stageReady, setStageReady] = useState(false);
   // WebGL support is checked once on mount; the stage can also report failure.

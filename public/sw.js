@@ -1,4 +1,4 @@
-const CACHE_NAME = 'pa-cse-portal-v1';
+const CACHE_NAME = 'pa-cse-portal-v2';
 const APP_SHELL = [
   '/',
   '/index.html',
@@ -33,6 +33,11 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(request.url);
   // Skip local Ollama / localhost API calls from caching
   if (url.hostname === 'localhost' && url.port && url.port !== self.location.port) {
+    return;
+  }
+
+  // Live content, proposals and uploads must always come from the network.
+  if (url.origin === self.location.origin && (url.pathname === '/api' || url.pathname.startsWith('/api/'))) {
     return;
   }
 

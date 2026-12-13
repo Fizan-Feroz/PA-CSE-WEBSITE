@@ -6,6 +6,7 @@ import {
 } from 'lucide-react';
 import { CHATBOT_MODES, generateAcademicResponse, resolveTutorCourse } from '../utils/academicRagEngine';
 import { code2025For } from '../data/vtuSchemes';
+import { useDepartmentData } from '../context/DepartmentContextCore';
 import { SUBJECT_CORPUS } from '../data/academicCorpus';
 import { renderInlineMarkdown } from '../utils/inlineMarkdown';
 
@@ -47,7 +48,8 @@ function createChatMessage(sender, text, extra = {}) {
   return { id: `${sender}-${Date.now()}-${messageCounter}`, sender, text, timestamp: time, ...extra };
 }
 
-export default function AcademicChatbotModal({ isOpen, onClose, defaultCourse = 'ALL', courses = [] }) {
+export default function AcademicChatbotModal({ isOpen, onClose, defaultCourse = 'ALL' }) {
+  const { curriculum: courses } = useDepartmentData();
   const [selectedCourse, setSelectedCourse] = useState(() => resolveTutorCourse(defaultCourse));
   const focusTimerRef = useRef(null);
   const copyTimerRef = useRef(null);

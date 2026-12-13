@@ -1,6 +1,7 @@
 import React, { useState, useMemo } from 'react';
-import { Bell, ExternalLink, Compass, Users, ArrowRight, Calendar, CheckCircle2, AlertTriangle, Calculator, Plus, Trash2, Bot, Upload } from 'lucide-react';
-import { COLLEGE_INFO, STUDENT_NOTICES, STUDENT_QUICK_LINKS, SECTION_TIMETABLES } from '../data/cseData';
+import { Bell, ExternalLink, Compass, Users, ArrowRight, Calendar, CheckCircle2, AlertTriangle, Calculator, Plus, Trash2, Bot } from 'lucide-react';
+import { STUDENT_QUICK_LINKS } from '../data/cseData';
+import { useDepartmentData } from '../context/DepartmentContextCore';
 
 const NOTICE_CATEGORIES = ['ALL', 'EXAMS', 'PLACEMENTS', 'CIRCULARS', 'EVENTS'];
 const DAY_MAP = ['SUN', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT'];
@@ -20,13 +21,11 @@ function marksToGradePoint(marks) {
 }
 
 export default function StudentHubSection({
-  timetables = SECTION_TIMETABLES,
   selectedSection,
   onSelectSection,
-  canManageTimetables = false,
-  onOpenFacultySetup,
   onOpenAssistant
 }) {
+  const { collegeInfo, notices, timetables } = useDepartmentData();
   const [selectedCat, setSelectedCat] = useState('ALL');
   const [localSectionIdx, setLocalSectionIdx] = useState(0);
   const [toolTab, setToolTab] = useState('attendance'); // 'attendance' | 'sgpa'
@@ -92,9 +91,9 @@ export default function StudentHubSection({
   }
 
   const filteredNotices = useMemo(() => {
-    if (selectedCat === 'ALL') return STUDENT_NOTICES;
-    return STUDENT_NOTICES.filter(n => n.category === selectedCat);
-  }, [selectedCat]);
+    if (selectedCat === 'ALL') return notices;
+    return notices.filter(n => n.category === selectedCat);
+  }, [selectedCat, notices]);
 
   function handleScrollTo(targetId) {
     if (!targetId) return;
@@ -258,15 +257,6 @@ export default function StudentHubSection({
                     {tt.section}
                   </button>
                 ))}
-                {canManageTimetables && onOpenFacultySetup && (
-                  <button
-                    onClick={onOpenFacultySetup}
-                    className="inline-flex items-center gap-1.5 px-3 py-1 rounded-[2px] bg-[#F5B700] hover:bg-[#e0a800] text-[#111111] border-2 border-[#111111] shadow-print-sm font-tech text-xs font-bold uppercase cursor-pointer"
-                  >
-                    <Upload className="w-3.5 h-3.5" />
-                    <span>UPDATE FROM IMAGE</span>
-                  </button>
-                )}
               </div>
             </div>
 
@@ -505,7 +495,7 @@ export default function StudentHubSection({
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
-            {COLLEGE_INFO.associations.map((club) => (
+            {collegeInfo.associations.map((club) => (
               <div
                 key={club.name}
                 className="p-3.5 rounded-[2px] bg-[#E6DED4] border-2 border-[#111111] flex flex-col justify-between"

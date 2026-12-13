@@ -3,12 +3,19 @@ import { createRoot } from 'react-dom/client'
 import './index.css'
 import App from './App.jsx'
 import { DepartmentDataProvider } from './context/DepartmentDataContext.jsx'
+import FacultyRoute from './faculty/FacultyRoute.jsx'
+
+const isFacultyRoute = window.location.pathname.replace(/\/+$/, '') === '/faculty'
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>
-    <DepartmentDataProvider>
-      <App />
-    </DepartmentDataProvider>
+    {isFacultyRoute ? (
+      <FacultyRoute />
+    ) : (
+      <DepartmentDataProvider>
+        <App />
+      </DepartmentDataProvider>
+    )}
   </StrictMode>,
 )
 

@@ -4,20 +4,18 @@ import {
   CornerDownLeft, Bell
 } from 'lucide-react';
 import { useDepartmentData } from '../context/DepartmentContextCore';
-import {
-  COURSES_SYLLABI, STUDENT_NOTICES, LOCAL_AI_PROFILES, SECTION_TIMETABLES
-} from '../data/cseData';
+import { LOCAL_AI_PROFILES } from '../data/cseData';
 import { code2025For } from '../data/vtuSchemes';
 
 export default function SearchModal({
   isOpen,
   onClose,
-  onSelectResult,
-  courses = COURSES_SYLLABI,
-  timetables = SECTION_TIMETABLES
+  onSelectResult
 }) {
-  // Index the same data the rendered sections use, so local edits stay in sync.
-  const { faculty, labs, projects, events } = useDepartmentData();
+  // Index the same data the rendered sections use.
+  const {
+    faculty, labs, projects, events, notices, timetables, curriculum: courses
+  } = useDepartmentData();
 
   const [query, setQuery] = useState('');
   const [activeCategory, setActiveCategory] = useState('all');
@@ -60,7 +58,7 @@ export default function SearchModal({
       });
     });
 
-    // Courses & materials from portal state
+    // Courses & materials
     courses.forEach(c => {
       const matKeywords = (c.materials || []).flatMap(m => [m.type, m.title]);
       list.push({
@@ -79,7 +77,7 @@ export default function SearchModal({
       });
     });
 
-    // Section timetables from portal state
+    // Section timetables
     timetables.forEach(tt => {
       const slotWords = (tt.schedule || []).flatMap(r => r.slots || []);
       list.push({
@@ -98,7 +96,7 @@ export default function SearchModal({
     });
 
     // Student Notices
-    STUDENT_NOTICES.forEach(n => {
+    notices.forEach(n => {
       list.push({
         id: `notice-${n.id}`,
         category: 'Notices',
@@ -180,7 +178,7 @@ export default function SearchModal({
     });
 
     return list;
-  }, [courses, timetables, faculty, labs, projects, events]);
+  }, [courses, timetables, notices, faculty, labs, projects, events]);
 
   const filteredResults = useMemo(() => {
     let items = allItems;

@@ -1,8 +1,10 @@
 import React from 'react';
 import { Rocket, Calendar, MapPin } from 'lucide-react';
-import { STUDENT_PROJECTS, UPCOMING_EVENTS } from '../data/cseData';
+import { useDepartmentData } from '../context/DepartmentContextCore';
 
 export default function ProjectsAndEventsSection() {
+  const { projects, events } = useDepartmentData();
+
   return (
     <section id="projects-section" className="py-12 sm:py-16 border-t-2 border-[#111111] bg-[#F6F2EB]">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -23,7 +25,7 @@ export default function ProjectsAndEventsSection() {
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-            {STUDENT_PROJECTS.map((proj) => (
+            {projects.map((proj) => (
               <div
                 key={proj.id}
                 className="bg-[#E6DED4] border-2 border-[#111111] shadow-print rounded-[2px] p-5 flex flex-col justify-between transition-transform hover:-translate-x-px hover:-translate-y-px"
@@ -82,7 +84,7 @@ export default function ProjectsAndEventsSection() {
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-            {UPCOMING_EVENTS.map((ev) => (
+            {events.map((ev) => (
               <div
                 key={ev.id}
                 className="bg-[#E6DED4] border-2 border-[#111111] shadow-print-sm rounded-[2px] p-5 flex flex-col justify-between"

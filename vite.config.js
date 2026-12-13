@@ -8,6 +8,14 @@ export default defineConfig({
     react(),
     tailwindcss()
   ],
+  server: {
+    proxy: {
+      '/api': {
+        target: 'http://localhost:8787',
+        changeOrigin: true
+      }
+    }
+  },
   build: {
     // three-vendor is ~548 kB minified but is loaded on demand by the lazy
     // observatory, never on first paint. 600 kB keeps the warning meaningful

@@ -50,7 +50,7 @@ src/
 ├── App.jsx                           # Master layout, Vision & Mission, Footer
 ├── index.css                         # Tailwind v4 import, theme CSS variables, shadow-print utilities
 ├── data/
-│   ├── vtuSchemes.js                 # VTU 2022 & 2025 CSE courses per semester (sources in file header)
+│   ├── vtuSchemes.js                 # VTU 2022 & 2025 CSE courses per semester; semester 3-8 course codes must come from here
 │   └── cseData.js                    # Single Source of Truth: domains, faculty, labs, courses, projects, events, timeline
 └── components/
     ├── HeroLanding.jsx               # Landing hero: print plate of one semester's courses (USN or year tab), ticker

@@ -35,11 +35,11 @@ export default function FacultySetupModal({
   const [semesterLabel, setSemesterLabel] = useState('Semester 3');
   const [roomLabel, setRoomLabel] = useState('Academic Block A · Room 104');
   const [dayTextMap, setDayTextMap] = useState({
-    MON: '09:00 Data Structures (BCS304)\n10:00 OS & Architecture\n11:15 Discrete Math\n02:00 DSA Lab (LAB-105)',
-    TUE: '09:00 Discrete Math\n10:00 Data Structures (BCS304)\n11:15 OOP with Java\n02:00 Java Lab (LAB-112)',
-    WED: '09:00 OS & Architecture\n10:00 Digital Design\n11:15 Data Structures (BCS304)\n02:00 Library / GLUG',
+    MON: '09:00 Data Structures (1BCS305)\n10:00 OS & Architecture\n11:15 Discrete Math\n02:00 DSA Lab (LAB-105)',
+    TUE: '09:00 Discrete Math\n10:00 Data Structures (1BCS305)\n11:15 OOP with Java\n02:00 Java Lab (LAB-112)',
+    WED: '09:00 OS & Architecture\n10:00 Digital Design\n11:15 Data Structures (1BCS305)\n02:00 Library / GLUG',
     THU: '09:00 OOP with Java\n10:00 Discrete Math\n11:15 Digital Design\n02:00 DSA Lab (LAB-105)',
-    FRI: '09:00 Data Structures (BCS304)\n10:00 OS & Architecture\n11:15 Seminar / ASCII\n02:00 Mentoring Hour'
+    FRI: '09:00 Data Structures (1BCS305)\n10:00 OS & Architecture\n11:15 Seminar / ASCII\n02:00 Mentoring Hour'
   });
   const [imagePreview, setImagePreview] = useState('');
   const [imageBase64, setImageBase64] = useState('');

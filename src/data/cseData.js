@@ -339,7 +339,7 @@ export const COURSES_SYLLABI = [
     title: 'Data Structures & Applications',
     semester: 'Semester 3',
     scheme: 'VTU 2022 Scheme',
-    credits: 4,
+    credits: 3,
     domain: 'Systems & Software Engineering',
     topics: ['Stacks, Queues & Circular Buffers', 'Singly & Doubly Linked Lists', 'Binary Search Trees & AVL', 'Graph Traversals (BFS, DFS)', 'Hashing & Collision Resolution'],
     materials: [
@@ -374,7 +374,7 @@ export const COURSES_SYLLABI = [
     title: 'Analysis & Design of Algorithms',
     semester: 'Semester 4',
     scheme: 'VTU 2022 Scheme',
-    credits: 4,
+    credits: 3,
     domain: 'Systems & Software Engineering',
     topics: ['Asymptotic Notations (Big-O, Theta)', 'Divide & Conquer (Merge/Quick Sort)', 'Greedy (Dijkstra, Prim, Kruskal)', 'Dynamic Programming (Knapsack, Floyd)', 'Backtracking & NP-Completeness'],
     materials: [
@@ -417,7 +417,7 @@ export const COURSES_SYLLABI = [
   },
   {
     code: 'BCS502',
-    title: 'Computer Networks & Internetworking',
+    title: 'Computer Networks',
     semester: 'Semester 5',
     scheme: 'VTU 2022 Scheme',
     credits: 4,
@@ -444,7 +444,7 @@ export const COURSES_SYLLABI = [
   },
   {
     code: 'BCS601',
-    title: 'Cloud Computing & Distributed Microservices',
+    title: 'Cloud Computing (Open Stack / Google)',
     semester: 'Semester 6',
     scheme: 'VTU 2022 Scheme',
     credits: 4,
@@ -457,16 +457,35 @@ export const COURSES_SYLLABI = [
         title: 'Cloud Architecture & Kubernetes Study Guide',
         format: 'Built-in Study Guide',
         url: '',
-        content: `# BCS601 — Cloud Computing & Microservices\n\n## Core Commands (AWS Studio LAB-305)\n\`\`\`bash\ndocker build -t pace-cse-app:v1 .\nkubectl apply -f deployment.yaml\nkubectl get pods -A\n\`\`\`\n\n## CAP Theorem\nA distributed store can guarantee at most two of: **Consistency**, **Availability**, **Partition Tolerance**.`
+        content: `# BCS601 — Cloud Computing\n\n## Core Commands (AWS Studio LAB-305)\n\`\`\`bash\ndocker build -t pace-cse-app:v1 .\nkubectl apply -f deployment.yaml\nkubectl get pods -A\n\`\`\`\n\n## CAP Theorem\nA distributed store can guarantee at most two of: **Consistency**, **Availability**, **Partition Tolerance**.`
       }
     ]
   },
   {
     code: 'BCS602',
-    title: 'Cryptography & Network Security',
+    title: 'Machine Learning',
     semester: 'Semester 6',
     scheme: 'VTU 2022 Scheme',
-    credits: 3,
+    credits: 4,
+    domain: 'AI & Machine Learning',
+    topics: [],
+    materials: [
+      {
+        id: 'sem7-dl-notes',
+        type: 'Notes',
+        title: 'Beyond syllabus: Transformers, Quantization & Local RAG',
+        format: 'Built-in Study Guide',
+        url: '',
+        content: `# Beyond syllabus — Deep Learning & Generative AI\n\n## Scaled Dot-Product Attention\n\`Attention(Q, K, V) = softmax((Q * K^T) / sqrt(d_k)) * V\`\n\n## Local Inference Quantization\n- **FP16**: 2 bytes/param (7B model ≈ 14 GB VRAM)\n- **Q4_K_M**: ~4.5 bits/param (7B model ≈ 4.5 GB RAM/VRAM — runs smoothly on student laptops!)`
+      }
+    ]
+  },
+  {
+    code: 'BCS703',
+    title: 'Cryptography & Network Security',
+    semester: 'Semester 7',
+    scheme: 'VTU 2022 Scheme',
+    credits: 4,
     domain: 'Cybersecurity & Forensics',
     topics: ['AES & RSA Algorithms', 'Elliptic Curve Cryptography (ECC)', 'SHA-256 & Digital Signatures', 'TLS 1.3 Handshake Security', 'Zero-Trust & Firewalls'],
     materials: [
@@ -476,35 +495,16 @@ export const COURSES_SYLLABI = [
         title: 'Applied Cryptography & Security Notes',
         format: 'Built-in Study Guide',
         url: '',
-        content: `# BCS602 — Cryptography & Network Security\n\n## RSA Key Generation\n1. Choose primes \`p, q\`; compute \`n = p*q\` and \`φ(n) = (p-1)(q-1)\`.\n2. Pick \`e\` coprime to \`φ(n)\`.\n3. Compute \`d = e^(-1) mod φ(n)\`.\n4. Encrypt: \`C = M^e mod n\`, Decrypt: \`M = C^d mod n\`.`
+        content: `# BCS703 — Cryptography & Network Security\n\n## RSA Key Generation\n1. Choose primes \`p, q\`; compute \`n = p*q\` and \`φ(n) = (p-1)(q-1)\`.\n2. Pick \`e\` coprime to \`φ(n)\`.\n3. Compute \`d = e^(-1) mod φ(n)\`.\n4. Encrypt: \`C = M^e mod n\`, Decrypt: \`M = C^d mod n\`.`
       }
     ]
   },
   {
-    code: 'BCS701',
-    title: 'Deep Learning & Generative AI Architectures',
+    code: 'BCS786',
+    title: 'Major Project Phase-II',
     semester: 'Semester 7',
     scheme: 'VTU 2022 Scheme',
-    credits: 4,
-    domain: 'AI & Machine Learning',
-    topics: ['CNNs & ResNet Architectures', 'Transformers & Self-Attention', 'Quantization (GGUF / AWQ)', 'RAG & Vector Embeddings', 'Local LLM Inference (Ollama)'],
-    materials: [
-      {
-        id: 'sem7-dl-notes',
-        type: 'Notes',
-        title: 'Transformers, Quantization & Local RAG Notes',
-        format: 'Built-in Study Guide',
-        url: '',
-        content: `# BCS701 — Deep Learning & Generative AI\n\n## Scaled Dot-Product Attention\n\`Attention(Q, K, V) = softmax((Q * K^T) / sqrt(d_k)) * V\`\n\n## Local Inference Quantization\n- **FP16**: 2 bytes/param (7B model ≈ 14 GB VRAM)\n- **Q4_K_M**: ~4.5 bits/param (7B model ≈ 4.5 GB RAM/VRAM — runs smoothly on student laptops!)`
-      }
-    ]
-  },
-  {
-    code: 'BCS801',
-    title: 'Major Project, Industry Internship & Technical Seminar',
-    semester: 'Semester 8',
-    scheme: 'VTU 2022 Scheme',
-    credits: 10,
+    credits: 6,
     domain: 'Systems & Software Engineering',
     topics: ['IEEE Paper Formatting', 'KSCST Project Proposal Template', 'System Architecture & SRS', 'Live Prototype Deployment', 'Final Viva-Voce Defense'],
     materials: [
@@ -514,9 +514,19 @@ export const COURSES_SYLLABI = [
         title: 'Final Year Project Report & IEEE Format Kit',
         format: 'Built-in Guide',
         url: '',
-        content: `# BCS801 — Final Year Project & Internship Checklist\n\n## Deliverables\n1. **Phase 1**: Literature Survey (minimum 12 IEEE/Scopus papers) + Problem Statement.\n2. **Phase 2**: Architecture Diagram, Tech Stack, Database Schema & Prototype MVP.\n3. **Phase 3**: Testing Report, IEEE Conference Paper Draft & Hardbound VTU Thesis.\n\n> Contact Project Coordinator Prof. Fathimath Zuhara V. (Room 116) for KSCST sponsorship templates.`
+        content: `# BCS786 — Final Year Project Checklist\n\n## Deliverables\n1. **Phase 1**: Literature Survey (minimum 12 IEEE/Scopus papers) + Problem Statement.\n2. **Phase 2**: Architecture Diagram, Tech Stack, Database Schema & Prototype MVP.\n3. **Phase 3**: Testing Report, IEEE Conference Paper Draft & Hardbound VTU Thesis.\n\n> Contact Project Coordinator Prof. Fathimath Zuhara V. (Room 116) for KSCST sponsorship templates.`
       }
     ]
+  },
+  {
+    code: 'BCS803',
+    title: 'Internship (Industry / Research)',
+    semester: 'Semester 8',
+    scheme: 'VTU 2022 Scheme',
+    credits: 10,
+    domain: 'Systems & Software Engineering',
+    topics: [],
+    materials: []
   }
 ];
 
@@ -737,11 +747,11 @@ export const SECTION_TIMETABLES = [
     semester: 'Semester 3',
     room: 'Academic Block A · Room 104',
     schedule: [
-      { day: 'MON', slots: ['09:00 Data Structures (BCS304)', '10:00 OS & Architecture', '11:15 Discrete Math', '02:00 DSA Lab (LAB-105)'] },
-      { day: 'TUE', slots: ['09:00 Discrete Math', '10:00 Data Structures (BCS304)', '11:15 OOP with Java', '02:00 Java Lab (LAB-112)'] },
-      { day: 'WED', slots: ['09:00 OS & Architecture', '10:00 Digital Design', '11:15 Data Structures (BCS304)', '02:00 Library / GLUG'] },
+      { day: 'MON', slots: ['09:00 Data Structures (1BCS305)', '10:00 OS & Architecture', '11:15 Discrete Math', '02:00 DSA Lab (LAB-105)'] },
+      { day: 'TUE', slots: ['09:00 Discrete Math', '10:00 Data Structures (1BCS305)', '11:15 OOP with Java', '02:00 Java Lab (LAB-112)'] },
+      { day: 'WED', slots: ['09:00 OS & Architecture', '10:00 Digital Design', '11:15 Data Structures (1BCS305)', '02:00 Library / GLUG'] },
       { day: 'THU', slots: ['09:00 OOP with Java', '10:00 Discrete Math', '11:15 Digital Design', '02:00 DSA Lab (LAB-105)'] },
-      { day: 'FRI', slots: ['09:00 Data Structures (BCS304)', '10:00 OS & Architecture', '11:15 Seminar / ASCII', '02:00 Mentoring Hour'] }
+      { day: 'FRI', slots: ['09:00 Data Structures (1BCS305)', '10:00 OS & Architecture', '11:15 Seminar / ASCII', '02:00 Mentoring Hour'] }
     ]
   },
   {
@@ -761,9 +771,9 @@ export const SECTION_TIMETABLES = [
     semester: 'Semester 7',
     room: 'Academic Block A · Room 301',
     schedule: [
-      { day: 'MON', slots: ['09:00 Deep Learning (BCS701)', '10:00 Cloud Security', '11:15 Parallel Computing', '02:00 AI/HPC Lab (LAB-101)'] },
-      { day: 'TUE', slots: ['09:00 Parallel Computing', '10:00 Deep Learning (BCS701)', '11:15 Open Elective', '02:00 Major Project Phase-1'] },
-      { day: 'WED', slots: ['09:00 Cloud Security', '10:00 Deep Learning (BCS701)', '11:15 Seminar Prep', '02:00 KSCST / R&D Review'] },
+      { day: 'MON', slots: ['09:00 Deep Learning', '10:00 Cloud Security', '11:15 Parallel Computing', '02:00 AI/HPC Lab (LAB-101)'] },
+      { day: 'TUE', slots: ['09:00 Parallel Computing', '10:00 Deep Learning', '11:15 Open Elective', '02:00 Major Project Phase-1'] },
+      { day: 'WED', slots: ['09:00 Cloud Security', '10:00 Deep Learning', '11:15 Seminar Prep', '02:00 KSCST / R&D Review'] },
       { day: 'THU', slots: ['09:00 Open Elective', '10:00 Parallel Computing', '11:15 Cloud Security', '02:00 AI/HPC Lab (LAB-101)'] },
       { day: 'FRI', slots: ['09:00 Project Review', '10:00 Industry Mentoring', '11:15 Technical Viva', '02:00 Placement Drive'] }
     ]

@@ -101,3 +101,30 @@ export const VTU_SCHEMES = {
 };
 
 export const SCHEME_IDS = ['2022', '2025'];
+
+// The same subject under both schemes: [2022 code, 2025 code]. Only pairs
+// whose titles match in the two scheme documents are listed. Course notes and
+// tutor material are filed under the 2022 code.
+export const SAME_COURSE = [
+  ['BCS302', '1BCS303'], // Digital Design & Computer Organization
+  ['BCS303', '1BCS304'], // Operating Systems
+  ['BCS304', '1BCS305'], // Data Structures and Applications
+  ['BCS401', '1BCS404'], // Design & Analysis of Algorithms
+  ['BCS403', '1BCS402'], // Database Management Systems
+  ['BCS501', '1BCS501'], // Software Engineering & Project Management
+  ['BCS502', '1BCS403'], // Computer Networks
+  ['BCS503', '1BCS503'], // Theory of Computation
+  ['BCS602', '1BCS502'], // Machine Learning
+  ['BCS701', '1BCS604'], // Internet of Things
+  ['BCS703', '1BCS602']  // Cryptography & Network Security
+];
+
+export function canonicalCode(code) {
+  const upper = String(code || '').toUpperCase();
+  const pair = SAME_COURSE.find(([, code2025]) => code2025 === upper);
+  return pair ? pair[0] : code;
+}
+
+export function code2025For(code) {
+  return SAME_COURSE.find(([code2022]) => code2022 === code)?.[1] || null;
+}

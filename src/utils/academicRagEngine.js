@@ -3,20 +3,13 @@
 // Supports in-browser keyword-indexed retrieval and an optional self-hosted Ollama-compatible endpoint.
 
 import { SUBJECT_CORPUS, INDEXED_CHUNKS, LAB_EXPERIMENTS, VTU_QUESTION_BANK } from '../data/academicCorpus';
+import { canonicalCode } from '../data/vtuSchemes';
 
-// Map the course the tutor was opened from to an indexed subject. A vault
-// course maps only on a strong title match (two shared words), so
-// "Software Engineering & Project Management" does not open DBMS.
+// Map the course the tutor was opened from to the code its notes are filed
+// under: a 2025-scheme code resolves to the same subject's 2022 code.
 export function resolveTutorCourse(course) {
-  if (!course || typeof course === 'string') return course || 'ALL';
-  const titleWords = new Set(
-    String(course.title || '').toLowerCase().split(/[^a-z]+/).filter(w => w.length >= 5)
-  );
-  const match = titleWords.size > 0 && SUBJECT_CORPUS.find((s) => {
-    const shared = s.title.toLowerCase().split(/[^a-z]+/).filter(w => w.length >= 5 && titleWords.has(w));
-    return shared.length >= 2;
-  });
-  return match ? match.courseCode : (course.code || 'ALL');
+  const code = typeof course === 'string' ? course : course?.code;
+  return code ? canonicalCode(code) : 'ALL';
 }
 
 export const CHATBOT_MODES = [
@@ -62,10 +55,15 @@ export function classifyQueryIntent(query, forcedMode = 'all') {
   return 'concept';
 }
 
-// Extract targeted course code from query (e.g. "21CS401", "BCS304", "DAA", "OS", "DBMS")
+// Extract targeted course code from query (e.g. "BCS401", "1BCS304", "DAA", "OS", "DBMS")
 export function extractCourseFilter(query, activeFilter, courses = []) {
   if (activeFilter && activeFilter !== 'ALL') return activeFilter;
   const q = query.toUpperCase();
+
+  // VTU CS codes of either scheme. Checked before the vault because "1BCS304"
+  // (Operating Systems) contains "BCS304" (Data Structures).
+  const schemeCode = q.match(/\b1?BCS\d{3}\b/);
+  if (schemeCode) return canonicalCode(schemeCode[0]);
 
   // Check dynamic vault courses first (e.g. BCS304, BPOPS103, custom codes)
   for (const c of courses) {
@@ -74,17 +72,14 @@ export function extractCourseFilter(query, activeFilter, courses = []) {
     }
   }
 
-  const match = q.match(/21CS\d{3}/);
-  if (match) return match[0];
-
   // Only subject names/abbreviations narrow the search. Generic words such as
   // "algorithm" or "network" appear across subjects (Banker's algorithm,
   // neural networks) and must not lock the query to one course.
-  if (/\b(DAA|DESIGN (?:AND|&) ANALYSIS|ANALYSIS (?:AND|&) DESIGN)\b/.test(q)) return '21CS401';
-  if (/\b(OS|OPERATING SYSTEMS?)\b/.test(q)) return '21CS402';
-  if (/\b(CN|COMPUTER NETWORKS?)\b/.test(q)) return '21CS501';
-  if (/\b(DBMS|DATABASE|SQL)\b/.test(q)) return '21CS502';
-  if (/\b(ML|MACHINE LEARNING)\b/.test(q)) return '21CS601';
+  if (/\b(DAA|DESIGN (?:AND|&) ANALYSIS|ANALYSIS (?:AND|&) DESIGN)\b/.test(q)) return 'BCS401';
+  if (/\b(OS|OPERATING SYSTEMS?)\b/.test(q)) return 'BCS303';
+  if (/\b(CN|COMPUTER NETWORKS?)\b/.test(q)) return 'BCS502';
+  if (/\b(DBMS|DATABASE|SQL)\b/.test(q)) return 'BCS403';
+  if (/\b(ML|MACHINE LEARNING)\b/.test(q)) return 'BCS602';
 
   return null;
 }
@@ -427,11 +422,11 @@ function answerFromIndex({ query, intent, targetCourse, requestedMarks, searchRe
 
     return {
       text: `### Department Academic Repository Query
-
+${targetCourse ? `\nThere are no notes for **${targetCourse}** on this site that answer this yet.\n` : ''}
 No direct syllabus match was found in the indexed repository for: **"${query}"**.
 
 **Recommended Actions:**
-- Specify a Course Code (e.g., **21CS401** for Algorithms, **21CS402** for Operating Systems, **21CS502** for DBMS, **21CS601** for ML).
+- Specify a Course Code (e.g., **BCS401** for Algorithms, **BCS303** for Operating Systems, **BCS403** for DBMS, **BCS602** for ML).
 - Inquire about a core topic: *Dijkstra's Algorithm, Master Theorem, Banker's Algorithm, Normalization (3NF vs BCNF), Backpropagation, or POSIX fork()*.
 - Request an exam format: *"Explain Dijkstra for 8 marks"* or *"Lab 4 program in C"*.`,
       intent,
@@ -638,7 +633,7 @@ ${m.topics.map(t => `  - ${t}`).join('\n')}`).join('\n\n')}
 *Tip: Ask the bot for any specific topic above (e.g. "Explain Module 2 Dijkstra for 8 marks" or "Show lab program for process management").*`,
     intent,
     citations: [{
-      title: `${course.courseCode} Autonomous Syllabus`,
+      title: `${course.courseCode} Syllabus Notes`,
       source: 'PACE CSE Academic Regulations & Syllabus Manual',
       courseCode: course.courseCode,
       module: 'All Modules',

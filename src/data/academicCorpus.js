@@ -1,16 +1,16 @@
 // Canonical Academic Corpus & Pre-Indexed Knowledge Base
 // Department of Computer Science & Engineering, P.A. College of Engineering (PACE), Mangaluru
-// Scheme: Autonomous Scheme (Affiliated to VTU Belagavi, Accredited by NBA Tier-1)
+// Course codes follow the VTU 2022 scheme (2025 equivalents: src/data/vtuSchemes.js)
 
 export const ACADEMIC_SCHEMES = [
-  { id: 'scheme-2021', name: '2021 Autonomous Scheme', status: 'Active' },
-  { id: 'scheme-2022-nep', name: '2022 NEP Scheme', status: 'Active' }
+  { id: 'scheme-2022', name: 'VTU 2022 Scheme', status: 'Active' },
+  { id: 'scheme-2025', name: 'VTU 2025 Scheme', status: 'Active' }
 ];
 
 export const SUBJECT_CORPUS = [
   {
-    courseCode: '21CS401',
-    title: 'Design & Analysis of Algorithms',
+    courseCode: 'BCS401',
+    title: 'Analysis & Design of Algorithms',
     shortTitle: 'Algorithms (DAA)',
     semester: 'Semester 4',
     credits: 4,
@@ -91,10 +91,10 @@ export const SUBJECT_CORPUS = [
     ]
   },
   {
-    courseCode: '21CS402',
-    title: 'Operating Systems & Concurrency',
+    courseCode: 'BCS303',
+    title: 'Operating Systems',
     shortTitle: 'Operating Systems (OS)',
-    semester: 'Semester 4',
+    semester: 'Semester 3',
     credits: 4,
     facultyInCharge: 'Prof. Mohammed Hafeez M.K.',
     department: 'Full-Stack Software Engineering & Compilers',
@@ -168,8 +168,8 @@ export const SUBJECT_CORPUS = [
     ]
   },
   {
-    courseCode: '21CS501',
-    title: 'Computer Networks & Internetworking',
+    courseCode: 'BCS502',
+    title: 'Computer Networks',
     shortTitle: 'Computer Networks (CN)',
     semester: 'Semester 5',
     credits: 4,
@@ -204,10 +204,10 @@ export const SUBJECT_CORPUS = [
     ]
   },
   {
-    courseCode: '21CS502',
-    title: 'Database Management Systems & Modeling',
+    courseCode: 'BCS403',
+    title: 'Database Management Systems',
     shortTitle: 'DBMS',
-    semester: 'Semester 5',
+    semester: 'Semester 4',
     credits: 4,
     facultyInCharge: 'Prof. Anushree Raj',
     department: 'Full-Stack Software Engineering & Compilers',
@@ -240,8 +240,8 @@ export const SUBJECT_CORPUS = [
     ]
   },
   {
-    courseCode: '21CS601',
-    title: 'Machine Learning & Statistical Pattern Recognition',
+    courseCode: 'BCS602',
+    title: 'Machine Learning',
     shortTitle: 'Machine Learning (ML)',
     semester: 'Semester 6',
     credits: 4,
@@ -284,10 +284,10 @@ export const SUBJECT_CORPUS = [
 
 // Pre-indexed knowledge chunks with contextual headers
 export const INDEXED_CHUNKS = [
-  // 21CS401: Algorithms Chunks
+  // BCS401: Algorithms Chunks
   {
-    id: '21CS401-CHUNK-01',
-    courseCode: '21CS401',
+    id: 'BCS401-CHUNK-01',
+    courseCode: 'BCS401',
     courseTitle: 'Design & Analysis of Algorithms',
     semester: 'Semester 4',
     module: 2,
@@ -296,7 +296,7 @@ export const INDEXED_CHUNKS = [
     resourceType: 'textbook',
     source: 'CLRS 3rd Edition, Chapter 24 (Single-Source Shortest Paths), pp. 658-662',
     tags: ['dijkstra', 'shortest-path', 'greedy', 'priority-queue', 'graph-algorithms'],
-    contextHeader: '[PACE CSE ACADEMIC REPOSITORY | 2021 Autonomous Scheme | 21CS401 Algorithms | Module 2: Greedy & DP]',
+    contextHeader: '[PACE CSE ACADEMIC REPOSITORY | VTU 2022 Scheme | BCS401 Algorithms | Module 2: Greedy & DP]',
     content: `Dijkstra's algorithm solves the single-source shortest-paths problem on a weighted, directed graph G = (V, E) for the case in which all edge weights are non-negative (w(u, v) >= 0 for all (u, v) in E).
 
 Algorithmic Steps:
@@ -325,8 +325,8 @@ Limitation: Fails with negative edge weights because once a vertex is added to s
     }
   },
   {
-    id: '21CS401-CHUNK-02',
-    courseCode: '21CS401',
+    id: 'BCS401-CHUNK-02',
+    courseCode: 'BCS401',
     courseTitle: 'Design & Analysis of Algorithms',
     semester: 'Semester 4',
     module: 1,
@@ -335,7 +335,7 @@ Limitation: Fails with negative edge weights because once a vertex is added to s
     resourceType: 'textbook',
     source: 'CLRS 3rd Edition, Chapter 4 (Divide-and-Conquer), pp. 93-97',
     tags: ['master-theorem', 'recurrence', 'divide-and-conquer', 'time-complexity', 'asymptotic-notation'],
-    contextHeader: '[PACE CSE ACADEMIC REPOSITORY | 2021 Autonomous Scheme | 21CS401 Algorithms | Module 1: Recurrences]',
+    contextHeader: '[PACE CSE ACADEMIC REPOSITORY | VTU 2022 Scheme | BCS401 Algorithms | Module 1: Recurrences]',
     content: `The Master Theorem provides a cookbook method for solving recurrences of the form:
 T(n) = a * T(n / b) + f(n), where a >= 1 and b > 1 are constants, and f(n) is an asymptotically positive function.
 
@@ -366,8 +366,8 @@ Example: T(n) = 3 T(n/4) + n log n. Here a=3, b=4. log_4(3) approx 0.793. f(n) d
     }
   },
   {
-    id: '21CS401-CHUNK-03',
-    courseCode: '21CS401',
+    id: 'BCS401-CHUNK-03',
+    courseCode: 'BCS401',
     courseTitle: 'Design & Analysis of Algorithms',
     semester: 'Semester 4',
     module: 2,
@@ -376,7 +376,7 @@ Example: T(n) = 3 T(n/4) + n log n. Here a=3, b=4. log_4(3) approx 0.793. f(n) d
     resourceType: 'notes',
     source: 'PACE CSE Department Lecture Notes · Module 2 · Prof. Anushree Raj',
     tags: ['0-1-knapsack', 'dynamic-programming', 'table-filling', 'optimal-substructure'],
-    contextHeader: '[PACE CSE ACADEMIC REPOSITORY | 2021 Autonomous Scheme | 21CS401 Algorithms | Module 2: DP]',
+    contextHeader: '[PACE CSE ACADEMIC REPOSITORY | VTU 2022 Scheme | BCS401 Algorithms | Module 2: DP]',
     content: `Problem Statement: Given n items, each with weight w[i] and profit p[i], and a knapsack of maximum capacity W, find a subset of items such that total weight <= W and total profit is maximized. An item cannot be broken (either take 0 or 1).
 
 Recurrence Relation:
@@ -405,19 +405,19 @@ Complexity:
     }
   },
 
-  // 21CS402: Operating Systems Chunks
+  // BCS303: Operating Systems Chunks
   {
-    id: '21CS402-CHUNK-01',
-    courseCode: '21CS402',
+    id: 'BCS303-CHUNK-01',
+    courseCode: 'BCS303',
     courseTitle: 'Operating Systems & Concurrency',
-    semester: 'Semester 4',
+    semester: 'Semester 3',
     module: 3,
     moduleTitle: 'Synchronization & Deadlocks',
     topic: "Banker's Algorithm for Deadlock Avoidance",
     resourceType: 'textbook',
     source: 'Silberschatz OS Concepts 10th Ed, Chapter 8 (Deadlocks), pp. 329-335',
     tags: ['bankers-algorithm', 'deadlock-avoidance', 'safe-state', 'resource-allocation'],
-    contextHeader: '[PACE CSE ACADEMIC REPOSITORY | 2021 Autonomous Scheme | 21CS402 OS | Module 3: Deadlocks]',
+    contextHeader: '[PACE CSE ACADEMIC REPOSITORY | VTU 2022 Scheme | BCS303 OS | Module 3: Deadlocks]',
     content: `The Banker's Algorithm is a deadlock avoidance algorithm developed by Edsger Dijkstra for systems with multiple instances of each resource type. It ensures the system never enters an unsafe state.
 
 Data Structures (for n processes and m resource types):
@@ -452,17 +452,17 @@ Resource-Request Algorithm for Process P_i:
     }
   },
   {
-    id: '21CS402-CHUNK-02',
-    courseCode: '21CS402',
+    id: 'BCS303-CHUNK-02',
+    courseCode: 'BCS303',
     courseTitle: 'Operating Systems & Concurrency',
-    semester: 'Semester 4',
+    semester: 'Semester 3',
     module: 1,
     moduleTitle: 'OS Structures, System Calls & Process Management',
     topic: 'POSIX Process Creation: fork(), exec(), wait(), and exit()',
     resourceType: 'lab_manual',
     source: 'PACE CSE Lab Manual LAB-105 GLUG PACE & Systems Programming',
     tags: ['fork', 'exec', 'posix', 'system-calls', 'process-lifecycle', 'lab-programs'],
-    contextHeader: '[PACE CSE ACADEMIC REPOSITORY | 2021 Autonomous Scheme | 21CS402 OS | Lab 1 & Module 1]',
+    contextHeader: '[PACE CSE ACADEMIC REPOSITORY | VTU 2022 Scheme | BCS303 OS | Lab 1 & Module 1]',
     content: `Process Lifecycle in Unix/Linux Systems:
 Processes are created using the fork() system call. A new process (child) is an exact duplicate of the calling process (parent), except for PID and memory space.
 
@@ -518,19 +518,19 @@ Compilation Flag: gcc -Wall -O2 lab1_process.c -o lab1_process`,
     }
   },
 
-  // 21CS502: DBMS Chunks
+  // BCS403: DBMS Chunks
   {
-    id: '21CS502-CHUNK-01',
-    courseCode: '21CS502',
+    id: 'BCS403-CHUNK-01',
+    courseCode: 'BCS403',
     courseTitle: 'Database Management Systems & Modeling',
-    semester: 'Semester 5',
+    semester: 'Semester 4',
     module: 2,
     moduleTitle: 'Relational Design & Normalization Theory',
     topic: 'Normalization: 1NF, 2NF, 3NF, and Boyce-Codd Normal Form (BCNF)',
     resourceType: 'textbook',
     source: 'Elmasri & Navathe, Fundamentals of Database Systems 7th Ed, Chapter 14',
     tags: ['normalization', 'functional-dependency', 'bcnf', '3nf', 'lossless-join'],
-    contextHeader: '[PACE CSE ACADEMIC REPOSITORY | 2021 Autonomous Scheme | 21CS502 DBMS | Module 2: Normalization]',
+    contextHeader: '[PACE CSE ACADEMIC REPOSITORY | VTU 2022 Scheme | BCS403 DBMS | Module 2: Normalization]',
     content: `Normalization is the systematic approach of decomposing tables to eliminate data redundancy and insertion, update, and deletion anomalies.
 
 Normal Form Hierarchy:
@@ -563,10 +563,10 @@ Normal Form Hierarchy:
     }
   },
 
-  // 21CS601: Machine Learning Chunks
+  // BCS602: Machine Learning Chunks
   {
-    id: '21CS601-CHUNK-01',
-    courseCode: '21CS601',
+    id: 'BCS602-CHUNK-01',
+    courseCode: 'BCS602',
     courseTitle: 'Machine Learning & Statistical Pattern Recognition',
     semester: 'Semester 6',
     module: 2,
@@ -575,7 +575,7 @@ Normal Form Hierarchy:
     resourceType: 'textbook',
     source: 'Tom Mitchell, Machine Learning Chapter 4 (Artificial Neural Networks), pp. 95-103',
     tags: ['backpropagation', 'gradient-descent', 'neural-networks', 'chain-rule', 'activation-functions'],
-    contextHeader: '[PACE CSE ACADEMIC REPOSITORY | 2021 Autonomous Scheme | 21CS601 ML | Module 2: Neural Networks]',
+    contextHeader: '[PACE CSE ACADEMIC REPOSITORY | VTU 2022 Scheme | BCS602 ML | Module 2: Neural Networks]',
     content: `The Backpropagation algorithm learns weights in a multilayer feedforward neural network using gradient descent to minimize the squared error over training examples.
 
 Error Function for target t_k and output o_k:
@@ -614,8 +614,8 @@ Stopping Criteria:
 // Curated Laboratory Experiments Repository with Complete Code
 export const LAB_EXPERIMENTS = [
   {
-    courseCode: '21CS401',
-    labTitle: 'Design & Analysis of Algorithms Lab (21CSL46)',
+    courseCode: 'BCS401',
+    labTitle: 'Design & Analysis of Algorithms Lab (BCSL404)',
     labNumber: 'LAB-4',
     title: "Dijkstra's Shortest Path Algorithm in C",
     language: 'C',
@@ -689,8 +689,8 @@ int main() {
     ]
   },
   {
-    courseCode: '21CS402',
-    labTitle: 'Operating Systems & Concurrency Lab (21CSL47)',
+    courseCode: 'BCS303',
+    labTitle: 'Operating Systems & Concurrency Lab (BCS303)',
     labNumber: 'LAB-3',
     title: 'Producer-Consumer Synchronization using POSIX Semaphores',
     language: 'C',
@@ -776,7 +776,7 @@ int main() {
 export const VTU_QUESTION_BANK = [
   {
     id: 'Q-DAA-01',
-    courseCode: '21CS401',
+    courseCode: 'BCS401',
     question: "Explain Dijkstra's algorithm with an example and derive its time complexity.",
     module: 2,
     marks: 8,
@@ -790,7 +790,7 @@ export const VTU_QUESTION_BANK = [
   },
   {
     id: 'Q-OS-01',
-    courseCode: '21CS402',
+    courseCode: 'BCS303',
     question: "Explain Banker's Algorithm for deadlock avoidance with safety and resource-request algorithms.",
     module: 3,
     marks: 10,
@@ -804,7 +804,7 @@ export const VTU_QUESTION_BANK = [
   },
   {
     id: 'Q-DBMS-01',
-    courseCode: '21CS502',
+    courseCode: 'BCS403',
     question: 'Compare 3NF and BCNF with suitable examples. Why is 3NF preferred in certain distributed databases?',
     module: 2,
     marks: 8,
@@ -817,7 +817,7 @@ export const VTU_QUESTION_BANK = [
   },
   {
     id: 'Q-ML-01',
-    courseCode: '21CS601',
+    courseCode: 'BCS602',
     question: 'Derive the weight update rule for output and hidden units in the Backpropagation algorithm using Sigmoid units.',
     module: 2,
     marks: 10,

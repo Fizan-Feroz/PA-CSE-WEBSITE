@@ -7,6 +7,7 @@ import { useDepartmentData } from '../context/DepartmentContextCore';
 import {
   COURSES_SYLLABI, STUDENT_NOTICES, LOCAL_AI_PROFILES, SECTION_TIMETABLES
 } from '../data/cseData';
+import { code2025For } from '../data/vtuSchemes';
 
 export default function SearchModal({
   isOpen,
@@ -91,7 +92,7 @@ export default function SearchModal({
         icon: BookOpen,
         badge: String(c.semester || 'COURSE').toUpperCase(),
         targetId: 'curriculum-section',
-        keywords: [c.code, c.title, c.semester, c.domain, ...(c.topics || []), ...matKeywords, 'notes', 'pyq', 'syllabus'].filter(Boolean)
+        keywords: [c.code, code2025For(c.code), c.title, c.semester, c.domain, ...(c.topics || []), ...matKeywords, 'notes', 'pyq', 'syllabus'].filter(Boolean)
       });
     });
 
@@ -372,7 +373,7 @@ export default function SearchModal({
             <div className="py-12 text-center text-[#111111]/60">
               <p className="font-tech text-base font-bold uppercase tracking-wider">NO MATCHES FOUND FOR "{query}"</p>
               <p className="text-xs font-sans mt-1 text-[#111111]/50">
-                Try searching for "Hafeez", "Kubernetes", "Deep Learning", "SOC Lab", or "21CS601"
+                Try searching for "Hafeez", "Kubernetes", "Deep Learning", "SOC Lab", or "BCS602"
               </p>
             </div>
           ) : (

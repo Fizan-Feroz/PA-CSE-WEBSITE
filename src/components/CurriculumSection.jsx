@@ -1,6 +1,7 @@
 import React, { useState, useMemo } from 'react';
 import { BookOpen, Search, FileText, Eye, Download, Bot } from 'lucide-react';
 import { COURSES_SYLLABI } from '../data/cseData';
+import { code2025For } from '../data/vtuSchemes';
 import MaterialViewerModal from './MaterialViewerModal';
 
 const SEMESTERS = [
@@ -55,6 +56,7 @@ export default function CurriculumSection({
       const has = (value) => String(value || '').toLowerCase().includes(cleanQ);
       const matchQ = !cleanQ ||
         has(c.code) ||
+        has(code2025For(c.code)) ||
         has(c.title) ||
         has(c.domain) ||
         (c.topics || []).some(has) ||
@@ -193,7 +195,13 @@ export default function CurriculumSection({
                       {course.domain}
                     </p>
 
-                    <div className="mb-4">
+                    {code2025For(course.code) && (
+                      <p className="font-mono text-[11px] font-bold text-[#111111]/70 -mt-2 mb-3">
+                        2025 SCHEME: {code2025For(course.code)}
+                      </p>
+                    )}
+
+                    <div className={course.topics?.length ? 'mb-4' : 'hidden'}>
                       <span className="font-tech text-xs uppercase tracking-wider text-[#111111]/70 font-bold block mb-1.5">
                         KEY SYLLABUS TOPICS
                       </span>
@@ -227,11 +235,12 @@ export default function CurriculumSection({
                     <div className="flex items-center gap-2">
                       <button
                         onClick={() => openCourseModal(course)}
-                        className="flex-1 py-2.5 px-3 rounded-[2px] bg-[#102D69] hover:bg-[#163A96] text-[#F6F2EB] border-2 border-[#111111] shadow-print-sm font-tech text-xs font-bold uppercase tracking-wider flex items-center justify-between cursor-pointer transition-all"
+                        disabled={mats.length === 0}
+                        className="disabled:opacity-50 disabled:cursor-not-allowed flex-1 py-2.5 px-3 rounded-[2px] bg-[#102D69] hover:bg-[#163A96] text-[#F6F2EB] border-2 border-[#111111] shadow-print-sm font-tech text-xs font-bold uppercase tracking-wider flex items-center justify-between cursor-pointer transition-all"
                       >
                         <span className="flex items-center gap-1.5">
                           <Eye className="w-3.5 h-3.5 text-[#F5B700]" />
-                          VIEW &amp; DOWNLOAD ({mats.length})
+                          {mats.length ? `VIEW & DOWNLOAD (${mats.length})` : 'NO MATERIAL YET'}
                         </span>
                         <Download className="w-3.5 h-3.5" />
                       </button>

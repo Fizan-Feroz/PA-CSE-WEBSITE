@@ -5,6 +5,7 @@ import {
   CornerDownLeft
 } from 'lucide-react';
 import { CHATBOT_MODES, generateAcademicResponse, resolveTutorCourse } from '../utils/academicRagEngine';
+import { code2025For } from '../data/vtuSchemes';
 import { SUBJECT_CORPUS } from '../data/academicCorpus';
 import { renderInlineMarkdown } from '../utils/inlineMarkdown';
 
@@ -24,7 +25,7 @@ const INITIAL_MESSAGES = [
     text: `## 🎓 Welcome to PACE CSE Academic Knowledge Assistant
 **Department of Computer Science & Engineering · P.A. College of Engineering (PACE) Mangaluru**
 
-I search the department's indexed **VTU Autonomous syllabus notes, reference material and lab exercises** and answer with source references.
+I search the department's indexed **VTU syllabus notes, reference material and lab exercises** and answer with source references.
 
 ### What would you like to explore today?
 - **VTU Exam Prep**: Ask for any topic with marks weightage (e.g. *"Explain Dijkstra for 8 marks"*).
@@ -32,7 +33,7 @@ I search the department's indexed **VTU Autonomous syllabus notes, reference mat
 - **Theory & Proofs**: Inquire about Master Theorem, Normalization, or Backpropagation.`,
     intent: 'syllabus',
     citations: [
-      { title: 'PACE Autonomous Syllabus Scheme 2021', source: 'VTU Belagavi & PACE BOS', courseCode: 'AUTONOMOUS', confidence: 100 }
+      { title: 'VTU B.E. CSE Schemes 2022 & 2025', source: 'VTU Belagavi', courseCode: 'VTU', confidence: 100 }
     ],
     timestamp: ''
   }
@@ -57,7 +58,7 @@ export default function AcademicChatbotModal({ isOpen, onClose, defaultCourse = 
     SUBJECT_CORPUS.forEach((c) => {
       if (!seen.has(c.courseCode)) {
         seen.add(c.courseCode);
-        list.push({ code: c.courseCode, label: `${c.courseCode} (${c.shortTitle.split(' ')[0]})`, title: c.title });
+        list.push({ code: c.courseCode, label: `${c.shortTitle.match(/\((\w+)\)/)?.[1] || c.shortTitle} · ${[c.courseCode, code2025For(c.courseCode)].filter(Boolean).join(' / ')}`, title: c.title });
       }
     });
     courses.forEach((c) => {
@@ -203,7 +204,7 @@ Ready for new queries across **${selectedCourse === 'ALL' ? 'All CSE Subjects' :
                 </span>
               </div>
               <p className="font-tech text-xs uppercase tracking-widest text-[#F6F2EB]/80 font-semibold truncate hidden sm:block">
-                Department of Computer Science &amp; Engineering · 2021 Autonomous Scheme
+                Department of Computer Science &amp; Engineering · VTU 2022 &amp; 2025 Schemes
               </p>
             </div>
           </div>
@@ -519,7 +520,7 @@ Ready for new queries across **${selectedCourse === 'ALL' ? 'All CSE Subjects' :
           </form>
 
           <div className="flex items-center justify-between mt-2 font-tech text-[11px] text-[#111111]/60 uppercase tracking-widest font-semibold">
-            <span>PACE CSE SYLLABUS ASSISTANT · VTU AUTONOMOUS SCHEME</span>
+            <span>PACE CSE SYLLABUS ASSISTANT · VTU 2022 &amp; 2025 SCHEMES</span>
             <span className="font-mono text-[10px]">ESC to close · ENTER to query</span>
           </div>
         </div>

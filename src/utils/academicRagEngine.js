@@ -418,6 +418,10 @@ Use Markdown formatting and LaTeX for formulas.`;
             confidence: searchResults[0]?.confidence ?? 0.75
           };
         }
+      } else {
+        const errData = await response.json().catch(() => null);
+        const detail = errData?.error ? `: ${errData.error}` : '';
+        endpointNote = `Gemini API unavailable (HTTP ${response.status}${detail}), so this answer comes from the in-site index.`;
       }
     } catch {
       // Quietly fall back to the built-in index when the API isn't running or reachable.

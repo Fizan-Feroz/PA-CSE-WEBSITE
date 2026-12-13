@@ -11,6 +11,7 @@ import StudentLoginModal from './components/StudentLoginModal';
 import { loadStudentProfile, saveStudentProfile } from './utils/usn';
 import LoadWhenNear from './components/LoadWhenNear';
 import HeroLanding from './components/HeroLanding';
+import StudentChatbotWidget from './components/StudentChatbotWidget';
 import { useDepartmentData } from './context/DepartmentContextCore';
 import { Phone, Mail, MapPin } from 'lucide-react';
 
@@ -260,6 +261,9 @@ export default function App() {
           <p className="font-mono text-[#F5B700]">Official Department Portal · Print Brutalist Architecture with 3D Astrolabe</p>
         </div>
       </footer>
+
+      {/* Floating Student Chatbot Widget */}
+      <StudentChatbotWidget onExpandFull={handleOpenAssistant} />
 
     </div>
   );

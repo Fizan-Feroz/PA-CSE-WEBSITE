@@ -1,5 +1,5 @@
 const GEMINI_BASE_URL = 'https://generativelanguage.googleapis.com/v1beta/models';
-const DEFAULT_STUDENT_MODEL = 'gemini-2.5-flash';
+const DEFAULT_STUDENT_MODEL = 'gemini-3.5-flash-lite';
 
 /**
  * Queries the Gemini API for student academic Q&A, grounded in retrieved

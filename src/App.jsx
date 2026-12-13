@@ -96,6 +96,7 @@ export default function App() {
             isOpen={isAssistantOpen}
             onClose={() => setIsAssistantOpen(false)}
             defaultCourse={assistantCourse}
+            studentProfile={studentProfile}
           />
         </Suspense>
       )}
@@ -263,7 +264,7 @@ export default function App() {
       </footer>
 
       {/* Floating Student Chatbot Widget */}
-      <StudentChatbotWidget onExpandFull={handleOpenAssistant} />
+      <StudentChatbotWidget onExpandFull={handleOpenAssistant} studentProfile={studentProfile} />
 
     </div>
   );

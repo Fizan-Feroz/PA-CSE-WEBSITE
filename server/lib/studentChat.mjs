@@ -10,6 +10,9 @@ export async function askStudentGemini({
   course = 'ALL',
   marks = null,
   context = '',
+  usn = '',
+  semester = null,
+  scheme = '',
   apiKey = process.env.GEMINI_API_KEY || '',
   model = process.env.GEMINI_MODEL || DEFAULT_STUDENT_MODEL,
   fetchImpl = fetch
@@ -28,9 +31,18 @@ export async function askStudentGemini({
     throw err;
   }
 
+  const studentLine = [
+    usn ? `USN: ${usn}` : '',
+    semester ? `Semester: ${semester}` : '',
+    scheme ? `VTU Scheme: ${scheme}` : ''
+  ]
+    .filter(Boolean)
+    .join(' · ');
+
   const systemInstruction = [
     'You are the PACE CSE Academic Assistant for students at P.A. College of Engineering (PACE), Mangaluru (VTU affiliated).',
     'Be concise, accurate, and helpful for engineering students.',
+    studentLine ? `Student profile: ${studentLine}.` : '',
     course && course !== 'ALL' ? `Active course filter: ${course}.` : '',
     marks
       ? `The student asked for a ${marks}-mark exam answer: structure it clearly with headings, key points, and complexity/examples.`

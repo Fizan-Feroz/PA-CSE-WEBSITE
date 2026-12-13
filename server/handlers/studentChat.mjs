@@ -16,6 +16,9 @@ export function createStudentChatHandler({ apiKey, model } = {}) {
         course: body.course,
         marks: body.marks,
         context: body.context,
+        usn: body.usn,
+        semester: body.semester,
+        scheme: body.scheme,
         apiKey,
         model
       });

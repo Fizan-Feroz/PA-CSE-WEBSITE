@@ -2,7 +2,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import { 
   X, Send, Bot, User, Sparkles, BookOpen, Code, FileText, 
   HelpCircle, Server, CheckCircle2, Copy, Check, RotateCcw,
-  CornerDownLeft
+  CornerDownLeft, Plus, Trash2, PanelLeft, MessageSquare
 } from 'lucide-react';
 import { CHATBOT_MODES, generateAcademicResponse, resolveTutorCourse } from '../utils/academicRagEngine';
 import { code2025For } from '../data/vtuSchemes';
@@ -40,6 +40,8 @@ I search the department's indexed **VTU syllabus notes, reference material and l
   }
 ];
 
+const STORAGE_KEY = 'pace_cse_ai_conversations_v1';
+const MAX_SAVED_CHATS = 30;
 let messageCounter = 0;
 
 function createChatMessage(sender, text, extra = {}) {
@@ -48,9 +50,64 @@ function createChatMessage(sender, text, extra = {}) {
   return { id: `${sender}-${Date.now()}-${messageCounter}`, sender, text, timestamp: time, ...extra };
 }
 
-export default function AcademicChatbotModal({ isOpen, onClose, defaultCourse = 'ALL' }) {
+function createNewConversation(course = 'ALL', mode = 'all', usn = '') {
+  return {
+    id: `conv-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+    title: 'New Chat',
+    course,
+    mode,
+    usn,
+    updatedAt: Date.now(),
+    messages: INITIAL_MESSAGES
+  };
+}
+
+function loadSavedConversations(defaultCourseCode) {
+  try {
+    const raw = window.localStorage.getItem(STORAGE_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (Array.isArray(parsed) && parsed.length > 0) {
+        return parsed;
+      }
+    }
+  } catch {
+    // Ignore storage errors (private mode / quota)
+  }
+  return [createNewConversation(defaultCourseCode)];
+}
+
+function saveConversations(list) {
+  try {
+    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(list.slice(0, MAX_SAVED_CHATS)));
+  } catch {
+    // Ignore storage quota errors
+  }
+}
+
+function formatShortTime(ts) {
+  if (!ts) return '';
+  const d = new Date(ts);
+  const now = new Date();
+  if (d.toDateString() === now.toDateString()) {
+    return d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+  }
+  return d.toLocaleDateString([], { month: 'short', day: 'numeric' });
+}
+
+export default function AcademicChatbotModal({ isOpen, onClose, defaultCourse = 'ALL', studentProfile = null }) {
   const { curriculum: courses } = useDepartmentData();
-  const [selectedCourse, setSelectedCourse] = useState(() => resolveTutorCourse(defaultCourse));
+  const initialCourse = resolveTutorCourse(defaultCourse);
+  const activeUsn = studentProfile?.usn || '';
+  const [conversations, setConversations] = useState(() => loadSavedConversations(initialCourse));
+  const [activeConvId, setActiveConvId] = useState(() => {
+    const initial = loadSavedConversations(initialCourse);
+    return initial[0]?.id;
+  });
+  const [isSidebarOpen, setIsSidebarOpen] = useState(() =>
+    typeof window !== 'undefined' ? window.innerWidth >= 768 : true
+  );
+  const [selectedCourse, setSelectedCourse] = useState(initialCourse);
   const focusTimerRef = useRef(null);
   const copyTimerRef = useRef(null);
 
@@ -80,7 +137,71 @@ export default function AcademicChatbotModal({ isOpen, onClose, defaultCourse = 
   const [localLLMUrl, setLocalLLMUrl] = useState('http://localhost:11434/api/generate');
   const [localLLMModel, setLocalLLMModel] = useState('qwen2.5:14b');
 
-  const [messages, setMessages] = useState(INITIAL_MESSAGES);
+  const activeConversation = conversations.find((c) => c.id === activeConvId) || conversations[0];
+  const messages = activeConversation?.messages || INITIAL_MESSAGES;
+
+  useEffect(() => {
+    saveConversations(conversations);
+  }, [conversations]);
+
+  function updateActiveMessages(updater, titleCandidate = null) {
+    setConversations((prev) => {
+      const targetId = activeConversation?.id || prev[0]?.id;
+      const updated = prev.map((conv) => {
+        if (conv.id !== targetId) return conv;
+        const nextMsgs = typeof updater === 'function' ? updater(conv.messages) : updater;
+        const nextTitle =
+          conv.title === 'New Chat' && titleCandidate
+            ? titleCandidate.slice(0, 44) + (titleCandidate.length > 44 ? '…' : '')
+            : conv.title;
+        return {
+          ...conv,
+          title: nextTitle,
+          course: selectedCourse,
+          mode: activeMode,
+          usn: activeUsn || conv.usn || '',
+          updatedAt: Date.now(),
+          messages: nextMsgs
+        };
+      });
+      return [...updated].sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
+    });
+  }
+
+  function handleNewChat() {
+    const fresh = createNewConversation(selectedCourse, activeMode, activeUsn);
+    setConversations((prev) => [fresh, ...prev].slice(0, MAX_SAVED_CHATS));
+    setActiveConvId(fresh.id);
+    if (typeof window !== 'undefined' && window.innerWidth < 768) {
+      setIsSidebarOpen(false);
+    }
+    window.setTimeout(() => inputRef.current?.focus(), 60);
+  }
+
+  function handleSelectConversation(conv) {
+    setActiveConvId(conv.id);
+    if (conv.course) setSelectedCourse(conv.course);
+    if (conv.mode) setActiveMode(conv.mode);
+    if (typeof window !== 'undefined' && window.innerWidth < 768) {
+      setIsSidebarOpen(false);
+    }
+  }
+
+  function handleDeleteConversation(e, convId) {
+    e.stopPropagation();
+    setConversations((prev) => {
+      const remaining = prev.filter((c) => c.id !== convId);
+      if (remaining.length === 0) {
+        const fresh = createNewConversation(selectedCourse, activeMode);
+        setActiveConvId(fresh.id);
+        return [fresh];
+      }
+      if (convId === activeConvId) {
+        setActiveConvId(remaining[0].id);
+      }
+      return remaining;
+    });
+  }
 
   const messagesEndRef = useRef(null);
   const inputRef = useRef(null);
@@ -119,9 +240,9 @@ export default function AcademicChatbotModal({ isOpen, onClose, defaultCourse = 
     const trimmed = textToSend.trim();
     if (!trimmed || isLoading) return;
 
-    const userMessage = createChatMessage('user', trimmed);
+    const userMessage = createChatMessage('user', trimmed, { usn: activeUsn });
 
-    setMessages(prev => [...prev, userMessage]);
+    updateActiveMessages((prev) => [...prev, userMessage], trimmed);
     setInputValue('');
     setIsLoading(true);
 
@@ -131,6 +252,7 @@ export default function AcademicChatbotModal({ isOpen, onClose, defaultCourse = 
         activeCourse: selectedCourse,
         mode: activeMode,
         courses,
+        studentProfile,
         endpointConfig: {
           useLocalLLM,
           url: localLLMUrl.trim(),
@@ -145,13 +267,13 @@ export default function AcademicChatbotModal({ isOpen, onClose, defaultCourse = 
         confidence: result.confidence
       });
 
-      setMessages(prev => [...prev, botMessage]);
+      updateActiveMessages((prev) => [...prev, botMessage]);
     } catch {
       const errorMessage = createChatMessage('bot', 'An error occurred while querying the academic knowledge repository. Please check your query or verify server connection.', {
         intent: 'error',
         citations: []
       });
-      setMessages(prev => [...prev, errorMessage]);
+      updateActiveMessages((prev) => [...prev, errorMessage]);
     } finally {
       setIsLoading(false);
     }
@@ -168,7 +290,7 @@ export default function AcademicChatbotModal({ isOpen, onClose, defaultCourse = 
   }
 
   function handleReset() {
-    setMessages([
+    updateActiveMessages([
       {
         id: 'welcome-reset',
         sender: 'bot',
@@ -181,62 +303,152 @@ Ready for new queries across **${selectedCourse === 'ALL' ? 'All CSE Subjects' :
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-4 md:p-6 bg-[#111111]/70 backdrop-blur-sm animate-in fade-in duration-150">
-      
-      {/* Outer Brutalist Frame */}
-      <div 
-        className="w-full max-w-5xl h-[92vh] max-h-[880px] bg-[#E6DED4] border-2 border-[#111111] shadow-print flex flex-col rounded-[2px] overflow-hidden text-[#111111]"
-        role="dialog"
-        aria-modal="true"
-      >
-        
-        {/* Top Header Strip */}
-        <div className="bg-[#102D69] text-[#F6F2EB] px-4 py-3 border-b-2 border-[#111111] flex items-center justify-between gap-3 shrink-0">
-          <div className="flex items-center gap-2.5 min-w-0">
-            <div className="h-8 px-2 rounded-[2px] bg-[#F5B700] text-[#111111] border border-[#111111] flex items-center justify-center font-heading text-lg font-bold tracking-wider shrink-0">
-              PACE AI
-            </div>
-            <div className="min-w-0">
-              <div className="flex items-center gap-2">
-                <h2 className="font-heading text-xl sm:text-2xl font-bold tracking-wider uppercase leading-none truncate">
-                  SYLLABUS &amp; ACADEMIC ASSISTANT
-                </h2>
-                <span className="hidden sm:inline-block font-tech text-[10px] font-bold uppercase px-1.5 py-0.2 rounded-[2px] bg-[#E6DED4] text-[#111111] border border-[#111111] shrink-0">
-                  VTU SCHEME
-                </span>
-              </div>
-              <p className="font-tech text-xs uppercase tracking-widest text-[#F6F2EB]/80 font-semibold truncate hidden sm:block">
-                Department of Computer Science &amp; Engineering · VTU 2022 &amp; 2025 Schemes
-              </p>
-            </div>
+    <div
+      className="fixed inset-0 z-50 bg-[#E6DED4] flex flex-col text-[#111111] animate-in fade-in duration-150"
+      role="dialog"
+      aria-modal="true"
+      aria-label="PACE CSE AI Tutor Workspace"
+    >
+      {/* Full-Page Top Header Strip */}
+      <div className="bg-[#102D69] text-[#F6F2EB] px-4 py-2.5 border-b-2 border-[#111111] flex items-center justify-between gap-3 shrink-0">
+        <div className="flex items-center gap-2.5 min-w-0">
+          <button
+            type="button"
+            onClick={() => setIsSidebarOpen((prev) => !prev)}
+            className="p-1.5 rounded-[2px] bg-[#F6F2EB] text-[#111111] hover:bg-[#E6DED4] border border-[#111111] cursor-pointer shrink-0"
+            title={isSidebarOpen ? 'Hide chat history' : 'Show chat history'}
+            aria-label={isSidebarOpen ? 'Hide chat history' : 'Show chat history'}
+          >
+            <PanelLeft className="w-4 h-4 text-[#102D69]" />
+          </button>
+          <div className="h-8 px-2 rounded-[2px] bg-[#F5B700] text-[#111111] border border-[#111111] flex items-center justify-center font-heading text-lg font-bold tracking-wider shrink-0">
+            PACE AI
           </div>
-
-          <div className="flex items-center gap-2 shrink-0">
-            <button
-              onClick={() => setShowConfig(prev => !prev)}
-              className="p-1.5 rounded-[2px] bg-[#F6F2EB] text-[#111111] hover:bg-[#E6DED4] border border-[#111111] font-tech text-xs font-bold uppercase tracking-wider flex items-center gap-1 cursor-pointer"
-              title="Configure local model or connection"
-            >
-              <Server className="w-3.5 h-3.5 text-[#102D69]" />
-              <span className="hidden md:inline">SERVER</span>
-            </button>
-            <button
-              onClick={handleReset}
-              className="p-1.5 rounded-[2px] bg-[#F6F2EB] text-[#111111] hover:bg-[#E6DED4] border border-[#111111] font-tech text-xs font-bold uppercase tracking-wider flex items-center gap-1 cursor-pointer"
-              title="Clear conversation"
-            >
-              <RotateCcw className="w-3.5 h-3.5" />
-              <span className="hidden md:inline">CLEAR</span>
-            </button>
-            <button
-              onClick={onClose}
-              className="p-1.5 rounded-[2px] bg-[#F5B700] hover:bg-[#d9a200] text-[#111111] border border-[#111111] cursor-pointer"
-              aria-label="Close dialog"
-            >
-              <X className="w-4 h-4" />
-            </button>
+          <div className="min-w-0">
+            <div className="flex items-center gap-2">
+              <h2 className="font-heading text-xl sm:text-2xl font-bold tracking-wider uppercase leading-none truncate">
+                SYLLABUS &amp; ACADEMIC ASSISTANT
+              </h2>
+              <span className="hidden sm:inline-block font-tech text-[10px] font-bold uppercase px-1.5 py-0.2 rounded-[2px] bg-[#E6DED4] text-[#111111] border border-[#111111] shrink-0">
+                {activeUsn ? `USN ${activeUsn}${studentProfile?.semester ? ` · SEM ${studentProfile.semester}` : ''}` : 'VTU SCHEME'}
+              </span>
+            </div>
+            <p className="font-tech text-xs uppercase tracking-widest text-[#F6F2EB]/80 font-semibold truncate hidden sm:block">
+              Department of Computer Science &amp; Engineering · VTU 2022 &amp; 2025 Schemes
+            </p>
           </div>
         </div>
+
+        <div className="flex items-center gap-2 shrink-0">
+          <button
+            onClick={() => setShowConfig(prev => !prev)}
+            className="p-1.5 rounded-[2px] bg-[#F6F2EB] text-[#111111] hover:bg-[#E6DED4] border border-[#111111] font-tech text-xs font-bold uppercase tracking-wider flex items-center gap-1 cursor-pointer"
+            title="Configure local model or connection"
+          >
+            <Server className="w-3.5 h-3.5 text-[#102D69]" />
+            <span className="hidden md:inline">SERVER</span>
+          </button>
+          <button
+            onClick={handleReset}
+            className="p-1.5 rounded-[2px] bg-[#F6F2EB] text-[#111111] hover:bg-[#E6DED4] border border-[#111111] font-tech text-xs font-bold uppercase tracking-wider flex items-center gap-1 cursor-pointer"
+            title="Clear current conversation"
+          >
+            <RotateCcw className="w-3.5 h-3.5" />
+            <span className="hidden md:inline">CLEAR</span>
+          </button>
+          <button
+            onClick={onClose}
+            className="px-2.5 py-1.5 rounded-[2px] bg-[#F5B700] hover:bg-[#d9a200] text-[#111111] border border-[#111111] font-tech text-xs font-bold uppercase tracking-wider flex items-center gap-1 cursor-pointer"
+            aria-label="Exit AI Tutor"
+          >
+            <X className="w-4 h-4" />
+            <span className="hidden sm:inline">EXIT</span>
+          </button>
+        </div>
+      </div>
+
+      {/* Main Full-Page Workspace: History Sidebar + Chat Column */}
+      <div className="flex-1 flex min-h-0 overflow-hidden relative">
+        {/* ChatGPT-style Conversation Storage Sidebar */}
+        {isSidebarOpen && (
+          <aside
+            className="w-72 shrink-0 bg-[#F6F2EB] border-r-2 border-[#111111] flex flex-col min-h-0 z-20 absolute inset-y-0 left-0 md:static shadow-print md:shadow-none"
+            aria-label="Saved conversations"
+          >
+            <div className="p-3 border-b-2 border-[#111111] bg-[#DCD2C6] shrink-0">
+              <button
+                type="button"
+                onClick={handleNewChat}
+                className="w-full py-2 px-3 rounded-[2px] bg-[#F5B700] hover:bg-[#e5ab00] text-[#111111] border-2 border-[#111111] shadow-print-sm font-tech text-xs font-bold uppercase tracking-widest flex items-center justify-center gap-1.5 cursor-pointer"
+              >
+                <Plus className="w-4 h-4" />
+                NEW CHAT
+              </button>
+            </div>
+
+            <div className="px-3 py-2 border-b border-[#111111]/15 font-tech text-[10px] font-bold uppercase tracking-widest text-[#111111]/60 flex items-center justify-between shrink-0">
+              <span>SAVED CHATS ({conversations.length})</span>
+              <span>LOCAL STORAGE</span>
+            </div>
+
+            <div className="flex-1 overflow-y-auto p-2 space-y-1.5">
+              {conversations.map((conv) => {
+                const isActive = conv.id === activeConversation?.id;
+                return (
+                  <div
+                    key={conv.id}
+                    onClick={() => handleSelectConversation(conv)}
+                    role="button"
+                    tabIndex={0}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault();
+                        handleSelectConversation(conv);
+                      }
+                    }}
+                    className={`group flex items-start justify-between gap-2 p-2.5 rounded-[2px] border cursor-pointer transition-all ${
+                      isActive
+                        ? 'bg-[#102D69] text-[#F6F2EB] border-[#111111] shadow-print-sm'
+                        : 'bg-[#E6DED4]/60 hover:bg-[#E6DED4] text-[#111111] border-[#111111]/30'
+                    }`}
+                  >
+                    <div className="min-w-0 flex-1">
+                      <div className="flex items-center gap-1.5">
+                        <MessageSquare className={`w-3.5 h-3.5 shrink-0 ${isActive ? 'text-[#F5B700]' : 'text-[#102D69]'}`} />
+                        <p className="font-sans text-xs font-semibold truncate">
+                          {conv.title || 'New Chat'}
+                        </p>
+                      </div>
+                      <div className={`mt-1 flex items-center gap-2 font-tech text-[10px] uppercase tracking-wider ${
+                        isActive ? 'text-[#F6F2EB]/75' : 'text-[#111111]/60'
+                      }`}>
+                        <span>{conv.usn || conv.course || 'ALL'}</span>
+                        <span>·</span>
+                        <span>{formatShortTime(conv.updatedAt)}</span>
+                      </div>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={(e) => handleDeleteConversation(e, conv.id)}
+                      className={`p-1 rounded-[2px] shrink-0 cursor-pointer transition-opacity ${
+                        isActive
+                          ? 'text-[#F6F2EB]/70 hover:text-[#F5B700]'
+                          : 'text-[#111111]/40 opacity-0 group-hover:opacity-100 hover:text-red-700'
+                      }`}
+                      title="Delete conversation"
+                      aria-label={`Delete ${conv.title}`}
+                    >
+                      <Trash2 className="w-3.5 h-3.5" />
+                    </button>
+                  </div>
+                );
+              })}
+            </div>
+          </aside>
+        )}
+
+        {/* Right Main Chat Column */}
+        <div className="flex-1 flex flex-col min-w-0 min-h-0">
 
         {/* Optional self-hosted model configuration */}
         {showConfig && (
@@ -371,7 +583,13 @@ Ready for new queries across **${selectedCourse === 'ALL' ? 'All CSE Subjects' :
                     
                     {/* Header line for message */}
                     <div className="flex items-center justify-between pb-2 mb-2 border-b border-[#111111]/15 text-[11px] font-tech font-bold uppercase tracking-wider opacity-80">
-                      <span>{isBot ? 'PACE CSE Academic Knowledge Engine' : 'Student Query (USN Session)'}</span>
+                      <span>
+                        {isBot
+                          ? 'PACE CSE Academic Knowledge Engine'
+                          : msg.usn
+                            ? `Student Query (${msg.usn})`
+                            : 'Student Query (Guest Session)'}
+                      </span>
                       <div className="flex items-center gap-2">
                         {isBot && msg.confidence && (
                           <span className="font-mono text-[10px] bg-[#E6DED4] text-[#102D69] px-1 rounded-[2px] border border-[#111111]/30">
@@ -531,6 +749,7 @@ Ready for new queries across **${selectedCourse === 'ALL' ? 'All CSE Subjects' :
           </div>
         </div>
 
+        </div>
       </div>
     </div>
   );

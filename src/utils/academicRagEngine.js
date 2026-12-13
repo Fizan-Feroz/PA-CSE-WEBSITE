@@ -338,6 +338,7 @@ export async function generateAcademicResponse({
   activeCourse = 'ALL',
   mode = 'all',
   courses = [],
+  studentProfile = null,
   endpointConfig = { useLocalLLM: false, url: 'http://localhost:11434/api/generate' }
 }) {
   const intent = classifyQueryIntent(query, mode);
@@ -404,6 +405,9 @@ Use Markdown formatting and LaTeX for formulas.`;
           query,
           course: targetCourse,
           marks: requestedMarks,
+          usn: studentProfile?.usn || '',
+          semester: studentProfile?.semester || null,
+          scheme: studentProfile?.scheme || '',
           context: buildPromptContext(searchResults)
         })
       });

@@ -32,7 +32,7 @@ const WELCOME_MSG = {
   mode: 'gemini-api'
 };
 
-export default function StudentChatbotWidget({ onExpandFull }) {
+export default function StudentChatbotWidget({ onExpandFull, studentProfile = null }) {
   const { curriculum: courses } = useDepartmentData();
   const [isOpen, setIsOpen] = useState(false);
   const [messages, setMessages] = useState([WELCOME_MSG]);
@@ -68,7 +68,8 @@ export default function StudentChatbotWidget({ onExpandFull }) {
         query: text,
         activeCourse: 'ALL',
         mode: 'all',
-        courses
+        courses,
+        studentProfile
       });
 
       setMessages((prev) => [
@@ -124,7 +125,9 @@ export default function StudentChatbotWidget({ onExpandFull }) {
                   <span className="w-2 h-2 rounded-full bg-emerald-400 border border-[#111111]" title="Online" />
                 </div>
                 <p className="font-tech text-[10px] uppercase tracking-widest text-[#F6F2EB]/75 truncate">
-                  VTU Syllabus &amp; Student Assistant
+                  {studentProfile?.usn
+                    ? `USN ${studentProfile.usn}${studentProfile.semester ? ` · Sem ${studentProfile.semester}` : ''}`
+                    : 'VTU Syllabus & Student Assistant'}
                 </p>
               </div>
             </div>

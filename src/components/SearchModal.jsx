@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef, useMemo, useCallback } from 'react';
 import {
   Search, X, User, BookOpen, Cpu, Rocket, Calendar, ArrowRight,
-  CornerDownLeft, Sparkles, Bell
+  CornerDownLeft, Bell
 } from 'lucide-react';
 import { useDepartmentData } from '../context/DepartmentContextCore';
 import {
@@ -17,7 +17,7 @@ export default function SearchModal({
   timetables = SECTION_TIMETABLES
 }) {
   // Index the same data the rendered sections use, so local edits stay in sync.
-  const { domains, faculty, labs, projects, events } = useDepartmentData();
+  const { faculty, labs, projects, events } = useDepartmentData();
 
   const [query, setQuery] = useState('');
   const [activeCategory, setActiveCategory] = useState('all');
@@ -43,23 +43,6 @@ export default function SearchModal({
 
   const allItems = useMemo(() => {
     const list = [];
-
-    // Domains
-    domains.forEach(d => {
-      list.push({
-        id: `domain-${d.id}`,
-        code: d.code,
-        category: 'Domains',
-        type: 'domain',
-        title: d.name,
-        subtitle: `Track ${d.code} · Lead: ${d.head}`,
-        description: d.summary,
-        icon: Sparkles,
-        badge: `TRACK ${d.code}`,
-        targetId: `domain-${d.id}`,
-        keywords: [d.name, d.shortName, d.head, ...(d.skills || []), ...(d.labs || [])]
-      });
-    });
 
     // Faculty
     faculty.forEach(f => {
@@ -92,7 +75,7 @@ export default function SearchModal({
         icon: BookOpen,
         badge: String(c.semester || 'COURSE').toUpperCase(),
         targetId: 'curriculum-section',
-        keywords: [c.code, code2025For(c.code), c.title, c.semester, c.domain, ...(c.topics || []), ...matKeywords, 'notes', 'pyq', 'syllabus'].filter(Boolean)
+        keywords: [c.code, code2025For(c.code), c.title, c.semester, ...(c.topics || []), ...matKeywords, 'notes', 'pyq', 'syllabus'].filter(Boolean)
       });
     });
 
@@ -197,7 +180,7 @@ export default function SearchModal({
     });
 
     return list;
-  }, [courses, timetables, domains, faculty, labs, projects, events]);
+  }, [courses, timetables, faculty, labs, projects, events]);
 
   const filteredResults = useMemo(() => {
     let items = allItems;
@@ -291,7 +274,6 @@ export default function SearchModal({
     { id: 'timetables', label: 'TIMETABLES' },
     { id: 'courses', label: 'MATERIALS' },
     { id: 'local ai', label: 'LOCAL AI' },
-    { id: 'domains', label: '5 TRACKS' },
     { id: 'faculty', label: 'FACULTY' },
     { id: 'labs', label: 'LABS' },
     { id: 'projects', label: 'PROJECTS' },
@@ -373,7 +355,7 @@ export default function SearchModal({
             <div className="py-12 text-center text-[#111111]/60">
               <p className="font-tech text-base font-bold uppercase tracking-wider">NO MATCHES FOUND FOR "{query}"</p>
               <p className="text-xs font-sans mt-1 text-[#111111]/50">
-                Try searching for "Hafeez", "Kubernetes", "Deep Learning", "SOC Lab", or "BCS602"
+                Try searching for "Hafeez", "Kubernetes", "Deep Learning", "Cyber Security", or "BCS602"
               </p>
             </div>
           ) : (

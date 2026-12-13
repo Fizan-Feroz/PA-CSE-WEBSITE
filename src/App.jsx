@@ -1,7 +1,6 @@
 import React, { useState, useEffect, useRef, lazy, Suspense } from 'react';
 import Navbar from './components/Navbar';
 import SearchModal from './components/SearchModal';
-import BranchedDomainTree from './components/BranchedDomainTree';
 import FacultySection from './components/FacultySection';
 import LabsSection from './components/LabsSection';
 import CurriculumSection from './components/CurriculumSection';
@@ -45,7 +44,6 @@ export default function App() {
   const [assistantCourse, setAssistantCourse] = useState({ code: 'ALL' });
   // Load the tutor chunk on first open instead of on page load.
   const [hasOpenedAssistant, setHasOpenedAssistant] = useState(false);
-  const [activeDomainId, setActiveDomainId] = useState(null);
   const [selectedSection, setSelectedSection] = useState(null);
   const [activeCourseCode, setActiveCourseCode] = useState(null);
   const [timetables, setTimetables] = useState(() => loadPortalOverrides().timetables || SECTION_TIMETABLES);
@@ -109,10 +107,7 @@ export default function App() {
   }, []);
 
   function handleSelectResult(item) {
-    if (item.type === 'domain') {
-      const domainId = item.id.replace('domain-', '');
-      setActiveDomainId(domainId);
-    } else if (item.type === 'course' && item.courseCode) {
+    if (item.type === 'course' && item.courseCode) {
       setActiveCourseCode(item.courseCode);
     } else if (item.type === 'timetable' && item.section) {
       setSelectedSection(item.section);
@@ -293,16 +288,6 @@ export default function App() {
 
       {/* Local AI Setup Workbench for Offline Coding & Study */}
       <LocalAISection />
-
-      {/* Specialization Domains & VTU Autonomous Curriculum Circuit Tree */}
-      <section id="domains-section" className="py-12 sm:py-16 border-t-2 border-[#111111]">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <BranchedDomainTree
-            activeDomainId={activeDomainId}
-            onSelectDomain={(d) => setActiveDomainId(d.id)}
-          />
-        </div>
-      </section>
 
       {/* 3D Astronomical Clock / Department Chronology Observatory */}
       {/* Mounted (and three.js downloaded) only when a visitor scrolls near it */}

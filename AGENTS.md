@@ -18,6 +18,7 @@ You are operating on the official web portal for the **Department of Computer Sc
    - Head of Department & Vice-Principal: **Dr. Sharmila Kumari M.** (`hod_cs@pace.edu.in`).
    - Student Bodies: **ASCII** (Association of Computer Science Students Innovative Intellectuals) and **GLUG PACE** (GNU/Linux Users Group).
    - Affiliations: Affiliated to **Visvesvaraya Technological University (VTU), Belagavi**, approved by **AICTE, New Delhi**, accredited by **NBA (National Board of Accreditation), Tier-1**.
+   - The department offers **no specialization tracks**; do not add track sections, track labels or track filters.
    - **DO NOT** re-introduce generic hackathon boilerplate, tournament prize pools, team registrations, or fictional dates.
 
 2. **Preserve the Print Brutalist Aesthetic (THEME.md)**:
@@ -51,7 +52,7 @@ src/
 ├── index.css                         # Tailwind v4 import, theme CSS variables, shadow-print utilities
 ├── data/
 │   ├── vtuSchemes.js                 # VTU 2022 & 2025 CSE courses per semester; semester 3-8 course codes must come from here
-│   └── cseData.js                    # Single Source of Truth: domains, faculty, labs, courses, projects, events, timeline
+│   └── cseData.js                    # Single Source of Truth: faculty, labs, courses, projects, events, timeline
 └── components/
     ├── HeroLanding.jsx               # Landing hero: print plate of one semester's courses (USN or year tab), ticker
     ├── HeroStage3D.jsx               # Three.js hero scene: C·S·E keycaps + orbiting course objects (rebuilt per semester)
@@ -63,7 +64,6 @@ src/
     ├── CurriculumSection.jsx         # Semesters 1–8 courses vault with type & semester filtering
     ├── MaterialViewerModal.jsx       # In-site material viewer & 1-click downloader (Drive/PDF/Study Packs)
     ├── LocalAISection.jsx            # Interactive Local AI configurator, scripts & localhost Ollama check
-    ├── BranchedDomainTree.jsx        # SVG circuit-line track tree with active reach animations & pin lights
     ├── TimelineObservatory3D.jsx     # Three.js 3D Astrolabe Clock + 2D historical chronicle toggle
     ├── FacultySection.jsx            # Academic council & faculty directory with instant filter pills & search
     ├── LabsSection.jsx               # Computing laboratories, CoEs, and hardware specs
@@ -76,29 +76,13 @@ src/
 
 All dynamic content is strictly governed by [`src/data/cseData.js`](src/data/cseData.js). Agents modifying or adding data must satisfy these TypeScript-equivalent shapes:
 
-### Domain Schema (`CSE_DOMAINS`)
-```typescript
-interface Domain {
-  id: string;                     // e.g., 'ai-ml', 'cybersecurity'
-  code: string;                   // e.g., 'TRACK-01'
-  name: string;                   // Full title
-  shortName: string;              // Compact navigation label
-  summary: string;                // 1-2 sentence description
-  head: string;                   // Faculty in-charge
-  labs: string[];                 // Associated lab facilities
-  coursesCount: number;           // Total courses offered
-  skills: string[];               // Core competencies
-  featuredCourse: string;         // Headline syllabus code & name
-}
-```
-
 ### Faculty Schema (`FACULTY_MEMBERS`)
 ```typescript
 interface FacultyMember {
   id: string;                     // e.g., 'fac-1'
   name: string;                   // Official name with title (e.g., 'Dr. Sharmila Kumari M.')
   designation: string;            // Official institutional role
-  department: string;             // Matched with domain name
+  department: string;             // Faculty subject area (drives the directory filter pills)
   qualification: string;          // e.g., 'B.E., M.Tech., Ph.D.'
   experience: string;             // e.g., '24+ Years Academic & Research'
   specialization: string;         // Comma-separated research areas
@@ -160,5 +144,5 @@ Before concluding any turn modifying this codebase:
 - [ ] Run `npm run lint` and ensure 0 warnings and 0 errors.
 - [ ] Run `npm run build` and ensure bundle output builds cleanly under 1 second.
 - [ ] Verify that no stray hackathon terms ("prize pool", "admit one", "entry pass", "hackathon clock") are reintroduced.
-- [ ] Ensure all hyperlinks use valid anchors (`#domains-section`, `#faculty-section`, `#labs-section`, `#curriculum-section`, `#timeline-observatory`).
+- [ ] Ensure all hyperlinks use valid anchors (`#faculty-section`, `#labs-section`, `#curriculum-section`, `#timeline-observatory`).
 - [ ] Ensure all file links in documentation are repository-relative Markdown links with forward slashes.

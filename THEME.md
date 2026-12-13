@@ -150,10 +150,6 @@ Located in [`src/components/TimelineObservatory3D.jsx`](src/components/TimelineO
 - Interactive mouse/pointer drag allowing horizontal and clamped vertical tilt rotation.
 - Pulsing active milestone disc (`scale = 1.0 + Math.sin(t * 4) * 0.08`).
 
-### 3. Circuit Tree SVG Routing (`BranchedDomainTree.jsx`)
-- Interactive SVG circuit spine connecting 5 specialization tracks.
-- Hovering or selecting a track dynamically recalculates the bezier curve (`d="M 14 ... Q 28 ... 44 ..."`), illuminating the node with a saffron LED pin light.
-
 ---
 
 ## 7. Anti-Patterns (What NEVER To Do)

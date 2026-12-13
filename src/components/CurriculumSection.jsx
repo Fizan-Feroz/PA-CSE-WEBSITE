@@ -58,7 +58,6 @@ export default function CurriculumSection({
         has(c.code) ||
         has(code2025For(c.code)) ||
         has(c.title) ||
-        has(c.domain) ||
         (c.topics || []).some(has) ||
         (c.materials || []).some(m => has(m.title));
       return matchSem && matchType && matchQ;
@@ -191,12 +190,8 @@ export default function CurriculumSection({
                       {course.title}
                     </h4>
 
-                    <p className="font-tech text-xs font-semibold uppercase text-[#102D69] mb-3">
-                      {course.domain}
-                    </p>
-
                     {code2025For(course.code) && (
-                      <p className="font-mono text-[11px] font-bold text-[#111111]/70 -mt-2 mb-3">
+                      <p className="font-mono text-[11px] font-bold text-[#111111]/70 mb-3">
                         2025 SCHEME: {code2025For(course.code)}
                       </p>
                     )}

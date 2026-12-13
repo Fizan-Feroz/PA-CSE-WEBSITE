@@ -68,18 +68,6 @@ body {
   border: 2px dashed #111111;
 }
 
-/* Circuit Reach SVG Animation */
-.circuit-pulse {
-  stroke-dasharray: 6 3;
-  animation: circuitFlow 20s linear infinite;
-}
-
-@keyframes circuitFlow {
-  to {
-    stroke-dashoffset: -100;
-  }
-}
-
 /* Five-second auto-cycle countdown */
 .auto-cycle-progress {
   transform-origin: left center;
@@ -176,7 +164,6 @@ body {
     scroll-behavior: auto !important;
     transition-duration: 0.01ms !important;
   }
-  .circuit-pulse,
   .auto-cycle-progress,
   .ticker-track {
     animation: none !important;

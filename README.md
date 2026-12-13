@@ -43,19 +43,10 @@ Visit `http://localhost:5173/` in your browser.
 ### 1. Spotlight Command Palette Search (<kbd>Ctrl + K</kbd> / <kbd>/</kbd>)
 * **Instant Keyboard Access**: Open anytime with <kbd>Ctrl + K</kbd>, <kbd>Cmd + K</kbd>, or <kbd>/</kbd>.
 * **Multi-Entity Weighted Scoring**: Instant fuzzy search across Faculty Directory, Syllabi Modules, Research Laboratories, Student Projects, and Academic Events.
-* **Category Pill Switcher**: Fast-switch between `ALL ENTRIES`, `5 TRACKS`, `FACULTY`, `SYLLABUS`, `LABS`, `PROJECTS`, and `EVENTS`.
+* **Category Pill Switcher**: Fast-switch between `ALL ENTRIES`, `FACULTY`, `SYLLABUS`, `LABS`, `PROJECTS`, and `EVENTS`.
 * **Keyboard Navigation**: Move with <kbd>↑</kbd> and <kbd>↓</kbd>; press <kbd>Enter</kbd> to jump directly to any section on the page.
 
-### 2. Autonomous Curriculum Circuit Tree (`BranchedDomainTree`)
-* SVG circuit line navigation connecting the 5 autonomous specialization tracks:
-  * `01` **Artificial Intelligence & Machine Learning** (Deep neural networks, computer vision, PyTorch)
-  * `02` **Cybersecurity & Digital Forensics** (Offensive/defensive security, SOC range, cryptography)
-  * `03` **Cloud Computing & Distributed Systems** (Kubernetes, AWS Academy studio, microservices)
-  * `04` **Full-Stack & Systems Engineering** (Systems programming, database modeling, compilers)
-  * `05` **IoT, Embedded Systems & Blockchain** (FreeRTOS, LoRaWAN sensor networks, smart contracts)
-* Active glowing connection pin and animated bezier reach curve displaying curriculum codes, research facilities, and track coordinators.
-
-### 3. 3D WebGL Chronology Astrolabe (`TimelineObservatory3D`)
+### 2. 3D WebGL Chronology Astrolabe (`TimelineObservatory3D`)
 * A full-bleed interactive 3D chronology dial built with **Three.js**:
   * Engraved paper dial generated from a canvas texture, with engraved years, tick ring, compass rose and orbit inlay.
   * Central striped gnomon column, concentric brass/cobalt armillary rings and a cobalt academic core.
@@ -66,13 +57,13 @@ Visit `http://localhost:5173/` in your browser.
   * Drag to inspect the 3D astrolabe; the HUD exposes a **RESUME** control to restart the orbit.
   * Dual mode toggle: **`3D · OBSERVATORY`** vs **`2D · CHRONICLE`** — a vertical, era-divided illustrated chronicle with four chapters.
 
-### 4. Hero Section with Continuous SMIL-Animated Orbits
+### 3. Hero Section with Continuous SMIL-Animated Orbits
 * Vector mechanical eye featuring concentric elliptical orbits with continuously revolving beads driven by SVG SMIL `<animateMotion>`.
 
-### 5. Faculty & Academic Council Directory (`FacultySection`)
+### 4. Faculty & Academic Council Directory (`FacultySection`)
 * Interactive directory featuring HoD Dr. Sharmila Kumari M. and specialized professors, with instant department filtering and real-time name/specialization search.
 
-### 6. Centers of Excellence & Computing Laboratories (`LabsSection`)
+### 5. Centers of Excellence & Computing Laboratories (`LabsSection`)
 * Interactive showcase of the AI/ML HPC Lab, Cyber Range, AWS Cloud Studio, GLUG PACE Lab, and IoT Range with detailed hardware specs.
 
 ---

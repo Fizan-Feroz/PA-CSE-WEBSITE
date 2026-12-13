@@ -52,7 +52,6 @@ export default function FacultySetupModal({
   const [newCourseTitle, setNewCourseTitle] = useState('');
   const [newCourseSem, setNewCourseSem] = useState('Semester 3');
   const [newCourseCredits, setNewCourseCredits] = useState('4');
-  const [newCourseDomain, setNewCourseDomain] = useState('Systems & Software Engineering');
 
   const [matType, setMatType] = useState('Notes');
   const [matTitle, setMatTitle] = useState('');
@@ -231,7 +230,6 @@ export default function FacultySetupModal({
       semester: newCourseSem,
       scheme: 'VTU 2022 Scheme',
       credits: Number(newCourseCredits) || 3,
-      domain: newCourseDomain,
       topics: ['Module 1–5 Core Concepts', 'Lab & Practical Exercises'],
       materials: []
     };
@@ -687,15 +685,6 @@ export default function FacultySetupModal({
                       className="w-full px-2.5 py-1.5 rounded-[2px] bg-[#E6DED4] border-2 border-[#111111] font-mono text-xs"
                     />
                   </div>
-                </div>
-                <div>
-                  <label className="font-tech text-[11px] font-bold uppercase block mb-1">DOMAIN</label>
-                  <input
-                    type="text"
-                    value={newCourseDomain}
-                    onChange={(e) => setNewCourseDomain(e.target.value)}
-                    className="w-full px-2.5 py-1.5 rounded-[2px] bg-[#E6DED4] border-2 border-[#111111] font-sans text-xs"
-                  />
                 </div>
                 <button
                   onClick={handleAddNewCourse}

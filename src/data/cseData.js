@@ -38,69 +38,6 @@ export const COLLEGE_INFO = {
   ]
 };
 
-export const CSE_DOMAINS = [
-  {
-    id: 'ai-ml',
-    code: 'TRACK-01',
-    name: 'Artificial Intelligence & Machine Learning',
-    shortName: 'AI & Machine Learning',
-    summary: 'Deep neural networks, computer vision, natural language understanding, and edge machine learning deployment pipelines.',
-    head: 'Dr. Sharmila Kumari M.',
-    labs: ['AI & ML Lab', 'Advanced Computing Center'],
-    coursesCount: 14,
-    skills: ['PyTorch', 'TensorFlow', 'ONNX Runtime', 'Computer Vision', 'Generative AI', 'CUDA'],
-    featuredCourse: 'BCS701: Deep Learning & Computer Vision Architectures'
-  },
-  {
-    id: 'cybersecurity',
-    code: 'TRACK-02',
-    name: 'Cybersecurity, Cryptography & Digital Forensics',
-    shortName: 'Cybersecurity & Forensics',
-    summary: 'Offensive and defensive security, binary reverse engineering, cryptographic protocol verification, and SOC operations.',
-    head: 'Prof. Mohammed Saifudeen',
-    labs: ['Cyber Security & SOC Range', 'ICSB Range'],
-    coursesCount: 11,
-    skills: ['Reverse Engineering', 'Wireshark', 'Burp Suite', 'Ghidra', 'TLS 1.3', 'Zero-Trust Networks'],
-    featuredCourse: 'BCS602: Cryptography, Zero-Knowledge Proofs & Network Security'
-  },
-  {
-    id: 'cloud-devops',
-    code: 'TRACK-03',
-    name: 'Cloud Computing, Virtualization & DevOps',
-    shortName: 'Cloud & Distributed Systems',
-    summary: 'Fault-tolerant distributed microservices, container orchestration, Kubernetes operators, and automated infrastructure as code.',
-    head: 'Prof. Habeeb Ur Rehman P.B.',
-    labs: ['AWS Cloud Innovation Lab', 'Network Virtualization Lab'],
-    coursesCount: 12,
-    skills: ['Docker', 'Kubernetes', 'Terraform', 'AWS Lambda', 'gRPC', 'Prometheus & Grafana'],
-    featuredCourse: 'BCS503: Cloud Architecture, Microservices & Container Orchestration'
-  },
-  {
-    id: 'fullstack-systems',
-    code: 'TRACK-04',
-    name: 'Full-Stack Software Engineering & Compilers',
-    shortName: 'Systems & Software Engineering',
-    summary: 'Low-latency backend services, compiler design, AST transformations, modern reactive web engines, and concurrent algorithms.',
-    head: 'Prof. Anushree Raj',
-    labs: ['Programming & Open-Source Lab', 'GLUG PACE Center'],
-    coursesCount: 16,
-    skills: ['Go', 'Rust', 'React 19', 'Node.js', 'PostgreSQL', 'LLVM & Compiler Tools'],
-    featuredCourse: 'BCS401: Analysis & Design of Algorithms & Systems Programming'
-  },
-  {
-    id: 'iot-robotics',
-    code: 'TRACK-05',
-    name: 'Internet of Things, Embedded Systems & Blockchain',
-    shortName: 'IoT, Embedded & Blockchain',
-    summary: 'Low-power microcontrollers, LoRaWAN telemetry, real-time operating systems (FreeRTOS), and decentralized ledger consensus protocols.',
-    head: 'Prof. Afeefa Nazneen N. Z.',
-    labs: ['IoT & Embedded Systems Lab', 'AICTE-IDEA Prototype Lab'],
-    coursesCount: 10,
-    skills: ['ESP32', 'FreeRTOS', 'LoRa SX1262', 'Solidity', 'MQTT & CoAP', 'Hardware Interfacing'],
-    featuredCourse: 'BCS604: Embedded Systems Design & Distributed Ledger Consensus'
-  }
-];
-
 export const FACULTY_MEMBERS = [
   {
     id: 'fac-1',
@@ -278,7 +215,6 @@ export const COURSES_SYLLABI = [
     semester: 'Semester 1',
     scheme: 'VTU 2022 Scheme',
     credits: 3,
-    domain: 'Systems & Software Engineering',
     topics: ['C Syntax & Memory Pointers', 'Control Flow & Recursion', 'Arrays, Strings & Structures', 'Dynamic Memory (malloc/free)', 'File I/O Operations'],
     materials: [
       {
@@ -313,7 +249,6 @@ export const COURSES_SYLLABI = [
     semester: 'Semester 2',
     scheme: 'VTU 2022 Scheme',
     credits: 3,
-    domain: 'Artificial Intelligence & Machine Learning',
     topics: ['Python Lists, Tuples & Dicts', 'String Manipulation & Regex', 'File Handling & OS Module', 'OOP Classes & Inheritance', 'Debugging & Exceptions'],
     materials: [
       {
@@ -340,7 +275,6 @@ export const COURSES_SYLLABI = [
     semester: 'Semester 3',
     scheme: 'VTU 2022 Scheme',
     credits: 3,
-    domain: 'Systems & Software Engineering',
     topics: ['Stacks, Queues & Circular Buffers', 'Singly & Doubly Linked Lists', 'Binary Search Trees & AVL', 'Graph Traversals (BFS, DFS)', 'Hashing & Collision Resolution'],
     materials: [
       {
@@ -375,7 +309,6 @@ export const COURSES_SYLLABI = [
     semester: 'Semester 4',
     scheme: 'VTU 2022 Scheme',
     credits: 3,
-    domain: 'Systems & Software Engineering',
     topics: ['Asymptotic Notations (Big-O, Theta)', 'Divide & Conquer (Merge/Quick Sort)', 'Greedy (Dijkstra, Prim, Kruskal)', 'Dynamic Programming (Knapsack, Floyd)', 'Backtracking & NP-Completeness'],
     materials: [
       {
@@ -402,7 +335,6 @@ export const COURSES_SYLLABI = [
     semester: 'Semester 5',
     scheme: 'VTU 2022 Scheme',
     credits: 3,
-    domain: 'Systems & Software Engineering',
     topics: ['Agile & Scrum Sprints', 'SRS & Requirements Engineering', 'UML Architecture Diagrams', 'Automated Testing & CI/CD', 'COCOMO Estimation & Risk Management'],
     materials: [
       {
@@ -421,7 +353,6 @@ export const COURSES_SYLLABI = [
     semester: 'Semester 5',
     scheme: 'VTU 2022 Scheme',
     credits: 4,
-    domain: 'Cloud & Distributed Systems',
     topics: ['OSI & TCP/IP Layers', 'Sliding Window & CRC', 'OSPF, BGP & IPv4/IPv6 Subnetting', 'TCP Congestion Control', 'DNS, HTTP/3 & TLS'],
     materials: [
       {
@@ -448,7 +379,6 @@ export const COURSES_SYLLABI = [
     semester: 'Semester 6',
     scheme: 'VTU 2022 Scheme',
     credits: 4,
-    domain: 'Cloud & Distributed Systems',
     topics: ['IaaS, PaaS, SaaS Architectures', 'Docker & Container Namespaces', 'Kubernetes Pods & Services', 'MapReduce & Spark', 'Serverless & AWS Lambda'],
     materials: [
       {
@@ -467,7 +397,6 @@ export const COURSES_SYLLABI = [
     semester: 'Semester 6',
     scheme: 'VTU 2022 Scheme',
     credits: 4,
-    domain: 'AI & Machine Learning',
     topics: [],
     materials: [
       {
@@ -486,7 +415,6 @@ export const COURSES_SYLLABI = [
     semester: 'Semester 7',
     scheme: 'VTU 2022 Scheme',
     credits: 4,
-    domain: 'Cybersecurity & Forensics',
     topics: ['AES & RSA Algorithms', 'Elliptic Curve Cryptography (ECC)', 'SHA-256 & Digital Signatures', 'TLS 1.3 Handshake Security', 'Zero-Trust & Firewalls'],
     materials: [
       {
@@ -505,7 +433,6 @@ export const COURSES_SYLLABI = [
     semester: 'Semester 7',
     scheme: 'VTU 2022 Scheme',
     credits: 6,
-    domain: 'Systems & Software Engineering',
     topics: ['IEEE Paper Formatting', 'KSCST Project Proposal Template', 'System Architecture & SRS', 'Live Prototype Deployment', 'Final Viva-Voce Defense'],
     materials: [
       {
@@ -524,7 +451,6 @@ export const COURSES_SYLLABI = [
     semester: 'Semester 8',
     scheme: 'VTU 2022 Scheme',
     credits: 10,
-    domain: 'Systems & Software Engineering',
     topics: [],
     materials: []
   }
@@ -548,8 +474,8 @@ export const STUDENT_NOTICES = [
     date: 'Nov 25, 2026',
     title: 'Campus Placement Drive: Cloud, Full-Stack & AI Roles (2027 Batch)',
     summary: 'Pre-placement mock interviews and DSA problem sprints organized by Training & Placement Cell + Coders Club in Academic Block A.',
-    actionText: 'CHECK TRACKS & PREP',
-    targetId: 'domains-section'
+    actionText: 'VIEW UPCOMING EVENTS',
+    targetId: 'events-section'
   },
   {
     id: 'not-3',

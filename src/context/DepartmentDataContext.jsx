@@ -2,7 +2,6 @@ import React, { useState } from 'react';
 import { DepartmentDataContext } from './DepartmentContextCore';
 import {
   COLLEGE_INFO as DEFAULT_COLLEGE_INFO,
-  CSE_DOMAINS as DEFAULT_DOMAINS,
   FACULTY_MEMBERS as DEFAULT_FACULTY,
   LABORATORIES as DEFAULT_LABS,
   COURSES_SYLLABI as DEFAULT_COURSES,
@@ -25,7 +24,6 @@ const STORAGE_KEY = 'PACE_CSE_DATA_V3';
 function loadDepartmentData() {
   const defaults = {
     collegeInfo: DEFAULT_COLLEGE_INFO,
-    domains: DEFAULT_DOMAINS,
     faculty: DEFAULT_FACULTY,
     labs: DEFAULT_LABS,
     curriculum: DEFAULT_COURSES,
@@ -41,7 +39,6 @@ function loadDepartmentData() {
     if (!parsed || typeof parsed !== 'object') return defaults;
     return {
       collegeInfo: parsed.collegeInfo || defaults.collegeInfo,
-      domains: Array.isArray(parsed.domains) && parsed.domains.length ? parsed.domains : defaults.domains,
       faculty: Array.isArray(parsed.faculty) && parsed.faculty.length ? parsed.faculty : defaults.faculty,
       labs: Array.isArray(parsed.labs) && parsed.labs.length ? parsed.labs : defaults.labs,
       curriculum: Array.isArray(parsed.curriculum) && parsed.curriculum.length ? parsed.curriculum : defaults.curriculum,

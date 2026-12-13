@@ -296,7 +296,6 @@ export function retrieveRelevantKnowledge(query, options = {}) {
             semester: course.semester,
             scheme: course.scheme || 'VTU 2022 Scheme',
             credits: course.credits,
-            domain: course.domain,
             topics: course.topics || [],
             material: mat
           },
@@ -620,7 +619,6 @@ function formatCourseOverview(course, intent) {
     text: `## 📚 ${course.courseCode}: ${course.title}
 > **Semester**: ${course.semester} | **Credits**: ${course.credits}  
 > **Faculty In-Charge**: **${course.facultyInCharge}**  
-> **Track**: ${course.department}
 
 ### **Prescribed Textbooks**
 ${course.prescribedTextbooks.map(tb => `- **${tb.title}** by *${tb.authors}* (${tb.edition})`).join('\n')}
@@ -648,7 +646,6 @@ function formatVaultCourseOverview(course, intent) {
   return {
     text: `## 📚 ${course.code}: ${course.title}
 > **Semester**: ${course.semester} | **Scheme**: ${course.scheme || 'VTU 2022 Scheme'} | **Credits**: ${course.credits || 3}  
-> **Track**: ${course.domain || 'Computer Science & Engineering'}
 
 ### **Key Topics**
 ${(course.topics || []).map(t => `- ${t}`).join('\n') || '- Core VTU Syllabus Topics'}

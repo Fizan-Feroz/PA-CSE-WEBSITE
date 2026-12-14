@@ -3,6 +3,8 @@
 
 export const PERMISSIONS = {
   MANAGE_ACCOUNTS: 'accounts.manage',
+  MANAGE_CLASSES: 'classes.manage',
+  MANAGE_ALL_STUDENTS: 'students.manageAll',
   VIEW_ALL_LOGS: 'logs.viewAll',
   SUBMIT_CONTENT: 'content.submit',
   APPROVE_OWN: 'content.approveOwn',
@@ -21,9 +23,16 @@ export const SIGN_IN_ROLES = ['hod', 'faculty'];
 export const ROLE_LABELS = { hod: 'HOD', faculty: 'Faculty', coordinator: 'Coordinator' };
 
 // Extras the HOD may give one person. Managing accounts is never one of them.
-export const GRANTABLE_PERMISSIONS = [PERMISSIONS.VIEW_ALL_LOGS, PERMISSIONS.APPROVE_ALL];
+export const GRANTABLE_PERMISSIONS = [
+  PERMISSIONS.VIEW_ALL_LOGS,
+  PERMISSIONS.APPROVE_ALL,
+  PERMISSIONS.MANAGE_CLASSES,
+  PERMISSIONS.MANAGE_ALL_STUDENTS
+];
 
 export const PERMISSION_LABELS = {
+  [PERMISSIONS.MANAGE_CLASSES]: 'Assign courses and class teachers',
+  [PERMISSIONS.MANAGE_ALL_STUDENTS]: 'Manage students in every class',
   [PERMISSIONS.VIEW_ALL_LOGS]: 'See everyone’s activity log',
   [PERMISSIONS.APPROVE_ALL]: 'Approve and undo anyone’s changes, including HOD-level ones'
 };

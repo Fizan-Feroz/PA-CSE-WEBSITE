@@ -15,7 +15,8 @@ import {
   GraduationCap,
   Megaphone,
   CalendarDays,
-  Images
+  Images,
+  Globe
 } from 'lucide-react';
 import { PERMISSIONS, ROLE_LABELS } from '../../shared/permissions.js';
 import bundledFacultyDirectory from '../data/content/faculty.json' with { type: 'json' };
@@ -37,6 +38,9 @@ import CoursesPanel from './CoursesPanel';
 import StudentsPanel from './StudentsPanel';
 import AnnouncementsPanel from './AnnouncementsPanel';
 import EventsPanel from './EventsPanel';
+import SiteContentPanel from './SiteContentPanel';
+import FacultyTour from './FacultyTour';
+import { buildTourSteps, isTourDone, markTourDone } from './tourUtils';
 
 // Loaded on demand: the gallery brings the image resize code with it.
 const GalleryPanel = lazy(() => import('./GalleryPanel'));
@@ -55,6 +59,9 @@ export default function FacultyPortal() {
   const [forcePasswordChange, setForcePasswordChange] = useState(false);
   const [activeSection, setActiveSection] = useState('updates'); // updates | profile | people | logs
   const [shellBanner, setShellBanner] = useState(null); // { type: 'success'|'error', text: string }
+  // Tour: opened on sign-in until closed once per username; "Show tour" reopens it for this username.
+  const [tourRequestedFor, setTourRequestedFor] = useState('');
+  const [tourDismissedFor, setTourDismissedFor] = useState('');
   const [directoryEntries, setDirectoryEntries] = useState(() =>
     Array.isArray(bundledFacultyDirectory) ? bundledFacultyDirectory : []
   );
@@ -245,9 +252,12 @@ export default function FacultyPortal() {
       { id: 'updates', label: 'Updates', desc: 'Chat & approvals', icon: MessageSquare },
       { id: 'announcements', label: 'Announcements', desc: 'Notice board', icon: Megaphone },
       { id: 'events', label: 'Events', desc: 'Conferences & programmes', icon: CalendarDays },
-      { id: 'gallery', label: 'Gallery', desc: 'Event photo albums', icon: Images },
-      { id: 'profile', label: 'My profile', desc: 'Account & password', icon: User }
+      { id: 'gallery', label: 'Gallery', desc: 'Event photo albums', icon: Images }
     ];
+    if (!isCoordinator) {
+      items.push({ id: 'site-content', label: 'Site content', desc: 'College, labs & links', icon: Globe });
+    }
+    items.push({ id: 'profile', label: 'My profile', desc: 'Account & password', icon: User });
     if (!isCoordinator) {
       items.push({ id: 'courses', label: 'Courses', desc: 'Assignments & class teachers', icon: BookOpen });
       items.push({ id: 'students', label: 'Students', desc: 'Classes & sign-in', icon: GraduationCap });
@@ -264,6 +274,25 @@ export default function FacultyPortal() {
 
   const mustChangePassword = Boolean(me?.mustChangePassword) || forcePasswordChange;
   const roleLabel = ROLE_LABELS[me?.role] || (me?.role ? String(me.role).toUpperCase() : '');
+
+  const username = me?.username || '';
+  const isSignedInReady = shellStatus === 'ready' && !mustChangePassword && Boolean(me);
+  const isTourVisible =
+    isSignedInReady &&
+    Boolean(username) &&
+    (tourRequestedFor === username || (tourDismissedFor !== username && !isTourDone(username)));
+
+  // Skip or Finish: remember it for this username (in storage, and for this session if storage fails).
+  const handleCloseTour = useCallback(() => {
+    markTourDone(username);
+    setTourRequestedFor('');
+    setTourDismissedFor(username);
+  }, [username]);
+
+  const tourSteps = useMemo(
+    () => buildTourSteps({ canSeeSiteContent: !isCoordinator }),
+    [isCoordinator]
+  );
 
   // 1. Unauthenticated Username & Password Sign-In screen
   if (!token || shellStatus === 'unauthenticated') {
@@ -695,6 +724,7 @@ export default function FacultyPortal() {
                 onRefreshMe={handleRefreshMe}
                 onPasswordChanged={handlePasswordChanged}
                 onOpenActivityLog={() => setActiveSection('logs')}
+                onShowTour={() => setTourRequestedFor(username)}
                 onSessionExpired={handleSessionExpired}
                 onPasswordChangeRequired={handlePasswordChangeRequired}
                 onWorkspaceDenied={handleWorkspaceDenied}
@@ -727,6 +757,14 @@ export default function FacultyPortal() {
               </Suspense>
             )}
 
+            {effectiveSection === 'site-content' && !isCoordinator && (
+              <SiteContentPanel
+                token={token}
+                onSessionExpired={handleSessionExpired}
+                onPasswordChangeRequired={handlePasswordChangeRequired}
+              />
+            )}
+
             {effectiveSection === 'courses' && (
               <CoursesPanel
                 token={token}
@@ -755,6 +793,10 @@ export default function FacultyPortal() {
                 onPasswordChangeRequired={handlePasswordChangeRequired}
                 onWorkspaceDenied={handleWorkspaceDenied}
               />
+            )}
+
+            {isTourVisible && (
+              <FacultyTour steps={tourSteps} onNavigate={setActiveSection} onClose={handleCloseTour} />
             )}
 
             {effectiveSection === 'logs' && (

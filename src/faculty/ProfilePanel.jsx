@@ -25,6 +25,7 @@ export default function ProfilePanel({
   onRefreshMe,
   onPasswordChanged,
   onOpenActivityLog,
+  onShowTour,
   onSessionExpired,
   onPasswordChangeRequired,
   onWorkspaceDenied
@@ -121,15 +122,26 @@ export default function ProfilePanel({
                 ACCOUNT DETAILS
               </h2>
             </div>
-            <button
-              type="button"
-              onClick={handleRefreshProfile}
-              disabled={isRefreshingMe}
-              className="btn-print inline-flex items-center gap-1 px-2.5 py-1 rounded-[2px] bg-[#F6F2EB] hover:bg-[#E6DED4] disabled:opacity-50 font-tech text-[11px] font-bold uppercase tracking-wider cursor-pointer shrink-0"
-            >
-              <RefreshCw className={`w-3 h-3 ${isRefreshingMe ? 'animate-spin' : ''}`} />
-              <span>REFRESH</span>
-            </button>
+            <div className="flex items-center gap-1.5 shrink-0">
+              {onShowTour && (
+                <button
+                  type="button"
+                  onClick={onShowTour}
+                  className="btn-print inline-flex items-center gap-1 px-2.5 py-1 rounded-[2px] bg-[#F6F2EB] hover:bg-[#E6DED4] font-tech text-[11px] font-bold uppercase tracking-wider cursor-pointer shrink-0"
+                >
+                  <span>SHOW TOUR</span>
+                </button>
+              )}
+              <button
+                type="button"
+                onClick={handleRefreshProfile}
+                disabled={isRefreshingMe}
+                className="btn-print inline-flex items-center gap-1 px-2.5 py-1 rounded-[2px] bg-[#F6F2EB] hover:bg-[#E6DED4] disabled:opacity-50 font-tech text-[11px] font-bold uppercase tracking-wider cursor-pointer shrink-0"
+              >
+                <RefreshCw className={`w-3 h-3 ${isRefreshingMe ? 'animate-spin' : ''}`} />
+                <span>REFRESH</span>
+              </button>
+            </div>
           </div>
 
           <div className="p-3 sm:p-4 space-y-4">

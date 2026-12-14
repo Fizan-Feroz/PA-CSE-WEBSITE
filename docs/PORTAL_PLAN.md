@@ -1,5 +1,9 @@
 # Department portal plan
 
+> Status (2026-12-15): all five phases are built and committed locally. Not yet deployed. Differences from
+> this plan: AI question counts are not logged (the college PC cannot see them), and event posters are URL
+> only. Real student data needs written college approval first.
+
 Status: draft for approval (December 2026). Nothing here is built yet.
 
 ## 1. What is being built

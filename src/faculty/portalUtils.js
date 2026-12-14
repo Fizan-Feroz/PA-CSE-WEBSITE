@@ -31,6 +31,7 @@ export function getActionLabel(action) {
 }
 
 export const PERMISSION_DESCRIPTIONS = {
+  ...PERMISSION_LABELS,
   [PERMISSIONS.MANAGE_ACCOUNTS]: 'Create, edit, disable, and reset faculty accounts',
   [PERMISSIONS.VIEW_ALL_LOGS]: PERMISSION_LABELS[PERMISSIONS.VIEW_ALL_LOGS],
   [PERMISSIONS.SUBMIT_CONTENT]: 'Draft and submit content update proposals',

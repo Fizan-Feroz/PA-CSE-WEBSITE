@@ -205,3 +205,170 @@ function labelFor(key) {
   };
   return words[key] || key;
 }
+
+// Site content (phase 5): College info, Labs, Quick links and Milestones. Every change is
+// submitted as an op and waits for HOD approval. Field rules follow shared/contentSchema.js.
+const SITE_URL_PATTERN = /^(https?:\/\/\S+|mailto:\S+|#[\w-]*)$/i;
+
+// A descriptor: key (dots for nested objects), label, and optional kind/required/wide/multiline.
+// kind: 'lines' (array, one item per line), 'number', 'url'. Keep in step with the schema.
+const COLLEGE_FIELDS = [
+  { key: 'name', label: 'College name', required: true, wide: true },
+  { key: 'shortName', label: 'Short name', required: true },
+  { key: 'department', label: 'Department', required: true, wide: true },
+  { key: 'established', label: 'Established (year)', kind: 'number', required: true },
+  { key: 'trust', label: 'Trust', required: true, wide: true },
+  { key: 'affiliation', label: 'Affiliation', required: true, wide: true },
+  { key: 'approvals', label: 'Approvals', required: true, wide: true },
+  { key: 'accreditation', label: 'Accreditation', required: true, wide: true },
+  { key: 'principal', label: 'Principal', required: true },
+  { key: 'vicePrincipalAndHod', label: 'Vice-Principal and HOD', required: true },
+  { key: 'campusAddress', label: 'Campus address', required: true, multiline: true, wide: true },
+  { key: 'coordinates', label: 'Coordinates', required: true },
+  { key: 'contact.phone', label: 'Phone', required: true },
+  { key: 'contact.admissions', label: 'Admissions phone', required: true },
+  { key: 'contact.email', label: 'Email', required: true },
+  { key: 'contact.hodEmail', label: 'HOD email', required: true },
+  { key: 'contact.admissionEmail', label: 'Admission email', required: true },
+  { key: 'contact.website', label: 'Website (https://)', kind: 'url' },
+  { key: 'vision', label: 'Vision', required: true, multiline: true, wide: true },
+  { key: 'mission', label: 'Mission (one point per line)', kind: 'lines', wide: true, multiline: true }
+];
+
+export const SITE_COLLECTIONS = {
+  collegeInfo: { label: 'College info', heading: 'College info', single: true, fields: COLLEGE_FIELDS },
+  labs: {
+    label: 'Labs',
+    heading: 'Lab',
+    prefix: 'lab',
+    titleKey: 'name',
+    summaryKeys: ['code', 'inCharge'],
+    fields: [
+      { key: 'code', label: 'Lab code', required: true },
+      { key: 'name', label: 'Name', required: true, wide: true },
+      { key: 'purpose', label: 'Purpose', required: true, multiline: true, wide: true },
+      { key: 'hardware', label: 'Hardware', required: true, multiline: true, wide: true },
+      { key: 'capacity', label: 'Capacity', required: true },
+      { key: 'inCharge', label: 'In charge', required: true },
+      { key: 'activeTools', label: 'Active tools (one per line)', kind: 'lines', wide: true }
+    ]
+  },
+  quickLinks: {
+    label: 'Quick links',
+    heading: 'Quick link',
+    prefix: 'link',
+    titleKey: 'label',
+    summaryKeys: ['sub', 'url'],
+    fields: [
+      { key: 'label', label: 'Label', required: true },
+      { key: 'sub', label: 'Sub-text', required: true },
+      { key: 'url', label: 'Link (https://, mailto: or #section)', kind: 'url', wide: true },
+      { key: 'tag', label: 'Tag', required: true }
+    ]
+  },
+  milestones: {
+    label: 'Milestones',
+    heading: 'Milestone',
+    prefix: 'ms',
+    titleKey: 'title',
+    summaryKeys: ['year', 'phase'],
+    fields: [
+      { key: 'year', label: 'Year', required: true },
+      { key: 'title', label: 'Title', required: true, wide: true },
+      { key: 'phase', label: 'Phase', required: true },
+      { key: 'desc', label: 'Description', required: true, multiline: true, wide: true }
+    ]
+  }
+};
+
+const valueAt = (node, path) => path.reduce((at, key) => (at == null ? undefined : at[key]), node);
+
+function setAt(target, path, value) {
+  let node = target;
+  for (const key of path.slice(0, -1)) {
+    node[key] = node[key] || {};
+    node = node[key];
+  }
+  node[path[path.length - 1]] = value;
+}
+
+// Lines in, one trimmed item per non-empty line out.
+export function splitLines(text) {
+  return String(text ?? '')
+    .split('\n')
+    .map((line) => line.trim())
+    .filter(Boolean);
+}
+
+// Form text: arrays are joined by newlines so they can be edited one per line.
+const asText = (value) => (Array.isArray(value) ? value.join('\n') : String(value ?? ''));
+
+// Display text: arrays are joined with a middle dot.
+const displayText = (value) => (Array.isArray(value) ? value.join(' · ') : String(value ?? ''));
+
+export function siteRecordToForm(descriptors, record = {}) {
+  const form = {};
+  for (const field of descriptors) {
+    const value = valueAt(record, field.key.split('.'));
+    form[field.key] = field.kind === 'lines' ? asText(value) : String(value ?? '');
+  }
+  return form;
+}
+
+// Returns the first problem as a sentence, or '' when the form can be submitted.
+export function checkSiteForm(descriptors, form) {
+  for (const field of descriptors) {
+    const value = String(form[field.key] ?? '').trim();
+    if (field.required && !value) return `Fill in ${field.label.toLowerCase()}.`;
+    if (value && field.kind === 'url' && !SITE_URL_PATTERN.test(value)) {
+      return `${field.label} must start with https://, mailto: or #, or be left empty.`;
+    }
+    if (value && field.kind === 'number' && !(Number.isFinite(Number(value)) && Number(value) >= 0)) {
+      return `${field.label} must be a number, 0 or more.`;
+    }
+  }
+  return '';
+}
+
+// The record as the server should store it (nested objects and arrays rebuilt from the form).
+export function siteFields(descriptors, form) {
+  const out = {};
+  for (const field of descriptors) {
+    const raw = String(form[field.key] ?? '');
+    let value;
+    if (field.kind === 'lines') value = splitLines(raw);
+    else if (field.kind === 'number') value = Number(raw.trim());
+    else value = raw.trim();
+    setAt(out, field.key.split('.'), value);
+  }
+  return out;
+}
+
+// Rows for the review card: only the fields that differ from the original (all, when adding).
+export function siteDiffRows(descriptors, fields, original) {
+  return descriptors
+    .map((field) => {
+      const path = field.key.split('.');
+      const next = asText(valueAt(fields, path));
+      const prev = original ? asText(valueAt(original, path)) : '';
+      return { label: field.label, value: next, changed: next !== prev };
+    })
+    .filter((row) => row.changed)
+    .map((row) => [row.label, row.value || '(cleared)']);
+}
+
+// Rows for the read-only summary: every field that has a value.
+export function siteDisplayRows(descriptors, record) {
+  return descriptors
+    .map((field) => [field.label, displayText(valueAt(record, field.key.split('.')))])
+    .filter(([, value]) => value !== '');
+}
+
+export function siteSummary(config, record) {
+  return config.summaryKeys.map((key) => displayText(record[key])).filter(Boolean).join(' · ');
+}
+
+// College info is one object, so its update op has no id.
+export function collegeUpdateOp(fields) {
+  return { op: 'update', collection: 'collegeInfo', fields };
+}

@@ -11,7 +11,8 @@ const current = {
   guides: data.GUIDES,
   faculty: data.FACULTY_MEMBERS,
   courses: data.COURSES_SYLLABI,
-  collegeInfo: data.COLLEGE_INFO
+  collegeInfo: data.COLLEGE_INFO,
+  gallery: []
 };
 
 const notice = current.notices[0];

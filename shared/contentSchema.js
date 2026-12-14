@@ -8,12 +8,14 @@ export const COLLECTIONS = {
   guides: { idField: 'id', kind: 'list', hodOnly: false },
   faculty: { idField: 'id', kind: 'list', hodOnly: true },
   courses: { idField: 'code', kind: 'list', hodOnly: true },
-  collegeInfo: { idField: null, kind: 'object', hodOnly: true }
+  collegeInfo: { idField: null, kind: 'object', hodOnly: true },
+  // Photos of people: the HOD approves every change.
+  gallery: { idField: 'id', kind: 'list', hodOnly: true }
 };
 
 // Section ids a notice button can scroll to; keep in step with the page.
 const NOTICE_TARGETS = ['student-hub-section', 'curriculum-section', 'faculty-section', 'labs-section',
-  'events-section', 'projects-section', 'local-ai-section', 'lab-section', 'timeline-observatory'];
+  'events-section', 'gallery-section', 'projects-section', 'local-ai-section', 'lab-section', 'timeline-observatory'];
 const BANNED_TERMS = ['prize pool', 'admit one', 'entry pass', 'hackathon clock'];
 const SAFE_URL = /^(https?:\/\/\S+|mailto:\S+|#[\w-]*|\/api\/files\/(?!\.+$)[\w.-]+)$/i;
 
@@ -23,6 +25,12 @@ const SAFE_URL = /^(https?:\/\/\S+|mailto:\S+|#[\w-]*|\/api\/files\/(?!\.+$)[\w.
 const textFields = (names) => Object.fromEntries(names.split(' ').map((n) => [n, 'text']));
 
 const SCHEMAS = {
+  gallery: {
+    ...textFields('id title date'),
+    description: 'string?',
+    eventId: 'string?',
+    photos: [{ id: 'text', url: 'url', thumbUrl: 'url', caption: 'string' }]
+  },
   notices: {
     ...textFields('id category priority date title summary actionText targetId'),
     audience: 'string?', publishAt: 'string?', expiresAt: 'string?', pinned: 'string?'
@@ -129,6 +137,25 @@ function checkNoticeExtras(record, errors) {
   if (record.pinned && record.pinned !== 'yes') errors.push('pinned: must be "yes" or empty');
 }
 
+const MAX_PHOTOS = 60;
+const UPLOADED = /^\/api\/files\/(?!\.+$)[\w.-]+$/;
+
+// Only files uploaded to this server, so an album never loads pictures from elsewhere.
+function checkPhotos(record, errors) {
+  if (!Array.isArray(record.photos)) return;
+  if (record.photos.length === 0 || record.photos.length > MAX_PHOTOS) {
+    errors.push(`photos: an album needs 1 to ${MAX_PHOTOS} photos`);
+  }
+  for (const photo of record.photos) {
+    for (const key of ['url', 'thumbUrl']) {
+      if (typeof photo?.[key] === 'string' && !UPLOADED.test(photo[key])) {
+        errors.push(`photos.${key}: must be an uploaded file`);
+        return;
+      }
+    }
+  }
+}
+
 export function validateRecord(collection, record) {
   if (!Object.hasOwn(SCHEMAS, collection)) return [`${collection}: unknown collection`];
   if (!isPlainObject(record)) return [`${collection}: record must be an object`];
@@ -139,6 +166,7 @@ export function validateRecord(collection, record) {
   }
   if (collection === 'notices') checkNoticeExtras(record, errors);
   if (collection === 'events') checkDates(record, 'startDate', 'endDate', errors);
+  if (collection === 'gallery') checkPhotos(record, errors);
   const { idField } = COLLECTIONS[collection];
   const label = idField && typeof record[idField] === 'string' ? `${collection}/${record[idField]}` : collection;
   return errors.map((error) => `${label} ${error}`);

@@ -40,7 +40,8 @@ const COLLECTION_FILES = {
   guides: 'guides.json',
   faculty: 'faculty.json',
   courses: 'courses.json',
-  collegeInfo: 'collegeInfo.json'
+  collegeInfo: 'collegeInfo.json',
+  gallery: 'gallery.json'
 };
 
 export const ALLOWED_MIME_EXT = {

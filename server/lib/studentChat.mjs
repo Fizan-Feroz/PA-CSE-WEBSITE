@@ -2,40 +2,11 @@ const GEMINI_BASE_URL = 'https://generativelanguage.googleapis.com/v1beta/models
 const DEFAULT_STUDENT_MODEL = 'gemini-3.5-flash-lite';
 
 /**
- * Queries the Gemini API for student academic Q&A, grounded in retrieved
- * VTU syllabus/notes context when available.
+ * The prompt both providers receive. The student's USN is left out on purpose:
+ * no model needs it to answer, and Gemini requests leave the college.
  */
-export async function askStudentGemini({
-  query,
-  course = 'ALL',
-  marks = null,
-  context = '',
-  usn = '',
-  semester = null,
-  scheme = '',
-  apiKey = process.env.GEMINI_API_KEY || '',
-  model = process.env.GEMINI_MODEL || DEFAULT_STUDENT_MODEL,
-  fetchImpl = fetch
-}) {
-  const trimmedKey = String(apiKey || '').trim();
-  if (!trimmedKey) {
-    const err = new Error('GEMINI_API_KEY is not configured.');
-    err.status = 503;
-    throw err;
-  }
-
-  const trimmedQuery = String(query || '').trim();
-  if (!trimmedQuery) {
-    const err = new Error('Query is required.');
-    err.status = 400;
-    throw err;
-  }
-
-  const studentLine = [
-    usn ? `USN: ${usn}` : '',
-    semester ? `Semester: ${semester}` : '',
-    scheme ? `VTU Scheme: ${scheme}` : ''
-  ]
+export function buildStudentPrompt({ query, course = 'ALL', marks = null, context = '', semester = null, scheme = '' }) {
+  const studentLine = [semester ? `Semester: ${semester}` : '', scheme ? `VTU Scheme: ${scheme}` : '']
     .filter(Boolean)
     .join(' · ');
 
@@ -53,14 +24,53 @@ export async function askStudentGemini({
     .filter(Boolean)
     .join('\n');
 
+  const question = String(query || '').trim();
   const userPrompt = context
-    ? `[INSTITUTIONAL CONTEXT]:\n${String(context).slice(0, 14000)}\n\n[STUDENT QUESTION]:\n${trimmedQuery}`
-    : trimmedQuery;
+    ? `[INSTITUTIONAL CONTEXT]:\n${String(context).slice(0, 14000)}\n\n[STUDENT QUESTION]:\n${question}`
+    : question;
+
+  return { systemInstruction, userPrompt };
+}
+
+/**
+ * Queries the Gemini API for student academic Q&A, grounded in retrieved
+ * VTU syllabus/notes context when available.
+ */
+export async function askStudentGemini({
+  query,
+  course = 'ALL',
+  marks = null,
+  context = '',
+  semester = null,
+  scheme = '',
+  apiKey = process.env.GEMINI_API_KEY || '',
+  model = process.env.GEMINI_MODEL || DEFAULT_STUDENT_MODEL,
+  fetchImpl = fetch,
+  timeoutMs = 30000
+}) {
+  const trimmedKey = String(apiKey || '').trim();
+  if (!trimmedKey) {
+    const err = new Error('GEMINI_API_KEY is not configured.');
+    err.status = 503;
+    throw err;
+  }
+
+  const trimmedQuery = String(query || '').trim();
+  if (!trimmedQuery) {
+    const err = new Error('Query is required.');
+    err.status = 400;
+    throw err;
+  }
+
+  const { systemInstruction, userPrompt } = buildStudentPrompt({
+    query: trimmedQuery, course, marks, context, semester, scheme
+  });
 
   const url = `${GEMINI_BASE_URL}/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(trimmedKey)}`;
 
   const res = await fetchImpl(url, {
     method: 'POST',
+    signal: AbortSignal.timeout(timeoutMs),
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({
       systemInstruction: { parts: [{ text: systemInstruction }] },
@@ -91,5 +101,5 @@ export async function askStudentGemini({
     throw err;
   }
 
-  return { reply, model };
+  return { reply, model, provider: 'gemini' };
 }

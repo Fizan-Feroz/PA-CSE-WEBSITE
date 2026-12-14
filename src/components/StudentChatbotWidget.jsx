@@ -188,7 +188,7 @@ export default function StudentChatbotWidget({ onExpandFull, studentProfile = nu
                     {!isUser && msg.id !== 'widget-welcome' && (
                       <div className="mt-2 pt-1.5 border-t border-[#111111]/10 flex items-center justify-between gap-2 text-[10px] font-tech font-bold uppercase tracking-wider text-[#111111]/60">
                         <span>
-                          {msg.mode === 'gemini-api' ? 'Gemini AI' : 'In-Site Index'}
+                          {msg.mode === 'local-api' ? 'College AI' : msg.mode === 'gemini-api' ? 'Gemini AI' : 'In-Site Index'}
                           {msg.time ? ` · ${msg.time}` : ''}
                         </span>
                         <button

@@ -24,11 +24,31 @@ Create a `.env` file in the project root (git-ignored) or export variables in yo
 | Variable | Required | Default | Description |
 | --- | --- | --- | --- |
 | `PORT` | No | `8787` | HTTP port for [`server/index.mjs`](../server/index.mjs). |
+| `HOST` | No | unset (all interfaces) | Listen address for [`server/index.mjs`](../server/index.mjs) (set to `127.0.0.1` when behind a local tunnel or reverse proxy). |
 | `DATA_DIR` | No | `./data` | Persistent directory for runtime JSON state, allowlist, and uploaded attachments. |
 | `DIST_DIR` | No | `./dist` | Built Vite frontend directory served with SPA fallback. |
 | `FACULTY_AUTH_SECRET` | Yes in production | random per start | Long random string that signs sessions. Without it, everyone is signed out on each restart. |
 | `GEMINI_API_KEY` | Yes | — | Google AI Studio / Gemini API key for proposal drafting. |
 | `GEMINI_MODEL` | No | `gemini-3.8-flash` | Gemini model ID used with structured JSON output. |
+
+---
+
+### Student chat on the college PC
+
+Setting `OLLAMA_URL` or `OLLAMA_MODEL` makes `server/` answer student questions with a local Ollama model. On the college PC (`PC_SHARED_SECRET` set), `POST /api/student-chat` requires a matching `x-pc-secret` header (`403` if missing or invalid), `STUDENT_GEMINI_FALLBACK` defaults to `off` so student questions never go to Gemini from the PC even though `GEMINI_API_KEY` remains set for the Faculty Desk, and queue-full, timed-out, or failed local runs return a fast `503` so Vercel's `/api/student-chat` can fall back to Gemini. Without Ollama settings and without `PC_SHARED_SECRET`, local dev falls back to Gemini directly as before.
+
+| Variable | Default | Purpose |
+| --- | --- | --- |
+| `PC_SHARED_SECRET` | unset | Shared secret checked against `x-pc-secret` (`403` if missing/bad). Setting this also defaults `STUDENT_GEMINI_FALLBACK` to `off`. |
+| `STUDENT_GEMINI_FALLBACK` | `off` if `PC_SHARED_SECRET` is set, else `on` | Whether `server/` may fall back to Gemini (`on` \| `off`). Keep `off` on the college PC so student queries never use the PC's `GEMINI_API_KEY`. |
+| `HOST` | unset (all interfaces) | Listen address for `server.listen` (e.g. `127.0.0.1` behind a tunnel/proxy). |
+| `OLLAMA_URL` | `http://127.0.0.1:11434` | Ollama address. |
+| `OLLAMA_MODEL` | `qwen3:8b` | Model to run (`ollama pull qwen3:8b`). |
+| `LOCAL_MAX_CONCURRENT` | `2` | Questions the model answers at once. Keep equal to `OLLAMA_NUM_PARALLEL`. **Note: 2 parallel must be confirmed on the 8 GB card** (fall back to `1` if VRAM or latency degrades). |
+| `LOCAL_QUEUE_MAX` | `2` | Questions that may wait for the model before returning fast `503` (or overflowing when `STUDENT_GEMINI_FALLBACK=on`). |
+| `LOCAL_QUEUE_WAIT_MS` | `10000` | Longest wait in queue (ms) before returning `503` (or falling back). |
+| `LOCAL_TIMEOUT_MS` | `40000` | Max wait (ms) for one Ollama answer before aborting and returning `503`. |
+| `LOCAL_COOLDOWN_MS` | `30000` | How long (ms) a failed model is skipped with fast `503` (or fallback). |
 
 ---
 

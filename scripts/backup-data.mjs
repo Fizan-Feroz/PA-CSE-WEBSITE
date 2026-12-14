@@ -1,0 +1,360 @@
+import crypto from 'node:crypto';
+import fs from 'node:fs';
+import fsPromises from 'node:fs/promises';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const ROOT_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const MANIFEST_FILENAME = '.pace-backup-manifest.json';
+export const BACKUP_PREFIX = 'pace-cse-data-';
+const DEFAULT_KEEP = 14;
+const STORE_TMP_PATTERN = /\.\d+\.\d+\.tmp$/;
+
+function loadLocalEnv() {
+  const envPath = path.join(ROOT_DIR, '.env');
+  if (fs.existsSync(envPath) && typeof process.loadEnvFile === 'function') {
+    try {
+      process.loadEnvFile(envPath);
+    } catch {
+      // Ignore malformed .env during CLI usage; explicit flags still work.
+    }
+  }
+}
+
+function normalizeForCompare(targetPath) {
+  const resolved = path.resolve(targetPath);
+  return process.platform === 'win32' ? resolved.toLowerCase() : resolved;
+}
+
+async function resolveExistingAware(targetPath) {
+  let current = path.resolve(targetPath);
+  const tail = [];
+
+  while (true) {
+    try {
+      const realBase = await fsPromises.realpath(current);
+      return tail.length > 0 ? path.join(realBase, ...tail.reverse()) : realBase;
+    } catch (err) {
+      if (err?.code !== 'ENOENT' && err?.code !== 'ENOTDIR') {
+        throw err;
+      }
+      const parent = path.dirname(current);
+      if (parent === current) {
+        return path.resolve(targetPath);
+      }
+      tail.push(path.basename(current));
+      current = parent;
+    }
+  }
+}
+
+export function isSameOrInsidePath(parentDir, candidateDir) {
+  const normParent = normalizeForCompare(parentDir);
+  const normCandidate = normalizeForCompare(candidateDir);
+  const rel = path.relative(normParent, normCandidate);
+  return rel === '' || (!rel.startsWith('..') && !path.isAbsolute(rel));
+}
+
+function formatBackupStamp(date) {
+  const pad = (n, width = 2) => String(n).padStart(width, '0');
+  const yyyy = date.getFullYear();
+  const mm = pad(date.getMonth() + 1);
+  const dd = pad(date.getDate());
+  const hh = pad(date.getHours());
+  const min = pad(date.getMinutes());
+  const ss = pad(date.getSeconds());
+  const ms = pad(date.getMilliseconds(), 3);
+  return `${BACKUP_PREFIX}${yyyy}-${mm}-${dd}_${hh}-${min}-${ss}-${ms}`;
+}
+
+async function pathExists(targetPath) {
+  try {
+    await fsPromises.lstat(targetPath);
+    return true;
+  } catch (err) {
+    if (err?.code === 'ENOENT') return false;
+    throw err;
+  }
+}
+
+async function pickUniqueFolderName(destDir, date) {
+  const base = formatBackupStamp(date);
+  if (!(await pathExists(path.join(destDir, base)))) {
+    return base;
+  }
+  for (let i = 1; i < 10000; i += 1) {
+    const candidate = `${base}-${String(i).padStart(2, '0')}`;
+    if (!(await pathExists(path.join(destDir, candidate)))) {
+      return candidate;
+    }
+  }
+  throw new Error('Could not allocate a unique backup folder name.');
+}
+
+async function readManifest(destDir) {
+  const manifestPath = path.join(destDir, MANIFEST_FILENAME);
+  try {
+    const raw = await fsPromises.readFile(manifestPath, 'utf8');
+    const parsed = JSON.parse(raw);
+    if (parsed && Array.isArray(parsed.backups)) {
+      return parsed.backups.filter(
+        (item) =>
+          item &&
+          typeof item.name === 'string' &&
+          item.name.startsWith(BACKUP_PREFIX) &&
+          !item.name.includes('/') &&
+          !item.name.includes('\\') &&
+          item.name !== '.' &&
+          item.name !== '..'
+      );
+    }
+  } catch (err) {
+    if (err?.code !== 'ENOENT') {
+      throw new Error(`Invalid backup manifest at ${manifestPath}: ${err.message}`, { cause: err });
+    }
+  }
+  return [];
+}
+
+async function writeManifestAtomic(destDir, backups) {
+  const manifestPath = path.join(destDir, MANIFEST_FILENAME);
+  const tempPath = path.join(destDir, `.${MANIFEST_FILENAME}.${process.pid}.${crypto.randomBytes(4).toString('hex')}.tmp`);
+  const payload = `${JSON.stringify({ version: 1, backups }, null, 2)}\n`;
+  try {
+    await fsPromises.writeFile(tempPath, payload, 'utf8');
+    await fsPromises.rename(tempPath, manifestPath);
+  } catch (err) {
+    await fsPromises.unlink(tempPath).catch(() => {});
+    throw err;
+  }
+}
+
+async function copyDirectoryContents(srcDir, targetDir) {
+  await fsPromises.mkdir(targetDir, { recursive: true });
+  await fsPromises.cp(srcDir, targetDir, {
+    recursive: true,
+    force: true,
+    preserveTimestamps: true,
+    filter: (srcPath) => !STORE_TMP_PATTERN.test(path.basename(srcPath))
+  });
+}
+
+/**
+ * Copies `dataDir` into a new dated folder under `dest`, records it in the
+ * destination manifest, and prunes older backups created by this script beyond `keep`.
+ */
+export async function backupData({
+  dataDir,
+  dest,
+  keep = DEFAULT_KEEP,
+  now = () => new Date()
+} = {}) {
+  if (!dataDir || typeof dataDir !== 'string') {
+    throw new Error('Source data directory is required.');
+  }
+  if (!dest || typeof dest !== 'string') {
+    throw new Error('Backup destination directory is required (--dest).');
+  }
+  if (!Number.isInteger(keep) || keep < 1) {
+    throw new Error('--keep must be a positive integer (at least 1).');
+  }
+
+  let dataStat;
+  try {
+    dataStat = await fsPromises.stat(dataDir);
+  } catch (err) {
+    if (err?.code === 'ENOENT') {
+      throw new Error(`Source data directory does not exist: ${path.resolve(dataDir)}`, { cause: err });
+    }
+    throw err;
+  }
+  if (!dataStat.isDirectory()) {
+    throw new Error(`Source data path is not a directory: ${path.resolve(dataDir)}`);
+  }
+
+  const realDataDir = await fsPromises.realpath(dataDir);
+  const resolvedDest = await resolveExistingAware(dest);
+
+  if (isSameOrInsidePath(realDataDir, resolvedDest)) {
+    throw new Error(
+      `Refusing backup destination "${resolvedDest}" because it is inside or equal to data directory "${realDataDir}".`
+    );
+  }
+
+  try {
+    const destStat = await fsPromises.stat(resolvedDest);
+    if (!destStat.isDirectory()) {
+      throw new Error(`Backup destination exists and is not a directory: ${resolvedDest}`);
+    }
+  } catch (err) {
+    if (err?.code !== 'ENOENT') throw err;
+  }
+
+  await fsPromises.mkdir(resolvedDest, { recursive: true });
+  const realDestDir = await fsPromises.realpath(resolvedDest);
+
+  if (isSameOrInsidePath(realDataDir, realDestDir)) {
+    throw new Error(
+      `Refusing backup destination "${realDestDir}" because it is inside or equal to data directory "${realDataDir}".`
+    );
+  }
+
+  const timestamp = now();
+  const folderName = await pickUniqueFolderName(realDestDir, timestamp);
+  const finalPath = path.join(realDestDir, folderName);
+  const stagingPath = path.join(
+    realDestDir,
+    `.pace-backup-staging-${process.pid}-${crypto.randomBytes(4).toString('hex')}`
+  );
+
+  try {
+    await copyDirectoryContents(realDataDir, stagingPath);
+    await fsPromises.rename(stagingPath, finalPath);
+  } catch (err) {
+    await fsPromises.rm(stagingPath, { recursive: true, force: true }).catch(() => {});
+    throw err;
+  }
+
+  const existingEntries = await readManifest(realDestDir);
+  const validTracked = [];
+  for (const entry of existingEntries) {
+    if (entry.name === folderName) continue;
+    const candidate = path.join(realDestDir, entry.name);
+    try {
+      const stat = await fsPromises.lstat(candidate);
+      if (stat.isDirectory() && !stat.isSymbolicLink()) {
+        validTracked.push(entry);
+      }
+    } catch {
+      // Drop entries no longer present on disk.
+    }
+  }
+
+  const nextSeq = validTracked.reduce((max, item) => Math.max(max, Number(item.seq) || 0), 0) + 1;
+  validTracked.push({
+    name: folderName,
+    createdAt: timestamp.toISOString(),
+    createdMs: timestamp.getTime(),
+    seq: nextSeq,
+    source: realDataDir
+  });
+
+  // Sort newest-first so we keep the newest N and prune only older tracked backups.
+  validTracked.sort((a, b) => {
+    const msDiff = (Number(b.createdMs) || Date.parse(b.createdAt) || 0) -
+      (Number(a.createdMs) || Date.parse(a.createdAt) || 0);
+    if (msDiff !== 0) return msDiff;
+    return (Number(b.seq) || 0) - (Number(a.seq) || 0);
+  });
+
+  const kept = validTracked.slice(0, keep);
+  const toPrune = validTracked.slice(keep);
+  const pruned = [];
+
+  for (const entry of toPrune) {
+    if (!entry.name.startsWith(BACKUP_PREFIX)) continue;
+    const target = path.join(realDestDir, entry.name);
+    try {
+      const stat = await fsPromises.lstat(target);
+      if (stat.isDirectory() && !stat.isSymbolicLink()) {
+        await fsPromises.rm(target, { recursive: true, force: true });
+        pruned.push(entry.name);
+      }
+    } catch (err) {
+      if (err?.code !== 'ENOENT') throw err;
+    }
+  }
+
+  await writeManifestAtomic(realDestDir, kept);
+
+  return {
+    backupPath: finalPath,
+    folderName,
+    destDir: realDestDir,
+    dataDir: realDataDir,
+    kept: kept.map((item) => item.name),
+    pruned
+  };
+}
+
+function printUsage() {
+  console.log(`Usage:
+  node scripts/backup-data.mjs --dest <backup-dir> [--data-dir <dir>] [--keep <N>]
+
+Options:
+  --dest, --to <dir>  Destination directory for dated backup folders (or set BACKUP_DIR)
+  --data-dir <dir>    Source DATA_DIR to copy (default: process.env.DATA_DIR || ./data)
+  --keep <N>          Number of newest backups created by this script to retain (default: ${DEFAULT_KEEP})
+  -h, --help          Show this help message`);
+}
+
+export function parseArgs(argv) {
+  const args = {
+    dest: '',
+    dataDir: '',
+    keep: DEFAULT_KEEP,
+    help: false
+  };
+
+  for (let i = 0; i < argv.length; i += 1) {
+    const token = argv[i];
+    if (token === '-h' || token === '--help') {
+      args.help = true;
+    } else if (token === '--dest' || token === '--to') {
+      const next = argv[++i];
+      if (!next) throw new Error(`Missing value for ${token}`);
+      args.dest = next;
+    } else if (token === '--data-dir') {
+      const next = argv[++i];
+      if (!next) throw new Error('Missing value for --data-dir');
+      args.dataDir = next;
+    } else if (token === '--keep') {
+      const raw = argv[++i];
+      if (!raw || !/^\d+$/.test(raw)) {
+        throw new Error(`Invalid --keep value "${String(raw || '')}": expected a positive integer.`);
+      }
+      const parsedKeep = Number.parseInt(raw, 10);
+      if (!Number.isInteger(parsedKeep) || parsedKeep < 1) {
+        throw new Error(`Invalid --keep value "${raw}": expected a positive integer (at least 1).`);
+      }
+      args.keep = parsedKeep;
+    } else {
+      throw new Error(`Unknown option: ${token}`);
+    }
+  }
+
+  return args;
+}
+
+async function main() {
+  loadLocalEnv();
+  const args = parseArgs(process.argv.slice(2));
+  if (args.help) {
+    printUsage();
+    return;
+  }
+
+  const dataDir = args.dataDir || process.env.DATA_DIR || path.join(ROOT_DIR, 'data');
+  const dest = args.dest || process.env.BACKUP_DIR || '';
+  if (!dest) {
+    printUsage();
+    throw new Error('Backup destination is required (--dest <dir> or BACKUP_DIR).');
+  }
+
+  const result = await backupData({ dataDir, dest, keep: args.keep });
+  console.log(`[backup-data] Created ${result.backupPath}`);
+  console.log(
+    `[backup-data] Retained ${result.kept.length} backup(s)` +
+      (result.pruned.length > 0 ? `; pruned ${result.pruned.length} older backup(s): ${result.pruned.join(', ')}` : '.')
+  );
+}
+
+const isEntrypoint =
+  process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url);
+
+if (isEntrypoint) {
+  main().catch((err) => {
+    console.error(`[backup-data] ${err.message}`);
+    process.exit(1);
+  });
+}

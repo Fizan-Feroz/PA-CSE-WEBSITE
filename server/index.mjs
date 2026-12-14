@@ -114,6 +114,9 @@ export async function createApp({
   verifyToken,
   geminiApiKey = process.env.GEMINI_API_KEY || '',
   geminiModel = process.env.GEMINI_MODEL || 'gemini-3.8-flash',
+  pcSharedSecret,
+  studentEnv = process.env,
+  studentFetch = fetch,
   whatsappToken = process.env.WHATSAPP_TOKEN || '',
   whatsappPhoneNumberId = process.env.WHATSAPP_PHONE_NUMBER_ID || '',
   whatsappAppSecret = process.env.WHATSAPP_APP_SECRET || '',
@@ -150,7 +153,10 @@ export async function createApp({
   const handleChat = createChatHandler({ auth, pipeline });
   const handleStudentChat = createStudentChatHandler({
     apiKey: geminiApiKey,
-    model: process.env.GEMINI_MODEL || undefined
+    model: studentEnv.GEMINI_MODEL || undefined,
+    secret: pcSharedSecret,
+    env: studentEnv,
+    fetchImpl: studentFetch
   });
   const handleProposals = createProposalsHandler({ auth, pipeline });
   const handleDecide = createDecideHandler({ auth, pipeline });
@@ -276,18 +282,33 @@ export function createNodeServer(app, { port = Number(process.env.PORT) || DEFAU
   return server;
 }
 
+export function getListenConfig(env = process.env) {
+  const port = Number(env.PORT) || DEFAULT_PORT;
+  const host = String(env.HOST || '').trim();
+  return host ? { port, host } : { port };
+}
+
 const isEntrypoint =
   process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url);
 
 if (isEntrypoint) {
   loadLocalEnv();
-  const port = Number(process.env.PORT) || DEFAULT_PORT;
+  const listenConfig = getListenConfig(process.env);
   const app = await createApp();
-  const server = createNodeServer(app, { port });
+  const server = createNodeServer(app, { port: listenConfig.port });
 
-  server.listen(port, () => {
-    console.log(`[pa-cse-server] listening on http://localhost:${port} (DATA_DIR=${app.store.dataDir})`);
-  });
+  const onListening = () => {
+    const displayHost = listenConfig.host || 'localhost';
+    console.log(
+      `[pa-cse-server] listening on http://${displayHost}:${listenConfig.port} (DATA_DIR=${app.store.dataDir})`
+    );
+  };
+
+  if (listenConfig.host) {
+    server.listen(listenConfig.port, listenConfig.host, onListening);
+  } else {
+    server.listen(listenConfig.port, onListening);
+  }
 
   const shutdown = () => {
     server.close(async () => {

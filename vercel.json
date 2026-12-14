@@ -1,0 +1,31 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "buildCommand": "npm run build",
+  "outputDirectory": "dist",
+  "functions": {
+    "api/student-chat.js": {
+      "maxDuration": 90
+    }
+  },
+  "rewrites": [
+    {
+      "source": "/api/:path((?!student-chat$|student-chat/).*)",
+      "destination": "https://REPLACE-WITH-TUNNEL-HOSTNAME.invalid/api/:path*"
+    },
+    {
+      "source": "/((?!api$|api/).*)",
+      "destination": "/index.html"
+    }
+  ],
+  "headers": [
+    {
+      "source": "/assets/(.*)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=31536000, immutable"
+        }
+      ]
+    }
+  ]
+}

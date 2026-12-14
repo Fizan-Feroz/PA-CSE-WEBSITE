@@ -637,7 +637,9 @@ Ready for new queries across **${selectedCourse === 'ALL' ? 'All CSE Subjects' :
                     {isBot && (
                       <div className="mt-3 pt-2 border-t border-[#111111]/10 flex items-center justify-between text-xs font-tech font-bold">
                         <span className="text-[#111111]/60 uppercase tracking-widest text-[10px]">
-                          {msg.mode === 'gemini-api'
+                          {msg.mode === 'local-api'
+                            ? 'COLLEGE AI · VTU CONTEXT'
+                            : msg.mode === 'gemini-api'
                             ? 'GEMINI AI · VTU CONTEXT'
                             : msg.mode === 'self-hosted-model'
                               ? 'LOCAL OLLAMA MODEL'

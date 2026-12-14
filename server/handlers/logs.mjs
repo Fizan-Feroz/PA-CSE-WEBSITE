@@ -1,4 +1,5 @@
 import { can, PERMISSIONS } from '../../shared/permissions.js';
+import { isCoordinator } from '../lib/accounts.mjs';
 import { errorResponse, handleHandlerError, jsonResponse } from './http.mjs';
 
 const DATE_ONLY_PATTERN = /^(\d{4})-(\d{2})-(\d{2})$/;
@@ -58,7 +59,7 @@ export function createLogsHandler({ auth, activity, isOwnStudent = () => false }
         // A class teacher may also read the log of a student in their own class.
         if (requestedActor.startsWith('student:')) {
           const usn = requestedActor.slice('student:'.length).toUpperCase();
-          if (!isOwnStudent(caller.username, usn)) {
+          if (isCoordinator(caller) || !isOwnStudent(caller.username, usn)) {
             return errorResponse(403, 'You can only view the logs of students in your own class.');
           }
           effectiveActor = requestedActor;

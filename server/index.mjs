@@ -21,6 +21,7 @@ import { createAccountsHandler } from './handlers/accounts.mjs';
 import { createLogsHandler } from './handlers/logs.mjs';
 import { createStudentChatHandler } from './handlers/studentChat.mjs';
 import { createProposalsHandler } from './handlers/proposals.mjs';
+import { createSubmitHandler } from './handlers/submit.mjs';
 import { createDecideHandler, DECIDE_MAX_BODY_BYTES } from './handlers/decide.mjs';
 import { createFilesHandler } from './handlers/files.mjs';
 import { createWhatsAppHandler, WHATSAPP_MAX_BODY_BYTES } from './handlers/whatsapp.mjs';
@@ -235,6 +236,7 @@ export async function createApp({
   });
   const handleProposals = createProposalsHandler({ auth, pipeline });
   const handleDecide = createDecideHandler({ auth, pipeline });
+  const handleSubmit = createSubmitHandler({ auth, pipeline });
   const handleFiles = createFilesHandler({ store });
   const handleWhatsApp = createWhatsAppHandler({
     store,
@@ -281,6 +283,9 @@ export async function createApp({
     }
     if (pathname === '/api/proposals') {
       return handleProposals(request);
+    }
+    if (pathname === '/api/submit') {
+      return handleSubmit(request);
     }
     if (pathname === '/api/decide') {
       return handleDecide(request);

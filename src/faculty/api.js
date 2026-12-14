@@ -429,3 +429,25 @@ export function resetStudentPassword(token, { usn }) {
 export function fetchStudentActivity(token, { usn, limit, before } = {}) {
   return fetchLogs(token, { actor: `student:${String(usn || '').trim().toLowerCase()}`, limit, before });
 }
+
+// Announcements and events (phase 3). Submitting never publishes: it creates a pending
+// proposal, and publishing goes through decideProposal when canApprove is true.
+export async function fetchContentCollections() {
+  try {
+    const res = await fetch('/api/content', { cache: 'no-store' });
+    if (!res.ok || !res.headers.get('content-type')?.includes('application/json')) {
+      return null;
+    }
+    const parsed = await res.json();
+    const collections = parsed?.collections;
+    return collections && typeof collections === 'object' ? collections : null;
+  } catch {
+    return null;
+  }
+}
+
+export function submitContentOps(token, { ops, note }) {
+  const body = { ops };
+  if (note) body.note = note;
+  return apiRequest('/api/submit', { method: 'POST', token, body });
+}

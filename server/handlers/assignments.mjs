@@ -1,7 +1,7 @@
 // Who teaches which course, and who is class teacher, for the current term.
-import { can, canSignIn, PERMISSIONS } from '../../shared/permissions.js';
+import { can, PERMISSIONS } from '../../shared/permissions.js';
 import { findCourse, SECTION_PATTERN, semesterOfSection } from '../../shared/usn.js';
-import { normalizeUsername } from '../lib/accounts.mjs';
+import { isCoordinator, isTeachingStaff, normalizeUsername } from '../lib/accounts.mjs';
 import { safeRecordActivity } from '../lib/activity.mjs';
 import { hasForbiddenKeys } from '../lib/ops.mjs';
 import { errorResponse, handleHandlerError, jsonResponse, parseJsonBody } from './http.mjs';
@@ -33,7 +33,7 @@ export function createAssignmentsHandler({ auth, store, students, activity = nul
         facultyName: facultyName(row.faculty)
       })),
       faculty: accounts
-        .filter((a) => canSignIn(a))
+        .filter((a) => isTeachingStaff(a))
         .map((a) => ({ username: normalizeUsername(a.username), name: a.name || a.username }))
     };
   }
@@ -64,16 +64,21 @@ export function createAssignmentsHandler({ auth, store, students, activity = nul
     const faculty = normalizeUsername(body.faculty);
     if (faculty) {
       const accounts = await facultyAccounts();
-      if (!accounts.some((a) => normalizeUsername(a.username) === faculty && canSignIn(a))) {
+      if (!accounts.some((a) => normalizeUsername(a.username) === faculty && isTeachingStaff(a))) {
         return { error: errorResponse(400, 'faculty must be an active faculty account.') };
       }
     }
     return { body, section, faculty };
   }
 
+  // Coordinators may neither read nor change classes.
+  const denyCoordinator = () =>
+    errorResponse(403, 'Coordinators do not have access to courses or class teachers.');
+
   async function handleAssignments(request) {
     try {
       const caller = await auth(request);
+      if (isCoordinator(caller)) return denyCoordinator();
       if (request.method === 'GET' || request.method === 'HEAD') {
         return jsonResponse(await snapshot());
       }
@@ -105,6 +110,7 @@ export function createAssignmentsHandler({ auth, store, students, activity = nul
   async function handleClassTeachers(request) {
     try {
       const caller = await auth(request);
+      if (isCoordinator(caller)) return denyCoordinator();
       if (request.method !== 'PUT') return errorResponse(405, 'Method not allowed.');
 
       const change = await readChange(request, caller, 'classteacher.set');

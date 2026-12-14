@@ -12,7 +12,9 @@ import {
   KeyRound,
   X,
   BookOpen,
-  GraduationCap
+  GraduationCap,
+  Megaphone,
+  CalendarDays
 } from 'lucide-react';
 import { PERMISSIONS, ROLE_LABELS } from '../../shared/permissions.js';
 import bundledFacultyDirectory from '../data/content/faculty.json' with { type: 'json' };
@@ -32,6 +34,8 @@ import PeoplePanel from './PeoplePanel';
 import ActivityLogPanel from './ActivityLogPanel';
 import CoursesPanel from './CoursesPanel';
 import StudentsPanel from './StudentsPanel';
+import AnnouncementsPanel from './AnnouncementsPanel';
+import EventsPanel from './EventsPanel';
 
 export default function FacultyPortal() {
   const [token, setToken] = useState(() => getStoredToken());
@@ -229,22 +233,29 @@ export default function FacultyPortal() {
 
   const canManageAccounts = userCan(me, PERMISSIONS.MANAGE_ACCOUNTS);
 
+  // Coordinators only get the screens they can use: no classes or student sign-in.
+  const isCoordinator = me?.role === 'coordinator';
+
   const navItems = useMemo(() => {
     const items = [
       { id: 'updates', label: 'Updates', desc: 'Chat & approvals', icon: MessageSquare },
-      { id: 'profile', label: 'My profile', desc: 'Account & password', icon: User },
-      { id: 'courses', label: 'Courses', desc: 'Assignments & class teachers', icon: BookOpen },
-      { id: 'students', label: 'Students', desc: 'Classes & sign-in', icon: GraduationCap }
+      { id: 'announcements', label: 'Announcements', desc: 'Notice board', icon: Megaphone },
+      { id: 'events', label: 'Events', desc: 'Conferences & programmes', icon: CalendarDays },
+      { id: 'profile', label: 'My profile', desc: 'Account & password', icon: User }
     ];
+    if (!isCoordinator) {
+      items.push({ id: 'courses', label: 'Courses', desc: 'Assignments & class teachers', icon: BookOpen });
+      items.push({ id: 'students', label: 'Students', desc: 'Classes & sign-in', icon: GraduationCap });
+    }
     if (canManageAccounts) {
       items.push({ id: 'people', label: 'People', desc: 'Accounts & roles', icon: Users });
     }
     items.push({ id: 'logs', label: 'Activity log', desc: 'Audit trail', icon: ScrollText });
     return items;
-  }, [canManageAccounts]);
+  }, [canManageAccounts, isCoordinator]);
 
-  const effectiveSection =
-    activeSection === 'people' && !canManageAccounts ? 'updates' : activeSection;
+  // Falls back to Updates when the saved section is not in this user's menu.
+  const effectiveSection = navItems.some((item) => item.id === activeSection) ? activeSection : 'updates';
 
   const mustChangePassword = Boolean(me?.mustChangePassword) || forcePasswordChange;
   const roleLabel = ROLE_LABELS[me?.role] || (me?.role ? String(me.role).toUpperCase() : '');
@@ -682,6 +693,21 @@ export default function FacultyPortal() {
                 onSessionExpired={handleSessionExpired}
                 onPasswordChangeRequired={handlePasswordChangeRequired}
                 onWorkspaceDenied={handleWorkspaceDenied}
+              />
+            )}
+
+            {effectiveSection === 'announcements' && (
+              <AnnouncementsPanel
+                token={token}
+                onSessionExpired={handleSessionExpired}
+                onPasswordChangeRequired={handlePasswordChangeRequired}
+              />
+            )}
+            {effectiveSection === 'events' && (
+              <EventsPanel
+                token={token}
+                onSessionExpired={handleSessionExpired}
+                onPasswordChangeRequired={handlePasswordChangeRequired}
               />
             )}
 

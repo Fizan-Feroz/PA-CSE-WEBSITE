@@ -14,6 +14,7 @@ The PACE CSE portal runs a host-neutral Node server ([`server/index.mjs`](../ser
   4. Permissions are enforced strictly using [`shared/permissions.js`](../shared/permissions.js) across auth, [`server/lib/ops.mjs`](../server/lib/ops.mjs), [`server/lib/pipeline.mjs`](../server/lib/pipeline.mjs), and [`server/lib/whatsapp.mjs`](../server/lib/whatsapp.mjs):
      - **Faculty (`role: "faculty"`)**: may propose and approve/undo their own **adds/edits** to `notices`, `events`, `timetables`, `projects`, `guides`, and **only `materials`** updates on existing `courses` (`content.submit`, `content.approveOwn`).
      - **HOD (`role: "hod"`)**: holds all permissions (`accounts.manage`, `logs.viewAll`, `content.submit`, `content.approveOwn`, `content.approveAll`), including any `remove`, `faculty` directory edit, `collegeInfo` edit, adding courses, changing course metadata other than `materials`, managing accounts, and viewing all logs.
+     - **Coordinator (`role: "coordinator"`)**: submit only (`content.submit`). May sign in, fill the submission forms (`POST /api/submit`), draft by chat or WhatsApp, list their own proposals and published updates, and read their own log. Never approves, rejects or undoes; has no access to accounts, students, assignments or class teachers; cannot be picked as class teacher or course faculty; extra permissions are ignored. Under the existing rules faculty approve only their own proposals, so a coordinator's proposal waits for the HOD or a `content.approveAll` holder.
      - **Extra Grantable Permissions**: HOD may grant individual accounts `logs.viewAll` (view all activity logs) or `content.approveAll` (approve/reject/undo anyone's proposals including HOD-level changes via web or WhatsApp). `accounts.manage` is never grantable to non-HOD accounts.
      - **Disabled Accounts & Forced Password Change**: Accounts with `active: false` are blocked (`401` on login, `403` on all authenticated routes, pipeline calls, and WhatsApp). Accounts with `mustChangePassword: true` may only call `GET /api/me` and `POST /api/me/password`; all other authenticated routes return `403 { code: "PASSWORD_CHANGE_REQUIRED" }`.
 
@@ -85,7 +86,8 @@ Once at least one HOD account exists, accounts are managed through `/api/me*` an
 
 | Endpoint | Permission | Purpose |
 | --- | --- | --- |
-| `POST /api/faculty-login` | Public | Sign in with `{ username, password }` -> `{ token, user }`. Returns `401` identically for bad password, unknown user, `active: false`, or `coordinator` role. Rate-limited after 5 failed attempts per username (15 min). |
+| `POST /api/faculty-login` | Public | Sign in with `{ username, password }` -> `{ token, user }`. Returns `401` identically for bad password, unknown user, `active: false`, or a role that cannot sign in (only `hod`, `faculty` and `coordinator` can). Rate-limited after 5 failed attempts per username (15 min). |
+| `POST /api/submit` | `content.submit` (HOD, faculty, coordinator) | `{ ops, note? }` -> `{ proposal, canApprove }`. `ops` is 1 to 20 operations `{ op: "add"\|"update"\|"remove", collection: "notices"\|"events", id, fields }`; `note` is at most 1000 characters. Creates a pending proposal (`source: "form"`, same checks, preview, `needsRole` and log as AI drafts) and does not publish; publish with `POST /api/decide { action: "approve", id }` when `canApprove`. `400` for invalid input, `403` if not allowed. |
 | `GET /api/me` | Signed-in user | Returns `{ user: PublicAccount }` (allowed even when `mustChangePassword` is true). |
 | `POST /api/me/password` | Signed-in user | Change own password `{ currentPassword, newPassword }` (`8..200` chars, must differ). Wrong current returns `403` (rate-limited). Clears `mustChangePassword`, bumps `pwVersion` (invalidating older tokens), and returns `{ token, user }`. |
 | `GET /api/accounts` | `accounts.manage` | Lists all accounts (`{ accounts: PublicAccount[] }`). |
@@ -107,11 +109,11 @@ Teaching assignments, class teachers and student profiles live only in `DATA_DIR
 
 Session tokens are either faculty or student tokens, and each is rejected on the other's routes.
 
-**Staff routes** (faculty token):
+**Staff routes** (faculty token; coordinators get `403` on all of them):
 
 | Route | Who | Description |
 | --- | --- | --- |
-| `GET /api/assignments` | Any signed-in faculty | `{ term, assignments: [{ section, courseCode, title, scheme, faculty, facultyName }], classTeachers: [{ section, faculty, facultyName }], faculty: [{ username, name }] }` |
+| `GET /api/assignments` | HOD or faculty | `{ term, assignments: [{ section, courseCode, title, scheme, faculty, facultyName }], classTeachers: [{ section, faculty, facultyName }], faculty: [{ username, name }] }` |
 | `PUT /api/assignments` | `classes.manage` | `{ section, courseCode, faculty }`, semesters 3-8; `faculty: ""` removes. Returns the same body as `GET /api/assignments`. |
 | `PUT /api/class-teachers` | `classes.manage` | `{ section, faculty }`; `""` removes. Returns the same body as `GET /api/assignments`. |
 | `GET /api/students?section=` | `students.manageAll` or class teacher | `{ students: [{ usn, name, section, scheme, active, mustChangePassword }] }`. A class teacher sees only their own classes. |
@@ -288,7 +290,7 @@ Use [`scripts/backup-data.mjs`](../scripts/backup-data.mjs) (which copies `DATA_
 
 ## 9. WhatsApp Cloud API Setup (Optional)
 
-The server exposes `/api/whatsapp` ([`server/handlers/whatsapp.mjs`](../server/handlers/whatsapp.mjs) and [`server/lib/whatsapp.mjs`](../server/lib/whatsapp.mjs)) so allowlisted faculty and the HOD can draft portal updates by sending text, circular photos, or PDFs directly over WhatsApp.
+The server exposes `/api/whatsapp` ([`server/handlers/whatsapp.mjs`](../server/handlers/whatsapp.mjs) and [`server/lib/whatsapp.mjs`](../server/lib/whatsapp.mjs)) so allowlisted faculty, the HOD and coordinators can draft portal updates by sending text, circular photos, or PDFs directly over WhatsApp.
 
 ### 9.1 Meta App & Business Number
 

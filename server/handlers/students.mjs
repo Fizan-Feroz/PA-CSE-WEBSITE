@@ -9,7 +9,7 @@ import {
   SECTION_PATTERN
 } from '../../shared/usn.js';
 import { VTU_SCHEMES } from '../../src/data/vtuSchemes.js';
-import { generateTemporaryPassword } from '../lib/accounts.mjs';
+import { generateTemporaryPassword, isCoordinator } from '../lib/accounts.mjs';
 import { safeRecordActivity } from '../lib/activity.mjs';
 import { hashPasswordAsync } from '../lib/auth.mjs';
 import { hasForbiddenKeys, isPlainObject } from '../lib/ops.mjs';
@@ -225,9 +225,13 @@ export function createStudentsHandler({ auth, students, activity = null, onReset
     return jsonResponse({ student: publicStudent(result.student), temporaryPassword });
   }
 
+  // Coordinators may neither read nor change student profiles.
+  const denyCoordinator = () => errorResponse(403, 'Coordinators do not have access to students.');
+
   async function handleStudents(request) {
     try {
       const caller = await auth(request);
+      if (isCoordinator(caller)) return denyCoordinator();
       if (request.method === 'GET' || request.method === 'HEAD') return list(request, caller);
       if (request.method === 'PATCH') return await patch(request, caller);
       return errorResponse(405, 'Method not allowed.');
@@ -240,6 +244,7 @@ export function createStudentsHandler({ auth, students, activity = null, onReset
     if (request.method !== 'POST') return errorResponse(405, 'Method not allowed.');
     try {
       const caller = await auth(request);
+      if (isCoordinator(caller)) return denyCoordinator();
       return await action(request, caller);
     } catch (err) {
       return handleHandlerError(err);

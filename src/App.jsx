@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback, lazy, Suspense } from 'react';
+import React, { useState, useEffect, useCallback, useMemo, lazy, Suspense } from 'react';
 import Navbar from './components/Navbar';
 import SearchModal from './components/SearchModal';
 import FacultySection from './components/FacultySection';
@@ -8,7 +8,7 @@ import ProjectsAndEventsSection from './components/ProjectsAndEventsSection';
 import StudentHubSection from './components/StudentHubSection';
 import LocalAISection from './components/LocalAISection';
 import LabTeaser from './lab/LabTeaser';
-import { loadStudentProfile, saveStudentProfile } from './utils/usn';
+import { describeStudent, loadStudentProfile, saveStudentProfile } from './utils/usn';
 import LoadWhenNear from './components/LoadWhenNear';
 import OnboardingTour from './components/OnboardingTour';
 import { finishTour, isTourPending, startTourIfNew } from './utils/tour';
@@ -32,6 +32,14 @@ export default function App() {
   const [isSearchOpen, setIsSearchOpen] = useState(false);
   const [isStudentOpen, setIsStudentOpen] = useState(false);
   const [studentProfile, setStudentProfile] = useState(() => loadStudentProfile());
+  // What the notice audience rules see: { semester, section } or null for a visitor.
+  const noticeStudent = useMemo(() => {
+    if (!studentProfile) return null;
+    const semester = studentProfile.semester || describeStudent(studentProfile)?.semester || null;
+    const section = studentProfile.section || null;
+    if (!semester && !section) return null;
+    return { semester, section };
+  }, [studentProfile]);
   // A reload in the middle of the tour brings it back.
   const [isTourOpen, setIsTourOpen] = useState(() => isTourPending() && Boolean(loadStudentProfile()));
   const [isAssistantOpen, setIsAssistantOpen] = useState(false);
@@ -97,6 +105,7 @@ export default function App() {
         isOpen={isSearchOpen}
         onClose={() => setIsSearchOpen(false)}
         onSelectResult={handleSelectResult}
+        student={noticeStudent}
       />
 
       {/* VTU Academic Knowledge Assistant Modal */}
@@ -199,6 +208,7 @@ export default function App() {
         selectedSection={selectedSection}
         onSelectSection={setSelectedSection}
         onOpenAssistant={handleOpenAssistant}
+        student={noticeStudent}
       />
 
       {/* Autonomous Curriculum & Course Materials Vault (Semesters 1–8) */}

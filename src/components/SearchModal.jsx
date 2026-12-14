@@ -6,6 +6,7 @@ import {
 import { useDepartmentData } from '../context/DepartmentContextCore';
 import { LOCAL_AI_PROFILES } from '../data/cseData';
 import { code2025For } from '../data/vtuSchemes';
+import { todayIso, visibleNotices } from '../../shared/notices.js';
 
 const LAB_SEARCH_ITEMS = [
   {
@@ -99,7 +100,8 @@ const LAB_SEARCH_ITEMS = [
 export default function SearchModal({
   isOpen,
   onClose,
-  onSelectResult
+  onSelectResult,
+  student = null
 }) {
   // Index the same data the rendered sections use.
   const {
@@ -184,8 +186,9 @@ export default function SearchModal({
       });
     });
 
-    // Student Notices
-    notices.forEach(n => {
+    // Student Notices — same audience, publish and expiry rules as the notice board
+    visibleNotices(notices, { today: todayIso(), student }).forEach(n => {
+      const pinned = n.pinned === 'yes';
       list.push({
         id: `notice-${n.id}`,
         category: 'Notices',
@@ -194,9 +197,9 @@ export default function SearchModal({
         subtitle: `${n.date} · ${n.category}`,
         description: n.summary,
         icon: Bell,
-        badge: n.priority,
+        badge: pinned ? `PINNED · ${n.priority}` : n.priority,
         targetId: n.targetId || 'student-hub-section',
-        keywords: [n.title, n.category, n.priority, n.summary, 'circular', 'exam', 'placement']
+        keywords: [n.title, n.category, n.priority, n.summary, 'circular', 'exam', 'placement', ...(pinned ? ['pinned'] : [])]
       });
     });
 
@@ -290,7 +293,7 @@ export default function SearchModal({
     });
 
     return list;
-  }, [courses, timetables, notices, faculty, labs, projects, events, guides]);
+  }, [courses, timetables, notices, faculty, labs, projects, events, guides, student]);
 
   const filteredResults = useMemo(() => {
     let items = allItems;

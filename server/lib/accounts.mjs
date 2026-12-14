@@ -1,5 +1,6 @@
 import crypto from 'node:crypto';
 import {
+  canSignIn,
   effectivePermissions,
   GRANTABLE_PERMISSIONS,
   isActive,
@@ -98,7 +99,23 @@ export function validateDirectoryId(rawDirectoryId, facultyDirectory) {
   return { ok: true, value: trimmed };
 }
 
-export function toPublicAccount(account) {
+// Coordinators submit only: no extra permissions, no classes, no students.
+export function isCoordinator(account) {
+  return account?.role === 'coordinator';
+}
+
+// Extras stored on a coordinator (say, left from a faculty role) are ignored.
+export function withoutCoordinatorExtras(account) {
+  return isCoordinator(account) ? { ...account, permissions: [] } : account;
+}
+
+// Active HOD or faculty: the people who can teach a course or a class.
+export function isTeachingStaff(account) {
+  return canSignIn(account) && !isCoordinator(account);
+}
+
+export function toPublicAccount(rawAccount) {
+  const account = withoutCoordinatorExtras(rawAccount);
   if (!account || typeof account !== 'object') return null;
   const username = normalizeUsername(account.username);
   const role = typeof account.role === 'string' ? account.role : '';

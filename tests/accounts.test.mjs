@@ -161,24 +161,37 @@ test('legacy accounts without new fields keep working and return sanitized Publi
   assert.equal(propRes.status, 200);
 });
 
-test('login returns identical 401 for wrong password, unknown user, disabled account, and coordinator', async (t) => {
-  const store = createMemoryStore({ allowlist: makeTestUsers() });
+// Allowlisted, but with a role that may not sign in.
+const guestUser = () => ({
+  username: 'guest@pace.edu.in',
+  name: 'Guest',
+  role: 'guest',
+  phone: '+919876543214',
+  passwordHash: hashPassword('guest-secret-123')
+});
+
+test('login returns identical 401 for wrong password, unknown user, disabled account, and a role that cannot sign in', async (t) => {
+  const store = createMemoryStore({ allowlist: [...makeTestUsers(), guestUser()] });
   const app = await createApp({ store, baseContent });
   t.after(() => app.close());
 
   const wrongPw = await loginAs(app, 'alice@pace.edu.in', 'wrong-pass');
   const unknown = await loginAs(app, 'nobody@pace.edu.in', 'alice-secret-123');
   const disabled = await loginAs(app, 'bob@pace.edu.in', 'bob-secret-123');
-  const coord = await loginAs(app, 'coord@pace.edu.in', 'coord-secret-123');
+  const guest = await loginAs(app, 'guest@pace.edu.in', 'guest-secret-123');
 
-  for (const res of [wrongPw, unknown, disabled, coord]) {
+  for (const res of [wrongPw, unknown, disabled, guest]) {
     assert.equal(res.status, 401);
     assert.deepEqual(res.data, wrongPw.data);
   }
+
+  const coord = await loginAs(app, 'coord@pace.edu.in', 'coord-secret-123');
+  assert.equal(coord.status, 200);
+  assert.deepEqual(coord.data.user.effectivePermissions, [PERMISSIONS.SUBMIT_CONTENT]);
 });
 
 test('disabled accounts receive 403 across auth routes, pipeline, and WhatsApp', async (t) => {
-  const users = makeTestUsers();
+  const users = [...makeTestUsers(), guestUser()];
   const store = createMemoryStore({ allowlist: users });
   let aiCalls = 0;
   const app = await createApp({
@@ -215,6 +228,7 @@ test('disabled accounts receive 403 across auth routes, pipeline, and WhatsApp',
     ['GET', '/api/proposals'],
     ['POST', '/api/chat', { text: 'Hello' }],
     ['POST', '/api/decide', { action: 'undo' }],
+    ['POST', '/api/submit', { ops: [{ op: 'remove', collection: 'notices', id: sampleNotice.id }] }],
     ['GET', '/api/accounts'],
     ['POST', '/api/accounts', { username: 'x123', name: 'X', role: 'faculty' }],
     ['PATCH', '/api/accounts', { username: 'alice@pace.edu.in', active: true }],
@@ -255,10 +269,10 @@ test('disabled accounts receive 403 across auth routes, pipeline, and WhatsApp',
               messages: [
                 { from: '919876543211', id: 'wamid.dis.1', type: 'text', text: { body: 'Post notice' } },
                 {
-                  from: '919876543213',
-                  id: 'wamid.coord.1',
+                  from: '919876543214',
+                  id: 'wamid.guest.1',
                   type: 'text',
-                  text: { body: 'Coordinator message' }
+                  text: { body: 'Guest message' }
                 }
               ]
             }

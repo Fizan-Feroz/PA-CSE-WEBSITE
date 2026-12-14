@@ -2,6 +2,7 @@ import { can, isActive, PERMISSIONS } from '../../shared/permissions.js';
 import {
   generateTemporaryPassword,
   getPasswordVersion,
+  isCoordinator,
   isValidSignInRole,
   isValidUsername,
   normalizePhoneInput,
@@ -101,7 +102,7 @@ export function createAccountsHandler({
 
     const role = typeof body.role === 'string' ? body.role.trim().toLowerCase() : '';
     if (!isValidSignInRole(role)) {
-      return errorResponse(400, 'role must be "hod" or "faculty".');
+      return errorResponse(400, 'role must be "hod", "faculty" or "coordinator".');
     }
 
     const phoneCheck = normalizePhoneInput(body.phone);
@@ -139,7 +140,7 @@ export function createAccountsHandler({
         passwordHash,
         active: true,
         mustChangePassword: true,
-        permissions: permCheck.value,
+        permissions: role === 'coordinator' ? [] : permCheck.value,
         directoryId: dirCheck.value,
         pwVersion: 0,
         createdAt
@@ -155,7 +156,9 @@ export function createAccountsHandler({
 
     const detailParts = [`role=${role}`];
     if (dirCheck.value) detailParts.push(`directoryId=${dirCheck.value}`);
-    if (permCheck.value.length > 0) detailParts.push(`permissions=${permCheck.value.join(',')}`);
+    if (txResult.account.permissions.length > 0) {
+      detailParts.push(`permissions=${txResult.account.permissions.join(',')}`);
+    }
     safeRecordActivity(activity, {
       actor: caller.username,
       action: 'account.create',
@@ -208,7 +211,7 @@ export function createAccountsHandler({
     if (Object.hasOwn(body, 'role')) {
       const role = typeof body.role === 'string' ? body.role.trim().toLowerCase() : '';
       if (!isValidSignInRole(role)) {
-        return errorResponse(400, 'role must be "hod" or "faculty".');
+        return errorResponse(400, 'role must be "hod", "faculty" or "coordinator".');
       }
       patch.role = role;
     }
@@ -254,6 +257,8 @@ export function createAccountsHandler({
         username: normalizeUsername(existing.username),
         ...patch
       };
+      // Coordinators never hold extra permissions.
+      if (isCoordinator(updated)) updated.permissions = [];
       list[index] = updated;
 
       const activeHodCount = list.filter(

@@ -3,7 +3,12 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { can, canSignIn, isActive, PERMISSIONS } from '../../shared/permissions.js';
-import { normalizePhone, toPublicAccount } from './accounts.mjs';
+import {
+  isCoordinator,
+  normalizePhone,
+  toPublicAccount,
+  withoutCoordinatorExtras
+} from './accounts.mjs';
 import { safeRecordActivity } from './activity.mjs';
 import {
   validateOps,
@@ -20,6 +25,10 @@ export { normalizePhone };
 export const MAX_ATTACHMENT_BYTES = 4 * 1024 * 1024;
 export const MAX_ATTACHMENT_COUNT = 10;
 export const MAX_MESSAGE_CHARS = 20000;
+export const MAX_SUBMIT_OPS = 20;
+export const MAX_SUBMIT_NOTE_CHARS = 1000;
+// What the submission forms (POST /api/submit) may change.
+const SUBMIT_COLLECTIONS = ['notices', 'events'];
 
 export const HTTP_STATUS = Symbol('httpStatus');
 
@@ -213,6 +222,17 @@ function checkStaleness(proposal, currentContent) {
   return '';
 }
 
+// One line for history and WhatsApp, e.g. 'add notice "Lab timings"'.
+function describeOps(preview) {
+  const text = preview
+    .map((item) => {
+      const title = (item.after || item.before)?.title || item.id;
+      return `${item.op} ${item.collection.replace(/s$/, '')} "${title}"`;
+    })
+    .join(', ');
+  return text.length > 200 ? `${text.slice(0, 197)}...` : text;
+}
+
 function failResult(status, error) {
   const result = { ok: false, error };
   Object.defineProperty(result, HTTP_STATUS, { value: status, enumerable: false });
@@ -223,7 +243,11 @@ export function createPipeline({ store, agent, baseContent, activity = null, ass
   if (!store) throw new Error('store is required');
   if (!baseContent) throw new Error('baseContent is required');
 
-  async function findUser({ username, phone } = {}) {
+  async function findUser(query) {
+    return withoutCoordinatorExtras(await findEntry(query));
+  }
+
+  async function findEntry({ username, phone } = {}) {
     const allowlist = await store.getAllowlist();
     if (!Array.isArray(allowlist)) return null;
 
@@ -283,7 +307,7 @@ export function createPipeline({ store, agent, baseContent, activity = null, ass
     };
   }
 
-  async function propose({ user, text = '', attachments = [], source = 'web' }) {
+  function assertCanSubmit(user) {
     if (!isActive(user) || !can(user, PERMISSIONS.SUBMIT_CONTENT)) {
       if (user?.username) {
         safeRecordActivity(activity, {
@@ -296,6 +320,112 @@ export function createPipeline({ store, agent, baseContent, activity = null, ass
       }
       throw new PipelineError(403, 'Authorized user is required.');
     }
+  }
+
+  // The one path to a pending proposal, for AI drafts and the submission forms alike.
+  // Returns { errors } when the ops fail validation, else { proposal }.
+  async function createProposal({
+    user,
+    ops,
+    content,
+    source,
+    message,
+    summary = '',
+    attachments = []
+  }) {
+    const validation = validateOps(ops, content);
+    if (!validation.ok) return { errors: validation.errors };
+
+    const unassigned = await unassignedCourses(user, ops);
+    if (unassigned.length > 0) {
+      denyUnassigned(user, 'proposal.submit', '');
+      throw new PipelineError(403, unassignedMessage(unassigned));
+    }
+
+    // Server computes role and preview independently of model output.
+    const preview = buildPreview(content, ops);
+    const needsRole = requiredRole(ops, preview);
+
+    // Save any uploaded attachments whose /api/files/:id URL was referenced in ops.
+    const referenced = collectReferencedStrings(ops);
+    for (const att of attachments) {
+      if (referenced.has(att.url)) {
+        await store.saveFile({
+          id: att.id,
+          name: att.name,
+          mimeType: att.mimeType,
+          buffer: att.buffer
+        });
+      }
+    }
+
+    const proposal = {
+      id: `prop-${crypto.randomUUID()}`,
+      status: 'pending',
+      createdAt: new Date().toISOString(),
+      by: {
+        username: user.username,
+        name: user.name,
+        role: user.role
+      },
+      source,
+      message,
+      summary: summary || describeOps(preview),
+      ops: structuredClone(ops),
+      preview,
+      needsRole
+    };
+
+    await store.transact(async (tx) => {
+      const proposals = await tx.readProposals();
+      proposals.push(proposal);
+      await tx.writeProposals(proposals);
+    });
+
+    const opsSummary = ops.map((o) => `${o.op}:${o.collection}`).join(',');
+    safeRecordActivity(activity, {
+      actor: user.username,
+      action: 'proposal.submit',
+      target: proposal.id,
+      result: 'ok',
+      detail: `source=${source}; ops=${opsSummary}; needsRole=${needsRole}`
+    });
+
+    return { proposal };
+  }
+
+  async function submit({ user, ops, note }) {
+    assertCanSubmit(user);
+    if (note !== undefined && typeof note !== 'string') {
+      throw new PipelineError(400, 'note must be a string.');
+    }
+    const message = (note || '').trim();
+    if (message.length > MAX_SUBMIT_NOTE_CHARS) {
+      throw new PipelineError(400, `note exceeds ${MAX_SUBMIT_NOTE_CHARS} characters.`);
+    }
+    if (!Array.isArray(ops) || ops.length === 0 || ops.length > MAX_SUBMIT_OPS) {
+      throw new PipelineError(400, `ops must be a list of 1 to ${MAX_SUBMIT_OPS} operations.`);
+    }
+    if (!ops.every((op) => isPlainObject(op) && SUBMIT_COLLECTIONS.includes(op.collection))) {
+      throw new PipelineError(400, 'Only notices and events can be submitted here.');
+    }
+
+    const publishedState = await getPublishedContent();
+    const content = overlayPublishedContent(baseContent, publishedState.collections);
+    const { errors, proposal } = await createProposal({
+      user,
+      ops,
+      content,
+      source: 'form',
+      message
+    });
+    if (errors) throw new PipelineError(400, errors.join('; '));
+
+    return { proposal, canApprove: canApprove(user, proposal) };
+  }
+
+  async function propose({ user, text = '', attachments = [], source = 'web' }) {
+    assertCanSubmit(user);
     if (source !== 'web' && source !== 'whatsapp') {
       throw new PipelineError(400, 'Invalid proposal source.');
     }
@@ -346,68 +476,21 @@ export function createPipeline({ store, agent, baseContent, activity = null, ass
       return { reply, proposal: null };
     }
 
-    const validation = validateOps(ops, currentContent);
-    if (!validation.ok) {
-      return {
-        reply: `${reply}\n\nNo proposal was created because the drafted change failed validation: ${validation.errors.join('; ')}`,
-        proposal: null
-      };
-    }
-
-    const unassigned = await unassignedCourses(user, ops);
-    if (unassigned.length > 0) {
-      denyUnassigned(user, 'proposal.submit', '');
-      throw new PipelineError(403, unassignedMessage(unassigned));
-    }
-
-    // Server computes role and preview independently of model output.
-    const preview = buildPreview(currentContent, ops);
-    const needsRole = requiredRole(ops, preview);
-
-    // Save any uploaded attachments whose /api/files/:id URL was referenced in ops.
-    const referenced = collectReferencedStrings(ops);
-    for (const att of preparedAttachments) {
-      if (referenced.has(att.url)) {
-        await store.saveFile({
-          id: att.id,
-          name: att.name,
-          mimeType: att.mimeType,
-          buffer: att.buffer
-        });
-      }
-    }
-
-    const proposal = {
-      id: `prop-${crypto.randomUUID()}`,
-      status: 'pending',
-      createdAt: new Date().toISOString(),
-      by: {
-        username: user.username,
-        name: user.name,
-        role: user.role
-      },
+    const { errors, proposal } = await createProposal({
+      user,
+      ops,
+      content: currentContent,
       source,
       message: cleanText,
       summary: summary || 'Proposed content update',
-      ops: structuredClone(ops),
-      preview,
-      needsRole
-    };
-
-    await store.transact(async (tx) => {
-      const proposals = await tx.readProposals();
-      proposals.push(proposal);
-      await tx.writeProposals(proposals);
+      attachments: preparedAttachments
     });
-
-    const opsSummary = ops.map((o) => `${o.op}:${o.collection}`).join(',');
-    safeRecordActivity(activity, {
-      actor: user.username,
-      action: 'proposal.submit',
-      target: proposal.id,
-      result: 'ok',
-      detail: `source=${source}; ops=${opsSummary}; needsRole=${needsRole}`
-    });
+    if (errors) {
+      return {
+        reply: `${reply}\n\nNo proposal was created because the drafted change failed validation: ${errors.join('; ')}`,
+        proposal: null
+      };
+    }
 
     return { reply, proposal };
   }
@@ -658,13 +741,17 @@ export function createPipeline({ store, agent, baseContent, activity = null, ass
       me: toPublicAccount(user),
       mine,
       pending,
-      history: Array.isArray(history) ? history : []
+      // Coordinators see only their own published updates.
+      history: (Array.isArray(history) ? history : []).filter(
+        (entry) => !isCoordinator(user) || sameUser(entry?.by?.username, user.username)
+      )
     };
   }
 
   return {
     getPublishedContent,
     propose,
+    submit,
     decide,
     listFor,
     findUser

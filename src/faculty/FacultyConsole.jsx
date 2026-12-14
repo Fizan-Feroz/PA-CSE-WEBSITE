@@ -35,14 +35,16 @@ const STARTER_PROMPTS = [
   'Add a course material link for BCS401 Module 3 Notes: https://drive.google.com/file/d/example/view'
 ];
 
-function createWelcomeMessage() {
+function createWelcomeMessage(role) {
   return {
     id: 'welcome-msg',
     role: 'assistant',
     text:
       'Welcome to the PACE CSE Faculty Desk. Describe the website update you want to make (or attach a photo of a circular, timetable, or PDF up to 4 MB).\n\n' +
-      '• Notices, events, timetables, student projects, and course material links can be approved directly by you.\n' +
-      '• Removals, faculty directory edits, course metadata, and college info require HOD approval.\n' +
+      (role === 'coordinator'
+        ? '• Everything you draft waits for the HOD to approve before it is public.\n'
+        : '• Notices, events, timetables, student projects, and course material links can be approved directly by you.\n' +
+          '• Removals, faculty directory edits, course metadata, and college info require HOD approval.\n') +
       '• Note: Avoid sending student marks or confidential personal records.',
     proposal: null,
     attachments: [],
@@ -87,7 +89,7 @@ export default function FacultyConsole({
   const [pending, setPending] = useState([]);
   const [history, setHistory] = useState([]);
 
-  const [messages, setMessages] = useState(() => [createWelcomeMessage()]);
+  const [messages, setMessages] = useState(() => [createWelcomeMessage(user?.role)]);
   const [draftText, setDraftText] = useState('');
   const [attachments, setAttachments] = useState([]);
   const [attachError, setAttachError] = useState('');

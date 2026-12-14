@@ -2,6 +2,7 @@ import React, { useState, useMemo } from 'react';
 import { Bell, ExternalLink, Compass, Users, ArrowRight, Calendar, CheckCircle2, AlertTriangle, Calculator, Plus, Trash2, Bot } from 'lucide-react';
 import { STUDENT_QUICK_LINKS } from '../data/cseData';
 import { useDepartmentData } from '../context/DepartmentContextCore';
+import { todayIso, visibleNotices } from '../../shared/notices.js';
 
 const NOTICE_CATEGORIES = ['ALL', 'EXAMS', 'PLACEMENTS', 'CIRCULARS', 'EVENTS'];
 const DAY_MAP = ['SUN', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT'];
@@ -23,7 +24,8 @@ function marksToGradePoint(marks) {
 export default function StudentHubSection({
   selectedSection,
   onSelectSection,
-  onOpenAssistant
+  onOpenAssistant,
+  student = null
 }) {
   const { collegeInfo, notices, timetables } = useDepartmentData();
   const [selectedCat, setSelectedCat] = useState('ALL');
@@ -90,10 +92,15 @@ export default function StudentHubSection({
     }
   }
 
+  const visibleNoticeList = useMemo(
+    () => visibleNotices(notices, { today: todayIso(), student }),
+    [notices, student]
+  );
+
   const filteredNotices = useMemo(() => {
-    if (selectedCat === 'ALL') return notices;
-    return notices.filter(n => n.category === selectedCat);
-  }, [selectedCat, notices]);
+    if (selectedCat === 'ALL') return visibleNoticeList;
+    return visibleNoticeList.filter(n => n.category === selectedCat);
+  }, [selectedCat, visibleNoticeList]);
 
   function handleScrollTo(targetId) {
     if (!targetId) return;
@@ -146,6 +153,11 @@ export default function StudentHubSection({
 
           {/* Left: Notice Board (7 cols) */}
           <div className="lg:col-span-7 space-y-4">
+            {filteredNotices.length === 0 && (
+              <div className="bg-[#F6F2EB] border-2 border-[#111111] shadow-print-sm rounded-[2px] p-5 font-tech text-sm font-bold uppercase text-[#111111]/70">
+                No notices published for you right now.
+              </div>
+            )}
             {filteredNotices.map((notice) => (
               <div
                 key={notice.id}
@@ -153,6 +165,11 @@ export default function StudentHubSection({
               >
                 <div className="space-y-1.5">
                   <div className="flex flex-wrap items-center gap-2">
+                    {notice.pinned === 'yes' && (
+                      <span className="font-mono text-[11px] font-bold px-2 py-0.5 rounded-[2px] bg-[#111111] text-[#F5B700] border border-[#111111]">
+                        PINNED
+                      </span>
+                    )}
                     <span className="font-mono text-[11px] font-bold px-2 py-0.5 rounded-[2px] bg-[#F5B700] text-[#111111] border border-[#111111]">
                       {notice.priority}
                     </span>

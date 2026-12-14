@@ -1,9 +1,55 @@
-import React from 'react';
+import React, { useState, useMemo } from 'react';
 import { Rocket, Calendar, MapPin } from 'lucide-react';
 import { useDepartmentData } from '../context/DepartmentContextCore';
+import { splitByDate } from '../../shared/events.js';
+import { todayIso } from '../../shared/notices.js';
+
+function EventCard({ ev }) {
+  return (
+    <div className="bg-[#E6DED4] border-2 border-[#111111] shadow-print-sm rounded-[2px] p-5 flex flex-col justify-between">
+      <div>
+        {ev.posterUrl && (
+          <img
+            src={ev.posterUrl}
+            alt={ev.title}
+            loading="lazy"
+            className="w-full h-40 object-cover border-2 border-[#111111] rounded-[2px] mb-3 bg-[#F6F2EB]"
+            onError={(e) => { e.currentTarget.style.display = 'none'; }}
+          />
+        )}
+        <div className="flex items-center justify-between mb-2 pb-2 border-b-2 border-[#111111]">
+          <span className="font-tech text-xs font-bold uppercase px-2 py-0.5 rounded-[2px] bg-[#F5B700] text-[#111111] border border-[#111111]">
+            {ev.type}
+          </span>
+          <span className="font-mono text-xs font-bold text-[#102D69]">
+            {ev.date}
+          </span>
+        </div>
+
+        <h4 className="font-tech text-lg font-bold uppercase text-[#111111] mb-2 leading-snug">
+          {ev.title}
+        </h4>
+
+        <p className="font-sans text-xs text-[#111111]/80 leading-relaxed mb-4 font-medium">
+          {ev.description}
+        </p>
+      </div>
+
+      <div className="pt-3 border-t-2 border-[#111111] flex items-center gap-1.5 font-tech text-xs font-bold uppercase text-[#102D69]">
+        <MapPin className="w-3.5 h-3.5 shrink-0" />
+        <span className="truncate">{ev.venue}</span>
+      </div>
+    </div>
+  );
+}
 
 export default function ProjectsAndEventsSection() {
   const { projects, events } = useDepartmentData();
+  const [showPast, setShowPast] = useState(false);
+  const today = todayIso();
+  const groups = useMemo(() => splitByDate(events, today), [events, today]);
+  // Undated events have no place on the calendar, so they stay with what is coming up.
+  const upcomingEvents = useMemo(() => [...groups.upcoming, ...groups.undated], [groups]);
 
   return (
     <section id="projects-section" className="py-12 sm:py-16 border-t-2 border-[#111111] bg-[#F6F2EB]">
@@ -84,37 +130,37 @@ export default function ProjectsAndEventsSection() {
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-            {events.map((ev) => (
-              <div
-                key={ev.id}
-                className="bg-[#E6DED4] border-2 border-[#111111] shadow-print-sm rounded-[2px] p-5 flex flex-col justify-between"
-              >
-                <div>
-                  <div className="flex items-center justify-between mb-2 pb-2 border-b-2 border-[#111111]">
-                    <span className="font-tech text-xs font-bold uppercase px-2 py-0.5 rounded-[2px] bg-[#F5B700] text-[#111111] border border-[#111111]">
-                      {ev.type}
-                    </span>
-                    <span className="font-mono text-xs font-bold text-[#102D69]">
-                      {ev.date}
-                    </span>
-                  </div>
-
-                  <h4 className="font-tech text-lg font-bold uppercase text-[#111111] mb-2 leading-snug">
-                    {ev.title}
-                  </h4>
-
-                  <p className="font-sans text-xs text-[#111111]/80 leading-relaxed mb-4 font-medium">
-                    {ev.description}
-                  </p>
-                </div>
-
-                <div className="pt-3 border-t-2 border-[#111111] flex items-center gap-1.5 font-tech text-xs font-bold uppercase text-[#102D69]">
-                  <MapPin className="w-3.5 h-3.5 shrink-0" />
-                  <span className="truncate">{ev.venue}</span>
-                </div>
-              </div>
+            {upcomingEvents.map((ev) => (
+              <EventCard key={ev.id} ev={ev} />
             ))}
           </div>
+
+          {upcomingEvents.length === 0 && (
+            <div className="bg-[#E6DED4] border-2 border-[#111111] shadow-print-sm rounded-[2px] p-5 font-tech text-sm font-bold uppercase text-[#111111]/70">
+              No upcoming events on the calendar yet.
+            </div>
+          )}
+
+          {groups.past.length > 0 && (
+            <div className="mt-8 pt-6 border-t-2 border-[#111111]">
+              <button
+                type="button"
+                onClick={() => setShowPast((prev) => !prev)}
+                aria-expanded={showPast}
+                className="font-tech text-xs font-bold uppercase px-4 py-2 rounded-[2px] bg-[#F6F2EB] text-[#111111] border-2 border-[#111111] shadow-print-sm hover:-translate-x-px hover:-translate-y-px transition-transform"
+              >
+                {showPast ? 'Hide past events' : `Past events (${groups.past.length})`}
+              </button>
+
+              {showPast && (
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mt-6">
+                  {groups.past.map((ev) => (
+                    <EventCard key={ev.id} ev={ev} />
+                  ))}
+                </div>
+              )}
+            </div>
+          )}
         </div>
 
       </div>

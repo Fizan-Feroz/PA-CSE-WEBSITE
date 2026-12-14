@@ -21,7 +21,7 @@ const EXTENSION_MIME_MAP = {
   heif: 'image/heif'
 };
 
-export function sameEmail(a, b) {
+export function sameUser(a, b) {
   if (typeof a !== 'string' || typeof b !== 'string') return false;
   const left = a.trim().toLowerCase();
   const right = b.trim().toLowerCase();
@@ -174,13 +174,13 @@ export function canUserApprove(me, proposal) {
   if (!me || !proposal || proposal.status !== 'pending') return false;
   if (me.role === 'hod') return true;
   if (proposal.needsRole === 'hod') return false;
-  return sameEmail(me.email, proposal.by?.email);
+  return sameUser(me.username, proposal.by?.username);
 }
 
 export function canUserUndo(me, latestEntry, allProposals = []) {
   if (!me || !latestEntry) return false;
   if (me.role === 'hod') return true;
-  if (!sameEmail(me.email, latestEntry.by?.email)) return false;
+  if (!sameUser(me.username, latestEntry.by?.username)) return false;
 
   const linked = allProposals.find((p) => p?.id && p.id === latestEntry.proposalId);
   // The server is authoritative; this only hides UNDO when HOD was clearly needed.
@@ -232,10 +232,10 @@ async function apiRequest(path, { method = 'GET', token, body } = {}) {
   return parsed;
 }
 
-export function loginWithEmailPassword({ email, password }) {
+export function login({ username, password }) {
   return apiRequest('/api/faculty-login', {
     method: 'POST',
-    body: { email, password }
+    body: { username, password }
   });
 }
 

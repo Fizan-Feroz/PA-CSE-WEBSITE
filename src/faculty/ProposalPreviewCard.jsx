@@ -310,7 +310,7 @@ export default function ProposalPreviewCard({
 
       <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-[#111111]/75 font-mono">
         <span className="break-all">
-          By: {proposal.by?.name || proposal.by?.email || 'Unknown'}
+          By: {proposal.by?.name || proposal.by?.username || 'Unknown'}
         </span>
         {proposal.createdAt && <span>{formatTimestamp(proposal.createdAt)}</span>}
       </div>

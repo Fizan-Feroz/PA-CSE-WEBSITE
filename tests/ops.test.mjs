@@ -14,19 +14,19 @@ const sampleNotice = baseContent.notices[0];
 const sampleCourse = baseContent.courses[0];
 
 const hodUser = {
-  email: 'hod_cs@pace.edu.in',
+  username: 'hod_cs@pace.edu.in',
   phone: '+919876543210',
   name: 'Dr. Sharmila Kumari M.',
   role: 'hod'
 };
 const facultyA = {
-  email: 'alice@pace.edu.in',
+  username: 'alice@pace.edu.in',
   phone: '+919876543211',
   name: 'Prof. Alice',
   role: 'faculty'
 };
 const facultyB = {
-  email: 'bob@pace.edu.in',
+  username: 'bob@pace.edu.in',
   phone: '+919876543212',
   name: 'Prof. Bob',
   role: 'faculty'
@@ -167,7 +167,7 @@ test('canApprove enforces own-proposal rule, hod-only gate, and pending status',
   const facultyProp = {
     id: 'prop-1',
     status: 'pending',
-    by: { email: 'Alice@pace.edu.in', name: facultyA.name, role: 'faculty' },
+    by: { username: 'Alice@pace.edu.in', name: facultyA.name, role: 'faculty' },
     ops: [{ op: 'update', collection: 'notices', id: sampleNotice.id, fields: { title: 'Updated Notice' } }],
     needsRole: 'faculty'
   };
@@ -181,7 +181,7 @@ test('canApprove enforces own-proposal rule, hod-only gate, and pending status',
   const hodPropForged = {
     id: 'prop-2',
     status: 'pending',
-    by: { email: facultyA.email, name: facultyA.name, role: 'faculty' },
+    by: { username: facultyA.username, name: facultyA.name, role: 'faculty' },
     ops: [{ op: 'remove', collection: 'notices', id: sampleNotice.id }],
     needsRole: 'faculty'
   };

@@ -8,7 +8,7 @@ export function isPlainObject(value) {
   return value !== null && typeof value === 'object' && !Array.isArray(value);
 }
 
-export function sameEmail(a, b) {
+export function sameUser(a, b) {
   if (typeof a !== 'string' || typeof b !== 'string') return false;
   const left = a.trim().toLowerCase();
   const right = b.trim().toLowerCase();
@@ -284,7 +284,7 @@ export function canApprove(user, proposal) {
 
   if (user.role === 'hod') return true;
   if (needed === 'hod') return false;
-  return sameEmail(user.email, proposal.by?.email);
+  return sameUser(user.username, proposal.by?.username);
 }
 
 export function applyOps(content, ops) {

@@ -5,6 +5,7 @@ import { fileURLToPath } from 'node:url';
 import { createFileStore } from '../server/lib/store.mjs';
 import { normalizePhone } from '../server/lib/pipeline.mjs';
 import { isPlainObject } from '../server/lib/ops.mjs';
+import { hashPassword, MIN_PASSWORD_LENGTH } from '../server/lib/auth.mjs';
 
 const ROOT_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -21,29 +22,57 @@ function loadLocalEnv() {
 
 function printUsage() {
   console.log(`Usage:
-  node scripts/seed-allowlist.mjs --file <allowlist.json> [--replace] [--data-dir <dir>]
-  node scripts/seed-allowlist.mjs --email <email> --name <name> --role <faculty|hod> [--phone <phone>] [--data-dir <dir>]
-  node scripts/seed-allowlist.mjs --remove <email> [--data-dir <dir>]
-  node scripts/seed-allowlist.mjs --list [--data-dir <dir>]
+  node scripts/seed-allowlist.mjs --username <name> --name "<full name>" --role <faculty|hod> [--phone <phone>]
+  node scripts/seed-allowlist.mjs --file <allowlist.json> [--replace]
+  node scripts/seed-allowlist.mjs --remove <username>
+  node scripts/seed-allowlist.mjs --list
+
+The password is asked for on screen (hidden). Without a terminal, set NEW_PASSWORD.
+Run again with the same username to change a password or role.
 
 Options:
-  --file <path>      JSON file containing an array of { email, name, role, phone? }
-  --replace          Replace entire allowlist instead of merging by email (with --file)
-  --email <email>    Add or update a single user by email
-  --name <name>      Display name for single-user upsert
-  --role <role>      "faculty" or "hod"
-  --phone <phone>    Optional phone number (include country code, e.g. +919876543210)
-  --remove <email>   Remove an entry by email
-  --list             Print current allowlist entries
+  --file <path>      JSON array of { username, name, role, password, phone? }
+  --replace          Replace the whole allowlist instead of merging (with --file)
+  --phone <phone>    Optional, for WhatsApp (include country code, e.g. +919876543210)
   --data-dir <dir>   Override DATA_DIR (default: process.env.DATA_DIR || ./data)
   -h, --help         Show this help message`);
+}
+
+// Reads a line without echoing it.
+function askPassword(prompt) {
+  if (process.env.NEW_PASSWORD) return Promise.resolve(process.env.NEW_PASSWORD);
+  if (!process.stdin.isTTY) return Promise.reject(new Error('No terminal to ask for a password; set NEW_PASSWORD.'));
+  return new Promise((resolve, reject) => {
+    let value = '';
+    process.stdout.write(prompt);
+    process.stdin.setRawMode(true);
+    process.stdin.setEncoding('utf8');
+    process.stdin.resume();
+    const finish = (err) => {
+      process.stdin.setRawMode(false);
+      process.stdin.pause();
+      process.stdin.off('data', onData);
+      process.stdout.write('\n');
+      if (err) reject(err);
+      else resolve(value);
+    };
+    function onData(chunk) {
+      for (const ch of chunk) {
+        if (ch === '\r' || ch === '\n') return finish();
+        if (ch === '\u0003') return finish(new Error('Cancelled.'));
+        if (ch === '\u007f' || ch === '\b') value = value.slice(0, -1);
+        else value += ch;
+      }
+    }
+    process.stdin.on('data', onData);
+  });
 }
 
 function parseArgs(argv) {
   const args = {
     file: '',
     replace: false,
-    email: '',
+    username: '',
     name: '',
     role: '',
     phone: '',
@@ -63,8 +92,8 @@ function parseArgs(argv) {
       args.list = true;
     } else if (token === '--file') {
       args.file = argv[++i] || '';
-    } else if (token === '--email') {
-      args.email = argv[++i] || '';
+    } else if (token === '--username') {
+      args.username = argv[++i] || '';
     } else if (token === '--name') {
       args.name = argv[++i] || '';
     } else if (token === '--role') {
@@ -89,9 +118,13 @@ function normalizeUser(raw, idxLabel) {
   if (!isPlainObject(raw)) {
     throw new Error(`${idxLabel}: entry must be an object`);
   }
-  const email = typeof raw.email === 'string' ? raw.email.trim().toLowerCase() : '';
-  if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-    throw new Error(`${idxLabel}: invalid email "${String(raw.email || '')}"`);
+  const username = typeof raw.username === 'string' ? raw.username.trim().toLowerCase() : '';
+  if (!/^[a-z0-9][a-z0-9._@-]{2,63}$/.test(username)) {
+    throw new Error(`${idxLabel}: username "${String(raw.username || '')}" must be 3-64 letters, digits, . _ @ or -`);
+  }
+  const password = typeof raw.password === 'string' ? raw.password : '';
+  if (password.length < MIN_PASSWORD_LENGTH || password.length > 200) {
+    throw new Error(`${idxLabel}: password must be at least ${MIN_PASSWORD_LENGTH} characters`);
   }
   const name = typeof raw.name === 'string' ? raw.name.trim() : '';
   if (!name) {
@@ -111,20 +144,20 @@ function normalizeUser(raw, idxLabel) {
     phone = String(raw.phone).trim().startsWith('+') ? `+${normalized}` : normalized;
   }
 
-  return { email, phone, name, role };
+  return { username, phone, name, role, passwordHash: hashPassword(password) };
 }
 
 function upsertUsers(existing, incoming) {
-  const byEmail = new Map();
+  const byName = new Map();
   for (const user of existing) {
-    if (user?.email) {
-      byEmail.set(user.email.trim().toLowerCase(), user);
+    if (user?.username) {
+      byName.set(user.username.trim().toLowerCase(), user);
     }
   }
   for (const user of incoming) {
-    byEmail.set(user.email, user);
+    byName.set(user.username, user);
   }
-  return Array.from(byEmail.values());
+  return Array.from(byName.values());
 }
 
 async function main() {
@@ -143,7 +176,7 @@ async function main() {
     const list = await store.getAllowlist();
     console.log(`Allowlist in ${store.dataDir} (${list.length} user${list.length === 1 ? '' : 's'}):`);
     for (const user of list) {
-      console.log(`- ${user.email} | ${user.role} | ${user.name}${user.phone ? ` | ${user.phone}` : ''}`);
+      console.log(`- ${user.username} | ${user.role} | ${user.name}${user.phone ? ` | ${user.phone}` : ''}`);
     }
     return;
   }
@@ -152,9 +185,9 @@ async function main() {
     const target = args.remove.trim().toLowerCase();
     const updated = await store.transact(async (tx) => {
       const current = await tx.readAllowlist();
-      const next = current.filter((u) => u?.email?.trim().toLowerCase() !== target);
+      const next = current.filter((u) => u?.username?.trim().toLowerCase() !== target);
       if (next.length === current.length) {
-        throw new Error(`No allowlist user found with email "${target}"`);
+        throw new Error(`No allowlist user found with username "${target}"`);
       }
       await tx.writeAllowlist(next);
       return next;
@@ -183,9 +216,10 @@ async function main() {
     return;
   }
 
-  if (args.email || args.name || args.role) {
+  if (args.username || args.name || args.role) {
+    const password = await askPassword(`Password for ${args.username}: `);
     const user = normalizeUser(
-      { email: args.email, name: args.name, role: args.role, phone: args.phone },
+      { username: args.username, name: args.name, role: args.role, phone: args.phone, password },
       'user'
     );
     const finalList = await store.transact(async (tx) => {
@@ -195,7 +229,7 @@ async function main() {
       return next;
     });
     console.log(
-      `Saved ${user.email} (${user.role}) in ${path.join(store.dataDir, 'allowlist.json')} (total: ${finalList.length}).`
+      `Saved ${user.username} (${user.role}) in ${path.join(store.dataDir, 'allowlist.json')} (total: ${finalList.length}).`
     );
     return;
   }

@@ -1,9 +1,9 @@
 import crypto from 'node:crypto';
 
-const GOOGLE_TOKENINFO_URL = 'https://oauth2.googleapis.com/tokeninfo';
-const VALID_ISSUERS = new Set(['https://accounts.google.com', 'accounts.google.com']);
 const DEFAULT_SESSION_TTL_SECONDS = 12 * 60 * 60;
 const EPHEMERAL_SECRET = crypto.randomBytes(32).toString('hex');
+const SCRYPT_KEY_BYTES = 32;
+export const MIN_PASSWORD_LENGTH = 8;
 
 function getSessionSecret(secret) {
   return String(secret || process.env.FACULTY_AUTH_SECRET || EPHEMERAL_SECRET);
@@ -16,10 +16,10 @@ function timingSafeEqualStr(a, b) {
   return crypto.timingSafeEqual(bufA, bufB);
 }
 
-export function signFacultySessionToken({ email, name, role }, { secret, ttlSeconds = DEFAULT_SESSION_TTL_SECONDS, now = () => Date.now() } = {}) {
+export function signFacultySessionToken({ username, name, role }, { secret, ttlSeconds = DEFAULT_SESSION_TTL_SECONDS, now = () => Date.now() } = {}) {
   const header = Buffer.from(JSON.stringify({ alg: 'HS256', typ: 'JWT' })).toString('base64url');
   const exp = Math.floor(now() / 1000) + ttlSeconds;
-  const payload = Buffer.from(JSON.stringify({ email, name, role, exp })).toString('base64url');
+  const payload = Buffer.from(JSON.stringify({ username, name, role, exp })).toString('base64url');
   const signingInput = `${header}.${payload}`;
   const sig = crypto.createHmac('sha256', getSessionSecret(secret)).update(signingInput).digest('base64url');
   return `${signingInput}.${sig}`;
@@ -52,29 +52,34 @@ export function verifyFacultySessionToken(token, { secret, now = () => Date.now(
   } catch {
     throw new AuthError(401, 'Malformed session token.');
   }
-  if (!payload || typeof payload.email !== 'string' || !payload.email.trim()) {
+  if (!payload || typeof payload.username !== 'string' || !payload.username.trim()) {
     throw new AuthError(401, 'Invalid session payload.');
   }
   if (typeof payload.exp !== 'number' || payload.exp * 1000 <= now()) {
     throw new AuthError(401, 'Session expired. Please sign in again.');
   }
   return {
-    email: payload.email.trim().toLowerCase(),
-    name: typeof payload.name === 'string' && payload.name.trim() ? payload.name.trim() : payload.email.trim()
+    username: payload.username.trim().toLowerCase(),
+    name: typeof payload.name === 'string' && payload.name.trim() ? payload.name.trim() : payload.username.trim()
   };
 }
 
+export function hashPassword(password) {
+  const salt = crypto.randomBytes(16);
+  const key = crypto.scryptSync(String(password), salt, SCRYPT_KEY_BYTES);
+  return `scrypt:${salt.toString('base64url')}:${key.toString('base64url')}`;
+}
+
+// Hashed even for unknown users, so response time does not reveal which usernames exist.
+const DUMMY_HASH = hashPassword(EPHEMERAL_SECRET);
+
 export function verifyFacultyPassword(user, password) {
   if (typeof password !== 'string' || !password) return false;
-  if (typeof user?.password === 'string' && user.password) {
-    return timingSafeEqualStr(password, user.password);
-  }
-  const roleEnv =
-    user?.role === 'hod'
-      ? process.env.HOD_PASSWORD || process.env.FACULTY_PASSWORD || ''
-      : process.env.FACULTY_PASSWORD || '';
-  if (!roleEnv) return false;
-  return timingSafeEqualStr(password, roleEnv);
+  const stored = typeof user?.passwordHash === 'string' ? user.passwordHash : '';
+  const [scheme, salt, expected] = (stored || DUMMY_HASH).split(':');
+  if (scheme !== 'scrypt' || !salt || !expected) return false;
+  const actual = crypto.scryptSync(password, Buffer.from(salt, 'base64url'), SCRYPT_KEY_BYTES).toString('base64url');
+  return timingSafeEqualStr(actual, expected) && Boolean(stored);
 }
 
 export class AuthError extends Error {
@@ -91,85 +96,8 @@ export function extractBearerToken(headerValue) {
   return match ? match[1] : '';
 }
 
-export async function verifyGoogleIdToken(
-  idToken,
-  {
-    clientId = process.env.GOOGLE_CLIENT_ID || '',
-    fetchImpl = fetch,
-    now = () => Date.now()
-  } = {}
-) {
-  const expectedAud = String(clientId || '').trim();
-  if (!expectedAud) {
-    throw new AuthError(500, 'Google OAuth client ID is not configured on the server.');
-  }
-  if (typeof idToken !== 'string' || !idToken.trim()) {
-    throw new AuthError(401, 'Missing Google ID token.');
-  }
-
-  let response;
-  try {
-    const url = `${GOOGLE_TOKENINFO_URL}?id_token=${encodeURIComponent(idToken.trim())}`;
-    response = await fetchImpl(url, {
-      method: 'GET',
-      signal: AbortSignal.timeout(8000)
-    });
-  } catch {
-    throw new AuthError(401, 'Could not verify Google ID token.');
-  }
-
-  if (!response || !response.ok) {
-    throw new AuthError(401, 'Invalid or expired Google ID token.');
-  }
-
-  let payload;
-  try {
-    payload = await response.json();
-  } catch {
-    throw new AuthError(401, 'Malformed token verification response.');
-  }
-
-  if (!payload || typeof payload !== 'object') {
-    throw new AuthError(401, 'Invalid Google ID token payload.');
-  }
-  if (payload.iss !== undefined && !VALID_ISSUERS.has(payload.iss)) {
-    throw new AuthError(401, 'Google ID token issuer mismatch.');
-  }
-  if (payload.aud !== expectedAud) {
-    throw new AuthError(401, 'Google ID token audience mismatch.');
-  }
-
-  const verified = payload.email_verified === true || payload.email_verified === 'true';
-  if (!verified || typeof payload.email !== 'string' || !payload.email.trim()) {
-    throw new AuthError(401, 'Google account email is not verified.');
-  }
-
-  const expSeconds = Number(payload.exp);
-  if (!Number.isFinite(expSeconds) || expSeconds * 1000 <= now()) {
-    throw new AuthError(401, 'Google ID token has expired.');
-  }
-
-  const email = payload.email.trim().toLowerCase();
-  const name = typeof payload.name === 'string' && payload.name.trim() ? payload.name.trim() : email;
-
-  return { email, name };
-}
-
-export function createAuthenticator({
-  findUser,
-  clientId = process.env.GOOGLE_CLIENT_ID || '',
-  fetchImpl = fetch,
-  verifyToken,
-  now = () => Date.now()
-} = {}) {
-  const verify =
-    verifyToken ||
-    ((token) =>
-      verifyGoogleIdToken(token, {
-        clientId,
-        fetchImpl,
-        now
-      }));
+export function createAuthenticator({ findUser, verifyToken, now = () => Date.now() } = {}) {
+  const verify = verifyToken || ((token) => verifyFacultySessionToken(token, { now }));
 
   return async function authenticate(request) {
     const authHeader = request.headers.get('authorization');
@@ -178,13 +106,12 @@ export function createAuthenticator({
       throw new AuthError(401, 'Authorization Bearer token is required.');
     }
 
-    const sessionIdentity = verifyFacultySessionToken(token, { now });
-    const identity = sessionIdentity || (await verify(token));
-    if (!identity || typeof identity.email !== 'string' || !identity.email.trim()) {
-      throw new AuthError(401, 'Invalid user identity.');
+    const identity = await verify(token);
+    if (!identity || typeof identity.username !== 'string' || !identity.username.trim()) {
+      throw new AuthError(401, 'Please sign in again.');
     }
 
-    const allowlisted = await findUser({ email: identity.email });
+    const allowlisted = await findUser({ username: identity.username });
     if (!allowlisted) {
       throw new AuthError(403, 'Your account is not on the CSE faculty allowlist.');
     }
@@ -193,9 +120,9 @@ export function createAuthenticator({
     }
 
     return {
-      email: allowlisted.email.trim().toLowerCase(),
+      username: allowlisted.username.trim().toLowerCase(),
       phone: allowlisted.phone || '',
-      name: allowlisted.name || identity.name || allowlisted.email,
+      name: allowlisted.name || identity.name || allowlisted.username,
       role: allowlisted.role
     };
   };

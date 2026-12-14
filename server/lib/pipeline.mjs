@@ -8,7 +8,7 @@ import {
   canApprove,
   applyOps,
   buildPreview,
-  sameEmail,
+  sameUser,
   isPlainObject
 } from './ops.mjs';
 
@@ -221,18 +221,18 @@ export function createPipeline({ store, agent, baseContent }) {
   if (!store) throw new Error('store is required');
   if (!baseContent) throw new Error('baseContent is required');
 
-  async function findUser({ email, phone } = {}) {
+  async function findUser({ username, phone } = {}) {
     const allowlist = await store.getAllowlist();
     if (!Array.isArray(allowlist)) return null;
 
-    if (typeof email === 'string' && email.trim()) {
-      const target = email.trim().toLowerCase();
+    if (typeof username === 'string' && username.trim()) {
+      const target = username.trim().toLowerCase();
       return (
         allowlist.find(
           (entry) =>
             entry &&
-            typeof entry.email === 'string' &&
-            entry.email.trim().toLowerCase() === target
+            typeof entry.username === 'string' &&
+            entry.username.trim().toLowerCase() === target
         ) || null
       );
     }
@@ -341,7 +341,7 @@ export function createPipeline({ store, agent, baseContent }) {
       status: 'pending',
       createdAt: new Date().toISOString(),
       by: {
-        email: user.email,
+        username: user.username,
         name: user.name,
         role: user.role
       },
@@ -392,7 +392,7 @@ export function createPipeline({ store, agent, baseContent }) {
           if (neededRole === 'hod') {
             return failResult(403, 'Only HOD can undo an HOD-level update.');
           }
-          if (!sameEmail(user.email, latest.by?.email)) {
+          if (!sameUser(user.username, latest.by?.username)) {
             return failResult(403, 'You can only undo your own published updates.');
           }
         }
@@ -449,7 +449,7 @@ export function createPipeline({ store, agent, baseContent }) {
           needsRole: computedRole,
           status: 'rejected',
           rejectedAt: now,
-          rejectedBy: { email: user.email, name: user.name }
+          rejectedBy: { username: user.username, name: user.name }
         };
         proposals[index] = updatedProposal;
         await tx.writeProposals(proposals);
@@ -490,7 +490,7 @@ export function createPipeline({ store, agent, baseContent }) {
         status: 'published',
         publishedAt: now,
         publishedVersion: nextVersion,
-        approvedBy: { email: user.email, name: user.name }
+        approvedBy: { username: user.username, name: user.name }
       };
       proposals[index] = updatedProposal;
 
@@ -502,8 +502,8 @@ export function createPipeline({ store, agent, baseContent }) {
       history.push({
         version: nextVersion,
         at: now,
-        by: { email: proposal.by.email, name: proposal.by.name },
-        approvedBy: { email: user.email, name: user.name },
+        by: { username: proposal.by.username, name: proposal.by.name },
+        approvedBy: { username: user.username, name: user.name },
         summary: proposal.summary,
         proposalId: proposal.id,
         needsRole: computedRole
@@ -536,7 +536,7 @@ export function createPipeline({ store, agent, baseContent }) {
       String(b?.createdAt || '').localeCompare(String(a?.createdAt || ''))
     );
 
-    const mine = sortedProposals.filter((p) => sameEmail(p?.by?.email, user.email));
+    const mine = sortedProposals.filter((p) => sameUser(p?.by?.username, user.username));
     const pending =
       user.role === 'hod'
         ? sortedProposals.filter((p) => p?.status === 'pending')
@@ -544,7 +544,7 @@ export function createPipeline({ store, agent, baseContent }) {
 
     return {
       me: {
-        email: user.email,
+        username: user.username,
         name: user.name,
         role: user.role
       },

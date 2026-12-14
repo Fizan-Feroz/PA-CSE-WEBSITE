@@ -24,19 +24,19 @@ const WA_TOKEN = 'test-wa-bearer-token';
 const WA_PHONE_ID = '100200300400';
 
 const hodUser = {
-  email: 'hod_cs@pace.edu.in',
+  username: 'hod_cs@pace.edu.in',
   phone: '+919876543210',
   name: 'Dr. Sharmila Kumari M.',
   role: 'hod'
 };
 const facultyA = {
-  email: 'alice@pace.edu.in',
+  username: 'alice@pace.edu.in',
   phone: '+919876543211',
   name: 'Prof. Alice',
   role: 'faculty'
 };
 const facultyB = {
-  email: 'bob@pace.edu.in',
+  username: 'bob@pace.edu.in',
   phone: '+919876543212',
   name: 'Prof. Bob',
   role: 'faculty'

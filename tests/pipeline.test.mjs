@@ -6,7 +6,8 @@ import path from 'node:path';
 
 import { createFileStore } from '../server/lib/store.mjs';
 import { createPipeline, loadBaseContent } from '../server/lib/pipeline.mjs';
-import { verifyGoogleIdToken } from '../server/lib/auth.mjs';
+import { hashPassword, signFacultySessionToken } from '../server/lib/auth.mjs';
+import { createFacultyLoginHandler } from '../server/handlers/facultyLogin.mjs';
 import { createGeminiAgent } from '../server/lib/agent.mjs';
 import { createApp, createNodeServer } from '../server/index.mjs';
 
@@ -15,19 +16,19 @@ const sampleNotice = baseContent.notices[0];
 const sampleCourse = baseContent.courses[0];
 
 const hodUser = {
-  email: 'hod_cs@pace.edu.in',
+  username: 'hod_cs@pace.edu.in',
   phone: '+919876543210',
   name: 'Dr. Sharmila Kumari M.',
   role: 'hod'
 };
 const facultyA = {
-  email: 'alice@pace.edu.in',
+  username: 'alice@pace.edu.in',
   phone: '+919876543211',
   name: 'Prof. Alice',
   role: 'faculty'
 };
 const facultyB = {
-  email: 'bob@pace.edu.in',
+  username: 'bob@pace.edu.in',
   phone: '+919876543212',
   name: 'Prof. Bob',
   role: 'faculty'
@@ -263,70 +264,6 @@ test('listFor scopes pending queue properly between faculty and hod', async () =
   assert.equal(listHod.pending.length, 2);
 });
 
-test('verifyGoogleIdToken checks aud, email_verified, and expiry', async () => {
-  const futureExp = Math.floor(Date.now() / 1000) + 3600;
-  const mockFetch = (payload, ok = true) => async () => ({
-    ok,
-    async json() {
-      return payload;
-    }
-  });
-
-  const valid = await verifyGoogleIdToken('tok-ok', {
-    clientId: 'client-123',
-    fetchImpl: mockFetch({
-      aud: 'client-123',
-      email: 'Alice@pace.edu.in',
-      email_verified: 'true',
-      name: 'Prof. Alice',
-      exp: String(futureExp)
-    })
-  });
-  assert.deepEqual(valid, { email: 'alice@pace.edu.in', name: 'Prof. Alice' });
-
-  await assert.rejects(
-    () =>
-      verifyGoogleIdToken('tok-bad-aud', {
-        clientId: 'client-123',
-        fetchImpl: mockFetch({
-          aud: 'other-client',
-          email: 'alice@pace.edu.in',
-          email_verified: true,
-          exp: futureExp
-        })
-      }),
-    /audience mismatch/i
-  );
-
-  await assert.rejects(
-    () =>
-      verifyGoogleIdToken('tok-unverified', {
-        clientId: 'client-123',
-        fetchImpl: mockFetch({
-          aud: 'client-123',
-          email: 'alice@pace.edu.in',
-          email_verified: false,
-          exp: futureExp
-        })
-      }),
-    /not verified/i
-  );
-
-  await assert.rejects(
-    () =>
-      verifyGoogleIdToken('tok-expired', {
-        clientId: 'client-123',
-        fetchImpl: mockFetch({
-          aud: 'client-123',
-          email: 'alice@pace.edu.in',
-          email_verified: true,
-          exp: Math.floor(Date.now() / 1000) - 60
-        })
-      }),
-    /expired/i
-  );
-});
-
 test('createGeminiAgent calls Gemini REST with responseSchema and parses response', async () => {
   let capturedUrl = '';
   let capturedBody = null;
@@ -374,15 +311,14 @@ test('createGeminiAgent calls Gemini REST with responseSchema and parses respons
 
 test('HTTP server handles auth, attachment limits, file serving with nosniff, and blocks traversal', async () => {
   const tokenMap = new Map([
-    ['token-alice', { email: facultyA.email, name: facultyA.name }],
-    ['token-outsider', { email: 'outsider@example.com', name: 'Outsider' }]
+    ['token-alice', { username: facultyA.username, name: facultyA.name }],
+    ['token-outsider', { username: 'outsider@example.com', name: 'Outsider' }]
   ]);
 
   const app = await createApp({
     store,
     baseContent,
     distDir,
-    googleClientId: 'test-client',
     verifyToken: async (token) => {
       const user = tokenMap.get(token);
       if (!user) throw new Error('Bad token');
@@ -430,7 +366,7 @@ test('HTTP server handles auth, attachment limits, file serving with nosniff, an
     const noAuth = await fetch(`${baseUrl}/api/proposals`);
     assert.equal(noAuth.status, 401);
 
-    // 2. Non-allowlisted Google account -> 403
+    // 2. Non-allowlisted account -> 403
     const outsiderRes = await fetch(`${baseUrl}/api/proposals`, {
       headers: { Authorization: 'Bearer token-outsider' }
     });
@@ -524,4 +460,23 @@ test('HTTP server handles auth, attachment limits, file serving with nosniff, an
   } finally {
     await new Promise((resolve) => server.close(resolve));
   }
+});
+
+test('login takes a username and password, locks after repeated failures, never accepts a plain stored password', async () => {
+  const users = {
+    alice: { username: 'alice', name: 'Alice', role: 'faculty', passwordHash: hashPassword('correct-horse') },
+    bob: { username: 'bob', name: 'Bob', role: 'faculty', password: 'plain-text-pass' }
+  };
+  const handler = createFacultyLoginHandler({ findUser: async ({ username }) => users[username] || null });
+  const attempt = (username, password) =>
+    handler(new Request('http://x/api/faculty-login', { method: 'POST', body: JSON.stringify({ username, password }) }));
+
+  const ok = await attempt('Alice', 'correct-horse');
+  assert.equal(ok.status, 200);
+  assert.equal((await ok.json()).token.split('.').length, 3);
+  assert.equal((await attempt('bob', 'plain-text-pass')).status, 401);
+  assert.equal((await attempt('nobody', 'whatever-pass')).status, 401);
+  for (let i = 0; i < 5; i += 1) assert.equal((await attempt('alice', 'wrong-pass')).status, 401);
+  assert.equal((await attempt('alice', 'correct-horse')).status, 429);
+  assert.ok(signFacultySessionToken(users.alice));
 });

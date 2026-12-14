@@ -112,7 +112,6 @@ export async function createApp({
   agent: customAgent,
   baseContent: customBaseContent,
   verifyToken,
-  googleClientId = process.env.GOOGLE_CLIENT_ID || '',
   geminiApiKey = process.env.GEMINI_API_KEY || '',
   geminiModel = process.env.GEMINI_MODEL || 'gemini-3.8-flash',
   whatsappToken = process.env.WHATSAPP_TOKEN || '',
@@ -135,7 +134,6 @@ export async function createApp({
   const pipeline = createPipeline({ store, agent, baseContent });
   const auth = createAuthenticator({
     findUser: pipeline.findUser,
-    clientId: googleClientId,
     verifyToken
   });
 

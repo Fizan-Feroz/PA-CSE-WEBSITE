@@ -29,7 +29,7 @@ import {
   readFilesAsAttachments,
   canUserUndo,
   fetchProposals,
-  loginWithEmailPassword,
+  login,
   sendChatMessage,
   decideProposal
 } from './api';
@@ -81,7 +81,7 @@ function mergeProposalLists(pendingList, mineList) {
 
 export default function FacultyConsole() {
   const [token, setToken] = useState(() => getStoredToken());
-  const [loginEmail, setLoginEmail] = useState('');
+  const [loginName, setLoginName] = useState('');
   const [loginPassword, setLoginPassword] = useState('');
   const [isLoggingIn, setIsLoggingIn] = useState(false);
   const [authNotice, setAuthNotice] = useState('');
@@ -111,7 +111,7 @@ export default function FacultyConsole() {
   const chatEndRef = useRef(null);
   const tokenRef = useRef(token);
   const messageSeqRef = useRef(1);
-  const lastEmailRef = useRef(decodeTokenPayload(token)?.email || '');
+  const lastUserRef = useRef(decodeTokenPayload(token)?.username || '');
 
   useEffect(() => {
     tokenRef.current = token;
@@ -137,7 +137,7 @@ export default function FacultyConsole() {
 
   const handleSignOut = useCallback(() => {
     clearStoredToken();
-    lastEmailRef.current = '';
+    lastUserRef.current = '';
     tokenRef.current = '';
     setToken('');
     setMe(null);
@@ -176,7 +176,7 @@ export default function FacultyConsole() {
         }
         if (err.status === 403) {
           setWorkspaceStatus('denied');
-          setWorkspaceError(err.message || 'Your Google account is not on the CSE faculty allowlist.');
+          setWorkspaceError(err.message || 'Your account is not on the CSE faculty allowlist.');
           return;
         }
         const text = err.message || 'Could not load faculty workspace.';
@@ -196,14 +196,14 @@ export default function FacultyConsole() {
   const handleCredential = useCallback((credential) => {
     if (!credential) return;
     // Never show one account's chat or draft to the next account.
-    const email = decodeTokenPayload(credential)?.email || '';
-    if (lastEmailRef.current && lastEmailRef.current !== email) {
+    const user = decodeTokenPayload(credential)?.username || '';
+    if (lastUserRef.current && lastUserRef.current !== user) {
       setMessages([createWelcomeMessage()]);
       setDraftText('');
       setAttachments([]);
       setAttachError('');
     }
-    lastEmailRef.current = email;
+    lastUserRef.current = user;
     storeToken(credential);
     tokenRef.current = credential;
     setAuthNotice('');
@@ -213,14 +213,14 @@ export default function FacultyConsole() {
     setToken(credential);
   }, []);
 
-  async function handleEmailPasswordSubmit(e) {
+  async function handleLoginSubmit(e) {
     e.preventDefault();
-    const email = loginEmail.trim();
-    if (!email || !loginPassword || isLoggingIn) return;
+    const username = loginName.trim();
+    if (!username || !loginPassword || isLoggingIn) return;
     setIsLoggingIn(true);
     setAuthNotice('');
     try {
-      const data = await loginWithEmailPassword({ email, password: loginPassword });
+      const data = await login({ username, password: loginPassword });
       if (!data?.token) {
         setAuthNotice('Server did not return a session token.');
         return;
@@ -228,7 +228,7 @@ export default function FacultyConsole() {
       setLoginPassword('');
       handleCredential(data.token);
     } catch (err) {
-      setAuthNotice(err?.message || 'Sign in failed. Check your email and password.');
+      setAuthNotice(err?.message || 'Sign in failed. Check your username and password.');
     } finally {
       setIsLoggingIn(false);
     }
@@ -275,10 +275,10 @@ export default function FacultyConsole() {
     [attachments]
   );
 
-  const signedInEmailFallback = useMemo(() => {
-    if (me?.email) return me.email;
+  const signedInUserFallback = useMemo(() => {
+    if (me?.username) return me.username;
     const payload = decodeTokenPayload(token);
-    return payload?.email || '';
+    return payload?.username || '';
   }, [me, token]);
 
   async function addFiles(fileList) {
@@ -328,7 +328,7 @@ export default function FacultyConsole() {
 
     const currentToken = tokenRef.current;
     if (!currentToken) {
-      handleSessionExpired('Please sign in with Google first.');
+      handleSessionExpired('Please sign in first.');
       return;
     }
 
@@ -514,7 +514,7 @@ export default function FacultyConsole() {
     setExpandedMineIds((prev) => ({ ...prev, [id]: !prev[id] }));
   }
 
-  // 1. Unauthenticated Email & Password Sign-In screen
+  // 1. Unauthenticated Username & Password Sign-In screen
   if (!token) {
     return (
       <div className="min-h-screen bg-[#E6DED4] text-[#111111] flex flex-col">
@@ -553,7 +553,7 @@ export default function FacultyConsole() {
                 SIGN IN TO UPDATE PORTAL
               </h1>
               <p className="text-sm text-[#111111]/80 leading-relaxed">
-                Sign in with your faculty email and password to post notices, events, timetables,
+                Sign in with your faculty username and password to post notices, events, timetables,
                 projects, or course material links.
               </p>
             </div>
@@ -565,22 +565,24 @@ export default function FacultyConsole() {
               </div>
             )}
 
-            <form onSubmit={handleEmailPasswordSubmit} className="space-y-3.5">
+            <form onSubmit={handleLoginSubmit} className="space-y-3.5">
               <div className="space-y-1">
                 <label
-                  htmlFor="faculty-email"
+                  htmlFor="faculty-username"
                   className="block font-tech text-xs font-bold uppercase tracking-wider text-[#111111]"
                 >
-                  Faculty Email
+                  Username
                 </label>
                 <input
-                  id="faculty-email"
-                  type="email"
+                  id="faculty-username"
+                  type="text"
+                  autoCapitalize="none"
+                  spellCheck={false}
                   required
                   autoComplete="username"
-                  value={loginEmail}
-                  onChange={(e) => setLoginEmail(e.target.value)}
-                  placeholder="name@pace.edu.in"
+                  value={loginName}
+                  onChange={(e) => setLoginName(e.target.value)}
+                  placeholder="Your username"
                   className="w-full px-3 py-2 bg-[#E6DED4] border-2 border-[#111111] rounded-[2px] text-sm font-sans focus:outline-none focus:bg-[#F6F2EB]"
                 />
               </div>
@@ -606,7 +608,7 @@ export default function FacultyConsole() {
 
               <button
                 type="submit"
-                disabled={isLoggingIn || !loginEmail.trim() || !loginPassword}
+                disabled={isLoggingIn || !loginName.trim() || !loginPassword}
                 className="btn-print w-full py-2.5 px-4 rounded-[2px] bg-[#102D69] hover:bg-[#163A96] disabled:opacity-50 text-[#F6F2EB] font-tech text-xs font-bold uppercase tracking-widest cursor-pointer disabled:cursor-not-allowed"
               >
                 {isLoggingIn ? 'SIGNING IN...' : 'SIGN IN TO FACULTY DESK'}
@@ -655,10 +657,10 @@ export default function FacultyConsole() {
           </div>
 
           <div className="flex items-center gap-2 flex-wrap justify-end">
-            {signedInEmailFallback && (
+            {signedInUserFallback && (
               <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-[2px] bg-[#F6F2EB] border-2 border-[#111111] max-w-[200px] sm:max-w-xs">
                 <span className="text-xs font-semibold truncate">
-                  {me?.name || signedInEmailFallback}
+                  {me?.name || signedInUserFallback}
                 </span>
                 {me?.role && (
                   <span
@@ -711,14 +713,14 @@ export default function FacultyConsole() {
               ACCOUNT NOT ON FACULTY ALLOWLIST
             </h2>
             <p className="text-sm text-[#111111] break-words">{workspaceError}</p>
-            {signedInEmailFallback && (
+            {signedInUserFallback && (
               <p className="font-mono text-xs px-2.5 py-2 bg-[#E6DED4] border border-[#111111] rounded-[2px] break-all">
-                Signed in as: {signedInEmailFallback}
+                Signed in as: {signedInUserFallback}
               </p>
             )}
             <p className="text-xs text-[#111111]/75 leading-relaxed">
-              Ask the CSE HOD (hod_cs@pace.edu.in) to add your Google account email to the portal
-              allowlist, or sign out to switch to your institutional Google account.
+              Ask the CSE HOD (hod_cs@pace.edu.in) to add your account to the portal
+              allowlist, or sign out and use a different account.
             </p>
             <div className="flex flex-wrap gap-2 pt-1">
               <button
@@ -1316,11 +1318,11 @@ export default function FacultyConsole() {
 
                             <div className="font-mono text-[11px] text-[#111111]/75 space-y-0.5 break-all">
                               <div>
-                                Proposed by: {entry.by?.name || entry.by?.email || 'Unknown'}
+                                Proposed by: {entry.by?.name || entry.by?.username || 'Unknown'}
                               </div>
                               <div>
                                 Approved by:{' '}
-                                {entry.approvedBy?.name || entry.approvedBy?.email || 'Unknown'}
+                                {entry.approvedBy?.name || entry.approvedBy?.username || 'Unknown'}
                               </div>
                             </div>
 

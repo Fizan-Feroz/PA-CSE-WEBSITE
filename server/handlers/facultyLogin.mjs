@@ -32,7 +32,9 @@ export function createFacultyLoginHandler({ findUser, activity = null, now = () 
         entry = undefined;
       }
       if (entry && entry.count >= MAX_FAILURES) {
-        if (activity) {
+        // One log row per lock, or a loop of requests would bury the log.
+        if (activity && !entry.logged) {
+          entry.logged = true;
           let existing = null;
           try {
             existing = await findUser({ username });

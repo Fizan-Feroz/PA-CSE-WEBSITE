@@ -300,6 +300,9 @@ test('throttle: delay is capped and there is a cap across all keys', () => {
   assert.equal(throttle.waitMs('a'), 15 * 60 * 1000);
   assert.equal(throttle.waitMs('b'), 0);
   for (let i = 0; i < 5; i += 1) throttle.fail('');
+  // Over the cap: someone who has not failed still gets a try, someone who has must wait.
+  assert.equal(throttle.waitMs('b'), 0);
+  throttle.fail('b');
   assert.equal(throttle.waitMs('b'), 60_000);
   ms = 60_000;
   assert.equal(throttle.waitMs('b'), 0);

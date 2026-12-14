@@ -26,7 +26,12 @@ function tooMany(waitMs, message) {
 }
 
 export function createStudentPortalHandler({ auth, students, activity = null, now = () => Date.now() } = {}) {
-  const loginThrottle = createThrottle({ now, globalLimit: GLOBAL_FAILURE_LIMIT });
+  const loginThrottle = createThrottle({
+    now,
+    globalLimit: GLOBAL_FAILURE_LIMIT,
+    // USNs are sequential, so a long wait would let anyone keep a classmate out.
+    maxDelayMs: 60 * 1000
+  });
   const passwordThrottle = createThrottle({ now });
   const eventTimes = new Map();
 
@@ -55,11 +60,13 @@ export function createStudentPortalHandler({ auth, students, activity = null, no
     }
 
     // No await from here to the end, so parallel guesses cannot slip past the limit.
-    const key = parseUsn(usn).ok ? usn : '';
+    // Junk is rejected without being counted or hashed.
+    if (!parseUsn(usn).ok) return errorResponse(401, 'Invalid USN or password.');
+    const key = usn;
     const wait = loginThrottle.waitMs(key);
     if (wait > 0) return tooMany(wait, 'Too many failed attempts. Wait a little and try again.');
 
-    const student = key ? students.getStudent(key) : null;
+    const student = students.getStudent(key);
     const passwordOk = verifyPassword(student, password);
     if (!passwordOk || !student.active) {
       loginThrottle.fail(key);

@@ -28,8 +28,10 @@ export function createThrottle({
     waitMs(key) {
       const at = now();
       recent = recent.filter((time) => at - time < globalWindowMs);
-      let wait = recent.length >= globalLimit ? recent[0] + globalWindowMs - at : 0;
       const entry = entryFor(key);
+      // Under attack, slow only those who have already failed: everyone else keeps their first try, so
+      // junk sign-ins cannot shut the whole college out.
+      let wait = recent.length >= globalLimit && entry ? recent[0] + globalWindowMs - at : 0;
       if (entry && entry.count >= freeFailures) {
         const delay = Math.min(baseDelayMs * 2 ** (entry.count - freeFailures), maxDelayMs);
         wait = Math.max(wait, entry.at + delay - at);

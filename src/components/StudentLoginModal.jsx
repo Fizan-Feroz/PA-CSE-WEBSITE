@@ -103,7 +103,9 @@ function StudentLoginPanel({ onClose, profile, onSave }) {
     onSave({
       usn: student?.usn || fallbackUsn,
       scheme: VTU_SCHEMES[student?.scheme] ? student.scheme : undefined,
-      semester: sem >= 3 && sem <= 8 ? sem : undefined
+      semester: sem >= 3 && sem <= 8 ? sem : undefined,
+      // Notices aimed at one section need it.
+      section: student?.section || undefined
     });
     onClose();
   }

@@ -29,6 +29,7 @@ export const MAX_MESSAGE_CHARS = 20000;
 export const MAX_SUBMIT_OPS = 20;
 export const MAX_SUBMIT_NOTE_CHARS = 1000;
 // What the submission forms (POST /api/submit) may change.
+const COORDINATOR_COLLECTIONS = ['notices', 'events', 'gallery'];
 const SUBMIT_COLLECTIONS = [
   'notices', 'events', 'gallery', 'labs', 'quickLinks', 'milestones', 'collegeInfo'
 ];
@@ -342,6 +343,10 @@ export function createPipeline({ store, agent, baseContent, activity = null, ass
   }) {
     const validation = validateOps(ops, content);
     if (!validation.ok) return { errors: validation.errors };
+
+    if (isCoordinator(user) && ops.some((op) => !COORDINATOR_COLLECTIONS.includes(op.collection))) {
+      throw new PipelineError(403, 'Coordinators can only submit notices, events and gallery albums.');
+    }
 
     const unassigned = await unassignedCourses(user, ops);
     if (unassigned.length > 0) {

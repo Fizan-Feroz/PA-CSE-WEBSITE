@@ -1,5 +1,22 @@
+import {
+  PERMISSIONS,
+  GRANTABLE_PERMISSIONS,
+  isActive,
+  can
+} from '../../shared/permissions.js';
+
 export const MAX_ATTACHMENT_BYTES = 4 * 1024 * 1024;
 export const TOKEN_STORAGE_KEY = 'pace_cse_faculty_id_token';
+export const MIN_PASSWORD_LENGTH = 8;
+export const MAX_PASSWORD_LENGTH = 200;
+
+export function userCan(user, permission) {
+  if (!isActive(user)) return false;
+  if (Array.isArray(user?.effectivePermissions)) {
+    return user.effectivePermissions.includes(permission);
+  }
+  return can(user, permission);
+}
 
 const ALLOWED_MIME_TYPES = new Set([
   'application/pdf',
@@ -172,14 +189,14 @@ export async function readFilesAsAttachments(fileList, existing = []) {
 
 export function canUserApprove(me, proposal) {
   if (!me || !proposal || proposal.status !== 'pending') return false;
-  if (me.role === 'hod') return true;
+  if (userCan(me, PERMISSIONS.APPROVE_ALL)) return true;
   if (proposal.needsRole === 'hod') return false;
   return sameUser(me.username, proposal.by?.username);
 }
 
 export function canUserUndo(me, latestEntry, allProposals = []) {
   if (!me || !latestEntry) return false;
-  if (me.role === 'hod') return true;
+  if (userCan(me, PERMISSIONS.APPROVE_ALL)) return true;
   if (!sameUser(me.username, latestEntry.by?.username)) return false;
 
   const linked = allProposals.find((p) => p?.id && p.id === latestEntry.proposalId);
@@ -220,12 +237,14 @@ async function apiRequest(path, { method = 'GET', token, body } = {}) {
       : rawText.slice(0, 200) || `Request failed with status ${response.status}`;
     const err = new Error(parsed?.error || fallbackMessage);
     err.status = response.status;
+    err.code = typeof parsed?.code === 'string' ? parsed.code : '';
     throw err;
   }
 
   if (!parsed || typeof parsed !== 'object') {
     const err = new Error('Faculty API returned a non-JSON response. Check that "npm start" is running.');
     err.status = 502;
+    err.code = '';
     throw err;
   }
 
@@ -237,6 +256,105 @@ export function login({ username, password }) {
     method: 'POST',
     body: { username, password }
   });
+}
+
+export function fetchMe(token) {
+  return apiRequest('/api/me', { method: 'GET', token });
+}
+
+export function changeMyPassword(token, { currentPassword, newPassword }) {
+  return apiRequest('/api/me/password', {
+    method: 'POST',
+    token,
+    body: { currentPassword, newPassword }
+  });
+}
+
+export function fetchAccounts(token) {
+  return apiRequest('/api/accounts', { method: 'GET', token });
+}
+
+function cleanGrantablePermissions(permissions) {
+  if (!Array.isArray(permissions)) return [];
+  return Array.from(new Set(permissions.filter((p) => GRANTABLE_PERMISSIONS.includes(p))));
+}
+
+export function createAccount(token, { username, name, role, phone, directoryId, permissions }) {
+  const payload = {
+    username: String(username || '').trim().toLowerCase(),
+    name: String(name || '').trim(),
+    role
+  };
+  const trimmedPhone = typeof phone === 'string' ? phone.trim() : '';
+  const trimmedDirectoryId = typeof directoryId === 'string' ? directoryId.trim() : '';
+  const cleanPerms = cleanGrantablePermissions(permissions);
+
+  if (trimmedPhone) payload.phone = trimmedPhone;
+  if (trimmedDirectoryId) payload.directoryId = trimmedDirectoryId;
+  if (cleanPerms.length > 0 && role !== 'hod') payload.permissions = cleanPerms;
+
+  return apiRequest('/api/accounts', {
+    method: 'POST',
+    token,
+    body: payload
+  });
+}
+
+export function updateAccount(token, fields) {
+  const payload = {
+    username: String(fields?.username || '').trim().toLowerCase()
+  };
+
+  if (Object.hasOwn(fields, 'name')) payload.name = String(fields.name || '').trim();
+  if (Object.hasOwn(fields, 'role')) payload.role = fields.role;
+  if (Object.hasOwn(fields, 'phone')) payload.phone = String(fields.phone || '').trim();
+  if (Object.hasOwn(fields, 'directoryId')) payload.directoryId = String(fields.directoryId || '').trim();
+  if (Object.hasOwn(fields, 'permissions')) {
+    payload.permissions =
+      payload.role === 'hod' ? [] : cleanGrantablePermissions(fields.permissions);
+  }
+  if (Object.hasOwn(fields, 'active')) payload.active = Boolean(fields.active);
+
+  return apiRequest('/api/accounts', {
+    method: 'PATCH',
+    token,
+    body: payload
+  });
+}
+
+export function resetAccountPassword(token, { username }) {
+  return apiRequest('/api/accounts/reset', {
+    method: 'POST',
+    token,
+    body: { username: String(username || '').trim().toLowerCase() }
+  });
+}
+
+export function fetchLogs(token, { actor, action, from, to, limit, before } = {}) {
+  const params = new URLSearchParams();
+  if (actor && String(actor).trim()) params.set('actor', String(actor).trim());
+  if (action && String(action).trim()) params.set('action', String(action).trim());
+  if (from && String(from).trim()) params.set('from', String(from).trim());
+  if (to && String(to).trim()) params.set('to', String(to).trim());
+  if (limit !== undefined && limit !== null && limit !== '') params.set('limit', String(limit));
+  if (before !== undefined && before !== null && before !== '') params.set('before', String(before));
+
+  const query = params.toString();
+  return apiRequest(query ? `/api/logs?${query}` : '/api/logs', { method: 'GET', token });
+}
+
+export async function fetchPublishedDirectory() {
+  try {
+    const res = await fetch('/api/content', { cache: 'no-store' });
+    if (!res.ok || !res.headers.get('content-type')?.includes('application/json')) {
+      return null;
+    }
+    const parsed = await res.json();
+    const faculty = parsed?.collections?.faculty;
+    return Array.isArray(faculty) ? faculty : null;
+  } catch {
+    return null;
+  }
 }
 
 export function fetchProposals(token) {

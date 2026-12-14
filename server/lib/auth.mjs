@@ -1,4 +1,6 @@
 import crypto from 'node:crypto';
+import { canSignIn, isActive } from '../../shared/permissions.js';
+import { getPasswordVersion, toPublicAccount } from './accounts.mjs';
 
 const DEFAULT_SESSION_TTL_SECONDS = 12 * 60 * 60;
 const EPHEMERAL_SECRET = crypto.randomBytes(32).toString('hex');
@@ -16,10 +18,16 @@ function timingSafeEqualStr(a, b) {
   return crypto.timingSafeEqual(bufA, bufB);
 }
 
-export function signFacultySessionToken({ username, name, role }, { secret, ttlSeconds = DEFAULT_SESSION_TTL_SECONDS, now = () => Date.now() } = {}) {
+export function signFacultySessionToken(
+  { username, name, role, pwVersion = 0 },
+  { secret, ttlSeconds = DEFAULT_SESSION_TTL_SECONDS, now = () => Date.now() } = {}
+) {
   const header = Buffer.from(JSON.stringify({ alg: 'HS256', typ: 'JWT' })).toString('base64url');
   const exp = Math.floor(now() / 1000) + ttlSeconds;
-  const payload = Buffer.from(JSON.stringify({ username, name, role, exp })).toString('base64url');
+  const normalizedVersion = getPasswordVersion({ pwVersion });
+  const payload = Buffer.from(
+    JSON.stringify({ username, name, role, pwVersion: normalizedVersion, exp })
+  ).toString('base64url');
   const signingInput = `${header}.${payload}`;
   const sig = crypto.createHmac('sha256', getSessionSecret(secret)).update(signingInput).digest('base64url');
   return `${signingInput}.${sig}`;
@@ -60,7 +68,8 @@ export function verifyFacultySessionToken(token, { secret, now = () => Date.now(
   }
   return {
     username: payload.username.trim().toLowerCase(),
-    name: typeof payload.name === 'string' && payload.name.trim() ? payload.name.trim() : payload.username.trim()
+    name: typeof payload.name === 'string' && payload.name.trim() ? payload.name.trim() : payload.username.trim(),
+    pwVersion: Number.isInteger(payload.pwVersion) && payload.pwVersion >= 0 ? payload.pwVersion : 0
   };
 }
 
@@ -83,10 +92,13 @@ export function verifyFacultyPassword(user, password) {
 }
 
 export class AuthError extends Error {
-  constructor(status, message) {
+  constructor(status, message, code) {
     super(message);
     this.name = 'AuthError';
     this.status = status;
+    if (code) {
+      this.code = code;
+    }
   }
 }
 
@@ -99,14 +111,20 @@ export function extractBearerToken(headerValue) {
 export function createAuthenticator({ findUser, verifyToken, now = () => Date.now() } = {}) {
   const verify = verifyToken || ((token) => verifyFacultySessionToken(token, { now }));
 
-  return async function authenticate(request) {
+  return async function authenticate(request, { allowPasswordChangePending = false } = {}) {
     const authHeader = request.headers.get('authorization');
     const token = extractBearerToken(authHeader);
     if (!token) {
       throw new AuthError(401, 'Authorization Bearer token is required.');
     }
 
-    const identity = await verify(token);
+    let identity;
+    try {
+      identity = await verify(token);
+    } catch (err) {
+      if (err instanceof AuthError) throw err;
+      throw new AuthError(401, 'Invalid session token.');
+    }
     if (!identity || typeof identity.username !== 'string' || !identity.username.trim()) {
       throw new AuthError(401, 'Please sign in again.');
     }
@@ -115,15 +133,31 @@ export function createAuthenticator({ findUser, verifyToken, now = () => Date.no
     if (!allowlisted) {
       throw new AuthError(403, 'Your account is not on the CSE faculty allowlist.');
     }
-    if (allowlisted.role !== 'faculty' && allowlisted.role !== 'hod') {
-      throw new AuthError(403, 'Allowlist entry has an invalid role.');
+    if (!isActive(allowlisted)) {
+      throw new AuthError(403, 'This account has been disabled.');
+    }
+    if (!canSignIn(allowlisted)) {
+      throw new AuthError(403, 'Your account does not have portal access.');
     }
 
-    return {
-      username: allowlisted.username.trim().toLowerCase(),
-      phone: allowlisted.phone || '',
-      name: allowlisted.name || identity.name || allowlisted.username,
-      role: allowlisted.role
-    };
+    const expectedVersion = getPasswordVersion(allowlisted);
+    const tokenVersion =
+      Number.isInteger(identity.pwVersion) && identity.pwVersion >= 0 ? identity.pwVersion : 0;
+    if (tokenVersion !== expectedVersion) {
+      throw new AuthError(401, 'Session is no longer valid. Please sign in again.');
+    }
+
+    if (allowlisted.mustChangePassword === true && !allowPasswordChangePending) {
+      throw new AuthError(
+        403,
+        'You must change your temporary password before continuing.',
+        'PASSWORD_CHANGE_REQUIRED'
+      );
+    }
+
+    return toPublicAccount({
+      ...allowlisted,
+      name: allowlisted.name || identity.name || allowlisted.username
+    });
   };
 }

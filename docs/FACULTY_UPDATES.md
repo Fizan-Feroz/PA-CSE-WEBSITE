@@ -1,6 +1,6 @@
 # PACE CSE Faculty Portal Updates — Setup & Operations Guide
 
-The PACE CSE portal runs a host-neutral Node server ([`server/index.mjs`](../server/index.mjs)) using only Node.js built-in modules. Published updates, proposals, history, uploaded files, and the faculty allowlist are stored on disk under `DATA_DIR` and overlaid at runtime over the bundled defaults in [`src/data/content/`](../src/data/content/notices.json).
+The PACE CSE portal runs a host-neutral Node server ([`server/index.mjs`](../server/index.mjs)) using only Node.js 24+ built-in modules (including `node:sqlite`). Published updates, proposals, history, uploaded files, the faculty allowlist, and the activity log database (`portal.db`) are stored on disk under `DATA_DIR` and overlaid at runtime over the bundled defaults in [`src/data/content/`](../src/data/content/notices.json).
 
 ---
 
@@ -11,9 +11,11 @@ The PACE CSE portal runs a host-neutral Node server ([`server/index.mjs`](../ser
   1. Faculty signs in with a username and password on `/faculty` (`src/faculty/FacultyConsole.jsx`).
   2. Server checks the password against the salted `scrypt` hash in `DATA_DIR/allowlist.json` and issues a 12-hour session token. Five failed attempts lock that username for 15 minutes.
   3. Gemini (`GEMINI_MODEL`) converts text or image/PDF attachments (up to 4 MB total) into structured JSON operations validated against [`shared/contentSchema.js`](../shared/contentSchema.js).
-  4. Permissions are enforced strictly in [`server/lib/ops.mjs`](../server/lib/ops.mjs):
-     - **Faculty (`role: "faculty"`)**: may propose and approve/undo their own **adds/edits** to `notices`, `events`, `timetables`, `projects`, and **only `materials`** updates on existing `courses`.
-     - **HOD (`role: "hod"`)**: required for any `remove`, any `faculty` directory edit, any `collegeInfo` edit, adding courses, or changing course metadata other than `materials`, as well as approving/undoing other members' proposals.
+  4. Permissions are enforced strictly using [`shared/permissions.js`](../shared/permissions.js) across auth, [`server/lib/ops.mjs`](../server/lib/ops.mjs), [`server/lib/pipeline.mjs`](../server/lib/pipeline.mjs), and [`server/lib/whatsapp.mjs`](../server/lib/whatsapp.mjs):
+     - **Faculty (`role: "faculty"`)**: may propose and approve/undo their own **adds/edits** to `notices`, `events`, `timetables`, `projects`, `guides`, and **only `materials`** updates on existing `courses` (`content.submit`, `content.approveOwn`).
+     - **HOD (`role: "hod"`)**: holds all permissions (`accounts.manage`, `logs.viewAll`, `content.submit`, `content.approveOwn`, `content.approveAll`), including any `remove`, `faculty` directory edit, `collegeInfo` edit, adding courses, changing course metadata other than `materials`, managing accounts, and viewing all logs.
+     - **Extra Grantable Permissions**: HOD may grant individual accounts `logs.viewAll` (view all activity logs) or `content.approveAll` (approve/reject/undo anyone's proposals including HOD-level changes via web or WhatsApp). `accounts.manage` is never grantable to non-HOD accounts.
+     - **Disabled Accounts & Forced Password Change**: Accounts with `active: false` are blocked (`401` on login, `403` on all authenticated routes, pipeline calls, and WhatsApp). Accounts with `mustChangePassword: true` may only call `GET /api/me` and `POST /api/me/password`; all other authenticated routes return `403 { code: "PASSWORD_CHANGE_REQUIRED" }`.
 
 ---
 
@@ -68,7 +70,7 @@ Each person has their own username and password. Accounts live only in `DATA_DIR
 node scripts/seed-allowlist.mjs --username hod --name "Dr. Sharmila Kumari M." --role hod --phone "+919876543210"
 ```
 
-It asks for the password on screen (at least 8 characters, not shown). `--phone` is only needed for WhatsApp. Run the same command again to change a password or role.
+It asks for the password on screen (at least 8 characters, not shown). `--phone` is only needed for WhatsApp. Run the same command again to change a password, name, phone, or role — re-running for an existing username preserves `active`, `permissions`, `directoryId`, and `createdAt`, and increments `pwVersion` so older session tokens stop working.
 
 ```bash
 node scripts/seed-allowlist.mjs --list
@@ -76,6 +78,28 @@ node scripts/seed-allowlist.mjs --remove hod
 ```
 
 To add many at once, put `[{ "username", "name", "role", "password", "phone" }]` in a temporary file outside git, run `node scripts/seed-allowlist.mjs --file <that file>`, then delete it.
+
+### 4.1 Account API
+
+Once at least one HOD account exists, accounts are managed through `/api/me*` and `/api/accounts*` (all authenticated endpoints require `Authorization: Bearer <token>`, never return `passwordHash` or `pwVersion`, and return `PublicAccount` objects including `effectivePermissions`):
+
+| Endpoint | Permission | Purpose |
+| --- | --- | --- |
+| `POST /api/faculty-login` | Public | Sign in with `{ username, password }` -> `{ token, user }`. Returns `401` identically for bad password, unknown user, `active: false`, or `coordinator` role. Rate-limited after 5 failed attempts per username (15 min). |
+| `GET /api/me` | Signed-in user | Returns `{ user: PublicAccount }` (allowed even when `mustChangePassword` is true). |
+| `POST /api/me/password` | Signed-in user | Change own password `{ currentPassword, newPassword }` (`8..200` chars, must differ). Wrong current returns `403` (rate-limited). Clears `mustChangePassword`, bumps `pwVersion` (invalidating older tokens), and returns `{ token, user }`. |
+| `GET /api/accounts` | `accounts.manage` | Lists all accounts (`{ accounts: PublicAccount[] }`). |
+| `POST /api/accounts` | `accounts.manage` | Creates an account `{ username, name, role, phone?, directoryId?, permissions? }` with `mustChangePassword: true` and a random `>= 12`-char `temporaryPassword` shown once (`201 { account, temporaryPassword }`, `409` on duplicate username). |
+| `PATCH /api/accounts` | `accounts.manage` | Updates `{ username, name?, role?, phone?, directoryId?, permissions?, active? }` (`400` on unknown fields, `409` if it would leave zero active HODs inside `store.transact`). |
+| `POST /api/accounts/reset` | `accounts.manage` | Resets `{ username }` with a new one-time `temporaryPassword`, sets `mustChangePassword: true`, and bumps `pwVersion` (`200 { account, temporaryPassword }`). Accounts are never deleted via HTTP — disable them with `active: false`. |
+
+### 4.2 Activity Log (`DATA_DIR/portal.db`)
+
+[`server/lib/activity.mjs`](../server/lib/activity.mjs) stores audit events in `DATA_DIR/portal.db` via Node's built-in `node:sqlite` (`:memory:` when no `dataDir` is configured) with automatic 12-month retention. Log write failures are printed to the server console without failing the underlying request.
+
+- **Tracked actions**: `login`, `login.failed` (records username only if the account exists, otherwise `"(unknown)"`), `password.change`, `account.create`, `account.update`, `account.reset`, `proposal.submit`, `proposal.approve`, `proposal.reject`, `proposal.undo`.
+- **Never logged**: passwords, temporary passwords, `passwordHash`, session tokens, proposal message text, or IP addresses.
+- **Query endpoint**: `GET /api/logs?actor=&action=&from=&to=&limit=&before=` returns `{ entries, nextBefore }` newest first (`limit` default `50`, max `200`; `before` is an `id` cursor; `from`/`to` are inclusive ISO dates). Without `logs.viewAll`, `actor` is always forced to the caller.
 
 ---
 
@@ -101,7 +125,7 @@ Open `http://localhost:5173/faculty` in the browser to test sign-in, proposals, 
 
 ## 6. Running on a VPS or College Server
 
-The server requires Node.js 20+ (tested on Node 26) and a persistent local disk for `DATA_DIR`.
+The server requires Node.js 24+ (required for built-in `node:sqlite`; tested on Node 26) and a persistent local disk for `DATA_DIR`.
 
 1. Install dependencies and build the frontend:
 
@@ -205,18 +229,19 @@ server {
 Everything mutable lives inside `DATA_DIR`:
 
 - `allowlist.json` — faculty & HOD access list
+- `portal.db` — SQLite activity log (`node:sqlite`, WAL mode when open)
 - `content.json` — live published collection overrides and current version number
 - `proposals.json` — pending, published, and rejected proposals
 - `history.json` — published audit log
 - `snapshots.json` — pre-publish snapshots used for `undo`
 - `files/` — uploaded PDFs and images served via `/api/files/:id`
 
-### Automated Daily Backup (cron)
+### Automated Daily Backup
 
-Add a daily backup script or root cron job (for example at 02:30):
+Use [`scripts/backup-data.mjs`](../scripts/backup-data.mjs) (which copies `DATA_DIR`, snapshots `portal.db` safely with SQLite `VACUUM INTO` without copying live `portal.db`/`-wal`/`-shm` files, and prunes old snapshots):
 
 ```bash
-30 2 * * * tar -czf /var/backups/pace-cse/data-$(date +\%F).tar.gz -C /var/lib/pace-cse data && find /var/backups/pace-cse -name 'data-*.tar.gz' -mtime +30 -delete
+30 2 * * * /usr/bin/node /opt/pace-cse-website/scripts/backup-data.mjs --data-dir /var/lib/pace-cse/data --dest /var/backups/pace-cse --keep 14
 ```
 
 ### Restoring from Backup

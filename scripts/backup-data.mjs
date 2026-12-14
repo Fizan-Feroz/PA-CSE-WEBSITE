@@ -2,6 +2,7 @@ import crypto from 'node:crypto';
 import fs from 'node:fs';
 import fsPromises from 'node:fs/promises';
 import path from 'node:path';
+import { DatabaseSync } from 'node:sqlite';
 import { fileURLToPath } from 'node:url';
 
 const ROOT_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -9,6 +10,12 @@ const MANIFEST_FILENAME = '.pace-backup-manifest.json';
 export const BACKUP_PREFIX = 'pace-cse-data-';
 const DEFAULT_KEEP = 14;
 const STORE_TMP_PATTERN = /\.\d+\.\d+\.tmp$/;
+const LIVE_SQLITE_FILES = new Set([
+  'portal.db',
+  'portal.db-wal',
+  'portal.db-shm',
+  'portal.db-journal'
+]);
 
 function loadLocalEnv() {
   const envPath = path.join(ROOT_DIR, '.env');
@@ -129,14 +136,41 @@ async function writeManifestAtomic(destDir, backups) {
   }
 }
 
+function snapshotSqliteDb(srcDbPath, destDbPath) {
+  const db = new DatabaseSync(srcDbPath);
+  try {
+    db.exec('PRAGMA busy_timeout = 5000');
+    const escapedDest = destDbPath.replace(/'/g, "''");
+    db.exec(`VACUUM INTO '${escapedDest}'`);
+  } finally {
+    db.close();
+  }
+}
+
 async function copyDirectoryContents(srcDir, targetDir) {
   await fsPromises.mkdir(targetDir, { recursive: true });
+  const normSrcDir = normalizeForCompare(srcDir);
   await fsPromises.cp(srcDir, targetDir, {
     recursive: true,
     force: true,
     preserveTimestamps: true,
-    filter: (srcPath) => !STORE_TMP_PATTERN.test(path.basename(srcPath))
+    filter: (srcPath) => {
+      const base = path.basename(srcPath);
+      if (STORE_TMP_PATTERN.test(base)) return false;
+      if (
+        normalizeForCompare(path.dirname(srcPath)) === normSrcDir &&
+        LIVE_SQLITE_FILES.has(base)
+      ) {
+        return false;
+      }
+      return true;
+    }
   });
+
+  const srcDbPath = path.join(srcDir, 'portal.db');
+  if (await pathExists(srcDbPath)) {
+    snapshotSqliteDb(srcDbPath, path.join(targetDir, 'portal.db'));
+  }
 }
 
 /**

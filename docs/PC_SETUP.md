@@ -11,7 +11,7 @@ Runbook for the college PC hosting [`server/index.mjs`](../server/index.mjs), Ol
 ## 1. Prerequisites
 
 1. **NVIDIA Driver**: Install the current NVIDIA Game Ready or Studio driver for the RTX 2070 Super.
-2. **Node.js 20+ LTS**: Verify `node --version` works in PowerShell.
+2. **Node.js 24+ LTS**: Required for built-in `node:sqlite` (tested on Node 26). Verify `node --version` works in PowerShell.
 3. **Ollama for Windows**: Install Ollama, then **disable Ollama's tray app auto-start** in Windows Startup Apps (Task Manager -> Startup apps -> Ollama -> Disabled) and quit any running tray instance so Task Scheduler owns `ollama serve` with `OLLAMA_HOST=127.0.0.1:11434` and `OLLAMA_NUM_PARALLEL=2`.
 4. **Tailscale for Windows**: Create a Tailscale account (or use the department tailnet) and install Tailscale on the PC (`winget install --id Tailscale.Tailscale` or the official Windows installer).
 
@@ -139,7 +139,7 @@ Once `enable-funnel.ps1` prints your `https://<pc>.<tailnet>.ts.net` address:
 
 ## 5. Register Boot Tasks & Daily Backups
 
-Choose a backup destination **outside** `DATA_DIR` (for example a second drive `D:\pace-cse-backups` or `C:\pace-cse-backups`). [`scripts/backup-data.mjs`](../scripts/backup-data.mjs) refuses any destination inside or equal to `DATA_DIR`, copies `DATA_DIR` into a dated folder (`pace-cse-data-YYYY-MM-DD_HH-mm-ss-SSS`), keeps the newest `N` backups, and never deletes files or folders it did not create.
+Choose a backup destination **outside** `DATA_DIR` (for example a second drive `D:\pace-cse-backups` or `C:\pace-cse-backups`). [`scripts/backup-data.mjs`](../scripts/backup-data.mjs) refuses any destination inside or equal to `DATA_DIR`, copies `DATA_DIR` into a dated folder (`pace-cse-data-YYYY-MM-DD_HH-mm-ss-SSS`), snapshots `portal.db` with SQLite `VACUUM INTO` (skipping live `portal.db`, `-wal`, and `-shm` file copies), keeps the newest `N` backups, and never deletes files or folders it did not create.
 
 Preview the Task Scheduler registration first with `-DryRun` (all paths and backup settings are parameters):
 

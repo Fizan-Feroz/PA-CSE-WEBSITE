@@ -1,0 +1,111 @@
+import { PERMISSIONS, PERMISSION_LABELS } from '../../shared/permissions.js';
+
+export const ACTIVITY_ACTIONS = [
+  { value: 'login', label: 'Sign in' },
+  { value: 'login.failed', label: 'Failed sign in' },
+  { value: 'password.change', label: 'Password change' },
+  { value: 'account.create', label: 'Account created' },
+  { value: 'account.update', label: 'Account updated' },
+  { value: 'account.reset', label: 'Password reset' },
+  { value: 'proposal.submit', label: 'Proposal submitted' },
+  { value: 'proposal.approve', label: 'Proposal approved' },
+  { value: 'proposal.reject', label: 'Proposal rejected' },
+  { value: 'proposal.undo', label: 'Publish undone' }
+];
+
+const ACTION_LABEL_MAP = Object.fromEntries(
+  ACTIVITY_ACTIONS.map((item) => [item.value, item.label])
+);
+
+export function getActionLabel(action) {
+  return ACTION_LABEL_MAP[action] || String(action || 'unknown');
+}
+
+export const PERMISSION_DESCRIPTIONS = {
+  [PERMISSIONS.MANAGE_ACCOUNTS]: 'Create, edit, disable, and reset faculty accounts',
+  [PERMISSIONS.VIEW_ALL_LOGS]: PERMISSION_LABELS[PERMISSIONS.VIEW_ALL_LOGS],
+  [PERMISSIONS.SUBMIT_CONTENT]: 'Draft and submit content update proposals',
+  [PERMISSIONS.APPROVE_OWN]: 'Approve and undo own faculty-level updates',
+  [PERMISSIONS.APPROVE_ALL]: PERMISSION_LABELS[PERMISSIONS.APPROVE_ALL]
+};
+
+export function formatDateTime(iso) {
+  if (!iso) return '—';
+  const date = new Date(iso);
+  if (Number.isNaN(date.getTime())) return String(iso);
+  return date.toLocaleString([], {
+    year: 'numeric',
+    month: 'short',
+    day: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit'
+  });
+}
+
+export function neutraliseCsvCell(value) {
+  const raw = value === null || value === undefined ? '' : String(value);
+  const safe = /^[=+\-@\t\r]/.test(raw) || /^\s+[=+\-@]/.test(raw) ? `'${raw}` : raw;
+  if (/[",\r\n]/.test(safe)) {
+    return `"${safe.replace(/"/g, '""')}"`;
+  }
+  return safe;
+}
+
+export function buildActivityCsv(entries) {
+  const headers = ['ID', 'Time (ISO)', 'Actor', 'Action', 'Target', 'Result', 'Detail'];
+  const rows = [headers.map(neutraliseCsvCell).join(',')];
+
+  for (const entry of Array.isArray(entries) ? entries : []) {
+    rows.push(
+      [
+        entry?.id ?? '',
+        entry?.at ?? '',
+        entry?.actor ?? '',
+        entry?.action ?? '',
+        entry?.target ?? '',
+        entry?.result ?? '',
+        entry?.detail ?? ''
+      ]
+        .map(neutraliseCsvCell)
+        .join(',')
+    );
+  }
+
+  return rows.join('\r\n');
+}
+
+export async function copyToClipboard(text) {
+  const value = String(text ?? '');
+  if (!value) return false;
+
+  if (typeof navigator !== 'undefined' && navigator.clipboard?.writeText) {
+    try {
+      await navigator.clipboard.writeText(value);
+      return true;
+    } catch {
+      // Fallback below for restricted clipboard permissions.
+    }
+  }
+
+  if (typeof document !== 'undefined') {
+    const textarea = document.createElement('textarea');
+    textarea.value = value;
+    textarea.setAttribute('readonly', '');
+    textarea.style.position = 'fixed';
+    textarea.style.opacity = '0';
+    textarea.style.pointerEvents = 'none';
+    document.body.appendChild(textarea);
+    textarea.select();
+    let copied = false;
+    try {
+      copied = document.execCommand('copy');
+    } catch {
+      copied = false;
+    } finally {
+      document.body.removeChild(textarea);
+    }
+    return copied;
+  }
+
+  return false;
+}

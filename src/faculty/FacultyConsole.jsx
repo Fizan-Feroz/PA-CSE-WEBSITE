@@ -1,9 +1,7 @@
 import React, { useState, useEffect, useRef, useMemo, useCallback } from 'react';
 import {
-  ArrowLeft,
   Send,
   Paperclip,
-  LogOut,
   RefreshCw,
   RotateCcw,
   FileText,
@@ -21,15 +19,10 @@ import {
 } from 'lucide-react';
 import {
   MAX_ATTACHMENT_BYTES,
-  getStoredToken,
-  storeToken,
-  clearStoredToken,
-  decodeTokenPayload,
   formatBytes,
   readFilesAsAttachments,
   canUserUndo,
   fetchProposals,
-  login,
   sendChatMessage,
   decideProposal
 } from './api';
@@ -79,17 +72,17 @@ function mergeProposalLists(pendingList, mineList) {
   return map;
 }
 
-export default function FacultyConsole() {
-  const [token, setToken] = useState(() => getStoredToken());
-  const [loginName, setLoginName] = useState('');
-  const [loginPassword, setLoginPassword] = useState('');
-  const [isLoggingIn, setIsLoggingIn] = useState(false);
-  const [authNotice, setAuthNotice] = useState('');
-
+export default function FacultyConsole({
+  token = '',
+  user = null,
+  onSessionExpired,
+  onPasswordChangeRequired,
+  onWorkspaceDenied
+}) {
   // idle | loading | ready | denied | error
   const [workspaceStatus, setWorkspaceStatus] = useState(() => (token ? 'loading' : 'idle'));
   const [workspaceError, setWorkspaceError] = useState('');
-  const [me, setMe] = useState(null);
+  const [me, setMe] = useState(() => user);
   const [mine, setMine] = useState([]);
   const [pending, setPending] = useState([]);
   const [history, setHistory] = useState([]);
@@ -111,128 +104,65 @@ export default function FacultyConsole() {
   const chatEndRef = useRef(null);
   const tokenRef = useRef(token);
   const messageSeqRef = useRef(1);
-  const lastUserRef = useRef(decodeTokenPayload(token)?.username || '');
 
   useEffect(() => {
     tokenRef.current = token;
   }, [token]);
 
-  useEffect(() => {
-    document.title = 'Faculty Desk · PA-CSE | PACE Mangaluru';
-  }, []);
-
-  const handleSessionExpired = useCallback((message) => {
-    clearStoredToken();
-    tokenRef.current = '';
-    setToken('');
-    setMe(null);
-    setMine([]);
-    setPending([]);
-    setHistory([]);
-    setWorkspaceStatus('idle');
-    setWorkspaceError('');
-    setActionBanner(null);
-    setAuthNotice(message || 'Your session expired. Please sign in again.');
-  }, []);
-
-  const handleSignOut = useCallback(() => {
-    clearStoredToken();
-    lastUserRef.current = '';
-    tokenRef.current = '';
-    setToken('');
-    setMe(null);
-    setMine([]);
-    setPending([]);
-    setHistory([]);
-    setWorkspaceStatus('idle');
-    setWorkspaceError('');
-    setAuthNotice('');
-    setActionBanner(null);
-    setMessages([createWelcomeMessage()]);
-    setDraftText('');
-    setAttachments([]);
-    setAttachError('');
-  }, []);
+  const handleSessionExpired = useCallback(
+    (message) => {
+      onSessionExpired?.(message || 'Your session expired. Please sign in again.');
+    },
+    [onSessionExpired]
+  );
 
   // Promise chain: state is only set from callbacks, never synchronously in an effect.
-  const loadWorkspace = useCallback((activeToken) => {
-    if (!activeToken) return Promise.resolve();
+  const loadWorkspace = useCallback(
+    (activeToken) => {
+      if (!activeToken) return Promise.resolve();
 
-    return fetchProposals(activeToken).then(
-      (data) => {
-        if (tokenRef.current !== activeToken) return;
-        setMe(data.me || null);
-        setMine(Array.isArray(data.mine) ? data.mine : []);
-        setPending(Array.isArray(data.pending) ? data.pending : []);
-        setHistory(Array.isArray(data.history) ? data.history : []);
-        setWorkspaceError('');
-        setWorkspaceStatus('ready');
-      },
-      (err) => {
-        if (tokenRef.current !== activeToken) return;
-        if (err.status === 401) {
-          handleSessionExpired(err.message || 'Session expired. Please sign in again.');
-          return;
+      return fetchProposals(activeToken).then(
+        (data) => {
+          if (tokenRef.current !== activeToken) return;
+          setMe(user ? { ...(data.me || {}), ...user } : data.me || null);
+          setMine(Array.isArray(data.mine) ? data.mine : []);
+          setPending(Array.isArray(data.pending) ? data.pending : []);
+          setHistory(Array.isArray(data.history) ? data.history : []);
+          setWorkspaceError('');
+          setWorkspaceStatus('ready');
+        },
+        (err) => {
+          if (tokenRef.current !== activeToken) return;
+          if (err.status === 401) {
+            handleSessionExpired(err.message || 'Session expired. Please sign in again.');
+            return;
+          }
+          if (err.status === 403) {
+            if (err.code === 'PASSWORD_CHANGE_REQUIRED') {
+              onPasswordChangeRequired?.();
+              return;
+            }
+            const msg = err.message || 'Your account is not on the CSE faculty allowlist.';
+            setWorkspaceStatus('denied');
+            setWorkspaceError(msg);
+            onWorkspaceDenied?.(msg);
+            return;
+          }
+          const text = err.message || 'Could not load faculty workspace.';
+          setWorkspaceError(text);
+          // A failed refresh must not tear down a workspace that is already open.
+          setWorkspaceStatus((prev) => (prev === 'ready' ? 'ready' : 'error'));
+          setActionBanner({ type: 'error', text });
         }
-        if (err.status === 403) {
-          setWorkspaceStatus('denied');
-          setWorkspaceError(err.message || 'Your account is not on the CSE faculty allowlist.');
-          return;
-        }
-        const text = err.message || 'Could not load faculty workspace.';
-        setWorkspaceError(text);
-        // A failed refresh must not tear down a workspace that is already open.
-        setWorkspaceStatus((prev) => (prev === 'ready' ? 'ready' : 'error'));
-        setActionBanner({ type: 'error', text });
-      }
-    );
-  }, [handleSessionExpired]);
+      );
+    },
+    [handleSessionExpired, onPasswordChangeRequired, onWorkspaceDenied, user]
+  );
 
   useEffect(() => {
     if (!token) return;
     loadWorkspace(token);
   }, [token, loadWorkspace]);
-
-  const handleCredential = useCallback((credential) => {
-    if (!credential) return;
-    // Never show one account's chat or draft to the next account.
-    const user = decodeTokenPayload(credential)?.username || '';
-    if (lastUserRef.current && lastUserRef.current !== user) {
-      setMessages([createWelcomeMessage()]);
-      setDraftText('');
-      setAttachments([]);
-      setAttachError('');
-    }
-    lastUserRef.current = user;
-    storeToken(credential);
-    tokenRef.current = credential;
-    setAuthNotice('');
-    setActionBanner(null);
-    setWorkspaceError('');
-    setWorkspaceStatus('loading');
-    setToken(credential);
-  }, []);
-
-  async function handleLoginSubmit(e) {
-    e.preventDefault();
-    const username = loginName.trim();
-    if (!username || !loginPassword || isLoggingIn) return;
-    setIsLoggingIn(true);
-    setAuthNotice('');
-    try {
-      const data = await login({ username, password: loginPassword });
-      if (!data?.token) {
-        setAuthNotice('Server did not return a session token.');
-        return;
-      }
-      setLoginPassword('');
-      handleCredential(data.token);
-    } catch (err) {
-      setAuthNotice(err?.message || 'Sign in failed. Check your username and password.');
-    } finally {
-      setIsLoggingIn(false);
-    }
-  }
 
   useEffect(() => {
     if (workspaceStatus === 'ready' && messages.length > 1) {
@@ -275,11 +205,14 @@ export default function FacultyConsole() {
     [attachments]
   );
 
+  const effectiveMe = useMemo(
+    () => (user ? { ...(me || {}), ...user } : me),
+    [me, user]
+  );
+
   const signedInUserFallback = useMemo(() => {
-    if (me?.username) return me.username;
-    const payload = decodeTokenPayload(token);
-    return payload?.username || '';
-  }, [me, token]);
+    return effectiveMe?.username || '';
+  }, [effectiveMe]);
 
   async function addFiles(fileList) {
     setAttachError('');
@@ -378,8 +311,14 @@ export default function FacultyConsole() {
         return;
       }
       if (err.status === 403) {
+        if (err.code === 'PASSWORD_CHANGE_REQUIRED') {
+          onPasswordChangeRequired?.();
+          return;
+        }
+        const msg = err.message || 'Not permitted.';
         setWorkspaceStatus('denied');
-        setWorkspaceError(err.message || 'Not permitted.');
+        setWorkspaceError(msg);
+        onWorkspaceDenied?.(msg);
         return;
       }
       appendChatMessage({
@@ -457,6 +396,10 @@ export default function FacultyConsole() {
         handleSessionExpired(err.message || 'Session expired. Please sign in again.');
         return;
       }
+      if (err.status === 403 && err.code === 'PASSWORD_CHANGE_REQUIRED') {
+        onPasswordChangeRequired?.();
+        return;
+      }
       setActionBanner({
         type: 'error',
         text: err.message || `Failed to ${action} proposal.`
@@ -501,6 +444,10 @@ export default function FacultyConsole() {
         handleSessionExpired(err.message || 'Session expired. Please sign in again.');
         return;
       }
+      if (err.status === 403 && err.code === 'PASSWORD_CHANGE_REQUIRED') {
+        onPasswordChangeRequired?.();
+        return;
+      }
       setActionBanner({
         type: 'error',
         text: err.message || 'Undo request failed.'
@@ -514,203 +461,31 @@ export default function FacultyConsole() {
     setExpandedMineIds((prev) => ({ ...prev, [id]: !prev[id] }));
   }
 
-  // 1. Unauthenticated Username & Password Sign-In screen
-  if (!token) {
-    return (
-      <div className="min-h-screen bg-[#E6DED4] text-[#111111] flex flex-col">
-        <header className="border-b-2 border-[#111111] bg-[#E6DED4] px-4 py-3">
-          <div className="max-w-5xl mx-auto flex flex-wrap items-center justify-between gap-2">
-            <div className="flex items-center gap-2">
-              <span className="px-2 py-0.5 rounded-[2px] bg-[#102D69] border-2 border-[#111111] shadow-print-sm text-[#F6F2EB] font-heading text-xl font-bold tracking-wider">
-                PACE
-              </span>
-              <div>
-                <div className="font-heading text-xl sm:text-2xl font-bold uppercase tracking-wider leading-none">
-                  DEPT OF CSE · FACULTY DESK
-                </div>
-                <div className="font-tech text-[11px] font-bold uppercase tracking-widest text-[#111111]/70">
-                  P.A. College of Engineering · Mangaluru
-                </div>
-              </div>
-            </div>
-            <a
-              href="/"
-              className="btn-print inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[2px] bg-[#F6F2EB] font-tech text-xs font-bold uppercase tracking-wider text-[#111111]"
-            >
-              <ArrowLeft className="w-3.5 h-3.5" />
-              <span>BACK TO PORTAL</span>
-            </a>
-          </div>
-        </header>
-
-        <main className="flex-1 flex items-center justify-center p-4">
-          <section className="w-full max-w-md border-2 border-[#111111] rounded-[2px] bg-[#F6F2EB] shadow-print p-5 sm:p-7 space-y-5">
-            <div className="space-y-2">
-              <span className="inline-block font-tech text-[11px] font-bold uppercase tracking-widest px-2 py-0.5 bg-[#F5B700] border border-[#111111] rounded-[2px]">
-                AUTHORIZED FACULTY ONLY
-              </span>
-              <h1 className="font-heading text-3xl sm:text-4xl font-bold uppercase tracking-tight leading-none">
-                SIGN IN TO UPDATE PORTAL
-              </h1>
-              <p className="text-sm text-[#111111]/80 leading-relaxed">
-                Sign in with your faculty username and password to post notices, events, timetables,
-                projects, or course material links.
-              </p>
-            </div>
-
-            {authNotice && (
-              <div className="p-3 border-2 border-[#111111] rounded-[2px] bg-[#FEF2F2] text-xs text-[#991B1B] font-medium flex items-start gap-2">
-                <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" />
-                <span className="break-words">{authNotice}</span>
-              </div>
-            )}
-
-            <form onSubmit={handleLoginSubmit} className="space-y-3.5">
-              <div className="space-y-1">
-                <label
-                  htmlFor="faculty-username"
-                  className="block font-tech text-xs font-bold uppercase tracking-wider text-[#111111]"
-                >
-                  Username
-                </label>
-                <input
-                  id="faculty-username"
-                  type="text"
-                  autoCapitalize="none"
-                  spellCheck={false}
-                  required
-                  autoComplete="username"
-                  value={loginName}
-                  onChange={(e) => setLoginName(e.target.value)}
-                  placeholder="Your username"
-                  className="w-full px-3 py-2 bg-[#E6DED4] border-2 border-[#111111] rounded-[2px] text-sm font-sans focus:outline-none focus:bg-[#F6F2EB]"
-                />
-              </div>
-
-              <div className="space-y-1">
-                <label
-                  htmlFor="faculty-password"
-                  className="block font-tech text-xs font-bold uppercase tracking-wider text-[#111111]"
-                >
-                  Password
-                </label>
-                <input
-                  id="faculty-password"
-                  type="password"
-                  required
-                  autoComplete="current-password"
-                  value={loginPassword}
-                  onChange={(e) => setLoginPassword(e.target.value)}
-                  placeholder="Enter your password"
-                  className="w-full px-3 py-2 bg-[#E6DED4] border-2 border-[#111111] rounded-[2px] text-sm font-sans focus:outline-none focus:bg-[#F6F2EB]"
-                />
-              </div>
-
-              <button
-                type="submit"
-                disabled={isLoggingIn || !loginName.trim() || !loginPassword}
-                className="btn-print w-full py-2.5 px-4 rounded-[2px] bg-[#102D69] hover:bg-[#163A96] disabled:opacity-50 text-[#F6F2EB] font-tech text-xs font-bold uppercase tracking-widest cursor-pointer disabled:cursor-not-allowed"
-              >
-                {isLoggingIn ? 'SIGNING IN...' : 'SIGN IN TO FACULTY DESK'}
-              </button>
-            </form>
-
-            <p className="font-mono text-[11px] text-[#111111]/70 leading-relaxed">
-              Your session token stays in browser session memory only and is cleared on sign out
-              or tab close.
-            </p>
-          </section>
-        </main>
-      </div>
-    );
-  }
-
-  // 3. Authenticated Workspace Header (shared across loading / denied / error / ready)
-  const roleLabel = me?.role === 'hod' ? 'HOD' : 'FACULTY';
-
   return (
-    <div className="min-h-screen bg-[#E6DED4] text-[#111111] flex flex-col overflow-x-clip">
-      <header className="sticky top-0 z-30 border-b-2 border-[#111111] bg-[#E6DED4]">
-        <div className="max-w-7xl mx-auto px-3 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-2">
-          <div className="flex items-center gap-2 sm:gap-3 min-w-0">
-            <a
-              href="/"
-              className="btn-print inline-flex items-center gap-1 px-2.5 py-1 rounded-[2px] bg-[#F6F2EB] font-tech text-xs font-bold uppercase tracking-wider text-[#111111] shrink-0"
-              title="Return to public PA-CSE portal"
-            >
-              <ArrowLeft className="w-3.5 h-3.5" />
-              <span className="hidden sm:inline">PORTAL</span>
-            </a>
-            <div className="flex items-center gap-2 min-w-0">
-              <span className="px-2 py-0.5 rounded-[2px] bg-[#102D69] border-2 border-[#111111] shadow-print-sm text-[#F6F2EB] font-heading text-lg sm:text-xl font-bold tracking-wider shrink-0">
-                PACE
-              </span>
-              <div className="min-w-0">
-                <h1 className="font-heading text-xl sm:text-2xl font-bold uppercase tracking-wider leading-none truncate">
-                  FACULTY DESK
-                </h1>
-                <p className="font-tech text-[10px] sm:text-[11px] font-bold uppercase tracking-widest text-[#111111]/70 hidden sm:block truncate">
-                  CSE Content Pipeline · Chat &amp; Approval
-                </p>
-              </div>
-            </div>
-          </div>
-
-          <div className="flex items-center gap-2 flex-wrap justify-end">
-            {signedInUserFallback && (
-              <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-[2px] bg-[#F6F2EB] border-2 border-[#111111] max-w-[200px] sm:max-w-xs">
-                <span className="text-xs font-semibold truncate">
-                  {me?.name || signedInUserFallback}
-                </span>
-                {me?.role && (
-                  <span
-                    className={`font-tech text-[10px] font-bold uppercase tracking-wider px-1.5 py-0.5 border border-[#111111] rounded-[2px] shrink-0 ${
-                      me.role === 'hod'
-                        ? 'bg-[#F5B700] text-[#111111]'
-                        : 'bg-[#102D69] text-[#F6F2EB]'
-                    }`}
-                  >
-                    {roleLabel}
-                  </span>
-                )}
-              </div>
-            )}
-
-            <button
-              type="button"
-              onClick={handleSignOut}
-              className="btn-print inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-[2px] bg-[#F6F2EB] hover:bg-[#FEE2E2] font-tech text-xs font-bold uppercase tracking-wider text-[#111111] cursor-pointer shrink-0"
-            >
-              <LogOut className="w-3.5 h-3.5" />
-              <span>SIGN OUT</span>
-            </button>
-          </div>
-        </div>
-      </header>
-
-      {/* 4. Access Denied (403) or Loading / Workspace Error states */}
+    <div className="flex-1 w-full flex flex-col gap-3 min-w-0 min-h-0">
+      {/* Access Denied (403) or Loading / Workspace Error states */}
       {workspaceStatus === 'loading' && (
-        <main className="flex-1 flex items-center justify-center p-4">
+        <div className="flex-1 flex items-center justify-center p-4">
           <div className="border-2 border-[#111111] rounded-[2px] bg-[#F6F2EB] shadow-print px-6 py-5 text-center space-y-2">
             <p className="font-tech text-sm font-bold uppercase tracking-widest text-[#102D69]">
-              VERIFYING FACULTY ALLOWLIST...
+              LOADING UPDATES WORKSPACE...
             </p>
             <p className="font-mono text-xs text-[#111111]/70">
               Checking credentials and loading proposals
             </p>
           </div>
-        </main>
+        </div>
       )}
 
       {workspaceStatus === 'denied' && (
-        <main className="flex-1 flex items-center justify-center p-4">
+        <div className="flex-1 flex items-center justify-center p-4">
           <section className="w-full max-w-lg border-2 border-[#111111] rounded-[2px] bg-[#F6F2EB] shadow-print p-5 sm:p-7 space-y-4">
             <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-[2px] bg-[#991B1B] text-[#F6F2EB] border-2 border-[#111111] font-tech text-xs font-bold uppercase tracking-wider">
               <AlertTriangle className="w-4 h-4" />
               <span>ACCESS DENIED (403)</span>
             </div>
             <h2 className="font-heading text-3xl font-bold uppercase tracking-tight leading-none">
-              ACCOUNT NOT ON FACULTY ALLOWLIST
+              UPDATES WORKSPACE UNAVAILABLE
             </h2>
             <p className="text-sm text-[#111111] break-words">{workspaceError}</p>
             {signedInUserFallback && (
@@ -718,33 +493,12 @@ export default function FacultyConsole() {
                 Signed in as: {signedInUserFallback}
               </p>
             )}
-            <p className="text-xs text-[#111111]/75 leading-relaxed">
-              Ask the CSE HOD (hod_cs@pace.edu.in) to add your account to the portal
-              allowlist, or sign out and use a different account.
-            </p>
-            <div className="flex flex-wrap gap-2 pt-1">
-              <button
-                type="button"
-                onClick={handleSignOut}
-                className="btn-print inline-flex items-center gap-1.5 px-4 py-2 rounded-[2px] bg-[#102D69] text-[#F6F2EB] font-tech text-xs font-bold uppercase tracking-wider cursor-pointer"
-              >
-                <LogOut className="w-4 h-4" />
-                <span>SIGN OUT &amp; SWITCH ACCOUNT</span>
-              </button>
-              <a
-                href="/"
-                className="btn-print inline-flex items-center gap-1.5 px-4 py-2 rounded-[2px] bg-[#F6F2EB] text-[#111111] font-tech text-xs font-bold uppercase tracking-wider"
-              >
-                <ArrowLeft className="w-4 h-4" />
-                <span>PORTAL</span>
-              </a>
-            </div>
           </section>
-        </main>
+        </div>
       )}
 
       {workspaceStatus === 'error' && (
-        <main className="flex-1 flex items-center justify-center p-4">
+        <div className="flex-1 flex items-center justify-center p-4">
           <section className="w-full max-w-lg border-2 border-[#111111] rounded-[2px] bg-[#F6F2EB] shadow-print p-5 sm:p-7 space-y-4">
             <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-[2px] bg-[#F5B700] border-2 border-[#111111] font-tech text-xs font-bold uppercase tracking-wider">
               <AlertTriangle className="w-4 h-4" />
@@ -766,22 +520,14 @@ export default function FacultyConsole() {
                 <RefreshCw className="w-4 h-4" />
                 <span>RETRY</span>
               </button>
-              <button
-                type="button"
-                onClick={handleSignOut}
-                className="btn-print inline-flex items-center gap-1.5 px-4 py-2 rounded-[2px] bg-[#F6F2EB] text-[#111111] font-tech text-xs font-bold uppercase tracking-wider cursor-pointer"
-              >
-                <LogOut className="w-4 h-4" />
-                <span>SIGN OUT</span>
-              </button>
             </div>
           </section>
-        </main>
+        </div>
       )}
 
-      {/* 5. Main Authenticated Faculty Console */}
+      {/* Main Authenticated Faculty Console */}
       {workspaceStatus === 'ready' && (
-        <main className="flex-1 w-full max-w-7xl mx-auto px-3 sm:px-6 py-3 sm:py-5 flex flex-col gap-3 min-h-0">
+        <div className="flex-1 w-full flex flex-col gap-3 min-w-0 min-h-0">
           {actionBanner && (
             <div
               role="status"
@@ -936,7 +682,7 @@ export default function FacultyConsole() {
                         {syncedProposal && (
                           <ProposalPreviewCard
                             proposal={syncedProposal}
-                            me={me}
+                            me={effectiveMe}
                             onDecide={handleDecide}
                             busyAction={
                               busyProposalId === syncedProposal.id ? busyAction : ''
@@ -1108,7 +854,7 @@ export default function FacultyConsole() {
                   >
                     <ListChecks className="w-3.5 h-3.5 shrink-0" />
                     <span>
-                      {me?.role === 'hod' ? 'HOD QUEUE' : 'QUEUE'} ({pendingQueue.length})
+                      {effectiveMe?.role === 'hod' ? 'HOD QUEUE' : 'QUEUE'} ({pendingQueue.length})
                     </span>
                   </button>
                   <button
@@ -1130,7 +876,7 @@ export default function FacultyConsole() {
                     <span>PUBLISHED HISTORY ({sortedHistory.length})</span>
                   ) : (
                     <span>
-                      {me?.role === 'hod' ? 'HOD APPROVAL QUEUE' : 'PENDING PROPOSALS'} (
+                      {effectiveMe?.role === 'hod' ? 'HOD APPROVAL QUEUE' : 'PENDING PROPOSALS'} (
                       {pendingQueue.length})
                     </span>
                   )}
@@ -1155,7 +901,7 @@ export default function FacultyConsole() {
                       <div className="flex items-center gap-2 min-w-0">
                         <ShieldCheck className="w-4 h-4 text-[#102D69] shrink-0" />
                         <h2 className="font-tech text-xs sm:text-sm font-bold uppercase tracking-wider truncate">
-                          {me?.role === 'hod'
+                          {effectiveMe?.role === 'hod'
                             ? 'HOD PENDING APPROVAL QUEUE'
                             : 'MY PENDING PROPOSALS'}
                         </h2>
@@ -1176,7 +922,7 @@ export default function FacultyConsole() {
                           <ProposalPreviewCard
                             key={proposal.id}
                             proposal={proposal}
-                            me={me}
+                            me={effectiveMe}
                             onDecide={handleDecide}
                             busyAction={
                               busyProposalId === proposal.id ? busyAction : ''
@@ -1248,7 +994,7 @@ export default function FacultyConsole() {
                               {isExpanded && (
                                 <ProposalPreviewCard
                                   proposal={item}
-                                  me={me}
+                                  me={effectiveMe}
                                   onDecide={handleDecide}
                                 />
                               )}
@@ -1286,7 +1032,7 @@ export default function FacultyConsole() {
                       {sortedHistory.map((entry, idx) => {
                         const isLatest = idx === 0;
                         const allowUndo =
-                          isLatest && canUserUndo(me, entry, allKnownProposals);
+                          isLatest && canUserUndo(effectiveMe, entry, allKnownProposals);
 
                         return (
                           <li
@@ -1348,7 +1094,7 @@ export default function FacultyConsole() {
               )}
             </aside>
           </div>
-        </main>
+        </div>
       )}
     </div>
   );

@@ -3,9 +3,17 @@ import fsPromises from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createFileStore } from '../server/lib/store.mjs';
-import { normalizePhone } from '../server/lib/pipeline.mjs';
+import {
+  getPasswordVersion,
+  isValidSignInRole,
+  isValidUsername,
+  normalizePermissions,
+  normalizePhoneInput,
+  normalizeUsername
+} from '../server/lib/accounts.mjs';
 import { isPlainObject } from '../server/lib/ops.mjs';
 import { hashPassword, MIN_PASSWORD_LENGTH } from '../server/lib/auth.mjs';
+import { isActive } from '../shared/permissions.js';
 
 const ROOT_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -114,12 +122,12 @@ function parseArgs(argv) {
   return args;
 }
 
-function normalizeUser(raw, idxLabel) {
+export function normalizeUser(raw, idxLabel) {
   if (!isPlainObject(raw)) {
     throw new Error(`${idxLabel}: entry must be an object`);
   }
-  const username = typeof raw.username === 'string' ? raw.username.trim().toLowerCase() : '';
-  if (!/^[a-z0-9][a-z0-9._@-]{2,63}$/.test(username)) {
+  const username = normalizeUsername(raw.username);
+  if (!isValidUsername(username)) {
     throw new Error(`${idxLabel}: username "${String(raw.username || '')}" must be 3-64 letters, digits, . _ @ or -`);
   }
   const password = typeof raw.password === 'string' ? raw.password : '';
@@ -131,31 +139,55 @@ function normalizeUser(raw, idxLabel) {
     throw new Error(`${idxLabel}: name is required`);
   }
   const role = typeof raw.role === 'string' ? raw.role.trim().toLowerCase() : '';
-  if (role !== 'faculty' && role !== 'hod') {
+  if (!isValidSignInRole(role)) {
     throw new Error(`${idxLabel}: role must be "faculty" or "hod"`);
   }
 
-  let phone = '';
-  if (raw.phone !== undefined && raw.phone !== null && String(raw.phone).trim() !== '') {
-    const normalized = normalizePhone(String(raw.phone));
-    if (!normalized) {
-      throw new Error(`${idxLabel}: phone "${String(raw.phone)}" must have at least 7 digits`);
-    }
-    phone = String(raw.phone).trim().startsWith('+') ? `+${normalized}` : normalized;
+  const phoneCheck = normalizePhoneInput(raw.phone);
+  if (!phoneCheck.ok) {
+    throw new Error(`${idxLabel}: ${phoneCheck.error}`);
   }
 
-  return { username, phone, name, role, passwordHash: hashPassword(password) };
+  return { username, phone: phoneCheck.value, name, role, passwordHash: hashPassword(password) };
 }
 
-function upsertUsers(existing, incoming) {
+export function upsertUsers(existing, incoming, nowIso = () => new Date().toISOString()) {
   const byName = new Map();
   for (const user of existing) {
     if (user?.username) {
-      byName.set(user.username.trim().toLowerCase(), user);
+      byName.set(normalizeUsername(user.username), user);
     }
   }
   for (const user of incoming) {
-    byName.set(user.username, user);
+    const prev = byName.get(user.username);
+    if (prev) {
+      const merged = {
+        username: user.username,
+        phone: user.phone,
+        name: user.name,
+        role: user.role,
+        passwordHash: user.passwordHash,
+        active: isActive(prev),
+        mustChangePassword: Boolean(prev.mustChangePassword),
+        permissions: normalizePermissions(prev.permissions),
+        directoryId: typeof prev.directoryId === 'string' ? prev.directoryId : '',
+        pwVersion: getPasswordVersion(prev) + 1
+      };
+      if (typeof prev.createdAt === 'string' && prev.createdAt) {
+        merged.createdAt = prev.createdAt;
+      }
+      byName.set(user.username, merged);
+    } else {
+      byName.set(user.username, {
+        ...user,
+        active: true,
+        mustChangePassword: false,
+        permissions: [],
+        directoryId: '',
+        pwVersion: 0,
+        createdAt: nowIso()
+      });
+    }
   }
   return Array.from(byName.values());
 }
@@ -176,7 +208,8 @@ async function main() {
     const list = await store.getAllowlist();
     console.log(`Allowlist in ${store.dataDir} (${list.length} user${list.length === 1 ? '' : 's'}):`);
     for (const user of list) {
-      console.log(`- ${user.username} | ${user.role} | ${user.name}${user.phone ? ` | ${user.phone}` : ''}`);
+      const stateTag = isActive(user) ? '' : ' [disabled]';
+      console.log(`- ${user.username} | ${user.role}${stateTag} | ${user.name}${user.phone ? ` | ${user.phone}` : ''}`);
     }
     return;
   }
@@ -238,7 +271,12 @@ async function main() {
   process.exitCode = 1;
 }
 
-main().catch((err) => {
-  console.error(`[seed-allowlist] ${err.message}`);
-  process.exit(1);
-});
+const isEntrypoint =
+  process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url);
+
+if (isEntrypoint) {
+  main().catch((err) => {
+    console.error(`[seed-allowlist] ${err.message}`);
+    process.exit(1);
+  });
+}

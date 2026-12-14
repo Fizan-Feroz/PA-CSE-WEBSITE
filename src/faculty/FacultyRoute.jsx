@@ -1,6 +1,6 @@
 import React, { Suspense, lazy } from 'react';
 
-const FacultyConsole = lazy(() => import('./FacultyConsole.jsx'));
+const FacultyPortal = lazy(() => import('./FacultyPortal.jsx'));
 
 export default function FacultyRoute() {
   return (
@@ -11,7 +11,7 @@ export default function FacultyRoute() {
         </p>
       }
     >
-      <FacultyConsole />
+      <FacultyPortal />
     </Suspense>
   );
 }

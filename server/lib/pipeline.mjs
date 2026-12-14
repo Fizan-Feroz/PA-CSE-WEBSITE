@@ -2,6 +2,9 @@ import crypto from 'node:crypto';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { can, canSignIn, isActive, PERMISSIONS } from '../../shared/permissions.js';
+import { normalizePhone, toPublicAccount } from './accounts.mjs';
+import { safeRecordActivity } from './activity.mjs';
 import {
   validateOps,
   requiredRole,
@@ -11,6 +14,8 @@ import {
   sameUser,
   isPlainObject
 } from './ops.mjs';
+
+export { normalizePhone };
 
 export const MAX_ATTACHMENT_BYTES = 4 * 1024 * 1024;
 export const MAX_ATTACHMENT_COUNT = 10;
@@ -40,18 +45,14 @@ export const ALLOWED_MIME_EXT = {
 };
 
 export class PipelineError extends Error {
-  constructor(status, message) {
+  constructor(status, message, code) {
     super(message);
     this.name = 'PipelineError';
     this.status = status;
+    if (code) {
+      this.code = code;
+    }
   }
-}
-
-export function normalizePhone(phone) {
-  if (typeof phone !== 'string') return '';
-  let digits = phone.replace(/\D/g, '');
-  if (digits.startsWith('00')) digits = digits.slice(2);
-  return digits.length >= 7 ? digits : '';
 }
 
 export async function loadBaseContent(contentDir) {
@@ -218,7 +219,7 @@ function failResult(status, error) {
   return result;
 }
 
-export function createPipeline({ store, agent, baseContent }) {
+export function createPipeline({ store, agent, baseContent, activity = null }) {
   if (!store) throw new Error('store is required');
   if (!baseContent) throw new Error('baseContent is required');
 
@@ -259,7 +260,16 @@ export function createPipeline({ store, agent, baseContent }) {
   }
 
   async function propose({ user, text = '', attachments = [], source = 'web' }) {
-    if (!user || (user.role !== 'faculty' && user.role !== 'hod')) {
+    if (!isActive(user) || !can(user, PERMISSIONS.SUBMIT_CONTENT)) {
+      if (user?.username) {
+        safeRecordActivity(activity, {
+          actor: user.username,
+          action: 'proposal.submit',
+          target: '',
+          result: 'denied',
+          detail: 'forbidden'
+        });
+      }
       throw new PipelineError(403, 'Authorized user is required.');
     }
     if (source !== 'web' && source !== 'whatsapp') {
@@ -360,11 +370,32 @@ export function createPipeline({ store, agent, baseContent }) {
       await tx.writeProposals(proposals);
     });
 
+    const opsSummary = ops.map((o) => `${o.op}:${o.collection}`).join(',');
+    safeRecordActivity(activity, {
+      actor: user.username,
+      action: 'proposal.submit',
+      target: proposal.id,
+      result: 'ok',
+      detail: `source=${source}; ops=${opsSummary}; needsRole=${needsRole}`
+    });
+
     return { reply, proposal };
   }
 
   async function decide({ user, action, id }) {
-    if (!user || (user.role !== 'faculty' && user.role !== 'hod')) {
+    if (
+      !isActive(user) ||
+      (!can(user, PERMISSIONS.APPROVE_OWN) && !can(user, PERMISSIONS.APPROVE_ALL))
+    ) {
+      if (user?.username && (action === 'approve' || action === 'reject' || action === 'undo')) {
+        safeRecordActivity(activity, {
+          actor: user.username,
+          action: `proposal.${action}`,
+          target: typeof id === 'string' ? id : '',
+          result: 'denied',
+          detail: 'forbidden'
+        });
+      }
       return failResult(403, 'Authorized user is required.');
     }
     if (action !== 'approve' && action !== 'reject' && action !== 'undo') {
@@ -388,12 +419,27 @@ export function createPipeline({ store, agent, baseContent }) {
         const latest = sorted[0];
         const linked = proposals.find((p) => p?.id && p.id === latest.proposalId);
         const neededRole = linked ? requiredRole(linked.ops, linked.preview) : latest.needsRole || 'hod';
+        const undoTarget = latest.proposalId || `version:${latest.version}`;
 
-        if (user.role !== 'hod') {
+        if (!can(user, PERMISSIONS.APPROVE_ALL)) {
           if (neededRole === 'hod') {
+            safeRecordActivity(activity, {
+              actor: user.username,
+              action: 'proposal.undo',
+              target: undoTarget,
+              result: 'denied',
+              detail: 'forbidden'
+            });
             return failResult(403, 'Only HOD can undo an HOD-level update.');
           }
-          if (!sameUser(user.username, latest.by?.username)) {
+          if (!can(user, PERMISSIONS.APPROVE_OWN) || !sameUser(user.username, latest.by?.username)) {
+            safeRecordActivity(activity, {
+              actor: user.username,
+              action: 'proposal.undo',
+              target: undoTarget,
+              result: 'denied',
+              detail: 'forbidden'
+            });
             return failResult(403, 'You can only undo your own published updates.');
           }
         }
@@ -415,6 +461,14 @@ export function createPipeline({ store, agent, baseContent }) {
         await tx.writeContent(restoredState);
         await tx.writeHistory(nextHistory);
         await tx.writeSnapshots(nextSnapshots);
+
+        safeRecordActivity(activity, {
+          actor: user.username,
+          action: 'proposal.undo',
+          target: undoTarget,
+          result: 'ok',
+          detail: `version=${latest.version}->${restoredState.version}`
+        });
 
         return {
           ok: true,
@@ -439,6 +493,13 @@ export function createPipeline({ store, agent, baseContent }) {
 
       const computedRole = requiredRole(proposal.ops, proposal.preview);
       if (!canApprove(user, { ...proposal, needsRole: computedRole })) {
+        safeRecordActivity(activity, {
+          actor: user.username,
+          action: `proposal.${action}`,
+          target: proposal.id,
+          result: 'denied',
+          detail: 'forbidden'
+        });
         return failResult(403, 'You do not have permission to decide on this proposal.');
       }
 
@@ -454,6 +515,13 @@ export function createPipeline({ store, agent, baseContent }) {
         };
         proposals[index] = updatedProposal;
         await tx.writeProposals(proposals);
+        safeRecordActivity(activity, {
+          actor: user.username,
+          action: 'proposal.reject',
+          target: updatedProposal.id,
+          result: 'ok',
+          detail: ''
+        });
         return { ok: true, proposal: updatedProposal };
       }
 
@@ -515,6 +583,14 @@ export function createPipeline({ store, agent, baseContent }) {
       await tx.writeHistory(history);
       await tx.writeProposals(proposals);
 
+      safeRecordActivity(activity, {
+        actor: user.username,
+        action: 'proposal.approve',
+        target: updatedProposal.id,
+        result: 'ok',
+        detail: `version=${nextVersion}`
+      });
+
       return {
         ok: true,
         proposal: updatedProposal,
@@ -524,7 +600,7 @@ export function createPipeline({ store, agent, baseContent }) {
   }
 
   async function listFor(user) {
-    if (!user || (user.role !== 'faculty' && user.role !== 'hod')) {
+    if (!canSignIn(user)) {
       throw new PipelineError(403, 'Authorized user is required.');
     }
 
@@ -538,17 +614,12 @@ export function createPipeline({ store, agent, baseContent }) {
     );
 
     const mine = sortedProposals.filter((p) => sameUser(p?.by?.username, user.username));
-    const pending =
-      user.role === 'hod'
-        ? sortedProposals.filter((p) => p?.status === 'pending')
-        : mine.filter((p) => p?.status === 'pending');
+    const pending = can(user, PERMISSIONS.APPROVE_ALL)
+      ? sortedProposals.filter((p) => p?.status === 'pending')
+      : mine.filter((p) => p?.status === 'pending');
 
     return {
-      me: {
-        username: user.username,
-        name: user.name,
-        role: user.role
-      },
+      me: toPublicAccount(user),
       mine,
       pending,
       history: Array.isArray(history) ? history : []

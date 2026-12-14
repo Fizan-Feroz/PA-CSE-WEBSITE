@@ -20,8 +20,12 @@ export function jsonResponse(data, status = 200, extraHeaders = {}) {
   });
 }
 
-export function errorResponse(status, message) {
-  return jsonResponse({ error: String(message || 'Request failed.') }, status);
+export function errorResponse(status, message, code) {
+  const payload = { error: String(message || 'Request failed.') };
+  if (code) {
+    payload.code = code;
+  }
+  return jsonResponse(payload, status);
 }
 
 export async function parseJsonBody(request, maxBytes = 256 * 1024) {
@@ -54,7 +58,7 @@ export async function parseJsonBody(request, maxBytes = 256 * 1024) {
 
 export function handleHandlerError(err) {
   if (err instanceof AuthError || err instanceof PipelineError) {
-    return errorResponse(err.status, err.message);
+    return errorResponse(err.status, err.message, err.code);
   }
   const message = err instanceof Error ? err.message : 'Internal server error.';
   console.error('[server] handler error:', message);

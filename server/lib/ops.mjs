@@ -1,4 +1,5 @@
 import { COLLECTIONS, validateRecord, validateContent } from '../../shared/contentSchema.js';
+import { can, PERMISSIONS } from '../../shared/permissions.js';
 
 const VALID_OPS = new Set(['add', 'update', 'remove']);
 const ALLOWED_OP_KEYS = new Set(['op', 'collection', 'id', 'fields']);
@@ -15,7 +16,7 @@ export function sameUser(a, b) {
   return Boolean(left && right && left === right);
 }
 
-function hasForbiddenKeys(value, seen = new Set()) {
+export function hasForbiddenKeys(value, seen = new Set()) {
   if (!value || typeof value !== 'object') return false;
   if (seen.has(value)) return false;
   seen.add(value);
@@ -277,14 +278,14 @@ export function requiredRole(ops, preview) {
 export function canApprove(user, proposal) {
   if (!isPlainObject(user) || !isPlainObject(proposal)) return false;
   if (proposal.status !== 'pending') return false;
-  if (user.role !== 'faculty' && user.role !== 'hod') return false;
+  if (!can(user, PERMISSIONS.APPROVE_OWN) && !can(user, PERMISSIONS.APPROVE_ALL)) return false;
 
   const opsRole = Array.isArray(proposal.ops) ? requiredRole(proposal.ops, proposal.preview) : 'hod';
   const needed = proposal.needsRole === 'hod' || opsRole === 'hod' ? 'hod' : 'faculty';
 
-  if (user.role === 'hod') return true;
+  if (can(user, PERMISSIONS.APPROVE_ALL)) return true;
   if (needed === 'hod') return false;
-  return sameUser(user.username, proposal.by?.username);
+  return can(user, PERMISSIONS.APPROVE_OWN) && sameUser(user.username, proposal.by?.username);
 }
 
 export function applyOps(content, ops) {

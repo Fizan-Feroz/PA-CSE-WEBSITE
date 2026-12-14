@@ -5,12 +5,16 @@ import { fileURLToPath } from 'node:url';
 
 import { createFileStore } from './lib/store.mjs';
 import { createAuthenticator } from './lib/auth.mjs';
+import { createActivityLog } from './lib/activity.mjs';
 import { createGeminiAgent } from './lib/agent.mjs';
-import { createPipeline, loadBaseContent } from './lib/pipeline.mjs';
+import { createPipeline, loadBaseContent, overlayPublishedContent } from './lib/pipeline.mjs';
 import { createWhatsAppClient } from './lib/whatsapp.mjs';
 import { createContentHandler } from './handlers/content.mjs';
 import { createChatHandler, CHAT_MAX_BODY_BYTES } from './handlers/chat.mjs';
 import { createFacultyLoginHandler } from './handlers/facultyLogin.mjs';
+import { createMeHandler } from './handlers/me.mjs';
+import { createAccountsHandler } from './handlers/accounts.mjs';
+import { createLogsHandler } from './handlers/logs.mjs';
 import { createStudentChatHandler } from './handlers/studentChat.mjs';
 import { createProposalsHandler } from './handlers/proposals.mjs';
 import { createDecideHandler, DECIDE_MAX_BODY_BYTES } from './handlers/decide.mjs';
@@ -110,8 +114,10 @@ export async function createApp({
   contentDir,
   store: customStore,
   agent: customAgent,
+  activity: customActivity,
   baseContent: customBaseContent,
   verifyToken,
+  now = () => Date.now(),
   geminiApiKey = process.env.GEMINI_API_KEY || '',
   geminiModel = process.env.GEMINI_MODEL || 'gemini-3.8-flash',
   pcSharedSecret,
@@ -127,6 +133,7 @@ export async function createApp({
 } = {}) {
   const store = customStore || createFileStore(dataDir);
   const baseContent = customBaseContent || (await loadBaseContent(contentDir));
+  const activity = customActivity || createActivityLog({ dataDir: store.dataDir, now });
   const agent =
     customAgent ||
     createGeminiAgent({
@@ -134,10 +141,11 @@ export async function createApp({
       model: geminiModel
     });
 
-  const pipeline = createPipeline({ store, agent, baseContent });
+  const pipeline = createPipeline({ store, agent, baseContent, activity });
   const auth = createAuthenticator({
     findUser: pipeline.findUser,
-    verifyToken
+    verifyToken,
+    now
   });
 
   const whatsapp =
@@ -148,8 +156,31 @@ export async function createApp({
       fetchImpl: whatsappFetch
     });
 
+  const getFacultyDirectory = async () => {
+    const published = await pipeline.getPublishedContent();
+    return overlayPublishedContent(baseContent, published.collections).faculty;
+  };
+
   const handleContent = createContentHandler({ pipeline });
-  const handleFacultyLogin = createFacultyLoginHandler({ findUser: pipeline.findUser });
+  const handleFacultyLogin = createFacultyLoginHandler({
+    findUser: pipeline.findUser,
+    activity,
+    now
+  });
+  const { handleMe, handlePasswordChange: handleMePassword } = createMeHandler({
+    auth,
+    store,
+    activity,
+    now
+  });
+  const { handleAccounts, handleAccountsReset } = createAccountsHandler({
+    auth,
+    store,
+    activity,
+    getFacultyDirectory,
+    now
+  });
+  const handleLogs = createLogsHandler({ auth, activity });
   const handleChat = createChatHandler({ auth, pipeline });
   const handleStudentChat = createStudentChatHandler({
     apiKey: geminiApiKey,
@@ -179,6 +210,21 @@ export async function createApp({
     }
     if (pathname === '/api/faculty-login') {
       return handleFacultyLogin(request);
+    }
+    if (pathname === '/api/me') {
+      return handleMe(request);
+    }
+    if (pathname === '/api/me/password') {
+      return handleMePassword(request);
+    }
+    if (pathname === '/api/accounts') {
+      return handleAccounts(request);
+    }
+    if (pathname === '/api/accounts/reset') {
+      return handleAccountsReset(request);
+    }
+    if (pathname === '/api/logs') {
+      return handleLogs(request);
     }
     if (pathname === '/api/chat') {
       return handleChat(request);
@@ -215,8 +261,10 @@ export async function createApp({
     store,
     pipeline,
     auth,
+    activity,
     whatsapp,
     drain: handleWhatsApp.drain,
+    close: () => activity?.close?.(),
     handleRequest
   };
 }
@@ -313,6 +361,7 @@ if (isEntrypoint) {
   const shutdown = () => {
     server.close(async () => {
       await app.drain();
+      app.close();
       process.exit(0);
     });
   };

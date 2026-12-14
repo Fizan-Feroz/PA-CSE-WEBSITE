@@ -4,6 +4,7 @@ import { execFile } from 'node:child_process';
 import fs from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
+import { DatabaseSync } from 'node:sqlite';
 import { promisify } from 'node:util';
 import { fileURLToPath } from 'node:url';
 
@@ -216,4 +217,50 @@ test('CLI executes backup end-to-end and keeps newest N', async (t) => {
 
   const dirs = (await fs.readdir(destDir)).filter((name) => name.startsWith(BACKUP_PREFIX));
   assert.equal(dirs.length, 2);
+});
+
+test('snapshots live WAL portal.db with VACUUM INTO and omits -wal/-shm files', async (t) => {
+  const root = await makeTempSandbox(t);
+  const dataDir = path.join(root, 'data');
+  const destDir = path.join(root, 'backups');
+  await seedSampleDataDir(dataDir);
+
+  const liveDbPath = path.join(dataDir, 'portal.db');
+  const liveDb = new DatabaseSync(liveDbPath);
+  try {
+    liveDb.exec(
+      'PRAGMA journal_mode = WAL;' +
+        'CREATE TABLE activity_log (id INTEGER PRIMARY KEY AUTOINCREMENT, at TEXT, actor TEXT, action TEXT, target TEXT, result TEXT, detail TEXT);'
+    );
+    liveDb
+      .prepare(
+        'INSERT INTO activity_log (at, actor, action, target, result, detail) VALUES (?, ?, ?, ?, ?, ?)'
+      )
+      .run('2026-12-14T10:00:00.000Z', 'hod@pace.edu.in', 'login', 'hod@pace.edu.in', 'ok', '');
+
+    // Keep liveDb open in WAL mode while backing up so -wal and -shm exist during backup.
+    const srcFiles = await fs.readdir(dataDir);
+    assert.ok(srcFiles.includes('portal.db'));
+    assert.ok(srcFiles.includes('portal.db-wal'));
+    assert.ok(srcFiles.includes('portal.db-shm'));
+
+    const result = await backupData({ dataDir, dest: destDir, keep: 3 });
+    const backupFiles = await fs.readdir(result.backupPath);
+    assert.ok(backupFiles.includes('portal.db'));
+    assert.equal(backupFiles.includes('portal.db-wal'), false);
+    assert.equal(backupFiles.includes('portal.db-shm'), false);
+
+    const snapDb = new DatabaseSync(path.join(result.backupPath, 'portal.db'), { readOnly: true });
+    try {
+      const rows = snapDb.prepare('SELECT actor, action, result FROM activity_log').all();
+      assert.equal(rows.length, 1);
+      assert.equal(rows[0].actor, 'hod@pace.edu.in');
+      assert.equal(rows[0].action, 'login');
+      assert.equal(rows[0].result, 'ok');
+    } finally {
+      snapDb.close();
+    }
+  } finally {
+    liveDb.close();
+  }
 });

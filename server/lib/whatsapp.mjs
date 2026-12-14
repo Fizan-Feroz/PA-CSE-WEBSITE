@@ -1,4 +1,5 @@
 import crypto from 'node:crypto';
+import { canSignIn, isActive } from '../../shared/permissions.js';
 import { canApprove, isPlainObject } from './ops.mjs';
 import { ALLOWED_MIME_EXT, MAX_ATTACHMENT_BYTES, PipelineError } from './pipeline.mjs';
 
@@ -13,6 +14,9 @@ const MAX_BUTTON_TITLE_CHARS = 20;
 
 export const UNKNOWN_SENDER_REPLY =
   'Sorry, this phone number is not registered on the PACE CSE faculty allowlist. Please contact the HOD for access.';
+
+export const DISABLED_SENDER_REPLY =
+  'Sorry, this account has been disabled. Please contact the HOD for access.';
 
 export const UNSUPPORTED_MEDIA_REPLY =
   'Unsupported file type. Please send a PDF or an image (PNG, JPG, WebP, HEIC, HEIF).';
@@ -517,9 +521,17 @@ export function createWhatsAppProcessor({ store, pipeline, whatsapp, now = () =>
 
     const replyOptionsId = event.phoneNumberId || undefined;
     const user = await pipeline.findUser({ phone: event.from });
-    if (!user || (user.role !== 'faculty' && user.role !== 'hod')) {
+    if (!user) {
       await safeSendText(whatsapp, event.from, UNKNOWN_SENDER_REPLY, replyOptionsId);
       return { skipped: true, reason: 'unknown_sender' };
+    }
+    if (!isActive(user)) {
+      await safeSendText(whatsapp, event.from, DISABLED_SENDER_REPLY, replyOptionsId);
+      return { skipped: true, reason: 'disabled', status: 403 };
+    }
+    if (!canSignIn(user)) {
+      await safeSendText(whatsapp, event.from, UNKNOWN_SENDER_REPLY, replyOptionsId);
+      return { skipped: true, reason: 'unauthorized', status: 403 };
     }
 
     if (event.buttonAction) {

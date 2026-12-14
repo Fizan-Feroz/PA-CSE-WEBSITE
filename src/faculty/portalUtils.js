@@ -10,7 +10,16 @@ export const ACTIVITY_ACTIONS = [
   { value: 'proposal.submit', label: 'Proposal submitted' },
   { value: 'proposal.approve', label: 'Proposal approved' },
   { value: 'proposal.reject', label: 'Proposal rejected' },
-  { value: 'proposal.undo', label: 'Publish undone' }
+  { value: 'proposal.undo', label: 'Publish undone' },
+  { value: 'assignment.set', label: 'Course assigned' },
+  { value: 'classteacher.set', label: 'Class teacher set' },
+  { value: 'student.import', label: 'Students imported' },
+  { value: 'student.update', label: 'Student updated' },
+  { value: 'student.reset', label: 'Student password reset' },
+  { value: 'student.login', label: 'Student sign in' },
+  { value: 'student.login.failed', label: 'Failed student sign in' },
+  { value: 'student.password.change', label: 'Student password change' },
+  { value: 'material.download', label: 'Material downloaded' }
 ];
 
 const ACTION_LABEL_MAP = Object.fromEntries(
@@ -107,5 +116,18 @@ export async function copyToClipboard(text) {
     return copied;
   }
 
+  return false;
+}
+
+// Routes the common session errors; returns true when it handled the error.
+export function routeApiError(err, { onSessionExpired, onPasswordChangeRequired } = {}) {
+  if (err?.status === 401) {
+    onSessionExpired?.(err.message || 'Your session expired. Please sign in again.');
+    return true;
+  }
+  if (err?.code === 'PASSWORD_CHANGE_REQUIRED') {
+    onPasswordChangeRequired?.();
+    return true;
+  }
   return false;
 }

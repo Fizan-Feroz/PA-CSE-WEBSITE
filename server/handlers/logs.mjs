@@ -41,7 +41,7 @@ function parsePositiveInt(raw, name) {
   return { ok: true, value: num };
 }
 
-export function createLogsHandler({ auth, activity } = {}) {
+export function createLogsHandler({ auth, activity, isOwnStudent = () => false } = {}) {
   return async function handleLogs(request) {
     if (request.method !== 'GET' && request.method !== 'HEAD') {
       return errorResponse(405, 'Method not allowed.');
@@ -52,9 +52,18 @@ export function createLogsHandler({ auth, activity } = {}) {
       const { searchParams } = new URL(request.url);
 
       const requestedActor = (searchParams.get('actor') || '').trim().toLowerCase();
-      const effectiveActor = can(caller, PERMISSIONS.VIEW_ALL_LOGS)
-        ? requestedActor
-        : caller.username;
+      let effectiveActor = requestedActor;
+      if (!can(caller, PERMISSIONS.VIEW_ALL_LOGS)) {
+        effectiveActor = caller.username;
+        // A class teacher may also read the log of a student in their own class.
+        if (requestedActor.startsWith('student:')) {
+          const usn = requestedActor.slice('student:'.length).toUpperCase();
+          if (!isOwnStudent(caller.username, usn)) {
+            return errorResponse(403, 'You can only view the logs of students in your own class.');
+          }
+          effectiveActor = requestedActor;
+        }
+      }
       const action = (searchParams.get('action') || '').trim();
 
       const fromCheck = parseDateBound(searchParams.get('from'), false);

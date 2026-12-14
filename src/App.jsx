@@ -8,7 +8,6 @@ import ProjectsAndEventsSection from './components/ProjectsAndEventsSection';
 import StudentHubSection from './components/StudentHubSection';
 import LocalAISection from './components/LocalAISection';
 import LabTeaser from './lab/LabTeaser';
-import StudentLoginModal from './components/StudentLoginModal';
 import { loadStudentProfile, saveStudentProfile } from './utils/usn';
 import LoadWhenNear from './components/LoadWhenNear';
 import OnboardingTour from './components/OnboardingTour';
@@ -21,6 +20,7 @@ import { Phone, Mail, MapPin } from 'lucide-react';
 // Heavy, interaction-dependent views are split out of the initial bundle.
 const TimelineObservatory3D = lazy(() => import('./components/TimelineObservatory3D'));
 const AcademicChatbotModal = lazy(() => import('./components/AcademicChatbotModal'));
+const StudentLoginModal = lazy(() => import('./components/StudentLoginModal'));
 
 const prefersReducedMotion = typeof window !== 'undefined' &&
   Boolean(window.matchMedia?.('(prefers-reduced-motion: reduce)').matches);
@@ -113,12 +113,16 @@ export default function App() {
       )}
 
       {/* USN sign-in: picks the semester shown in the hero (browser only) */}
-      <StudentLoginModal
-        isOpen={isStudentOpen}
-        onClose={() => setIsStudentOpen(false)}
-        profile={studentProfile}
-        onSave={handleSaveStudent}
-      />
+      {isStudentOpen && (
+        <Suspense fallback={null}>
+          <StudentLoginModal
+            isOpen={isStudentOpen}
+            onClose={() => setIsStudentOpen(false)}
+            profile={studentProfile}
+            onSave={handleSaveStudent}
+          />
+        </Suspense>
+      )}
 
       {/* First sign-in walkthrough */}
       {isTourOpen && <OnboardingTour onClose={handleCloseTour} />}

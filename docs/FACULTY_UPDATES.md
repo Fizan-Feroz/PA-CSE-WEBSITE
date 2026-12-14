@@ -97,9 +97,43 @@ Once at least one HOD account exists, accounts are managed through `/api/me*` an
 
 [`server/lib/activity.mjs`](../server/lib/activity.mjs) stores audit events in `DATA_DIR/portal.db` via Node's built-in `node:sqlite` (`:memory:` when no `dataDir` is configured) with automatic 12-month retention. Log write failures are printed to the server console without failing the underlying request.
 
-- **Tracked actions**: `login`, `login.failed` (records username only if the account exists, otherwise `"(unknown)"`), `password.change`, `account.create`, `account.update`, `account.reset`, `proposal.submit`, `proposal.approve`, `proposal.reject`, `proposal.undo`.
+- **Tracked actions**: `login`, `login.failed` (records username only if the account exists, otherwise `"(unknown)"`), `password.change`, `account.create`, `account.update`, `account.reset`, `proposal.submit`, `proposal.approve`, `proposal.reject`, `proposal.undo`, `student.login`, `student.login.failed`, `student.password.change`, `student.import`, `student.update`, `student.reset`, `assignment.set`, `classteacher.set`, `material.download`. A student's actor is `student:<usn>` in lower case.
 - **Never logged**: passwords, temporary passwords, `passwordHash`, session tokens, proposal message text, or IP addresses.
-- **Query endpoint**: `GET /api/logs?actor=&action=&from=&to=&limit=&before=` returns `{ entries, nextBefore }` newest first (`limit` default `50`, max `200`; `before` is an `id` cursor; `from`/`to` are inclusive ISO dates). Without `logs.viewAll`, `actor` is always forced to the caller.
+- **Query endpoint**: `GET /api/logs?actor=&action=&from=&to=&limit=&before=` returns `{ entries, nextBefore }` newest first (`limit` default `50`, max `200`; `before` is an `id` cursor; `from`/`to` are inclusive ISO dates). Without `logs.viewAll`, `actor` is always forced to the caller, except that a class teacher may ask for `student:<usn>` of a student in their own class.
+
+### 4.3 Classes and Students
+
+Teaching assignments, class teachers and student profiles live only in `DATA_DIR/portal.db` ([`server/lib/students.mjs`](../server/lib/students.mjs)). They are never written to `content.json` or sent to any AI. Assignments and class teachers belong to the current term (for example `2026-odd`), so they are entered again each term; until then only an account with `students.manageAll` can move students into their new sections.
+
+Session tokens are either faculty or student tokens, and each is rejected on the other's routes.
+
+**Staff routes** (faculty token):
+
+| Route | Who | Description |
+| --- | --- | --- |
+| `GET /api/assignments` | Any signed-in faculty | `{ term, assignments: [{ section, courseCode, title, scheme, faculty, facultyName }], classTeachers: [{ section, faculty, facultyName }], faculty: [{ username, name }] }` |
+| `PUT /api/assignments` | `classes.manage` | `{ section, courseCode, faculty }`, semesters 3-8; `faculty: ""` removes. Returns the same body as `GET /api/assignments`. |
+| `PUT /api/class-teachers` | `classes.manage` | `{ section, faculty }`; `""` removes. Returns the same body as `GET /api/assignments`. |
+| `GET /api/students?section=` | `students.manageAll` or class teacher | `{ students: [{ usn, name, section, scheme, active, mustChangePassword }] }`. A class teacher sees only their own classes. |
+| `POST /api/students/import` | `students.manageAll` or class teacher of `section` | `{ section, scheme?, students: [{ usn, name }] }`, at most 100 rows. Returns `{ created: [{ usn, name, temporaryPassword }], updated: [{ usn, name }], errors: [{ row, usn, error }] }` (`row` counts from 1). Existing students keep their password. |
+| `PATCH /api/students` | As above, judged by the student's current section | `{ usn, name?, section?, active? }` -> `{ student }` |
+| `POST /api/students/reset` | As above | `{ usn }` -> `{ student, temporaryPassword }`. Also clears the sign-in waiting time. |
+
+Temporary passwords appear only in these replies. Print or hand them over at once; a lost one needs a reset.
+
+**Student routes:**
+
+| Route | Description |
+| --- | --- |
+| `POST /api/student-login` | `{ usn, password }` -> `{ token, student }`. The same `401` for an unknown USN, wrong password or disabled student. |
+| `GET /api/student/me` | `{ student: { usn, name, section, semester, scheme, mustChangePassword } }` |
+| `POST /api/student/me/password` | `{ currentPassword, newPassword }` -> `{ token, student }` |
+| `GET /api/student/logs?limit&before` | The student's own entries: `{ entries, nextBefore }` |
+| `POST /api/student/events` | `{ action: "material.download", target }` (at most 200 characters; 60 per 10 minutes) -> `{ ok: true }` |
+
+Until the temporary password is changed, only `me` and `me/password` work (`403 { code: "PASSWORD_CHANGE_REQUIRED" }`). After 5 failed sign-ins for a USN the wait is 30 seconds, doubling up to 15 minutes (`429` with `Retry-After`). After 200 failures across all USNs within 10 minutes, all student sign-ins pause until the window passes.
+
+**Course materials:** an account without `content.approveAll` can only submit or approve changes to courses assigned to it this term. This is on when the server is started with `node server/index.mjs`.
 
 ---
 

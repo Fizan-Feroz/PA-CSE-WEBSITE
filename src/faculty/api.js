@@ -385,3 +385,47 @@ export function decideProposal(token, { action, id }) {
     body: payload
   });
 }
+
+// Teaching assignments, class teachers and student accounts (phase 2).
+export function fetchAssignments(token) {
+  return apiRequest('/api/assignments', { method: 'GET', token });
+}
+
+export function setAssignment(token, { section, courseCode, faculty }) {
+  return apiRequest('/api/assignments', {
+    method: 'PUT',
+    token,
+    body: { section, courseCode, faculty: faculty || '' }
+  });
+}
+
+export function setClassTeacher(token, { section, faculty }) {
+  return apiRequest('/api/class-teachers', {
+    method: 'PUT',
+    token,
+    body: { section, faculty: faculty || '' }
+  });
+}
+
+export function fetchStudents(token, { section } = {}) {
+  const query = section ? `?section=${encodeURIComponent(section)}` : '';
+  return apiRequest(`/api/students${query}`, { method: 'GET', token });
+}
+
+export function importStudents(token, { section, scheme, students }) {
+  const body = { section, students };
+  if (scheme) body.scheme = scheme;
+  return apiRequest('/api/students/import', { method: 'POST', token, body });
+}
+
+export function updateStudent(token, { usn, ...fields }) {
+  return apiRequest('/api/students', { method: 'PATCH', token, body: { usn, ...fields } });
+}
+
+export function resetStudentPassword(token, { usn }) {
+  return apiRequest('/api/students/reset', { method: 'POST', token, body: { usn } });
+}
+
+export function fetchStudentActivity(token, { usn, limit, before } = {}) {
+  return fetchLogs(token, { actor: `student:${String(usn || '').trim().toLowerCase()}`, limit, before });
+}

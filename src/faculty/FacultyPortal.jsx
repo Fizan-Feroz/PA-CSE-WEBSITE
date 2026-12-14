@@ -10,7 +10,9 @@ import {
   Users,
   ScrollText,
   KeyRound,
-  X
+  X,
+  BookOpen,
+  GraduationCap
 } from 'lucide-react';
 import { PERMISSIONS, ROLE_LABELS } from '../../shared/permissions.js';
 import bundledFacultyDirectory from '../data/content/faculty.json' with { type: 'json' };
@@ -28,6 +30,8 @@ import ChangePasswordForm from './ChangePasswordForm';
 import ProfilePanel from './ProfilePanel';
 import PeoplePanel from './PeoplePanel';
 import ActivityLogPanel from './ActivityLogPanel';
+import CoursesPanel from './CoursesPanel';
+import StudentsPanel from './StudentsPanel';
 
 export default function FacultyPortal() {
   const [token, setToken] = useState(() => getStoredToken());
@@ -228,7 +232,9 @@ export default function FacultyPortal() {
   const navItems = useMemo(() => {
     const items = [
       { id: 'updates', label: 'Updates', desc: 'Chat & approvals', icon: MessageSquare },
-      { id: 'profile', label: 'My profile', desc: 'Account & password', icon: User }
+      { id: 'profile', label: 'My profile', desc: 'Account & password', icon: User },
+      { id: 'courses', label: 'Courses', desc: 'Assignments & class teachers', icon: BookOpen },
+      { id: 'students', label: 'Students', desc: 'Classes & sign-in', icon: GraduationCap }
     ];
     if (canManageAccounts) {
       items.push({ id: 'people', label: 'People', desc: 'Accounts & roles', icon: Users });
@@ -679,6 +685,24 @@ export default function FacultyPortal() {
               />
             )}
 
+            {effectiveSection === 'courses' && (
+              <CoursesPanel
+                token={token}
+                me={me}
+                onSessionExpired={handleSessionExpired}
+                onPasswordChangeRequired={handlePasswordChangeRequired}
+                onWorkspaceDenied={handleWorkspaceDenied}
+              />
+            )}
+            {effectiveSection === 'students' && (
+              <StudentsPanel
+                token={token}
+                me={me}
+                onSessionExpired={handleSessionExpired}
+                onPasswordChangeRequired={handlePasswordChangeRequired}
+                onWorkspaceDenied={handleWorkspaceDenied}
+              />
+            )}
             {effectiveSection === 'people' && canManageAccounts && (
               <PeoplePanel
                 token={token}

@@ -3,6 +3,7 @@ import { Play, X, Download, FileText, BookOpen, Terminal, HelpCircle, ExternalLi
 import { resolveDriveUrls } from '../utils/driveHelper';
 import { renderInlineMarkdown } from '../utils/inlineMarkdown';
 import { saveDraft } from '../lab/draft.js';
+import { reportMaterialDownload } from '../student/session.js';
 
 const TYPE_ICONS = {
   Syllabus: BookOpen,
@@ -311,6 +312,7 @@ export default function MaterialViewerModal({ course, onClose }) {
 
   function handleDownloadBuiltIn() {
     if (!activeMat) return;
+    reportMaterialDownload(`${course.code}:${activeMat.id}`);
     const text = activeMat.content || `# ${course.code} — ${course.title}\n\n${activeMat.title}`;
     const blob = new Blob([text], { type: 'text/markdown;charset=utf-8' });
     const objectUrl = URL.createObjectURL(blob);
@@ -392,6 +394,7 @@ export default function MaterialViewerModal({ course, onClose }) {
                     target="_blank"
                     rel="noopener noreferrer"
                     download={kind !== 'drive-folder'}
+                    onClick={() => reportMaterialDownload(`${course.code}:${activeMat.id}`)}
                     className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-[2px] bg-[#F5B700] hover:bg-[#e0a800] text-[#111111] border-2 border-[#111111] shadow-print-sm font-tech text-xs font-bold uppercase tracking-wider"
                   >
                     <Download className="w-3.5 h-3.5" />

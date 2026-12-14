@@ -1,4 +1,5 @@
 import crypto from 'node:crypto';
+import { promisify } from 'node:util';
 import { canSignIn, isActive } from '../../shared/permissions.js';
 import { getPasswordVersion, toPublicAccount } from './accounts.mjs';
 
@@ -18,22 +19,31 @@ function timingSafeEqualStr(a, b) {
   return crypto.timingSafeEqual(bufA, bufB);
 }
 
-export function signFacultySessionToken(
-  { username, name, role, pwVersion = 0 },
+function signSessionToken(
+  claims,
   { secret, ttlSeconds = DEFAULT_SESSION_TTL_SECONDS, now = () => Date.now() } = {}
 ) {
   const header = Buffer.from(JSON.stringify({ alg: 'HS256', typ: 'JWT' })).toString('base64url');
   const exp = Math.floor(now() / 1000) + ttlSeconds;
-  const normalizedVersion = getPasswordVersion({ pwVersion });
-  const payload = Buffer.from(
-    JSON.stringify({ username, name, role, pwVersion: normalizedVersion, exp })
-  ).toString('base64url');
+  const payload = Buffer.from(JSON.stringify({ ...claims, exp })).toString('base64url');
   const signingInput = `${header}.${payload}`;
   const sig = crypto.createHmac('sha256', getSessionSecret(secret)).update(signingInput).digest('base64url');
   return `${signingInput}.${sig}`;
 }
 
-export function verifyFacultySessionToken(token, { secret, now = () => Date.now() } = {}) {
+export function signFacultySessionToken({ username, name, role, pwVersion = 0 }, options) {
+  return signSessionToken(
+    { kind: 'faculty', username, name, role, pwVersion: getPasswordVersion({ pwVersion }) },
+    options
+  );
+}
+
+export function signStudentSessionToken({ usn, pwVersion = 0 }, options) {
+  return signSessionToken({ kind: 'student', usn, pwVersion: getPasswordVersion({ pwVersion }) }, options);
+}
+
+// The signed, unexpired payload, or null when the value is not a session token at all.
+function readSessionToken(token, { secret, now = () => Date.now() } = {}) {
   if (typeof token !== 'string') return null;
   const parts = token.trim().split('.');
   if (parts.length !== 3) return null;
@@ -60,11 +70,24 @@ export function verifyFacultySessionToken(token, { secret, now = () => Date.now(
   } catch {
     throw new AuthError(401, 'Malformed session token.');
   }
-  if (!payload || typeof payload.username !== 'string' || !payload.username.trim()) {
+  if (!payload) {
     throw new AuthError(401, 'Invalid session payload.');
   }
   if (typeof payload.exp !== 'number' || payload.exp * 1000 <= now()) {
     throw new AuthError(401, 'Session expired. Please sign in again.');
+  }
+  return payload;
+}
+
+export function verifyFacultySessionToken(token, options) {
+  const payload = readSessionToken(token, options);
+  if (!payload) return null;
+  // Tokens issued before students existed carry no kind.
+  if (payload.kind !== undefined && payload.kind !== 'faculty') {
+    throw new AuthError(401, 'Invalid session token.');
+  }
+  if (typeof payload.username !== 'string' || !payload.username.trim()) {
+    throw new AuthError(401, 'Invalid session payload.');
   }
   return {
     username: payload.username.trim().toLowerCase(),
@@ -76,6 +99,15 @@ export function verifyFacultySessionToken(token, { secret, now = () => Date.now(
 export function hashPassword(password) {
   const salt = crypto.randomBytes(16);
   const key = crypto.scryptSync(String(password), salt, SCRYPT_KEY_BYTES);
+  return `scrypt:${salt.toString('base64url')}:${key.toString('base64url')}`;
+}
+
+const scryptAsync = promisify(crypto.scrypt);
+
+// For bulk imports: same format as hashPassword, without blocking the event loop.
+export async function hashPasswordAsync(password) {
+  const salt = crypto.randomBytes(16);
+  const key = await scryptAsync(String(password), salt, SCRYPT_KEY_BYTES);
   return `scrypt:${salt.toString('base64url')}:${key.toString('base64url')}`;
 }
 
@@ -125,6 +157,9 @@ export function createAuthenticator({ findUser, verifyToken, now = () => Date.no
       if (err instanceof AuthError) throw err;
       throw new AuthError(401, 'Invalid session token.');
     }
+    if (identity?.kind === 'student') {
+      throw new AuthError(401, 'Invalid session token.');
+    }
     if (!identity || typeof identity.username !== 'string' || !identity.username.trim()) {
       throw new AuthError(401, 'Please sign in again.');
     }
@@ -159,5 +194,36 @@ export function createAuthenticator({ findUser, verifyToken, now = () => Date.no
       ...allowlisted,
       name: allowlisted.name || identity.name || allowlisted.username
     });
+  };
+}
+
+export function createStudentAuthenticator({ findStudent, now = () => Date.now() } = {}) {
+  return async function authenticateStudent(request, { allowPasswordChangePending = false } = {}) {
+    const token = extractBearerToken(request.headers.get('authorization'));
+    if (!token) {
+      throw new AuthError(401, 'Authorization Bearer token is required.');
+    }
+    const payload = readSessionToken(token, { now });
+    if (!payload || payload.kind !== 'student' || typeof payload.usn !== 'string') {
+      throw new AuthError(401, 'Invalid session token.');
+    }
+    const student = await findStudent(payload.usn);
+    if (!student) {
+      throw new AuthError(401, 'Please sign in again.');
+    }
+    if (!student.active) {
+      throw new AuthError(403, 'This account has been disabled.');
+    }
+    if (payload.pwVersion !== student.pwVersion) {
+      throw new AuthError(401, 'Session is no longer valid. Please sign in again.');
+    }
+    if (student.mustChangePassword && !allowPasswordChangePending) {
+      throw new AuthError(
+        403,
+        'You must change your temporary password before continuing.',
+        'PASSWORD_CHANGE_REQUIRED'
+      );
+    }
+    return student;
   };
 }

@@ -219,7 +219,7 @@ function failResult(status, error) {
   return result;
 }
 
-export function createPipeline({ store, agent, baseContent, activity = null }) {
+export function createPipeline({ store, agent, baseContent, activity = null, assignedCourses = null }) {
   if (!store) throw new Error('store is required');
   if (!baseContent) throw new Error('baseContent is required');
 
@@ -250,6 +250,30 @@ export function createPipeline({ store, agent, baseContent, activity = null }) {
 
     return null;
   }
+
+  // Without content.approveAll, course changes are limited to the courses assigned this term.
+  async function unassignedCourses(user, ops) {
+    if (!assignedCourses || can(user, PERMISSIONS.APPROVE_ALL)) return [];
+    const codes = (Array.isArray(ops) ? ops : [])
+      .filter((op) => op?.collection === 'courses')
+      .map((op) => op.id);
+    if (codes.length === 0) return [];
+    const assigned = new Set(await assignedCourses(user.username));
+    return [...new Set(codes)].filter((code) => !assigned.has(code));
+  }
+
+  function denyUnassigned(user, action, target) {
+    safeRecordActivity(activity, {
+      actor: user.username,
+      action,
+      target,
+      result: 'denied',
+      detail: 'course_not_assigned'
+    });
+  }
+
+  const unassignedMessage = (codes) =>
+    `You can only change courses assigned to you. Not assigned: ${codes.join(', ')}.`;
 
   async function getPublishedContent() {
     const state = await store.getContent();
@@ -328,6 +352,12 @@ export function createPipeline({ store, agent, baseContent, activity = null }) {
         reply: `${reply}\n\nNo proposal was created because the drafted change failed validation: ${validation.errors.join('; ')}`,
         proposal: null
       };
+    }
+
+    const unassigned = await unassignedCourses(user, ops);
+    if (unassigned.length > 0) {
+      denyUnassigned(user, 'proposal.submit', '');
+      throw new PipelineError(403, unassignedMessage(unassigned));
     }
 
     // Server computes role and preview independently of model output.
@@ -501,6 +531,12 @@ export function createPipeline({ store, agent, baseContent, activity = null }) {
           detail: 'forbidden'
         });
         return failResult(403, 'You do not have permission to decide on this proposal.');
+      }
+
+      const unassigned = action === 'approve' ? await unassignedCourses(user, proposal.ops) : [];
+      if (unassigned.length > 0) {
+        denyUnassigned(user, 'proposal.approve', proposal.id);
+        return failResult(403, unassignedMessage(unassigned));
       }
 
       const now = new Date().toISOString();

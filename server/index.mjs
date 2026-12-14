@@ -4,7 +4,11 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { createFileStore } from './lib/store.mjs';
-import { createAuthenticator } from './lib/auth.mjs';
+import { createAuthenticator, createStudentAuthenticator } from './lib/auth.mjs';
+import { createStudentStore } from './lib/students.mjs';
+import { createAssignmentsHandler } from './handlers/assignments.mjs';
+import { createStudentsHandler } from './handlers/students.mjs';
+import { createStudentPortalHandler } from './handlers/studentPortal.mjs';
 import { createActivityLog } from './lib/activity.mjs';
 import { createGeminiAgent } from './lib/agent.mjs';
 import { createPipeline, loadBaseContent, overlayPublishedContent } from './lib/pipeline.mjs';
@@ -115,6 +119,9 @@ export async function createApp({
   store: customStore,
   agent: customAgent,
   activity: customActivity,
+  students: customStudents,
+  // Limits faculty course changes to their assigned courses. The server entrypoint turns it on.
+  enforceCourseAssignments = false,
   baseContent: customBaseContent,
   verifyToken,
   now = () => Date.now(),
@@ -141,7 +148,14 @@ export async function createApp({
       model: geminiModel
     });
 
-  const pipeline = createPipeline({ store, agent, baseContent, activity });
+  const students = customStudents || createStudentStore({ dataDir: store.dataDir, now });
+  const pipeline = createPipeline({
+    store,
+    agent,
+    baseContent,
+    activity,
+    assignedCourses: enforceCourseAssignments ? students.assignedCourses : null
+  });
   const auth = createAuthenticator({
     findUser: pipeline.findUser,
     verifyToken,
@@ -180,7 +194,37 @@ export async function createApp({
     getFacultyDirectory,
     now
   });
-  const handleLogs = createLogsHandler({ auth, activity });
+  const handleLogs = createLogsHandler({ auth, activity, isOwnStudent: students.isOwnStudent });
+  const { handleAssignments, handleClassTeachers } = createAssignmentsHandler({
+    auth,
+    store,
+    students,
+    activity
+  });
+  const studentPortal = createStudentPortalHandler({
+    auth: createStudentAuthenticator({ findStudent: students.getStudent, now }),
+    students,
+    activity,
+    now
+  });
+  const { handleStudents, handleStudentsImport, handleStudentsReset } = createStudentsHandler({
+    auth,
+    students,
+    activity,
+    onReset: studentPortal.clearLockout
+  });
+  const studentRoutes = {
+    '/api/assignments': handleAssignments,
+    '/api/class-teachers': handleClassTeachers,
+    '/api/students': handleStudents,
+    '/api/students/import': handleStudentsImport,
+    '/api/students/reset': handleStudentsReset,
+    '/api/student-login': studentPortal.handleLogin,
+    '/api/student/me': studentPortal.handleMe,
+    '/api/student/me/password': studentPortal.handlePassword,
+    '/api/student/logs': studentPortal.handleLogs,
+    '/api/student/events': studentPortal.handleEvents
+  };
   const handleChat = createChatHandler({ auth, pipeline });
   const handleStudentChat = createStudentChatHandler({
     apiKey: geminiApiKey,
@@ -205,6 +249,9 @@ export async function createApp({
     const url = new URL(request.url);
     const { pathname } = url;
 
+    if (Object.hasOwn(studentRoutes, pathname)) {
+      return studentRoutes[pathname](request);
+    }
     if (pathname === '/api/content') {
       return handleContent(request);
     }
@@ -264,7 +311,11 @@ export async function createApp({
     activity,
     whatsapp,
     drain: handleWhatsApp.drain,
-    close: () => activity?.close?.(),
+    students,
+    close: () => {
+      activity?.close?.();
+      students.close?.();
+    },
     handleRequest
   };
 }
@@ -342,7 +393,7 @@ const isEntrypoint =
 if (isEntrypoint) {
   loadLocalEnv();
   const listenConfig = getListenConfig(process.env);
-  const app = await createApp();
+  const app = await createApp({ enforceCourseAssignments: true });
   const server = createNodeServer(app, { port: listenConfig.port });
 
   const onListening = () => {

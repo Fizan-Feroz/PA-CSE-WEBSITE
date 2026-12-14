@@ -12,7 +12,16 @@ export const ACTIVITY_ACTIONS = Object.freeze([
   'proposal.submit',
   'proposal.approve',
   'proposal.reject',
-  'proposal.undo'
+  'proposal.undo',
+  'student.login',
+  'student.login.failed',
+  'student.password.change',
+  'student.import',
+  'student.update',
+  'student.reset',
+  'assignment.set',
+  'classteacher.set',
+  'material.download'
 ]);
 
 const DEFAULT_LIMIT = 50;

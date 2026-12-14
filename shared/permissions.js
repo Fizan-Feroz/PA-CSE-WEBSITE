@@ -18,7 +18,7 @@ const ROLE_PERMISSIONS = {
   coordinator: [PERMISSIONS.SUBMIT_CONTENT]
 };
 
-export const SIGN_IN_ROLES = ['hod', 'faculty'];
+export const SIGN_IN_ROLES = ['hod', 'faculty', 'coordinator'];
 
 export const ROLE_LABELS = { hod: 'HOD', faculty: 'Faculty', coordinator: 'Coordinator' };
 

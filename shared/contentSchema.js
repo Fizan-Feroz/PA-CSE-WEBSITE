@@ -17,13 +17,20 @@ const NOTICE_TARGETS = ['student-hub-section', 'curriculum-section', 'faculty-se
 const BANNED_TERMS = ['prize pool', 'admit one', 'entry pass', 'hackathon clock'];
 const SAFE_URL = /^(https?:\/\/\S+|mailto:\S+|#[\w-]*|\/api\/files\/(?!\.+$)[\w.-]+)$/i;
 
-// Field types: 'text' (non-empty string), 'string' (may be empty), 'url', 'number',
+// Field types: 'text' (non-empty string), 'string' (may be empty), 'url', 'number' (a trailing '?'
+// makes a field optional, so records saved before it existed stay valid),
 // [type] (array of type), { field: type } (object with exactly these fields).
 const textFields = (names) => Object.fromEntries(names.split(' ').map((n) => [n, 'text']));
 
 const SCHEMAS = {
-  notices: textFields('id category priority date title summary actionText targetId'),
-  events: textFields('id title date venue type description'),
+  notices: {
+    ...textFields('id category priority date title summary actionText targetId'),
+    audience: 'string?', publishAt: 'string?', expiresAt: 'string?', pinned: 'string?'
+  },
+  events: {
+    ...textFields('id title date venue type description'),
+    startDate: 'string?', endDate: 'string?', posterUrl: 'url?'
+  },
   timetables: {
     ...textFields('section semester room'),
     schedule: [{ day: 'text', slots: ['text'] }]
@@ -77,8 +84,10 @@ function check(value, type, path, errors) {
       if (!Object.hasOwn(type, key)) errors.push(`${prefix}${key}: unknown field`);
     }
     for (const [key, fieldType] of Object.entries(type)) {
-      if (!Object.hasOwn(value, key)) errors.push(`${prefix}${key}: required`);
-      else check(value[key], fieldType, `${prefix}${key}`, errors);
+      const optional = typeof fieldType === 'string' && fieldType.endsWith('?');
+      if (!Object.hasOwn(value, key)) {
+        if (!optional) errors.push(`${prefix}${key}: required`);
+      } else check(value[key], optional ? fieldType.slice(0, -1) : fieldType, `${prefix}${key}`, errors);
     }
   } else if (type === 'number') {
     if (!Number.isFinite(value) || value < 0) errors.push(`${path}: must be a non-negative number`);
@@ -96,6 +105,30 @@ function check(value, type, path, errors) {
   }
 }
 
+const isDate = (value) => {
+  if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+  const date = new Date(`${value}T00:00:00Z`);
+  return !Number.isNaN(date.getTime()) && date.toISOString().slice(0, 10) === value;
+};
+
+// Both dates optional; when given they are ISO days in order.
+function checkDates(record, fromKey, toKey, errors) {
+  for (const key of [fromKey, toKey]) {
+    if (record[key] && !isDate(record[key])) errors.push(`${key}: must be YYYY-MM-DD`);
+  }
+  if (isDate(record[fromKey]) && isDate(record[toKey]) && record[toKey] < record[fromKey]) {
+    errors.push(`${toKey}: must not be before ${fromKey}`);
+  }
+}
+
+function checkNoticeExtras(record, errors) {
+  checkDates(record, 'publishAt', 'expiresAt', errors);
+  if (record.audience && !/^(everyone|sem-[1-8]|CSE-[1-8][A-Z])$/.test(record.audience)) {
+    errors.push('audience: must be everyone, sem-1 to sem-8, or a section like CSE-5A');
+  }
+  if (record.pinned && record.pinned !== 'yes') errors.push('pinned: must be "yes" or empty');
+}
+
 export function validateRecord(collection, record) {
   if (!Object.hasOwn(SCHEMAS, collection)) return [`${collection}: unknown collection`];
   if (!isPlainObject(record)) return [`${collection}: record must be an object`];
@@ -104,6 +137,8 @@ export function validateRecord(collection, record) {
   if (collection === 'notices' && !NOTICE_TARGETS.includes(record.targetId)) {
     errors.push(`targetId: must be one of ${NOTICE_TARGETS.join(', ')}`);
   }
+  if (collection === 'notices') checkNoticeExtras(record, errors);
+  if (collection === 'events') checkDates(record, 'startDate', 'endDate', errors);
   const { idField } = COLLECTIONS[collection];
   const label = idField && typeof record[idField] === 'string' ? `${collection}/${record[idField]}` : collection;
   return errors.map((error) => `${label} ${error}`);

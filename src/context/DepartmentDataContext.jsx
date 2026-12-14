@@ -12,6 +12,7 @@ import {
   UPCOMING_EVENTS,
   DEPARTMENT_MILESTONES
 } from '../data/cseData';
+import galleryJson from '../data/content/gallery.json' with { type: 'json' };
 
 const DEFAULTS = {
   collegeInfo: COLLEGE_INFO,
@@ -23,7 +24,9 @@ const DEFAULTS = {
   events: UPCOMING_EVENTS,
   milestones: DEPARTMENT_MILESTONES,
   timetables: SECTION_TIMETABLES,
-  notices: STUDENT_NOTICES
+  notices: STUDENT_NOTICES,
+  // Bundled default is an empty list; albums arrive from /api/content.
+  gallery: galleryJson
 };
 
 // Published list collection (API key) -> context key.
@@ -34,7 +37,8 @@ const PUBLISHED_LISTS = {
   guides: 'guides',
   events: 'events',
   timetables: 'timetables',
-  notices: 'notices'
+  notices: 'notices',
+  gallery: 'gallery'
 };
 
 function overlayContent(base, collections) {

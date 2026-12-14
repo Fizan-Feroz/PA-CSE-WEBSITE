@@ -21,7 +21,9 @@ export const ACTIVITY_ACTIONS = Object.freeze([
   'student.reset',
   'assignment.set',
   'classteacher.set',
-  'material.download'
+  'material.download',
+  'gallery.upload',
+  'gallery.delete'
 ]);
 
 const DEFAULT_LIMIT = 50;

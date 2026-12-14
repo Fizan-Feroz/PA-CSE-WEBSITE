@@ -22,6 +22,8 @@ import { createLogsHandler } from './handlers/logs.mjs';
 import { createStudentChatHandler } from './handlers/studentChat.mjs';
 import { createProposalsHandler } from './handlers/proposals.mjs';
 import { createSubmitHandler } from './handlers/submit.mjs';
+import { createUploadsHandler, UPLOADS_MAX_BODY_BYTES } from './handlers/uploads.mjs';
+import { cleanupUnusedUploads } from './lib/uploads.mjs';
 import { createDecideHandler, DECIDE_MAX_BODY_BYTES } from './handlers/decide.mjs';
 import { createFilesHandler } from './handlers/files.mjs';
 import { createWhatsAppHandler, WHATSAPP_MAX_BODY_BYTES } from './handlers/whatsapp.mjs';
@@ -30,6 +32,8 @@ import { errorResponse, SECURITY_HEADERS } from './handlers/http.mjs';
 
 const DEFAULT_PORT = 8787;
 const DEFAULT_API_BODY_BYTES = 1024 * 1024;
+const DEFAULT_GALLERY_LIMIT_MB = 1024;
+const CLEANUP_INTERVAL_MS = 60 * 60 * 1000;
 const ROOT_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
 function loadLocalEnv() {
@@ -47,6 +51,7 @@ function getBodyLimit(pathname) {
   if (pathname === '/api/chat') return CHAT_MAX_BODY_BYTES;
   if (pathname === '/api/decide') return DECIDE_MAX_BODY_BYTES;
   if (pathname === '/api/whatsapp') return WHATSAPP_MAX_BODY_BYTES;
+  if (pathname === '/api/uploads') return UPLOADS_MAX_BODY_BYTES;
   return DEFAULT_API_BODY_BYTES;
 }
 
@@ -123,6 +128,7 @@ export async function createApp({
   students: customStudents,
   // Limits faculty course changes to their assigned courses. The server entrypoint turns it on.
   enforceCourseAssignments = false,
+  galleryLimitMb = process.env.GALLERY_LIMIT_MB,
   baseContent: customBaseContent,
   verifyToken,
   now = () => Date.now(),
@@ -238,6 +244,14 @@ export async function createApp({
   const handleDecide = createDecideHandler({ auth, pipeline });
   const handleSubmit = createSubmitHandler({ auth, pipeline });
   const handleFiles = createFilesHandler({ store });
+  const limitMb = Number(galleryLimitMb) > 0 ? Number(galleryLimitMb) : DEFAULT_GALLERY_LIMIT_MB;
+  const handleUploads = createUploadsHandler({
+    auth,
+    store,
+    activity,
+    limitBytes: limitMb * 1024 * 1024,
+    now
+  });
   const handleWhatsApp = createWhatsAppHandler({
     store,
     pipeline,
@@ -287,6 +301,9 @@ export async function createApp({
     if (pathname === '/api/submit') {
       return handleSubmit(request);
     }
+    if (pathname === '/api/uploads') {
+      return handleUploads(request);
+    }
     if (pathname === '/api/decide') {
       return handleDecide(request);
     }
@@ -317,6 +334,7 @@ export async function createApp({
     whatsapp,
     drain: handleWhatsApp.drain,
     students,
+    cleanupUploads: () => cleanupUnusedUploads({ store, baseContent, now }),
     close: () => {
       activity?.close?.();
       students.close?.();
@@ -413,6 +431,11 @@ if (isEntrypoint) {
   } else {
     server.listen(listenConfig.port, onListening);
   }
+
+  const cleanup = () =>
+    app.cleanupUploads().catch((err) => console.error('[uploads] cleanup failed:', err?.message || err));
+  cleanup();
+  setInterval(cleanup, CLEANUP_INTERVAL_MS).unref();
 
   const shutdown = () => {
     server.close(async () => {

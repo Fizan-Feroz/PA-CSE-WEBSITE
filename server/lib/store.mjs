@@ -26,6 +26,14 @@ async function renameWithRetry(src, dest) {
   throw lastErr;
 }
 
+// Gallery photos live apart from other files so backups can keep one mirrored copy of them.
+export const GALLERY_DIR = 'gallery';
+export const GALLERY_ID_PATTERN = /^gal-[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/;
+export const GALLERY_FILE_PATTERN = /^(gal-[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12})(-thumb)?\.jpg$/;
+export const GALLERY_DELETED_FILE = 'gallery-deleted.json';
+
+export const galleryFileNames = (id) => [`${id}.jpg`, `${id}-thumb.jpg`];
+
 export function isValidFileId(id) {
   return typeof id === 'string' && SAFE_FILE_ID.test(id) && !id.endsWith('.meta.json');
 }
@@ -39,6 +47,7 @@ function assertSafeJsonName(name) {
 export function createFileStore(dataDir = process.env.DATA_DIR || './data') {
   const rootDir = path.resolve(dataDir);
   const filesDir = path.join(rootDir, 'files');
+  const galleryDir = path.join(rootDir, GALLERY_DIR);
 
   let mutex = Promise.resolve();
   let tempSeq = 0;
@@ -82,7 +91,59 @@ export function createFileStore(dataDir = process.env.DATA_DIR || './data') {
     await atomicWrite(targetPath, `${JSON.stringify(value, null, 2)}\n`, 'utf8');
   }
 
+  // [{ name, size, mtimeMs }] of the stored gallery files.
+  async function galleryEntries() {
+    let names;
+    try {
+      names = await fs.readdir(galleryDir);
+    } catch (err) {
+      if (err.code === 'ENOENT') return [];
+      throw err;
+    }
+    const entries = [];
+    for (const name of names) {
+      if (!GALLERY_FILE_PATTERN.test(name)) continue;
+      const stat = await fs.stat(path.join(galleryDir, name));
+      entries.push({ name, size: stat.size, mtimeMs: stat.mtimeMs });
+    }
+    return entries;
+  }
+
+  const gallery = {
+    async listGalleryPhotos() {
+      const found = new Map();
+      for (const { name, mtimeMs } of await galleryEntries()) {
+        const id = GALLERY_FILE_PATTERN.exec(name)[1];
+        found.set(id, Math.max(found.get(id) || 0, mtimeMs));
+      }
+      return [...found].map(([id, createdMs]) => ({ id, createdMs }));
+    },
+    async hasGalleryFile(name) {
+      if (!GALLERY_FILE_PATTERN.test(name)) return false;
+      try {
+        await fs.access(path.join(galleryDir, name));
+        return true;
+      } catch {
+        return false;
+      }
+    },
+    // Removes both files for good and notes the id so the backup mirror drops it too.
+    async deleteGalleryPhoto(id) {
+      if (!GALLERY_ID_PATTERN.test(id)) return false;
+      const present = [];
+      for (const name of galleryFileNames(id)) {
+        if (await gallery.hasGalleryFile(name)) present.push(name);
+      }
+      if (present.length === 0) return false;
+      const deleted = await readJsonRaw(GALLERY_DELETED_FILE, []);
+      await writeJsonRaw(GALLERY_DELETED_FILE, [...deleted, id]);
+      for (const name of present) await fs.rm(path.join(galleryDir, name), { force: true });
+      return true;
+    }
+  };
+
   const txApi = {
+    ...gallery,
     readJson: readJsonRaw,
     writeJson: writeJsonRaw,
     readContent: () => readJsonRaw('content.json', { version: 0, collections: {} }),
@@ -99,6 +160,26 @@ export function createFileStore(dataDir = process.env.DATA_DIR || './data') {
 
   return {
     dataDir: rootDir,
+
+    // False when the photo would take the gallery over limitBytes.
+    saveGalleryPhoto({ id, data, thumb, limitBytes }) {
+      if (!GALLERY_ID_PATTERN.test(id)) {
+        return Promise.reject(new Error(`Invalid photo id "${String(id)}"`));
+      }
+      return withLock(async () => {
+        const used = (await galleryEntries()).reduce((sum, entry) => sum + entry.size, 0);
+        if (used + data.length + thumb.length > limitBytes) return false;
+        const [dataPath, thumbPath] = galleryFileNames(id).map((name) => path.join(galleryDir, name));
+        try {
+          await atomicWrite(dataPath, data);
+          await atomicWrite(thumbPath, thumb);
+        } catch (err) {
+          await fs.rm(dataPath, { force: true });
+          throw err;
+        }
+        return true;
+      });
+    },
 
     transact(fn) {
       return withLock(() => fn(txApi));
@@ -166,6 +247,15 @@ export function createFileStore(dataDir = process.env.DATA_DIR || './data') {
 
     async getFile(id) {
       if (!isValidFileId(id)) return null;
+      if (GALLERY_FILE_PATTERN.test(id)) {
+        try {
+          const buffer = await fs.readFile(path.join(galleryDir, id));
+          return { id, name: id, mimeType: 'image/jpeg', size: buffer.length, buffer };
+        } catch (err) {
+          if (err.code === 'ENOENT') return null;
+          throw err;
+        }
+      }
       const binPath = path.join(filesDir, id);
       const metaPath = path.join(filesDir, `${id}.meta.json`);
       try {
@@ -211,7 +301,23 @@ export function createMemoryStore(initial = {}) {
     state[relName] = structuredClone(value);
   };
 
+  const photos = new Map();
+  const gallery = {
+    listGalleryPhotos: async () => [...photos].map(([id, p]) => ({ id, createdMs: p.createdMs })),
+    hasGalleryFile: async (name) => {
+      const match = GALLERY_FILE_PATTERN.exec(name);
+      return Boolean(match) && photos.has(match[1]);
+    },
+    deleteGalleryPhoto: async (id) => {
+      if (!photos.delete(id)) return false;
+      const deleted = await readJsonRaw(GALLERY_DELETED_FILE, []);
+      await writeJsonRaw(GALLERY_DELETED_FILE, [...deleted, id]);
+      return true;
+    }
+  };
+
   const txApi = {
+    ...gallery,
     readJson: readJsonRaw,
     writeJson: writeJsonRaw,
     readContent: () => readJsonRaw('content.json', { version: 0, collections: {} }),
@@ -228,6 +334,13 @@ export function createMemoryStore(initial = {}) {
 
   return {
     dataDir: null,
+    saveGalleryPhoto: ({ id, data, thumb, limitBytes }) =>
+      withLock(async () => {
+        const used = [...photos.values()].reduce((sum, p) => sum + p.data.length + p.thumb.length, 0);
+        if (used + data.length + thumb.length > limitBytes) return false;
+        photos.set(id, { data: Buffer.from(data), thumb: Buffer.from(thumb), createdMs: Date.now() });
+        return true;
+      }),
     transact: (fn) => withLock(() => fn(txApi)),
     readJson: (relName, fallback) => withLock(() => readJsonRaw(relName, fallback)),
     writeJson: (relName, value) => withLock(() => writeJsonRaw(relName, value)),
@@ -264,6 +377,13 @@ export function createMemoryStore(initial = {}) {
     },
     getFile: async (id) => {
       if (!isValidFileId(id)) return null;
+      const match = GALLERY_FILE_PATTERN.exec(id);
+      if (match) {
+        const photo = photos.get(match[1]);
+        if (!photo) return null;
+        const buffer = Buffer.from(match[2] ? photo.thumb : photo.data);
+        return { id, name: id, mimeType: 'image/jpeg', size: buffer.length, buffer };
+      }
       const entry = files.get(id);
       return entry ? { ...entry, buffer: Buffer.from(entry.buffer) } : null;
     }

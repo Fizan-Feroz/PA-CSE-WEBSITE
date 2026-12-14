@@ -1,4 +1,4 @@
-import { isValidFileId } from '../lib/store.mjs';
+import { GALLERY_FILE_PATTERN, isValidFileId } from '../lib/store.mjs';
 import { errorResponse, handleHandlerError, SECURITY_HEADERS } from './http.mjs';
 
 export function createFilesHandler({ store }) {
@@ -43,7 +43,10 @@ export function createFilesHandler({ store }) {
           'Content-Type': file.mimeType || 'application/octet-stream',
           'Content-Length': String(file.buffer.length),
           'Content-Disposition': `inline; filename="${safeFilename}"`,
-          'Cache-Control': 'public, max-age=31536000, immutable',
+          // Gallery photos can be removed on request, so caches must not keep them for a year.
+          'Cache-Control': GALLERY_FILE_PATTERN.test(id)
+            ? 'public, max-age=3600'
+            : 'public, max-age=31536000, immutable',
           ...SECURITY_HEADERS
         }
       });

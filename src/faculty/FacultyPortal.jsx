@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef, useMemo, useCallback } from 'react';
+import React, { useState, useEffect, useRef, useMemo, useCallback, lazy, Suspense } from 'react';
 import {
   ArrowLeft,
   LogOut,
@@ -14,7 +14,8 @@ import {
   BookOpen,
   GraduationCap,
   Megaphone,
-  CalendarDays
+  CalendarDays,
+  Images
 } from 'lucide-react';
 import { PERMISSIONS, ROLE_LABELS } from '../../shared/permissions.js';
 import bundledFacultyDirectory from '../data/content/faculty.json' with { type: 'json' };
@@ -36,6 +37,9 @@ import CoursesPanel from './CoursesPanel';
 import StudentsPanel from './StudentsPanel';
 import AnnouncementsPanel from './AnnouncementsPanel';
 import EventsPanel from './EventsPanel';
+
+// Loaded on demand: the gallery brings the image resize code with it.
+const GalleryPanel = lazy(() => import('./GalleryPanel'));
 
 export default function FacultyPortal() {
   const [token, setToken] = useState(() => getStoredToken());
@@ -241,6 +245,7 @@ export default function FacultyPortal() {
       { id: 'updates', label: 'Updates', desc: 'Chat & approvals', icon: MessageSquare },
       { id: 'announcements', label: 'Announcements', desc: 'Notice board', icon: Megaphone },
       { id: 'events', label: 'Events', desc: 'Conferences & programmes', icon: CalendarDays },
+      { id: 'gallery', label: 'Gallery', desc: 'Event photo albums', icon: Images },
       { id: 'profile', label: 'My profile', desc: 'Account & password', icon: User }
     ];
     if (!isCoordinator) {
@@ -709,6 +714,17 @@ export default function FacultyPortal() {
                 onSessionExpired={handleSessionExpired}
                 onPasswordChangeRequired={handlePasswordChangeRequired}
               />
+            )}
+
+            {effectiveSection === 'gallery' && (
+              <Suspense fallback={<p className="font-tech text-xs font-bold uppercase tracking-widest text-[#102D69]">Loading gallery...</p>}>
+                <GalleryPanel
+                  token={token}
+                  me={me}
+                  onSessionExpired={handleSessionExpired}
+                  onPasswordChangeRequired={handlePasswordChangeRequired}
+                />
+              </Suspense>
             )}
 
             {effectiveSection === 'courses' && (

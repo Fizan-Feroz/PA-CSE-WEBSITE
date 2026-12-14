@@ -10,6 +10,7 @@ import {
   withoutCoordinatorExtras
 } from './accounts.mjs';
 import { safeRecordActivity } from './activity.mjs';
+import { missingPhotoError } from './uploads.mjs';
 import {
   validateOps,
   requiredRole,
@@ -28,7 +29,7 @@ export const MAX_MESSAGE_CHARS = 20000;
 export const MAX_SUBMIT_OPS = 20;
 export const MAX_SUBMIT_NOTE_CHARS = 1000;
 // What the submission forms (POST /api/submit) may change.
-const SUBMIT_COLLECTIONS = ['notices', 'events'];
+const SUBMIT_COLLECTIONS = ['notices', 'events', 'gallery'];
 
 export const HTTP_STATUS = Symbol('httpStatus');
 
@@ -378,6 +379,9 @@ export function createPipeline({ store, agent, baseContent, activity = null, ass
     };
 
     await store.transact(async (tx) => {
+      // Checked under the lock, so the unused-upload cleanup cannot run in between.
+      const missing = await missingPhotoError(tx, preview);
+      if (missing) throw new PipelineError(400, missing);
       const proposals = await tx.readProposals();
       proposals.push(proposal);
       await tx.writeProposals(proposals);
@@ -408,7 +412,7 @@ export function createPipeline({ store, agent, baseContent, activity = null, ass
       throw new PipelineError(400, `ops must be a list of 1 to ${MAX_SUBMIT_OPS} operations.`);
     }
     if (!ops.every((op) => isPlainObject(op) && SUBMIT_COLLECTIONS.includes(op.collection))) {
-      throw new PipelineError(400, 'Only notices and events can be submitted here.');
+      throw new PipelineError(400, 'Only notices, events and gallery albums can be submitted here.');
     }
 
     const publishedState = await getPublishedContent();
@@ -661,6 +665,11 @@ export function createPipeline({ store, agent, baseContent, activity = null, ass
       const recheck = validateOps(proposal.ops, currentContent);
       if (!recheck.ok) {
         return failResult(400, `Proposal failed validation at approval: ${recheck.errors.join('; ')}`);
+      }
+
+      const missing = await missingPhotoError(tx, buildPreview(currentContent, proposal.ops));
+      if (missing) {
+        return failResult(400, missing);
       }
 
       const nextContent = applyOps(currentContent, proposal.ops);

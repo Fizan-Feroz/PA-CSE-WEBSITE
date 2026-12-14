@@ -33,6 +33,7 @@ Create a `.env` file in the project root (git-ignored) or export variables in yo
 | `FACULTY_AUTH_SECRET` | Yes in production | random per start | Long random string that signs sessions. Without it, everyone is signed out on each restart. |
 | `GEMINI_API_KEY` | Yes | — | Google AI Studio / Gemini API key for proposal drafting. |
 | `GEMINI_MODEL` | No | `gemini-3.8-flash` | Gemini model ID used with structured JSON output. |
+| `GALLERY_LIMIT_MB` | No | `1024` | Total disk space for gallery photos and thumbnails. Uploads get `507` when it is full. |
 
 ---
 
@@ -99,11 +100,25 @@ Once at least one HOD account exists, accounts are managed through `/api/me*` an
 
 [`server/lib/activity.mjs`](../server/lib/activity.mjs) stores audit events in `DATA_DIR/portal.db` via Node's built-in `node:sqlite` (`:memory:` when no `dataDir` is configured) with automatic 12-month retention. Log write failures are printed to the server console without failing the underlying request.
 
-- **Tracked actions**: `login`, `login.failed` (records username only if the account exists, otherwise `"(unknown)"`), `password.change`, `account.create`, `account.update`, `account.reset`, `proposal.submit`, `proposal.approve`, `proposal.reject`, `proposal.undo`, `student.login`, `student.login.failed`, `student.password.change`, `student.import`, `student.update`, `student.reset`, `assignment.set`, `classteacher.set`, `material.download`. A student's actor is `student:<usn>` in lower case.
+- **Tracked actions**: `login`, `login.failed` (records username only if the account exists, otherwise `"(unknown)"`), `password.change`, `account.create`, `account.update`, `account.reset`, `proposal.submit`, `proposal.approve`, `proposal.reject`, `proposal.undo`, `student.login`, `student.login.failed`, `student.password.change`, `student.import`, `student.update`, `student.reset`, `assignment.set`, `classteacher.set`, `material.download`, `gallery.upload`, `gallery.delete`. A student's actor is `student:<usn>` in lower case.
 - **Never logged**: passwords, temporary passwords, `passwordHash`, session tokens, proposal message text, or IP addresses.
 - **Query endpoint**: `GET /api/logs?actor=&action=&from=&to=&limit=&before=` returns `{ entries, nextBefore }` newest first (`limit` default `50`, max `200`; `before` is an `id` cursor; `from`/`to` are inclusive ISO dates). Without `logs.viewAll`, `actor` is always forced to the caller, except that a class teacher may ask for `student:<usn>` of a student in their own class.
 
-### 4.3 Classes and Students
+### 4.3 Photo Gallery
+
+Albums are the `gallery` collection, published through the same proposal and approval steps as other content; the HOD approves every change. The browser resizes each photo to JPEG before uploading it.
+
+| Route | Who | Description |
+| --- | --- | --- |
+| `POST /api/uploads` | HOD, faculty, coordinator | `{ name, data, thumb }` (base64 JPEG; photo at most 2 MB, thumbnail at most 200 KB) -> `{ id, url, thumbUrl }`. At most 200 uploads per person per hour (`429`); `507` when the gallery is full. |
+| `DELETE /api/uploads` | HOD only | `{ id }`. For photo removal requests: deletes both files at once, removes the photo from published albums and from undo snapshots (an album left empty is removed). **This cannot be undone.** |
+| `POST /api/submit` | HOD, faculty, coordinator | Also accepts `gallery` add, update and remove. Every photo must be an uploaded file. |
+
+- Photos are stored in `DATA_DIR/gallery/` under random names and served by `GET /api/files/<id>`. Anyone who has the address can open a photo, including one waiting for approval.
+- An upload that no published content, pending proposal, history or undo snapshot mentions is deleted after 24 hours. The server checks at start and then hourly.
+- Browsers may keep a deleted photo cached for up to one hour.
+
+### 4.4 Classes and Students
 
 Teaching assignments, class teachers and student profiles live only in `DATA_DIR/portal.db` ([`server/lib/students.mjs`](../server/lib/students.mjs)). They are never written to `content.json` or sent to any AI. Assignments and class teachers belong to the current term (for example `2026-odd`), so they are entered again each term; until then only an account with `students.manageAll` can move students into their new sections.
 
@@ -271,10 +286,14 @@ Everything mutable lives inside `DATA_DIR`:
 - `history.json` — published audit log
 - `snapshots.json` — pre-publish snapshots used for `undo`
 - `files/` — uploaded PDFs and images served via `/api/files/:id`
+- `gallery/` — gallery photos and thumbnails
+- `gallery-deleted.json` — ids of deleted photos, so the backup copy drops them too
 
 ### Automated Daily Backup
 
 Use [`scripts/backup-data.mjs`](../scripts/backup-data.mjs) (which copies `DATA_DIR`, snapshots `portal.db` safely with SQLite `VACUUM INTO` without copying live `portal.db`/`-wal`/`-shm` files, and prunes old snapshots):
+
+Gallery photos are not copied into each dated folder. One shared copy is kept in `<dest>/pace-cse-gallery-mirror/`: new photos are added, and a photo is removed only after the server has deleted it.
 
 ```bash
 30 2 * * * /usr/bin/node /opt/pace-cse-website/scripts/backup-data.mjs --data-dir /var/lib/pace-cse/data --dest /var/backups/pace-cse --keep 14
@@ -284,6 +303,7 @@ Use [`scripts/backup-data.mjs`](../scripts/backup-data.mjs) (which copies `DATA_
 
 1. Stop the server so no writes occur during restore: `sudo systemctl stop pace-cse`
 2. Extract the archive into `DATA_DIR` (preserving permissions for the service user).
+   Then copy the files in `pace-cse-gallery-mirror/` into `DATA_DIR/gallery/`, before starting the server.
 3. Start the server: `sudo systemctl start pace-cse`
 
 ---

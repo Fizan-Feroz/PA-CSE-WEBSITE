@@ -19,6 +19,7 @@ import { Phone, Mail, MapPin } from 'lucide-react';
 
 // Heavy, interaction-dependent views are split out of the initial bundle.
 const TimelineObservatory3D = lazy(() => import('./components/TimelineObservatory3D'));
+const GallerySection = lazy(() => import('./components/GallerySection'));
 const AcademicChatbotModal = lazy(() => import('./components/AcademicChatbotModal'));
 const StudentLoginModal = lazy(() => import('./components/StudentLoginModal'));
 
@@ -28,7 +29,9 @@ const prefersReducedMotion = typeof window !== 'undefined' &&
 const CURRENT_YEAR = new Date().getFullYear();
 
 export default function App() {
-  const { collegeInfo } = useDepartmentData();
+  const { collegeInfo, gallery } = useDepartmentData();
+  // The gallery (and its navbar link) only exists once an album is published.
+  const hasGallery = Array.isArray(gallery) && gallery.length > 0;
   const [isSearchOpen, setIsSearchOpen] = useState(false);
   const [isStudentOpen, setIsStudentOpen] = useState(false);
   const [studentProfile, setStudentProfile] = useState(() => loadStudentProfile());
@@ -142,6 +145,7 @@ export default function App() {
         onOpenAssistant={() => handleOpenAssistant('ALL')}
         onOpenStudent={() => setIsStudentOpen(true)}
         studentUsn={studentProfile?.usn}
+        showGallery={hasGallery}
       />
 
       {/* Landing hero: poster type + 3D print plate of a semester's courses */}
@@ -243,6 +247,18 @@ export default function App() {
 
       {/* Student Research, Prototypes & Events */}
       <ProjectsAndEventsSection />
+
+      {/* Published Photo Albums (only mounted once the HOD publishes one) */}
+      {hasGallery && (
+        <LoadWhenNear
+          anchorId="gallery-section"
+          placeholder={<div className="h-96 border-t-2 border-[#111111] bg-[#E6DED4]" aria-hidden="true" />}
+        >
+          <Suspense fallback={<div className="h-96 border-t-2 border-[#111111] bg-[#E6DED4]" aria-hidden="true" />}>
+            <GallerySection />
+          </Suspense>
+        </LoadWhenNear>
+      )}
 
       {/* Department Footer with Authentic Contact Details */}
       <footer className="border-t-2 border-[#111111] bg-[#111111] py-12 text-[#F6F2EB] font-tech text-xs">

@@ -163,5 +163,5 @@ Before concluding any turn modifying this codebase:
 - [ ] Run `npm run lint` and ensure 0 warnings and 0 errors.
 - [ ] Run `npm run build` and ensure bundle output builds cleanly under 1 second.
 - [ ] Verify that no stray hackathon terms ("prize pool", "admit one", "entry pass", "hackathon clock") are reintroduced.
-- [ ] Ensure all hyperlinks use valid anchors (`#student-hub-section`, `#curriculum-section`, `#local-ai-section`, `#lab-section`, `#timeline-observatory`, `#faculty-section`, `#labs-section`, `#projects-section`, `#events-section`).
+- [ ] Ensure all hyperlinks use valid anchors (`#student-hub-section`, `#curriculum-section`, `#local-ai-section`, `#lab-section`, `#timeline-observatory`, `#faculty-section`, `#labs-section`, `#projects-section`, `#events-section`, `#gallery-section`).
 - [ ] Ensure all file links in documentation are repository-relative Markdown links with forward slashes.

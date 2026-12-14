@@ -5,9 +5,13 @@ import path from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 import { fileURLToPath } from 'node:url';
 
+import { GALLERY_DELETED_FILE, GALLERY_DIR, GALLERY_FILE_PATTERN } from '../server/lib/store.mjs';
+
 const ROOT_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const MANIFEST_FILENAME = '.pace-backup-manifest.json';
 export const BACKUP_PREFIX = 'pace-cse-data-';
+// One copy of the gallery photos, shared by every dated backup.
+export const GALLERY_MIRROR = 'pace-cse-gallery-mirror';
 const DEFAULT_KEEP = 14;
 const STORE_TMP_PATTERN = /\.\d+\.\d+\.tmp$/;
 const LIVE_SQLITE_FILES = new Set([
@@ -157,6 +161,10 @@ async function copyDirectoryContents(srcDir, targetDir) {
     filter: (srcPath) => {
       const base = path.basename(srcPath);
       if (STORE_TMP_PATTERN.test(base)) return false;
+      // The gallery is mirrored once (mirrorGallery), not copied into every dated folder.
+      if (base === GALLERY_DIR && normalizeForCompare(path.dirname(srcPath)) === normSrcDir) {
+        return false;
+      }
       if (
         normalizeForCompare(path.dirname(srcPath)) === normSrcDir &&
         LIVE_SQLITE_FILES.has(base)
@@ -170,6 +178,58 @@ async function copyDirectoryContents(srcDir, targetDir) {
   const srcDbPath = path.join(srcDir, 'portal.db');
   if (await pathExists(srcDbPath)) {
     snapshotSqliteDb(srcDbPath, path.join(targetDir, 'portal.db'));
+  }
+}
+
+async function readDeletedPhotos(dataDir) {
+  try {
+    const parsed = JSON.parse(await fsPromises.readFile(path.join(dataDir, GALLERY_DELETED_FILE), 'utf8'));
+    return new Set(Array.isArray(parsed) ? parsed : []);
+  } catch (err) {
+    if (err?.code === 'ENOENT') return new Set();
+    throw err;
+  }
+}
+
+async function listPhotoFiles(dir) {
+  try {
+    return (await fsPromises.readdir(dir)).filter((name) => GALLERY_FILE_PATTERN.test(name));
+  } catch (err) {
+    if (err?.code === 'ENOENT') return [];
+    throw err;
+  }
+}
+
+// Adds new photos to the mirror. A photo leaves it only when the server recorded its deletion, so a
+// lost or emptied gallery folder never empties the backup.
+async function mirrorGallery(dataDir, destDir) {
+  const srcDir = path.join(dataDir, GALLERY_DIR);
+  const mirrorDir = path.join(destDir, GALLERY_MIRROR);
+  const deleted = await readDeletedPhotos(dataDir);
+  const isDeleted = (name) => deleted.has(GALLERY_FILE_PATTERN.exec(name)[1]);
+
+  for (const name of await listPhotoFiles(mirrorDir)) {
+    if (isDeleted(name)) await fsPromises.rm(path.join(mirrorDir, name), { force: true });
+  }
+
+  const sources = (await listPhotoFiles(srcDir)).filter((name) => !isDeleted(name));
+  if (sources.length === 0) return;
+  await fsPromises.mkdir(mirrorDir, { recursive: true });
+  for (const name of sources) {
+    const from = path.join(srcDir, name);
+    const to = path.join(mirrorDir, name);
+    try {
+      const [source, copy] = await Promise.all([
+        fsPromises.stat(from),
+        fsPromises.stat(to).catch(() => null)
+      ]);
+      // Photos never change once written; a size mismatch means an interrupted copy.
+      if (copy && copy.size === source.size) continue;
+      await fsPromises.copyFile(from, to);
+      await fsPromises.utimes(to, source.atime, source.mtime);
+    } catch (err) {
+      if (err?.code !== 'ENOENT') throw err;
+    }
   }
 }
 
@@ -248,6 +308,8 @@ export async function backupData({
     await fsPromises.rm(stagingPath, { recursive: true, force: true }).catch(() => {});
     throw err;
   }
+
+  await mirrorGallery(realDataDir, realDestDir);
 
   const existingEntries = await readManifest(realDestDir);
   const validTracked = [];

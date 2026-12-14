@@ -451,3 +451,18 @@ export function submitContentOps(token, { ops, note }) {
   if (note) body.note = note;
   return apiRequest('/api/submit', { method: 'POST', token, body });
 }
+
+// Gallery (phase 4). Uploads are stored right away but stay out of the public site until an
+// album that uses them is approved through submitContentOps. Unused uploads are removed after 24 h.
+export function uploadGalleryPhoto(token, { name, data, thumb }) {
+  return apiRequest('/api/uploads', {
+    method: 'POST',
+    token,
+    body: { name, data, thumb }
+  });
+}
+
+// HOD only: deletes both files now and removes the photo from published albums.
+export function deleteGalleryPhoto(token, { id }) {
+  return apiRequest('/api/uploads', { method: 'DELETE', token, body: { id } });
+}

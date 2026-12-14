@@ -79,14 +79,14 @@ export default function GalleryGrid({ albums }) {
         <header className="flex flex-wrap items-end justify-between gap-3">
           <div>
             <span className="font-tech text-xs font-bold uppercase tracking-widest text-[#102D69]">
-              GALLERY
+              DEPARTMENT LIFE
             </span>
             <h2 className="font-heading text-3xl sm:text-5xl font-bold uppercase tracking-wide text-[#111111] leading-none mt-1">
-              PHOTO GRID
+              EVENT GALLERY
             </h2>
           </div>
           <p className="font-sans text-xs sm:text-sm text-[#111111]/70 max-w-xl">
-            Public photo wall, grouped by album. Click a thumbnail to open the lightbox.
+            Photos from department events and programmes.
           </p>
         </header>
 

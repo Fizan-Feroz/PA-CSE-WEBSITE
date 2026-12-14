@@ -5,7 +5,8 @@ export default function Navbar({
   onOpenSearch,
   onOpenAssistant,
   onOpenStudent,
-  studentUsn
+  studentUsn,
+  showGallery = false
 }) {
   return (
     <header className="sticky top-0 z-40 w-full border-b-2 border-[#111111] bg-[#E6DED4] [transform:translateZ(0)]">
@@ -76,6 +77,11 @@ export default function Navbar({
             <a href="#labs-section" className="hover:text-[#102D69] transition-colors underline-offset-4 hover:underline">
               Labs
             </a>
+            {showGallery && (
+              <a href="#gallery-section" className="hover:text-[#102D69] transition-colors underline-offset-4 hover:underline">
+                Gallery
+              </a>
+            )}
           </nav>
 
           {/* Action Buttons */}

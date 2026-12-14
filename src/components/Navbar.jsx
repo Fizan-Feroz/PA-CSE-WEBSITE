@@ -35,6 +35,7 @@ export default function Navbar({
           {/* Central search omnibar (print-brutalist input) */}
           <div className="hidden md:block flex-1 max-w-xs lg:max-w-sm min-w-0 mx-1">
             <button
+              data-tour="search"
               onClick={onOpenSearch}
               className="w-full flex items-center justify-between px-3 py-1.5 rounded-[2px] bg-[#F6F2EB] border-2 border-[#111111] shadow-print-sm hover:shadow-print hover:-translate-x-px hover:-translate-y-px text-[#111111] transition-all cursor-pointer text-left"
             >
@@ -81,6 +82,7 @@ export default function Navbar({
           <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
             {onOpenAssistant && (
               <button
+                data-tour="tutor"
                 onClick={onOpenAssistant}
                 title="Open VTU AI Study Assistant"
                 className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-[2px] bg-[#E6DED4] hover:bg-[#DCD2C6] text-[#111111] border-2 border-[#111111] shadow-print-sm font-tech text-xs font-bold uppercase tracking-wider transition-all hover:-translate-x-px hover:-translate-y-px cursor-pointer whitespace-nowrap"
@@ -92,6 +94,7 @@ export default function Navbar({
 
             {onOpenStudent && (
               <button
+                data-tour="account"
                 onClick={onOpenStudent}
                 title={studentUsn ? `Signed in as ${studentUsn}` : 'Sign in with your USN to see your semester'}
                 className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-[2px] border-2 border-[#111111] shadow-print-sm font-tech text-xs font-bold uppercase tracking-wider transition-all hover:-translate-x-px hover:-translate-y-px cursor-pointer whitespace-nowrap ${
@@ -114,6 +117,7 @@ export default function Navbar({
             </a>
 
             <button
+              data-tour="search"
               onClick={onOpenSearch}
               title="Search Portal (Ctrl+K)"
               className="md:hidden inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-[2px] bg-[#102D69] hover:bg-[#163A96] text-[#F6F2EB] border-2 border-[#111111] shadow-print-sm font-tech text-xs font-bold uppercase tracking-wider transition-all hover:-translate-x-px hover:-translate-y-px active:translate-x-0 active:translate-y-0 cursor-pointer"

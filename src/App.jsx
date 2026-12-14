@@ -1,4 +1,4 @@
-import React, { useState, useEffect, lazy, Suspense } from 'react';
+import React, { useState, useEffect, useCallback, lazy, Suspense } from 'react';
 import Navbar from './components/Navbar';
 import SearchModal from './components/SearchModal';
 import FacultySection from './components/FacultySection';
@@ -11,6 +11,8 @@ import LabTeaser from './lab/LabTeaser';
 import StudentLoginModal from './components/StudentLoginModal';
 import { loadStudentProfile, saveStudentProfile } from './utils/usn';
 import LoadWhenNear from './components/LoadWhenNear';
+import OnboardingTour from './components/OnboardingTour';
+import { finishTour, isTourPending, startTourIfNew } from './utils/tour';
 import HeroLanding from './components/HeroLanding';
 import StudentChatbotWidget from './components/StudentChatbotWidget';
 import { useDepartmentData } from './context/DepartmentContextCore';
@@ -30,6 +32,8 @@ export default function App() {
   const [isSearchOpen, setIsSearchOpen] = useState(false);
   const [isStudentOpen, setIsStudentOpen] = useState(false);
   const [studentProfile, setStudentProfile] = useState(() => loadStudentProfile());
+  // A reload in the middle of the tour brings it back.
+  const [isTourOpen, setIsTourOpen] = useState(() => isTourPending() && Boolean(loadStudentProfile()));
   const [isAssistantOpen, setIsAssistantOpen] = useState(false);
   // { code, title } of the course the tutor was opened from; the tutor maps it
   // to an indexed subject itself so the corpus stays out of the main bundle.
@@ -65,7 +69,13 @@ export default function App() {
   function handleSaveStudent(profile) {
     setStudentProfile(profile);
     saveStudentProfile(profile);
+    setIsTourOpen(Boolean(profile) && startTourIfNew());
   }
+
+  const handleCloseTour = useCallback(() => {
+    finishTour();
+    setIsTourOpen(false);
+  }, []);
 
   function handleOpenAssistant(courseOrCode = 'ALL') {
     if (typeof courseOrCode === 'string') {
@@ -109,6 +119,9 @@ export default function App() {
         profile={studentProfile}
         onSave={handleSaveStudent}
       />
+
+      {/* First sign-in walkthrough */}
+      {isTourOpen && <OnboardingTour onClose={handleCloseTour} />}
 
       {/* Top Navbar */}
       <Navbar

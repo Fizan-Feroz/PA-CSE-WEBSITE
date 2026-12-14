@@ -56,6 +56,7 @@ export default function LabTeaser() {
           </div>
 
           <a
+            data-tour="lab"
             href="/lab"
             className="btn-print inline-flex items-center gap-2 px-4 py-2.5 rounded-[2px] bg-[#102D69] hover:bg-[#163A96] text-[#F6F2EB] font-tech text-xs font-bold uppercase tracking-wider shrink-0 self-start md:self-auto"
           >

@@ -263,6 +263,7 @@ export default function HeroLanding({
                   <kbd className="rounded-[2px] bg-[#F6F2EB] px-1.5 font-mono text-[10px] text-[#111111]">CTRL K</kbd>
                 </button>
                 <a
+                  data-tour="materials"
                   href="#curriculum-section"
                   className="flex items-center justify-center gap-2 rounded-[2px] border-2 border-[#111111] bg-[#F5B700] px-5 py-3.5 font-tech text-sm font-bold uppercase tracking-wider text-[#111111] shadow-print transition-all hover:-translate-x-px hover:-translate-y-px hover:bg-[#e0a800] active:translate-x-0.5 active:translate-y-0.5 active:shadow-print-sm"
                 >
@@ -381,7 +382,7 @@ export default function HeroLanding({
                 </div>
 
                 {/* Accessible legend: also drives the 3D highlight */}
-                <ul className={`grid grid-cols-1 border-t-2 border-[#111111] ${LEGEND_COLUMNS[Math.min(courses.length, 5)] || ''}`}>
+                <ul data-tour="courses" className={`grid grid-cols-1 border-t-2 border-[#111111] ${LEGEND_COLUMNS[Math.min(courses.length, 5)] || ''}`}>
                   {courses.map((c, i) => {
                     const isActive = activeId === c.code;
                     return (

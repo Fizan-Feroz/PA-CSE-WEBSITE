@@ -12,7 +12,10 @@ const current = {
   faculty: data.FACULTY_MEMBERS,
   courses: data.COURSES_SYLLABI,
   collegeInfo: data.COLLEGE_INFO,
-  gallery: []
+  gallery: [],
+  labs: data.LABORATORIES,
+  quickLinks: data.STUDENT_QUICK_LINKS,
+  milestones: data.DEPARTMENT_MILESTONES
 };
 
 const notice = current.notices[0];

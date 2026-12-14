@@ -172,7 +172,6 @@ test('invalid submissions are 400 and create nothing', async (t) => {
     { ops: [addEvent('evt-a')], note: 5 },
     { ops: [addEvent('evt-a')], note: 'x'.repeat(1001) },
     { ops: [{ op: 'update', collection: 'faculty', id: baseContent.faculty[0].id, fields: { office: 'x' } }] },
-    { ops: [{ op: 'update', collection: 'collegeInfo', fields: { vision: 'x' } }] },
     { ops: [addEvent('evt-a'), { op: 'update', collection: 'courses', id: 'x', fields: {} }] },
     { ops: [{ ...addEvent('evt-a'), surprise: true }] },
     { ops: [addEvent('evt-a', { startDate: '2026-02-31' })] },

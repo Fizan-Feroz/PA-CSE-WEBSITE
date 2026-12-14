@@ -1,0 +1,58 @@
+[
+  {
+    "id": "ms-1",
+    "year": "2000",
+    "title": "Department Foundation",
+    "phase": "Institutional Inception",
+    "desc": "Establishment of Computer Science & Engineering department under Visvesvaraya Technological University (VTU) Belagavi with initial 60 student intake."
+  },
+  {
+    "id": "ms-2",
+    "year": "2006",
+    "title": "High Performance Computing Lab",
+    "phase": "Campus Infrastructure",
+    "desc": "Inauguration of campus-wide gigabit fiber-optic backbone, dedicated Linux computer clusters, and founding of GLUG PACE open-source community."
+  },
+  {
+    "id": "ms-3",
+    "year": "2012",
+    "title": "NBA Tier-1 Accreditation",
+    "phase": "Quality Milestone",
+    "desc": "First National Board of Accreditation (NBA) Tier-1 accreditation recognizing outcome-based education pedagogy and research competency."
+  },
+  {
+    "id": "ms-4",
+    "year": "2016",
+    "title": "VTU Recognized Research Centre",
+    "phase": "Doctoral Center",
+    "desc": "Official sanctioning as a VTU Recognized Research Centre for Ph.D. and M.Sc. (Engg.) research scholars in advanced computer science domains."
+  },
+  {
+    "id": "ms-5",
+    "year": "2019",
+    "title": "ASCII & Centers of Excellence",
+    "phase": "Student Chapters",
+    "desc": "Consolidation of ASCII (Association of Computer Science Students Innovative Intellectuals), AWS Academy Studio, and Cisco Networking Academy."
+  },
+  {
+    "id": "ms-6",
+    "year": "2022",
+    "title": "Cyber Range & AI Lab Expansion",
+    "phase": "Specialized Labs",
+    "desc": "Launch of air-gapped Cyber Security & Forensics SOC Range, state-of-the-art GPU AI/ML research workstations, and NBA Re-Accreditation."
+  },
+  {
+    "id": "ms-7",
+    "year": "2024",
+    "title": "Autonomous Scheme & Smart Campus",
+    "phase": "Academic Autonomy",
+    "desc": "Modernization of curriculum under autonomous scheme, KSCST-sponsored student research deployments, and campus-wide IoT environmental monitors."
+  },
+  {
+    "id": "ms-8",
+    "year": "2026",
+    "title": "AICTE-IDEA & Next-Gen R&D Hub",
+    "phase": "Vision 2026+",
+    "desc": "Modernized multidisciplinary product visualization center, edge AI testbeds, and global alumni technical mentorship network."
+  }
+]

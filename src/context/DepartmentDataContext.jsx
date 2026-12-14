@@ -10,7 +10,8 @@ import {
   STUDENT_NOTICES,
   SECTION_TIMETABLES,
   UPCOMING_EVENTS,
-  DEPARTMENT_MILESTONES
+  DEPARTMENT_MILESTONES,
+  STUDENT_QUICK_LINKS
 } from '../data/cseData';
 import galleryJson from '../data/content/gallery.json' with { type: 'json' };
 
@@ -23,6 +24,7 @@ const DEFAULTS = {
   guides: GUIDES,
   events: UPCOMING_EVENTS,
   milestones: DEPARTMENT_MILESTONES,
+  links: STUDENT_QUICK_LINKS,
   timetables: SECTION_TIMETABLES,
   notices: STUDENT_NOTICES,
   // Bundled default is an empty list; albums arrive from /api/content.
@@ -38,6 +40,9 @@ const PUBLISHED_LISTS = {
   events: 'events',
   timetables: 'timetables',
   notices: 'notices',
+  labs: 'labs',
+  quickLinks: 'links',
+  milestones: 'milestones',
   gallery: 'gallery'
 };
 

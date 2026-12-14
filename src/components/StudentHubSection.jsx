@@ -1,6 +1,5 @@
 import React, { useState, useMemo } from 'react';
 import { Bell, ExternalLink, Compass, Users, ArrowRight, Calendar, CheckCircle2, AlertTriangle, Calculator, Plus, Trash2, Bot } from 'lucide-react';
-import { STUDENT_QUICK_LINKS } from '../data/cseData';
 import { useDepartmentData } from '../context/DepartmentContextCore';
 import { todayIso, visibleNotices } from '../../shared/notices.js';
 
@@ -27,7 +26,7 @@ export default function StudentHubSection({
   onOpenAssistant,
   student = null
 }) {
-  const { collegeInfo, notices, timetables } = useDepartmentData();
+  const { collegeInfo, notices, timetables, links } = useDepartmentData();
   const [selectedCat, setSelectedCat] = useState('ALL');
   const [localSectionIdx, setLocalSectionIdx] = useState(0);
   const [toolTab, setToolTab] = useState('attendance'); // 'attendance' | 'sgpa'
@@ -208,12 +207,12 @@ export default function StudentHubSection({
                   ESSENTIAL STUDENT PORTALS
                 </span>
                 <span className="font-mono text-[10px] font-bold px-2 py-0.5 bg-[#E6DED4] border border-[#111111] rounded-[2px]">
-                  {STUDENT_QUICK_LINKS.length} LINKS
+                  {links.length} LINKS
                 </span>
               </div>
 
               <div className="space-y-2.5">
-                {STUDENT_QUICK_LINKS.map((link, idx) => {
+                {links.map((link, idx) => {
                   const isInternal = link.url.startsWith('#');
                   return (
                     <a

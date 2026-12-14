@@ -1,0 +1,44 @@
+[
+  {
+    "id": "link-1",
+    "label": "VTU Exam Results Portal",
+    "sub": "results.vtu.ac.in",
+    "url": "https://results.vtu.ac.in/",
+    "tag": "OFFICIAL"
+  },
+  {
+    "id": "link-2",
+    "label": "VTU Academic Circulars",
+    "sub": "vtu.ac.in/en/category/circulars",
+    "url": "https://vtu.ac.in/en/category/circulars/",
+    "tag": "VTU"
+  },
+  {
+    "id": "link-3",
+    "label": "PACE Official Portal",
+    "sub": "pace.edu.in · Notices & Admissions",
+    "url": "https://pace.edu.in/",
+    "tag": "CAMPUS"
+  },
+  {
+    "id": "link-4",
+    "label": "IEEE Xplore & Digital Library",
+    "sub": "Research Papers & Citation Index",
+    "url": "https://ieeexplore.ieee.org/",
+    "tag": "RESEARCH"
+  },
+  {
+    "id": "link-5",
+    "label": "Course Notes & Lab Vault",
+    "sub": "Semesters 1–8 View & Download",
+    "url": "#curriculum-section",
+    "tag": "STUDY"
+  },
+  {
+    "id": "link-6",
+    "label": "Local AI Student Setup",
+    "sub": "Offline LLMs on Any Laptop",
+    "url": "#local-ai-section",
+    "tag": "AI TOOLKIT"
+  }
+]

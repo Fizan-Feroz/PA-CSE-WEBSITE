@@ -29,7 +29,9 @@ export const MAX_MESSAGE_CHARS = 20000;
 export const MAX_SUBMIT_OPS = 20;
 export const MAX_SUBMIT_NOTE_CHARS = 1000;
 // What the submission forms (POST /api/submit) may change.
-const SUBMIT_COLLECTIONS = ['notices', 'events', 'gallery'];
+const SUBMIT_COLLECTIONS = [
+  'notices', 'events', 'gallery', 'labs', 'quickLinks', 'milestones', 'collegeInfo'
+];
 
 export const HTTP_STATUS = Symbol('httpStatus');
 
@@ -42,7 +44,10 @@ const COLLECTION_FILES = {
   faculty: 'faculty.json',
   courses: 'courses.json',
   collegeInfo: 'collegeInfo.json',
-  gallery: 'gallery.json'
+  gallery: 'gallery.json',
+  labs: 'labs.json',
+  quickLinks: 'quickLinks.json',
+  milestones: 'milestones.json'
 };
 
 export const ALLOWED_MIME_EXT = {

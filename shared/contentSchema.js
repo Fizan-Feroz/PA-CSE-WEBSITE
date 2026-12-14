@@ -10,7 +10,10 @@ export const COLLECTIONS = {
   courses: { idField: 'code', kind: 'list', hodOnly: true },
   collegeInfo: { idField: null, kind: 'object', hodOnly: true },
   // Photos of people: the HOD approves every change.
-  gallery: { idField: 'id', kind: 'list', hodOnly: true }
+  gallery: { idField: 'id', kind: 'list', hodOnly: true },
+  labs: { idField: 'id', kind: 'list', hodOnly: true },
+  quickLinks: { idField: 'id', kind: 'list', hodOnly: true },
+  milestones: { idField: 'id', kind: 'list', hodOnly: true }
 };
 
 // Section ids a notice button can scroll to; keep in step with the page.
@@ -25,6 +28,12 @@ const SAFE_URL = /^(https?:\/\/\S+|mailto:\S+|#[\w-]*|\/api\/files\/(?!\.+$)[\w.
 const textFields = (names) => Object.fromEntries(names.split(' ').map((n) => [n, 'text']));
 
 const SCHEMAS = {
+  labs: {
+    ...textFields('id code name purpose hardware capacity inCharge'),
+    activeTools: ['text']
+  },
+  quickLinks: { ...textFields('id label sub tag'), url: 'url' },
+  milestones: textFields('id year title phase desc'),
   gallery: {
     ...textFields('id title date'),
     description: 'string?',

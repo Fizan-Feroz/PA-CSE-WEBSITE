@@ -66,6 +66,9 @@ export default function Navbar({
             <a href="#local-ai-section" className="hover:text-[#102D69] transition-colors underline-offset-4 hover:underline">
               Local AI
             </a>
+            <a href="/lab" className="hover:text-[#102D69] transition-colors underline-offset-4 hover:underline">
+              CSE Lab
+            </a>
             <a href="#faculty-section" className="hover:text-[#102D69] transition-colors underline-offset-4 hover:underline">
               Faculty
             </a>

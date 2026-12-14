@@ -7,6 +7,7 @@ import CurriculumSection from './components/CurriculumSection';
 import ProjectsAndEventsSection from './components/ProjectsAndEventsSection';
 import StudentHubSection from './components/StudentHubSection';
 import LocalAISection from './components/LocalAISection';
+import LabTeaser from './lab/LabTeaser';
 import StudentLoginModal from './components/StudentLoginModal';
 import { loadStudentProfile, saveStudentProfile } from './utils/usn';
 import LoadWhenNear from './components/LoadWhenNear';
@@ -193,6 +194,9 @@ export default function App() {
       {/* Local AI Setup Workbench for Offline Coding & Study */}
       <LocalAISection />
 
+      {/* Interactive In-Browser CSE Lab Teaser */}
+      <LabTeaser />
+
       {/* 3D Astronomical Clock / Department Chronology Observatory */}
       {/* Mounted (and three.js downloaded) only when a visitor scrolls near it */}
       <LoadWhenNear
@@ -243,6 +247,7 @@ export default function App() {
             <a href="#student-hub-section" className="hover:text-[#F5B700] transition-colors underline-offset-4 hover:underline">Student Hub</a>
             <a href="#curriculum-section" className="hover:text-[#F5B700] transition-colors underline-offset-4 hover:underline">Materials</a>
             <a href="#local-ai-section" className="hover:text-[#F5B700] transition-colors underline-offset-4 hover:underline">Local AI</a>
+            <a href="/lab" className="hover:text-[#F5B700] transition-colors underline-offset-4 hover:underline">CSE Lab</a>
             <a href="#faculty-section" className="hover:text-[#F5B700] transition-colors underline-offset-4 hover:underline">Faculty</a>
             <a href="#labs-section" className="hover:text-[#F5B700] transition-colors underline-offset-4 hover:underline">Labs</a>
             <button 

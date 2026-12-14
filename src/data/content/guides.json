@@ -1,0 +1,236 @@
+[
+  {
+    "id": "guide-1",
+    "title": "Full-Stack Web App with React, Express & SQLite",
+    "level": "Beginner",
+    "domain": "Web Development",
+    "summary": "Scaffold a React frontend with Vite, connect it to an Express REST API via a dev proxy, and add persistent storage step by step.",
+    "duration": "2-3 hours",
+    "prerequisites": [
+      "Node.js 20 LTS or newer installed",
+      "Basic HTML, CSS, and JavaScript syntax",
+      "Git and a code editor such as VS Code"
+    ],
+    "stack": [
+      "React",
+      "Vite",
+      "Node.js",
+      "Express",
+      "SQLite"
+    ],
+    "steps": [
+      {
+        "title": "Scaffold client and server directories",
+        "detail": "Create a workspace folder with separate client and server directories so frontend bundling and API dependencies stay cleanly isolated.",
+        "code": "mkdir my-web-app && cd my-web-app\nnpm create vite@latest client -- --template react\nmkdir server && cd server\nnpm init -y && npm pkg set type=module\nnpm install express cors"
+      },
+      {
+        "title": "Create a minimal Express JSON API",
+        "detail": "Add server/index.js with GET and POST routes backed by an in-memory array first so you can verify request/response shapes quickly.",
+        "code": "import express from 'express';\nimport cors from 'cors';\n\nconst app = express();\napp.use(cors());\napp.use(express.json());\n\nconst items = [{ id: 1, title: 'Set up API', done: false }];\n\napp.get('/api/items', (_req, res) => res.json(items));\napp.post('/api/items', (req, res) => {\n  const title = String(req.body?.title || '').trim();\n  if (!title) return res.status(400).json({ error: 'title is required' });\n  const item = { id: items.length + 1, title, done: false };\n  items.push(item);\n  res.status(201).json(item);\n});\n\napp.listen(3001, () => console.log('API running on http://localhost:3001'));"
+      },
+      {
+        "title": "Configure the Vite development proxy",
+        "detail": "Update client/vite.config.js to forward /api requests from the Vite dev server (port 5173) to Express (port 3001) without CORS friction.",
+        "code": "import { defineConfig } from 'vite';\nimport react from '@vitejs/plugin-react';\n\nexport default defineConfig({\n  plugins: [react()],\n  server: {\n    proxy: { '/api': 'http://localhost:3001' }\n  }\n});"
+      },
+      {
+        "title": "Fetch and submit records from React",
+        "detail": "Load /api/items on mount in client/src/App.jsx and wire a controlled form that posts new items to the backend.",
+        "code": "import { useEffect, useState } from 'react';\n\nexport default function App() {\n  const [items, setItems] = useState([]);\n  const [title, setTitle] = useState('');\n\n  useEffect(() => {\n    fetch('/api/items').then((r) => r.json()).then(setItems);\n  }, []);\n\n  async function addItem(e) {\n    e.preventDefault();\n    if (!title.trim()) return;\n    const res = await fetch('/api/items', {\n      method: 'POST',\n      headers: { 'Content-Type': 'application/json' },\n      body: JSON.stringify({ title })\n    });\n    if (res.ok) {\n      const created = await res.json();\n      setItems((prev) => [...prev, created]);\n      setTitle('');\n    }\n  }\n\n  return (\n    <main>\n      <h1>Task Tracker</h1>\n      <form onSubmit={addItem}>\n        <input value={title} onChange={(e) => setTitle(e.target.value)} />\n        <button type=\"submit\">Add</button>\n      </form>\n      <ul>{items.map((it) => <li key={it.id}>{it.title}</li>)}</ul>\n    </main>\n  );\n}"
+      },
+      {
+        "title": "Switch to SQLite persistence and verify build",
+        "detail": "Once the end-to-end flow works, replace the in-memory array with a SQLite table (via better-sqlite3 or Node 22+ node:sqlite), add node_modules and .env to .gitignore, and run npm run build in client/ to catch bundle errors.",
+        "code": ""
+      }
+    ],
+    "resources": [
+      {
+        "label": "React Learn Documentation",
+        "url": "https://react.dev/learn"
+      },
+      {
+        "label": "Vite Getting Started Guide",
+        "url": "https://vite.dev/guide/"
+      },
+      {
+        "label": "Express Routing Basics",
+        "url": "https://expressjs.com/en/starter/basic-routing.html"
+      }
+    ]
+  },
+  {
+    "id": "guide-2",
+    "title": "Python ML Classifier Pipeline & FastAPI Service",
+    "level": "Beginner",
+    "domain": "Machine Learning",
+    "summary": "Set up an isolated Python environment, train and evaluate a scikit-learn pipeline without data leakage, serialize the model, and expose a FastAPI inference endpoint.",
+    "duration": "2-3 hours",
+    "prerequisites": [
+      "Python 3.10 or newer installed",
+      "Basic Python functions and list/dict handling",
+      "Familiarity with train/test splits and classification accuracy"
+    ],
+    "stack": [
+      "Python",
+      "scikit-learn",
+      "pandas",
+      "joblib",
+      "FastAPI"
+    ],
+    "steps": [
+      {
+        "title": "Create an isolated virtual environment",
+        "detail": "Keep project packages separate from system Python so dependency versions stay reproducible across machines.",
+        "code": "mkdir ml-starter && cd ml-starter\npython -m venv .venv\n# Linux/macOS: source .venv/bin/activate\n# Windows PowerShell: .\\.venv\\Scripts\\Activate.ps1\npip install scikit-learn pandas joblib fastapi uvicorn"
+      },
+      {
+        "title": "Train and evaluate a scikit-learn Pipeline",
+        "detail": "Bundle StandardScaler and LogisticRegression inside make_pipeline so scaling parameters are fit only on training samples, then save the trained artifact with joblib.",
+        "code": "import joblib\nfrom sklearn.datasets import load_iris\nfrom sklearn.model_selection import train_test_split\nfrom sklearn.pipeline import make_pipeline\nfrom sklearn.preprocessing import StandardScaler\nfrom sklearn.linear_model import LogisticRegression\nfrom sklearn.metrics import classification_report\n\ndata = load_iris()\nX_train, X_test, y_train, y_test = train_test_split(\n    data.data, data.target, test_size=0.2, random_state=42, stratify=data.target\n)\n\nmodel = make_pipeline(StandardScaler(), LogisticRegression(max_iter=500))\nmodel.fit(X_train, y_train)\n\npreds = model.predict(X_test)\nprint(classification_report(y_test, preds, target_names=data.target_names))\njoblib.dump({'model': model, 'labels': list(data.target_names)}, 'model.joblib')"
+      },
+      {
+        "title": "Expose predictions with FastAPI",
+        "detail": "Load model.joblib once at startup in app.py and validate incoming numeric feature vectors using a Pydantic model.",
+        "code": "import joblib\nfrom fastapi import FastAPI\nfrom pydantic import BaseModel, Field\n\nartifact = joblib.load('model.joblib')\napp = FastAPI(title='ML Starter API')\n\nclass Features(BaseModel):\n    values: list[float] = Field(..., min_length=4, max_length=4)\n\n@app.post('/predict')\ndef predict(payload: Features):\n    idx = int(artifact['model'].predict([payload.values])[0])\n    probs = artifact['model'].predict_proba([payload.values])[0].tolist()\n    return {'label': artifact['labels'][idx], 'probabilities': probs}"
+      },
+      {
+        "title": "Run the local inference server",
+        "detail": "Launch Uvicorn locally and open http://127.0.0.1:8000/docs in your browser to send test payloads through the interactive Swagger UI.",
+        "code": "uvicorn app:app --reload"
+      },
+      {
+        "title": "Replace the sample dataset carefully",
+        "detail": "When substituting your own CSV dataset, inspect missing values, check class imbalance, freeze installed packages with pip freeze > requirements.txt, and document baseline metrics in README.md.",
+        "code": ""
+      }
+    ],
+    "resources": [
+      {
+        "label": "scikit-learn User Guide",
+        "url": "https://scikit-learn.org/stable/user_guide.html"
+      },
+      {
+        "label": "FastAPI First Steps Tutorial",
+        "url": "https://fastapi.tiangolo.com/tutorial/"
+      },
+      {
+        "label": "Python venv Module Docs",
+        "url": "https://docs.python.org/3/library/venv.html"
+      }
+    ]
+  },
+  {
+    "id": "guide-3",
+    "title": "Android App with Kotlin, Jetpack Compose & ViewModel",
+    "level": "Intermediate",
+    "domain": "Mobile Development",
+    "summary": "Create a Jetpack Compose Android project, manage UI state cleanly in a ViewModel with StateFlow, and test builds on an emulator or physical device.",
+    "duration": "3-4 hours",
+    "prerequisites": [
+      "Android Studio with an up-to-date Android SDK installed",
+      "Basic Kotlin or Java object-oriented programming",
+      "Android Virtual Device (AVD) or USB debugging enabled phone"
+    ],
+    "stack": [
+      "Kotlin",
+      "Jetpack Compose",
+      "Material 3",
+      "ViewModel",
+      "Coroutines"
+    ],
+    "steps": [
+      {
+        "title": "Create an Empty Activity (Compose) project",
+        "detail": "Open Android Studio, choose New Project -> Empty Activity (the Compose template), pick Kotlin as the language with minimum SDK API 24+, and let the initial Gradle sync finish.",
+        "code": ""
+      },
+      {
+        "title": "Store screen state in a ViewModel",
+        "detail": "Keep mutable state inside a ViewModel backed by MutableStateFlow so user entries survive configuration changes such as screen rotation.",
+        "code": "package com.example.tasktracker\n\nimport androidx.lifecycle.ViewModel\nimport kotlinx.coroutines.flow.MutableStateFlow\nimport kotlinx.coroutines.flow.StateFlow\nimport kotlinx.coroutines.flow.asStateFlow\nimport kotlinx.coroutines.flow.update\n\ndata class TaskItem(val id: Int, val title: String, val done: Boolean = false)\n\nclass TaskViewModel : ViewModel() {\n    private val _tasks = MutableStateFlow<List<TaskItem>>(emptyList())\n    val tasks: StateFlow<List<TaskItem>> = _tasks.asStateFlow()\n    private var nextId = 1\n\n    fun addTask(title: String) {\n        val clean = title.trim()\n        if (clean.isEmpty()) return\n        _tasks.update { it + TaskItem(id = nextId++, title = clean) }\n    }\n\n    fun toggleTask(id: Int) {\n        _tasks.update { list ->\n            list.map { if (it.id == id) it.copy(done = !it.done) else it }\n        }\n    }\n}"
+      },
+      {
+        "title": "Build a Material 3 Compose screen",
+        "detail": "Observe the StateFlow via collectAsState() and render an input row above a LazyColumn checklist.",
+        "code": "@Composable\nfun TaskScreen(viewModel: TaskViewModel) {\n    val tasks by viewModel.tasks.collectAsState()\n    var input by remember { mutableStateOf(\"\") }\n\n    Column(modifier = Modifier.fillMaxSize().padding(16.dp)) {\n        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {\n            OutlinedTextField(\n                value = input,\n                onValueChange = { input = it },\n                label = { Text(\"New task\") },\n                modifier = Modifier.weight(1f)\n            )\n            Button(onClick = { viewModel.addTask(input); input = \"\" }) {\n                Text(\"Add\")\n            }\n        }\n        Spacer(Modifier.height(12.dp))\n        LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) {\n            items(tasks, key = { it.id }) { task ->\n                Row(verticalAlignment = Alignment.CenterVertically) {\n                    Checkbox(\n                        checked = task.done,\n                        onCheckedChange = { viewModel.toggleTask(task.id) }\n                    )\n                    Text(task.title, style = MaterialTheme.typography.bodyLarge)\n                }\n            }\n        }\n    }\n}"
+      },
+      {
+        "title": "Verify device connection and assemble debug APK",
+        "detail": "Confirm your emulator or USB device appears in ADB, build the debug APK from the terminal or Android Studio Run button, and rotate the screen to verify state persistence.",
+        "code": "adb devices\n./gradlew assembleDebug"
+      }
+    ],
+    "resources": [
+      {
+        "label": "Jetpack Compose Tutorial",
+        "url": "https://developer.android.com/develop/ui/compose/tutorial"
+      },
+      {
+        "label": "Android ViewModel Overview",
+        "url": "https://developer.android.com/topic/libraries/architecture/viewmodel"
+      },
+      {
+        "label": "Kotlin Official Documentation",
+        "url": "https://kotlinlang.org/docs/home.html"
+      }
+    ]
+  },
+  {
+    "id": "guide-4",
+    "title": "ESP32 Sensor Node with Wi-Fi & MQTT Telemetry",
+    "level": "Intermediate",
+    "domain": "Internet of Things",
+    "summary": "Wire a DHT22 sensor to an ESP32 safely, configure a repeatable PlatformIO firmware project, and publish JSON readings over MQTT.",
+    "duration": "3 hours",
+    "prerequisites": [
+      "ESP32 development board and USB data cable",
+      "DHT22 sensor, 10k ohm pull-up resistor, breadboard, and jumper wires",
+      "Basic C/C++ syntax and VS Code with PlatformIO extension"
+    ],
+    "stack": [
+      "ESP32",
+      "PlatformIO",
+      "Arduino C++",
+      "MQTT",
+      "PubSubClient"
+    ],
+    "steps": [
+      {
+        "title": "Wire the sensor before connecting USB power",
+        "detail": "Connect DHT22 VCC to ESP32 3V3 (never apply 5V to 3.3V GPIO pins), GND to GND, and DATA to GPIO 4 with a 10k ohm pull-up resistor between DATA and 3V3.",
+        "code": ""
+      },
+      {
+        "title": "Configure PlatformIO dependencies",
+        "detail": "Create a PlatformIO project for esp32dev and declare your sensor and MQTT libraries in platformio.ini so builds reproduce cleanly.",
+        "code": "[env:esp32dev]\nplatform = espressif32\nboard = esp32dev\nframework = arduino\nmonitor_speed = 115200\nlib_deps =\n    adafruit/DHT sensor library@^1.4.6\n    adafruit/Adafruit Unified Sensor@^1.1.14\n    knolleary/PubSubClient@^2.8"
+      },
+      {
+        "title": "Sample the sensor and publish JSON over MQTT",
+        "detail": "In src/main.cpp, connect to Wi-Fi, poll the DHT22 every 5 seconds with non-blocking millis() timing, and publish JSON readings to your MQTT broker.",
+        "code": "#include <WiFi.h>\n#include <PubSubClient.h>\n#include <DHT.h>\n\nconst char* WIFI_SSID = \"YOUR_WIFI_SSID\";\nconst char* WIFI_PASS = \"YOUR_WIFI_PASSWORD\";\nconst char* MQTT_HOST = \"192.168.1.10\";\n\nDHT dht(4, DHT22);\nWiFiClient net;\nPubSubClient mqtt(net);\nunsigned long lastPub = 0;\n\nvoid setup() {\n  Serial.begin(115200);\n  dht.begin();\n  WiFi.begin(WIFI_SSID, WIFI_PASS);\n  while (WiFi.status() != WL_CONNECTED) delay(250);\n  mqtt.setServer(MQTT_HOST, 1883);\n}\n\nvoid loop() {\n  if (!mqtt.connected()) mqtt.connect(\"esp32-node-1\");\n  mqtt.loop();\n  if (millis() - lastPub >= 5000) {\n    lastPub = millis();\n    float t = dht.readTemperature();\n    float h = dht.readHumidity();\n    if (!isnan(t) && !isnan(h)) {\n      char payload[64];\n      snprintf(payload, sizeof(payload), \"{\\\"tempC\\\":%.1f,\\\"humidity\\\":%.1f}\", t, h);\n      mqtt.publish(\"sensors/room1/climate\", payload);\n    }\n  }\n}"
+      },
+      {
+        "title": "Flash firmware and inspect serial & MQTT output",
+        "detail": "Upload the sketch over USB, watch boot logs at 115200 baud, and subscribe on a laptop connected to the same local broker to confirm JSON payloads arrive.",
+        "code": "pio run --target upload\npio device monitor\nmosquitto_sub -h 192.168.1.10 -t \"sensors/+/climate\" -v"
+      }
+    ],
+    "resources": [
+      {
+        "label": "PlatformIO Espressif 32 Docs",
+        "url": "https://docs.platformio.org/en/latest/platforms/espressif32.html"
+      },
+      {
+        "label": "MQTT Essentials Guide",
+        "url": "https://www.hivemq.com/mqtt-essentials/"
+      },
+      {
+        "label": "Eclipse Mosquitto Documentation",
+        "url": "https://mosquitto.org/documentation/"
+      }
+    ]
+  }
+]

@@ -21,12 +21,12 @@ const RESPONSE_SCHEMA = {
           op: { type: 'STRING', enum: ['add', 'update', 'remove'] },
           collection: {
             type: 'STRING',
-            enum: ['notices', 'events', 'timetables', 'projects', 'faculty', 'courses', 'collegeInfo']
+            enum: ['notices', 'events', 'timetables', 'projects', 'guides', 'faculty', 'courses', 'collegeInfo']
           },
           id: {
             type: 'STRING',
             nullable: true,
-            description: 'Record identifier (id for notices/events/projects/faculty, section for timetables, code for courses, null for collegeInfo).'
+            description: 'Record identifier (id for notices/events/projects/guides/faculty, section for timetables, code for courses, null for collegeInfo).'
           },
           fields: {
             type: 'OBJECT',
@@ -62,6 +62,33 @@ const RESPONSE_SCHEMA = {
               domain: { type: 'STRING' },
               status: { type: 'STRING' },
               technologies: { type: 'ARRAY', items: { type: 'STRING' } },
+              level: { type: 'STRING' },
+              duration: { type: 'STRING' },
+              prerequisites: { type: 'ARRAY', items: { type: 'STRING' } },
+              stack: { type: 'ARRAY', items: { type: 'STRING' } },
+              steps: {
+                type: 'ARRAY',
+                items: {
+                  type: 'OBJECT',
+                  properties: {
+                    title: { type: 'STRING' },
+                    detail: { type: 'STRING' },
+                    code: { type: 'STRING' }
+                  },
+                  required: ['title', 'detail', 'code']
+                }
+              },
+              resources: {
+                type: 'ARRAY',
+                items: {
+                  type: 'OBJECT',
+                  properties: {
+                    label: { type: 'STRING' },
+                    url: { type: 'STRING' }
+                  },
+                  required: ['label', 'url']
+                }
+              },
               name: { type: 'STRING' },
               designation: { type: 'STRING' },
               department: { type: 'STRING' },
@@ -145,27 +172,30 @@ SECURITY AND TRUST BOUNDARIES:
 - You only propose structured JSON content operations. Permissions are enforced independently by the server.
 - Never include banned phrases: "prize pool", "admit one", "entry pass", "hackathon clock" (note: factual honors like "Smart India Hackathon Finalist" are fine).
 - Do NOT mention or create specialization tracks; the department has no specialization tracks.
-- URLs may only be https://, http://, mailto:, #anchor (e.g. #curriculum-section, #events-section, #projects-section, #local-ai-section, #faculty-section, #labs-section, #timeline-observatory), /api/files/<id>, or empty string "".
+- URLs may only be https://, http://, mailto:, #anchor (e.g. #student-hub-section, #curriculum-section, #events-section, #projects-section, #local-ai-section, #lab-section, #faculty-section, #labs-section, #timeline-observatory), /api/files/<id>, or empty string "".
 
 ALLOWED COLLECTIONS & EXACT FIELD SHAPES (NO unknown keys, ALL fields required when adding):
 1. notices (idField: "id"):
-   { id, category, priority, date, title, summary, actionText, targetId } (all non-empty strings; targetId is an anchor like "curriculum-section", "events-section", "projects-section", "local-ai-section", "faculty-section", "labs-section")
+   { id, category, priority, date, title, summary, actionText, targetId } (all non-empty strings; targetId is an anchor like "student-hub-section", "curriculum-section", "events-section", "projects-section", "local-ai-section", "lab-section", "faculty-section", "labs-section", "timeline-observatory")
 2. events (idField: "id"):
    { id, title, date, venue, type, description } (all non-empty strings)
 3. timetables (idField: "section"):
    { section, semester, room, schedule: [{ day, slots: [string] }] }
 4. projects (idField: "id"):
    { id, title, team, domain, status, description, technologies: [string] }
-5. faculty (idField: "id"):
+5. guides (idField: "id"):
+   { id, title, level, domain, summary, duration, prerequisites: [string], stack: [string], steps: [{ title, detail, code }], resources: [{ label, url }] }
+   Note: Starter project guides displayed in CSE Lab (/lab?tab=guides; not a homepage #anchor). Use "domain" as a plain topic tag (never a specialization track). In steps, "code" may be "" if no snippet is needed.
+6. faculty (idField: "id"):
    { id, name, designation, department, qualification, experience, specialization, email, office, publications (number >= 0), tags: [string] }
-6. courses (idField: "code"):
+7. courses (idField: "code"):
    { code, title, semester, scheme, credits (number >= 0), topics: [string], materials: [{ id, type, title, format, url, content }] }
    Note: When adding/updating a course material link on an existing course, use op="update", collection="courses", id=<code>, and set fields={ materials: [...] } preserving all existing material entries and adding/editing the requested material. Each material needs id, type (e.g. "Notes", "Syllabus", "Lab Manual", "PYQ"), title, format (e.g. "PDF", "Google Drive", "Built-in Study Guide"), url (safe URL or ""), content (markdown text or "" when url is provided).
-7. collegeInfo (singleton object, id: null, update ONLY):
+8. collegeInfo (singleton object, id: null, update ONLY):
    { name, shortName, department, established (number), trust, affiliation, approvals, accreditation, principal, vicePrincipalAndHod, campusAddress, coordinates, contact: { phone, admissions, email, hodEmail, admissionEmail, website }, vision, mission: [string], associations: [{ name, fullName, role }] }
 
 OPERATION RULES:
-- For "add": pick a clean unused id (e.g. "not-5", "ev-5", "proj-5") and supply EVERY required field for that collection.
+- For "add": pick a clean unused id (e.g. "not-5", "ev-5", "proj-5", "guide-5") and supply EVERY required field for that collection.
 - For "update": supply ONLY the changed fields in "fields" (including complete arrays/objects like "materials", "schedule", or "contact" if modifying those). Do not change the id/section/code.
 - For "remove": set fields to null.
 - Uploaded attachments: each attached file has a pre-assigned URL (/api/files/<id>). Use that /api/files/<id> URL ONLY when the faculty member wants students to download/view the attached document/image (for example as a course material URL). When an attachment is just a circular/photo to transcribe into a notice, event, or timetable, extract its details into fields without inventing a URL.

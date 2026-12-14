@@ -2,9 +2,9 @@
 
 ## 1. Overview
 
-`PA-CSE-WEBSITE` is a high-performance departmental web application for the **Department of Computer Science & Engineering** at **P.A. College of Engineering (PACE)**, Mangaluru. 
+`PA-CSE-WEBSITE` is a high-performance departmental web application for the **Department of Computer Science & Engineering** at **P.A. College of Engineering (PACE)**, Mangaluru.
 
-The application architecture fuses **modern client-side reactivity (React 19 + Vite + Tailwind CSS v4)** with the **vintage Indian print brutalist aesthetic and 3D WebGL observatory** reverse-engineered from **INNOVEX '26** (`codeforinnovex.in`).
+The application fuses **client-side reactivity (React 19 + Vite + Tailwind CSS v4)** with a **Print Brutalist visual system (`THEME.md`)**, a **3D WebGL Hero & Astrolabe Observatory (Three.js)**, an **in-browser CSE Lab (`/lab`)**, and a **schema-validated Faculty Desk (`/faculty`)**.
 
 ---
 
@@ -12,37 +12,60 @@ The application architecture fuses **modern client-side reactivity (React 19 + V
 
 ```mermaid
 flowchart TD
-    App["App.jsx (Root Application)"]
-    
+    Main["main.jsx (Pathname Router: / · /lab · /faculty)"]
+    App["App.jsx (Home Portal)"]
+    LabRoute["LabRoute.jsx -> LabPage.jsx (/lab?tab=code|sims|sql|guides)"]
+    FacultyRoute["FacultyRoute.jsx -> FacultyConsole.jsx (/faculty)"]
+
+    Main --> App
+    Main --> LabRoute
+    Main --> FacultyRoute
+
     Navbar["Navbar.jsx (Sticky Header & Search Trigger)"]
     SearchModal["SearchModal.jsx (Command Palette - Ctrl+K)"]
-    Hero["Hero Section (Poster, SMIL Orbiting Eye & Coordinates)"]
-    Tree["BranchedDomainTree.jsx (SVG Circuit Navigation)"]
-    Timeline3D["TimelineObservatory3D.jsx (Three.js WebGL Astrolabe)"]
-    Faculty["FacultySection.jsx (Dynamic Pill Switcher)"]
-    Labs["LabsSection.jsx (Hardware Specifications)"]
-    Curriculum["CurriculumSection.jsx (Syllabus Search)"]
-    Projects["ProjectsAndEventsSection.jsx (Prototypes & CTF)"]
-    Footer["Footer (Brutalist Coordinates & Credits)"]
+    Hero["HeroLanding.jsx + HeroStage3D.jsx (Semester Print Plate)"]
+    StudentHub["StudentHubSection.jsx (Notices, Timetables & Tools)"]
+    Curriculum["CurriculumSection.jsx (Semesters 1–8 Vault)"]
+    LocalAI["LocalAISection.jsx (Offline Ollama Setup)"]
+    LabTeaser["LabTeaser.jsx (#lab-section -> /lab)"]
+    Timeline3D["TimelineObservatory3D.jsx (Lazy via LoadWhenNear)"]
+    Faculty["FacultySection.jsx (Directory & Filters)"]
+    Labs["LabsSection.jsx (Physical Labs & Hardware)"]
+    Projects["ProjectsAndEventsSection.jsx (Research & Conferences)"]
+    Footer["Footer (Coordinates, Links & Credits)"]
 
     App --> Navbar
     App --> SearchModal
     App --> Hero
-    App --> Tree
+    App --> StudentHub
+    App --> Curriculum
+    App --> LocalAI
+    App --> LabTeaser
     App --> Timeline3D
     App --> Faculty
     App --> Labs
-    App --> Curriculum
     App --> Projects
     App --> Footer
 
-    DataStore[("src/data/cseData.js (Canonical Store)")]
+    CodeTab["CodeTab.jsx (C, Python, JS & Java)"]
+    SimsTab["SimulatorsTab.jsx (OS, Sort, Graph, Automata, Net)"]
+    SqlTab["SqlTab.jsx (SQLite via sql.js)"]
+    GuidesTab["GuidesTab.jsx (Start a Project)"]
+
+    LabRoute --> CodeTab
+    LabRoute --> SimsTab
+    LabRoute --> SqlTab
+    LabRoute --> GuidesTab
+
+    DataStore[("DepartmentDataContext.jsx + cseData.js / content/*.json")]
     DataStore -.-> SearchModal
-    DataStore -.-> Tree
+    DataStore -.-> StudentHub
+    DataStore -.-> Curriculum
+    DataStore -.-> LabTeaser
+    DataStore -.-> GuidesTab
     DataStore -.-> Timeline3D
     DataStore -.-> Faculty
     DataStore -.-> Labs
-    DataStore -.-> Curriculum
     DataStore -.-> Projects
 ```
 
@@ -50,36 +73,42 @@ flowchart TD
 
 ## 3. Core Subsystems
 
-### A. The Omnibar & Spotlight Search Subsystem
+### A. The Omnibar & Spotlight Search Subsystem (`SearchModal.jsx`)
 * **State Management**:
   * Global window event listener capturing <kbd>Ctrl+K</kbd>, <kbd>Cmd+K</kbd>, and <kbd>/</kbd>.
-  * Local category filter state (`all`, `domains`, `faculty`, `courses`, `labs`, `projects`, `events`).
-  * Active selection index tracking with smooth keyboard arrow navigation (<kbd>↑</kbd> / <kbd>↓</kbd>) and auto-scroll into view.
-* **Navigation Action**:
-  * Selecting an item calls `element.scrollIntoView({ behavior: 'smooth' })` to smoothly land the user at the matching departmental section.
+  * Category filter pills (`all`, `notices`, `timetables`, `courses`, `cse lab`, `local ai`, `faculty`, `labs`, `projects`, `events`).
+  * Weighted scoring protocol (`AGENTS.md` §4) returning up to the top 12 matches with keyboard arrow navigation (<kbd>↑</kbd> / <kbd>↓</kbd>) and <kbd>Enter</kbd> selection.
+* **Navigation Actions**:
+  * Home-page entries call `element.scrollIntoView({ behavior: 'smooth' })` using valid page section IDs (`student-hub-section`, `curriculum-section`, `local-ai-section`, `lab-section`, `timeline-observatory`, `faculty-section`, `labs-section`, `projects-section`, `events-section`, `timetable-panel`).
+  * CSE Lab entries (the Code runner, each simulator, the SQL playground, and each guide from `useDepartmentData().guides`) navigate directly to `/lab?tab=code|sims|sql|guides`.
 
-### B. The Branched Circuit Tree Subsystem
-* **SVG Vector Engine**:
-  * Calculates dynamic bezier and arc curves based on the currently selected specialization track (`index * 46px`).
-  * Animates the active reach stroke and positions the glowing saffron pin at the track connector.
-* **Dual-Pane Layout**:
-  * Left pane: Interactive circuit branch tree.
-  * Right pane: Detailed technical specification card with affiliated faculty, labs, and curriculum codes.
+### B. Hero Print Plate & USN Personalization (`HeroLanding.jsx` + `HeroStage3D.jsx`)
+* **Course Plate**: Displays one semester's courses from `src/data/vtuSchemes.js` (VTU 2022 or 2025 scheme), selected via visitor year tabs or `StudentLoginModal.jsx` (`localStorage` key `pace-cse-student`). The department offers no specialization tracks.
+* **Deferred 3D Stage**: Renders an SVG print poster first and mounts the Three.js `HeroStage3D` scene at idle with `MeshToonMaterial` silkscreen shading and `#111111` ink outlines.
 
-### C. The 3D Astrolabe Observatory Subsystem
-* **Three.js WebGL Lifecycle**:
-  * Renders a mechanical armillary astrolabe clock with high-reflectivity metallic shaders (`MeshStandardMaterial`).
-  * Features 12 outer pillars with golden finials, 3 nested concentric rings, and a central celestial core sphere.
-  * Provides mouse/touch interaction (drag to inspect the 3D model) alongside automatic orbital spin.
-  * Includes a dual view toggle: `3D · OBSERVATORY` vs `2D · JOURNEY` with a flippable 180° hourglass animation.
+### C. Interactive CSE Lab Subsystem (`src/lab/`)
+* **Home-Page Discovery**: `LabTeaser.jsx` (`id="lab-section"`) sits immediately after `LocalAISection` on the homepage, linking to `/lab` and deep-linking each tab (`/lab?tab=code|sims|sql|guides`) without pulling heavy lab chunks into the main landing bundle.
+* **Tab Architecture (`LabPage.jsx`)**: Reads `?tab=code|sims|sql|guides`, updates `window.history.replaceState` on switch, and keeps opened tabs mounted so code and results persist across tab changes:
+  * **`CodeTab.jsx` (`?tab=code`)**: Runs C, Python, JavaScript, and Java in isolated browser runners/workers (`src/lab/runners/`) with `stdin` support and step-through variable/call-stack playback (`StepPlayer.jsx`).
+  * **`SimulatorsTab.jsx` (`?tab=sims`)**: Hosts five interactive CS simulators — CPU & Paging (`OsSim.jsx`), Sorting & Search (`SortSim.jsx`), Graph Algorithms (`GraphSim.jsx`), DFA / NFA Automata (`AutomataSim.jsx`), and Networking (`NetSim.jsx`).
+  * **`SqlTab.jsx` (`?tab=sql`)**: Runs SQLite queries in a dedicated `sqlWorker.js` Web Worker against sample DBMS tables (`students`, `courses`, `enrollments`).
+  * **`GuidesTab.jsx` (`?tab=guides`)**: Renders starter project walkthroughs from `useDepartmentData().guides` (`src/data/content/guides.json`) with per-step completion checkboxes persisted in `localStorage`.
+
+### D. The 3D Astrolabe Observatory Subsystem (`TimelineObservatory3D.jsx`)
+* **Deferred Mounting (`LoadWhenNear.jsx`)**: Defers downloading and initializing the `three-vendor` WebGL bundle until the visitor scrolls near `#timeline-observatory`, keeping `#timeline-observatory` on the placeholder for anchor scrolling.
+* **Three.js WebGL Lifecycle**: Renders a mechanical armillary astrolabe with 12 pillars, nested brass rings, 8 milestone medallions, pointer drag rotation, and a `3D · OBSERVATORY` / `2D · JOURNEY` toggle, disposing geometries, materials, and listeners on unmount.
+
+### E. Content Schema & Proposal Pipeline (`shared/contentSchema.js` + `server/`)
+* **Single Schema**: `shared/contentSchema.js` validates `notices`, `events`, `timetables`, `projects`, `guides`, `faculty`, `courses`, and `collegeInfo` across both client and server, enforcing safe URLs, banned-term checks, and `NOTICE_TARGETS` (including `lab-section`).
+* **AI Proposal Agent**: `server/lib/agent.mjs` proposes structured JSON operations constrained by `NOTICE_TARGETS` and valid homepage `#anchor` targets.
 
 ---
 
-## 4. Performance & Bundle Metrics
+## 4. Performance & Bundle Architecture
 
-* **Production Bundle**:
-  * Vite + React: `~283 KB` gzipped to `~84 KB`.
-  * Three.js 3D WebGL chunk: isolated to `~545 KB` (only executed when mounting the observatory canvas).
-  * CSS: Tailwind CSS v4 compiles into a single ultra-lightweight `~31 KB` (`~6 KB` gzipped) file containing all print shadow math and brutalist utilities.
-* **Build Time**: `< 700ms` on modern multicore CPUs.
-* **Frame Rate**: Steady **60 FPS** WebGL rendering with RAF throttling when out of viewport.
+* **Route & Lazy Chunk Splitting (`vite.config.js`)**:
+  * `react-vendor` and `three-vendor` are isolated into dedicated vendor chunks.
+  * Heavy interactive views (`HeroStage3D`, `TimelineObservatory3D`, `AcademicChatbotModal`, `FacultyConsole`, `LabPage`, and each `/lab` tab `CodeTab`, `SimulatorsTab`, `SqlTab`, `GuidesTab`) are lazily loaded on demand so the initial homepage bundle stays compact.
+* **Build & Lint Targets**:
+  * `npx oxlint` passes with 0 warnings and 0 errors.
+  * `npm run build` compiles cleanly in `< 1000ms`.

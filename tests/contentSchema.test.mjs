@@ -8,6 +8,7 @@ const current = {
   events: data.UPCOMING_EVENTS,
   timetables: data.SECTION_TIMETABLES,
   projects: data.STUDENT_PROJECTS,
+  guides: data.GUIDES,
   faculty: data.FACULTY_MEMBERS,
   courses: data.COURSES_SYLLABI,
   collegeInfo: data.COLLEGE_INFO
@@ -15,6 +16,7 @@ const current = {
 
 const notice = current.notices[0];
 const course = current.courses[0];
+const guide = current.guides[0];
 const withUrl = (url) => ({ ...course, materials: [{ ...course.materials[0], url }] });
 
 test('current content validates clean', () => {
@@ -67,4 +69,39 @@ test('url fields allow only safe schemes', () => {
 test('notice pointing at a missing section fails', () => {
   const notice = { id: 'n', category: 'C', priority: 'P', date: 'D', title: 'T', summary: 'S', actionText: 'A', targetId: 'domains-section' };
   assert.ok(validateRecord('notices', notice).some((e) => e.includes('targetId')));
+});
+
+test('guides schema validates starter guides and enforces step, url, and banned term rules', () => {
+  assert.equal(COLLECTIONS.guides.hodOnly, false);
+  assert.equal(COLLECTIONS.guides.idField, 'id');
+  assert.equal(current.guides.length, 4);
+
+  const validWithEmptyCodeAndUrl = {
+    ...guide,
+    id: 'guide-test',
+    steps: [{ title: 'Plan project', detail: 'Outline folders first.', code: '' }],
+    resources: [{ label: 'Optional Note', url: '' }]
+  };
+  assert.deepEqual(validateRecord('guides', validWithEmptyCodeAndUrl), []);
+
+  const missingDuration = { ...guide };
+  delete missingDuration.duration;
+
+  for (const bad of [
+    missingDuration,
+    { ...guide, extra: 'nope' },
+    { ...guide, prerequisites: ['   '] },
+    { ...guide, stack: [123] },
+    { ...guide, steps: [{ title: '', detail: 'Step body', code: '' }] },
+    { ...guide, steps: [{ title: 'Step 1', detail: '  ', code: '' }] },
+    { ...guide, steps: [{ title: 'Step 1', detail: 'Ok', code: 42 }] },
+    { ...guide, steps: [{ title: 'Step 1', detail: 'Ok', code: '', extra: true }] },
+    { ...guide, resources: [{ label: 'Docs', url: 'javascript:alert(1)' }] },
+    { ...guide, resources: [{ label: '', url: 'https://react.dev/' }] },
+    { ...guide, steps: [{ title: 'Step 1', detail: 'Win the prize pool!', code: '' }] },
+    { ...guide, steps: [{ title: 'Step 1', detail: 'Ok', code: '// Admit One' }] },
+    { ...guide, resources: [{ label: 'Entry Pass Link', url: 'https://react.dev/' }] }
+  ]) {
+    assert.notDeepEqual(validateRecord('guides', bad), [], JSON.stringify(bad));
+  }
 });

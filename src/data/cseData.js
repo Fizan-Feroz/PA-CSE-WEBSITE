@@ -6,6 +6,7 @@ import noticesJson from './content/notices.json' with { type: 'json' };
 import eventsJson from './content/events.json' with { type: 'json' };
 import timetablesJson from './content/timetables.json' with { type: 'json' };
 import projectsJson from './content/projects.json' with { type: 'json' };
+import guidesJson from './content/guides.json' with { type: 'json' };
 import facultyJson from './content/faculty.json' with { type: 'json' };
 import coursesJson from './content/courses.json' with { type: 'json' };
 import collegeInfoJson from './content/collegeInfo.json' with { type: 'json' };
@@ -124,6 +125,8 @@ export const LOCAL_AI_PROFILES = [
 ];
 
 export const STUDENT_PROJECTS = projectsJson;
+
+export const GUIDES = guidesJson;
 
 export const UPCOMING_EVENTS = eventsJson;
 

@@ -4,16 +4,17 @@ import './index.css'
 import App from './App.jsx'
 import { DepartmentDataProvider } from './context/DepartmentDataContext.jsx'
 import FacultyRoute from './faculty/FacultyRoute.jsx'
+import LabRoute from './lab/LabRoute.jsx'
 
-const isFacultyRoute = window.location.pathname.replace(/\/+$/, '') === '/faculty'
+const route = window.location.pathname.replace(/\/+$/, '')
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>
-    {isFacultyRoute ? (
+    {route === '/faculty' ? (
       <FacultyRoute />
     ) : (
       <DepartmentDataProvider>
-        <App />
+        {route === '/lab' ? <LabRoute /> : <App />}
       </DepartmentDataProvider>
     )}
   </StrictMode>,

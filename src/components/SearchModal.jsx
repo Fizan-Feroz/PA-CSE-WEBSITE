@@ -1,11 +1,100 @@
 import React, { useState, useEffect, useRef, useMemo, useCallback } from 'react';
 import {
   Search, X, User, BookOpen, Cpu, Rocket, Calendar, ArrowRight,
-  CornerDownLeft, Bell
+  CornerDownLeft, Bell, Terminal, Activity, Network, Layers, Database
 } from 'lucide-react';
 import { useDepartmentData } from '../context/DepartmentContextCore';
 import { LOCAL_AI_PROFILES } from '../data/cseData';
 import { code2025For } from '../data/vtuSchemes';
+
+const LAB_SEARCH_ITEMS = [
+  {
+    id: 'cse-lab-code',
+    code: 'CSE-LAB',
+    category: 'CSE Lab',
+    type: 'lab-route',
+    title: 'CSE Lab: Code Runner & Step-Through',
+    subtitle: 'Browser Lab · C, Python, JavaScript & Java · Visualize Execution',
+    description: 'Write, run, and step through C, Python, JavaScript, and Java programs in your browser with stdin and variable traces.',
+    icon: Terminal,
+    badge: 'CSE LAB',
+    href: '/lab?tab=code',
+    keywords: ['cse lab', 'lab', 'code', 'code runner', 'compiler', 'interpreter', 'c', 'python', 'javascript', 'java', 'visualize', 'step-through', 'debugger', 'sandbox']
+  },
+  {
+    id: 'lab-sim-os',
+    category: 'CSE Lab',
+    type: 'lab-route',
+    title: 'CPU & Paging Simulator',
+    subtitle: 'CSE Lab Simulator · OS Scheduling & Page Replacement',
+    description: 'Step through FCFS, SJF, SRTF, Priority, Round Robin CPU scheduling and FIFO, LRU, Optimal page replacement.',
+    icon: Cpu,
+    badge: 'SIMULATOR',
+    href: '/lab?tab=sims',
+    keywords: ['simulator', 'simulators', 'os', 'operating systems', 'cpu', 'paging', 'scheduling', 'fcfs', 'sjf', 'srtf', 'round robin', 'priority', 'fifo', 'lru', 'optimal', 'belady', 'gantt', 'cse lab']
+  },
+  {
+    id: 'lab-sim-sorting',
+    category: 'CSE Lab',
+    type: 'lab-route',
+    title: 'Sorting & Search Simulator',
+    subtitle: 'CSE Lab Simulator · Visual Array & Complexity Step-Through',
+    description: 'Animate Bubble, Insertion, Merge, Quick, Heap Sort and Binary Search with comparisons, pivots, and active ranges.',
+    icon: Activity,
+    badge: 'SIMULATOR',
+    href: '/lab?tab=sims',
+    keywords: ['simulator', 'simulators', 'sorting', 'search', 'bubble sort', 'insertion sort', 'merge sort', 'quick sort', 'heap sort', 'binary search', 'dsa', 'algorithms', 'cse lab']
+  },
+  {
+    id: 'lab-sim-graphs',
+    category: 'CSE Lab',
+    type: 'lab-route',
+    title: 'Graph Algorithms Simulator',
+    subtitle: 'CSE Lab Simulator · Traversals, Shortest Paths & MST',
+    description: 'Step through BFS, DFS, Dijkstra shortest path, Prim and Kruskal minimum spanning tree on custom or preset graphs.',
+    icon: Network,
+    badge: 'SIMULATOR',
+    href: '/lab?tab=sims',
+    keywords: ['simulator', 'simulators', 'graphs', 'graph', 'bfs', 'dfs', 'dijkstra', 'prim', 'kruskal', 'mst', 'spanning tree', 'shortest path', 'dag', 'dsa', 'cse lab']
+  },
+  {
+    id: 'lab-sim-automata',
+    category: 'CSE Lab',
+    type: 'lab-route',
+    title: 'DFA / NFA Automata Simulator',
+    subtitle: 'CSE Lab Simulator · Finite State Machines & Epsilon Transitions',
+    description: 'Edit transition tables and trace DFA, NFA, and epsilon-NFA runs with live active state highlighting.',
+    icon: Layers,
+    badge: 'SIMULATOR',
+    href: '/lab?tab=sims',
+    keywords: ['simulator', 'simulators', 'dfa', 'nfa', 'automata', 'epsilon', 'finite automata', 'state machine', 'toc', 'theory of computation', 'cse lab']
+  },
+  {
+    id: 'lab-sim-networks',
+    category: 'CSE Lab',
+    type: 'lab-route',
+    title: 'Networking Simulator',
+    subtitle: 'CSE Lab Simulator · CRC, Leaky Bucket & Distance Vector Routing',
+    description: 'Visualize CRC polynomial division, Leaky Bucket traffic shaping, and Distance Vector routing table convergence.',
+    icon: Network,
+    badge: 'SIMULATOR',
+    href: '/lab?tab=sims',
+    keywords: ['simulator', 'simulators', 'networking', 'networks', 'computer networks', 'crc', 'leaky bucket', 'distance vector', 'routing', 'congestion control', 'cse lab']
+  },
+  {
+    id: 'cse-lab-sql',
+    code: 'SQL',
+    category: 'CSE Lab',
+    type: 'lab-route',
+    title: 'SQL Playground (SQLite)',
+    subtitle: 'CSE Lab · In-Browser DBMS Sandbox via sql.js',
+    description: 'Execute SQL queries, joins, aggregations, and DDL against the sample students, courses, and enrollments database.',
+    icon: Database,
+    badge: 'SQL LAB',
+    href: '/lab?tab=sql',
+    keywords: ['sql', 'sqlite', 'dbms', 'database', 'queries', 'select', 'join', 'sql.js', 'playground', 'cse lab']
+  }
+];
 
 export default function SearchModal({
   isOpen,
@@ -14,7 +103,7 @@ export default function SearchModal({
 }) {
   // Index the same data the rendered sections use.
   const {
-    faculty, labs, projects, events, notices, timetables, curriculum: courses
+    faculty, labs, projects, events, notices, timetables, curriculum: courses, guides
   } = useDepartmentData();
 
   const [query, setQuery] = useState('');
@@ -128,6 +217,29 @@ export default function SearchModal({
       });
     });
 
+    // CSE Lab: Code runner, CS simulators, SQL playground, and starter project guides
+    LAB_SEARCH_ITEMS.forEach(item => {
+      list.push(item);
+    });
+    (guides || []).forEach(g => {
+      list.push({
+        id: `lab-guide-${g.id}`,
+        category: 'CSE Lab',
+        type: 'lab-route',
+        title: g.title,
+        subtitle: `Start a Project · ${g.domain} · ${g.level} · ${g.duration}`,
+        description: g.summary,
+        icon: BookOpen,
+        badge: 'GUIDE',
+        href: '/lab?tab=guides',
+        keywords: [
+          g.title, g.domain, g.level, g.duration, g.summary,
+          'guide', 'guides', 'project', 'start a project', 'cse lab',
+          ...(g.stack || []), ...(g.prerequisites || [])
+        ].filter(Boolean)
+      });
+    });
+
     // Labs
     labs.forEach(l => {
       list.push({
@@ -178,7 +290,7 @@ export default function SearchModal({
     });
 
     return list;
-  }, [courses, timetables, notices, faculty, labs, projects, events]);
+  }, [courses, timetables, notices, faculty, labs, projects, events, guides]);
 
   const filteredResults = useMemo(() => {
     let items = allItems;
@@ -187,7 +299,7 @@ export default function SearchModal({
     }
 
     const cleanQuery = query.trim().toLowerCase();
-    if (!cleanQuery) return items.slice(0, 10);
+    if (!cleanQuery) return items.slice(0, activeCategory === 'all' ? 10 : 12);
 
     const scored = [];
     items.forEach(item => {
@@ -225,6 +337,11 @@ export default function SearchModal({
   }, [allItems, query, activeCategory]);
 
   const handleSelect = useCallback((item) => {
+    if (item.href) {
+      onClose();
+      window.location.assign(item.href);
+      return;
+    }
     if (onSelectResult) onSelectResult(item);
     const el = document.getElementById(item.targetId);
     if (el) el.scrollIntoView({ behavior: 'smooth' });
@@ -271,6 +388,7 @@ export default function SearchModal({
     { id: 'notices', label: 'NOTICES' },
     { id: 'timetables', label: 'TIMETABLES' },
     { id: 'courses', label: 'MATERIALS' },
+    { id: 'cse lab', label: 'CSE LAB' },
     { id: 'local ai', label: 'LOCAL AI' },
     { id: 'faculty', label: 'FACULTY' },
     { id: 'labs', label: 'LABS' },
@@ -308,7 +426,7 @@ export default function SearchModal({
               setQuery(e.target.value);
               setSelectedIndex(0);
             }}
-            placeholder="Search faculty, labs, curriculum modules, research projects, events..."
+            placeholder="Search faculty, courses, CSE Lab, simulators, SQL, guides, events..."
             className="flex-1 bg-transparent text-[#111111] placeholder-[#111111]/45 text-sm sm:text-base font-medium focus:outline-none"
           />
           {query && (
@@ -353,7 +471,7 @@ export default function SearchModal({
             <div className="py-12 text-center text-[#111111]/60">
               <p className="font-tech text-base font-bold uppercase tracking-wider">NO MATCHES FOUND FOR "{query}"</p>
               <p className="text-xs font-sans mt-1 text-[#111111]/50">
-                Try searching for "Hafeez", "Kubernetes", "Deep Learning", "Cyber Security", or "BCS602"
+                Try searching for "Hafeez", "Dijkstra", "SQL", "Deep Learning", or "BCS602"
               </p>
             </div>
           ) : (

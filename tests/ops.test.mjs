@@ -12,6 +12,7 @@ import {
 const baseContent = await loadBaseContent();
 const sampleNotice = baseContent.notices[0];
 const sampleCourse = baseContent.courses[0];
+const sampleGuide = baseContent.guides[0];
 
 const hodUser = {
   username: 'hod_cs@pace.edu.in',
@@ -139,6 +140,15 @@ test('requiredRole enforces faculty vs hod permissions accurately', () => {
     'faculty'
   );
   assert.equal(
+    requiredRole([{ op: 'add', collection: 'guides', id: 'guide-99', fields: { ...sampleGuide, id: 'guide-99' } }]),
+    'faculty'
+  );
+  assert.equal(
+    requiredRole([{ op: 'update', collection: 'guides', id: sampleGuide.id, fields: { duration: '4 hours' } }]),
+    'faculty'
+  );
+  assert.equal(requiredRole([{ op: 'remove', collection: 'guides', id: sampleGuide.id }]), 'hod');
+  assert.equal(
     requiredRole([{ op: 'update', collection: 'courses', id: sampleCourse.code, fields: { materials: sampleCourse.materials } }]),
     'faculty'
   );
@@ -195,4 +205,77 @@ test('dropping a course material needs HOD', () => {
   const preview = [{ collection: 'courses', op: 'update', before: { materials: [{ id: 'm1' }] }, after: { materials: [] } }];
   assert.equal(requiredRole(ops), 'faculty');
   assert.equal(requiredRole(ops, preview), 'hod');
+});
+
+test('guides add, update, validation, and approval permissions work like projects', () => {
+  const beforeSnapshot = JSON.stringify(baseContent);
+
+  const addGuideOp = {
+    op: 'add',
+    collection: 'guides',
+    id: 'guide-99',
+    fields: {
+      ...sampleGuide,
+      id: 'guide-99',
+      title: 'CLI Tool in Rust',
+      domain: 'Systems Programming',
+      steps: [{ title: 'Init crate', detail: 'Run cargo new.', code: 'cargo new my-cli' }]
+    }
+  };
+  assert.deepEqual(validateOps([addGuideOp], baseContent), { ok: true, errors: [] });
+
+  const applied = applyOps(baseContent, [addGuideOp]);
+  assert.equal(applied.guides.length, baseContent.guides.length + 1);
+  assert.equal(applied.guides.at(-1).id, 'guide-99');
+  assert.equal(JSON.stringify(baseContent), beforeSnapshot);
+
+  const updateGuideOp = {
+    op: 'update',
+    collection: 'guides',
+    id: sampleGuide.id,
+    fields: { duration: '3-4 hours' }
+  };
+  assert.deepEqual(validateOps([updateGuideOp], baseContent), { ok: true, errors: [] });
+  const preview = buildPreview(baseContent, [updateGuideOp]);
+  assert.equal(preview[0].collection, 'guides');
+  assert.equal(preview[0].after.duration, '3-4 hours');
+
+  for (const badGuideOp of [
+    { op: 'add', collection: 'guides', id: 'guide-bad', fields: { title: 'Incomplete' } },
+    {
+      op: 'update',
+      collection: 'guides',
+      id: sampleGuide.id,
+      fields: { resources: [{ label: 'Bad Link', url: 'javascript:alert(1)' }] }
+    },
+    {
+      op: 'update',
+      collection: 'guides',
+      id: sampleGuide.id,
+      fields: { steps: [{ title: 'Step', detail: ' ', code: '' }] }
+    }
+  ]) {
+    assert.equal(validateOps([badGuideOp], baseContent).ok, false);
+  }
+
+  const facultyGuideProp = {
+    id: 'prop-guide-1',
+    status: 'pending',
+    by: { username: facultyA.username, name: facultyA.name, role: 'faculty' },
+    ops: [addGuideOp],
+    needsRole: 'faculty'
+  };
+  assert.equal(canApprove(facultyA, facultyGuideProp), true);
+  assert.equal(canApprove(facultyB, facultyGuideProp), false);
+  assert.equal(canApprove(hodUser, facultyGuideProp), true);
+
+  const removeGuideProp = {
+    id: 'prop-guide-2',
+    status: 'pending',
+    by: { username: facultyA.username, name: facultyA.name, role: 'faculty' },
+    ops: [{ op: 'remove', collection: 'guides', id: sampleGuide.id }],
+    needsRole: 'faculty'
+  };
+  assert.equal(canApprove(facultyA, removeGuideProp), false);
+  assert.equal(canApprove(hodUser, removeGuideProp), true);
 });

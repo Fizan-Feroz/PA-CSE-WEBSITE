@@ -1,7 +1,8 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { X, Download, FileText, BookOpen, Terminal, HelpCircle, ExternalLink, Printer, Copy, Check } from 'lucide-react';
+import { Play, X, Download, FileText, BookOpen, Terminal, HelpCircle, ExternalLink, Printer, Copy, Check } from 'lucide-react';
 import { resolveDriveUrls } from '../utils/driveHelper';
 import { renderInlineMarkdown } from '../utils/inlineMarkdown';
+import { saveDraft } from '../lab/draft.js';
 
 const TYPE_ICONS = {
   Syllabus: BookOpen,
@@ -9,6 +10,9 @@ const TYPE_ICONS = {
   'Lab Manual': Terminal,
   PYQ: HelpCircle
 };
+
+// Fence names the CSE Lab can run.
+const LAB_FENCES = ['c', 'java', 'python', 'py', 'javascript', 'js'];
 
 function MarkdownStudyView({ content }) {
   const [copiedBlock, setCopiedBlock] = useState(null);
@@ -189,6 +193,17 @@ function MarkdownStudyView({ content }) {
             <div key={idx} className="border-2 border-[#111111] rounded-[2px] overflow-hidden bg-[#111111] text-[#F6F2EB]">
               <div className="flex items-center justify-between px-3 py-1 bg-[#102D69] border-b border-[#F6F2EB]/20 font-mono text-[10px] uppercase">
                 <span>{block.lang}</span>
+                {LAB_FENCES.includes(block.lang.toLowerCase()) && (
+                  <a
+                    href="/lab?tab=code"
+                    target="_blank"
+                    rel="noopener"
+                    onClick={() => saveDraft(block.lang.toLowerCase(), block.code)}
+                    className="ml-auto mr-2 inline-flex items-center gap-1 px-2 py-0.5 rounded-[2px] bg-[#F6F2EB] text-[#111111] font-bold"
+                  >
+                    <Play className="w-3 h-3" /> Open in Lab
+                  </a>
+                )}
                 <button
                   onClick={() => handleCopyCode(block.code, idx)}
                   className="inline-flex items-center gap-1 px-2 py-0.5 rounded-[2px] bg-[#F5B700] text-[#111111] font-bold cursor-pointer"

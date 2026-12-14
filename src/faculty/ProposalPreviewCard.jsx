@@ -7,6 +7,7 @@ const COLLECTION_LABELS = {
   events: 'EVENTS',
   timetables: 'TIMETABLES',
   projects: 'PROJECTS',
+  guides: 'PROJECT GUIDES',
   faculty: 'FACULTY DIRECTORY',
   courses: 'COURSES & SYLLABI',
   collegeInfo: 'COLLEGE INFO'

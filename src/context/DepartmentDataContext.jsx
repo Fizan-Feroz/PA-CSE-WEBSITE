@@ -6,6 +6,7 @@ import {
   LABORATORIES,
   COURSES_SYLLABI,
   STUDENT_PROJECTS,
+  GUIDES,
   STUDENT_NOTICES,
   SECTION_TIMETABLES,
   UPCOMING_EVENTS,
@@ -18,6 +19,7 @@ const DEFAULTS = {
   labs: LABORATORIES,
   curriculum: COURSES_SYLLABI,
   projects: STUDENT_PROJECTS,
+  guides: GUIDES,
   events: UPCOMING_EVENTS,
   milestones: DEPARTMENT_MILESTONES,
   timetables: SECTION_TIMETABLES,
@@ -29,6 +31,7 @@ const PUBLISHED_LISTS = {
   courses: 'curriculum',
   faculty: 'faculty',
   projects: 'projects',
+  guides: 'guides',
   events: 'events',
   timetables: 'timetables',
   notices: 'notices'

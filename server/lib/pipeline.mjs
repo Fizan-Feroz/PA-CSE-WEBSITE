@@ -23,6 +23,7 @@ const COLLECTION_FILES = {
   events: 'events.json',
   timetables: 'timetables.json',
   projects: 'projects.json',
+  guides: 'guides.json',
   faculty: 'faculty.json',
   courses: 'courses.json',
   collegeInfo: 'collegeInfo.json'

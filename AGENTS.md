@@ -47,27 +47,46 @@ You are operating on the official web portal for the **Department of Computer Sc
 
 ```
 src/
-├── main.jsx                          # Root React 19 entry point
+├── main.jsx                          # Root React 19 entry & pathname router (/ · /lab · /faculty)
 ├── App.jsx                           # Master layout, Vision & Mission, Footer
 ├── index.css                         # Tailwind v4 import, theme CSS variables, shadow-print utilities
+├── context/
+│   ├── DepartmentContextCore.js      # Context hook (useDepartmentData)
+│   └── DepartmentDataContext.jsx     # Bundled data defaults overlaid with /api/content
 ├── data/
 │   ├── vtuSchemes.js                 # VTU 2022 & 2025 CSE courses per semester; semester 3-8 course codes must come from here
-│   └── cseData.js                    # Single Source of Truth: faculty, labs, courses, projects, events, timeline
-└── components/
-    ├── HeroLanding.jsx               # Landing hero: print plate of one semester's courses (USN or year tab), ticker
-    ├── HeroStage3D.jsx               # Three.js hero scene: C·S·E keycaps + orbiting course objects (rebuilt per semester)
-    ├── LoadWhenNear.jsx              # Mounts heavy sections only when scrolled near (defers three.js)
-    ├── StudentLoginModal.jsx         # "Sign in with USN": browser-only; picks scheme & semester, no auth
-    ├── Navbar.jsx                    # Header with PACE seal, search omnibar launcher, navigation links
-    ├── SearchModal.jsx               # Spotlight search palette (Ctrl+K / /) with fuzzy scoring & keyboard navigation
-    ├── StudentHubSection.jsx         # One-stop student notice board, quick portals & student chapters
-    ├── CurriculumSection.jsx         # Semesters 1–8 courses vault with type & semester filtering
-    ├── MaterialViewerModal.jsx       # In-site material viewer & 1-click downloader (Drive/PDF/Study Packs)
-    ├── LocalAISection.jsx            # Interactive Local AI configurator, scripts & localhost Ollama check
-    ├── TimelineObservatory3D.jsx     # Three.js 3D Astrolabe Clock + 2D historical chronicle toggle
-    ├── FacultySection.jsx            # Academic council & faculty directory with instant filter pills & search
-    ├── LabsSection.jsx               # Computing laboratories, CoEs, and hardware specs
-    └── ProjectsAndEventsSection.jsx  # Student research (ASCII / KSCST) and academic conferences/symposia
+│   ├── cseData.js                    # Single Source of Truth: faculty, labs, courses, projects, guides, events, timeline
+│   └── content/*.json                # Faculty-editable JSON collections (schema: shared/contentSchema.js)
+├── components/
+│   ├── HeroLanding.jsx               # Landing hero: print plate of one semester's courses (USN or year tab), ticker
+│   ├── HeroStage3D.jsx               # Three.js hero scene: C·S·E keycaps + orbiting course objects (rebuilt per semester)
+│   ├── LoadWhenNear.jsx              # Mounts heavy sections only when scrolled near (defers three.js)
+│   ├── StudentLoginModal.jsx         # "Sign in with USN": browser-only; picks scheme & semester, no auth
+│   ├── Navbar.jsx                    # Header with PACE seal, search omnibar launcher, navigation links
+│   ├── SearchModal.jsx               # Spotlight search palette (Ctrl+K / /) with fuzzy scoring, /lab routes & keyboard nav
+│   ├── StudentHubSection.jsx         # One-stop student notice board, quick portals & student chapters
+│   ├── CurriculumSection.jsx         # Semesters 1–8 courses vault with type & semester filtering
+│   ├── MaterialViewerModal.jsx       # In-site material viewer & 1-click downloader (Drive/PDF/Study Packs)
+│   ├── LocalAISection.jsx            # Interactive Local AI configurator, scripts & localhost Ollama check
+│   ├── TimelineObservatory3D.jsx     # Three.js 3D Astrolabe Clock + 2D historical chronicle toggle
+│   ├── FacultySection.jsx            # Academic council & faculty directory with instant filter pills & search
+│   ├── LabsSection.jsx               # Computing laboratories, CoEs, and hardware specs
+│   └── ProjectsAndEventsSection.jsx  # Student research (ASCII / KSCST) and academic conferences/symposia
+├── lab/
+│   ├── LabRoute.jsx                  # Lazy route wrapper for /lab
+│   ├── LabPage.jsx                   # Interactive CSE Lab shell (/lab?tab=code|sims|sql|guides)
+│   ├── LabTeaser.jsx                 # Home-page teaser section (#lab-section) linking to /lab
+│   ├── CodeTab.jsx                   # Browser C, Python, JS & Java runner and step-through visualizer
+│   ├── StepPlayer.jsx                # Reusable step-through player for execution traces & simulators
+│   ├── draft.js                      # localStorage handoff for study-pack snippets into CodeTab
+│   ├── runners/                      # Sandboxed workers & runners (C, Python, JS, Java)
+│   ├── sims/                         # SimulatorsTab + OsSim, SortSim, GraphSim, AutomataSim, NetSim
+│   ├── sql/                          # SqlTab + sqlWorker (in-browser SQLite via sql.js)
+│   └── guides/                       # GuidesTab: starter project guides with saved step checklists
+└── faculty/
+    ├── FacultyRoute.jsx              # Lazy route wrapper for /faculty
+    ├── FacultyConsole.jsx            # AI-assisted content proposal, review & publish desk
+    └── ProposalPreviewCard.jsx       # Diff preview card for pending faculty content proposals
 ```
 
 ---
@@ -144,5 +163,5 @@ Before concluding any turn modifying this codebase:
 - [ ] Run `npm run lint` and ensure 0 warnings and 0 errors.
 - [ ] Run `npm run build` and ensure bundle output builds cleanly under 1 second.
 - [ ] Verify that no stray hackathon terms ("prize pool", "admit one", "entry pass", "hackathon clock") are reintroduced.
-- [ ] Ensure all hyperlinks use valid anchors (`#faculty-section`, `#labs-section`, `#curriculum-section`, `#timeline-observatory`).
+- [ ] Ensure all hyperlinks use valid anchors (`#student-hub-section`, `#curriculum-section`, `#local-ai-section`, `#lab-section`, `#timeline-observatory`, `#faculty-section`, `#labs-section`, `#projects-section`, `#events-section`).
 - [ ] Ensure all file links in documentation are repository-relative Markdown links with forward slashes.

@@ -5,6 +5,7 @@ export const COLLECTIONS = {
   events: { idField: 'id', kind: 'list', hodOnly: false },
   timetables: { idField: 'section', kind: 'list', hodOnly: false },
   projects: { idField: 'id', kind: 'list', hodOnly: false },
+  guides: { idField: 'id', kind: 'list', hodOnly: false },
   faculty: { idField: 'id', kind: 'list', hodOnly: true },
   courses: { idField: 'code', kind: 'list', hodOnly: true },
   collegeInfo: { idField: null, kind: 'object', hodOnly: true }
@@ -12,7 +13,7 @@ export const COLLECTIONS = {
 
 // Section ids a notice button can scroll to; keep in step with the page.
 const NOTICE_TARGETS = ['student-hub-section', 'curriculum-section', 'faculty-section', 'labs-section',
-  'events-section', 'projects-section', 'local-ai-section', 'timeline-observatory'];
+  'events-section', 'projects-section', 'local-ai-section', 'lab-section', 'timeline-observatory'];
 const BANNED_TERMS = ['prize pool', 'admit one', 'entry pass', 'hackathon clock'];
 const SAFE_URL = /^(https?:\/\/\S+|mailto:\S+|#[\w-]*|\/api\/files\/(?!\.+$)[\w.-]+)$/i;
 
@@ -30,6 +31,13 @@ const SCHEMAS = {
   projects: {
     ...textFields('id title team domain status description'),
     technologies: ['text']
+  },
+  guides: {
+    ...textFields('id title level domain summary duration'),
+    prerequisites: ['text'],
+    stack: ['text'],
+    steps: [{ title: 'text', detail: 'text', code: 'string' }],
+    resources: [{ label: 'text', url: 'url' }]
   },
   faculty: {
     ...textFields('id name designation department qualification experience specialization email office'),

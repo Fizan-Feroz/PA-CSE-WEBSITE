@@ -10,7 +10,7 @@
   "rewrites": [
     {
       "source": "/api/:path((?!student-chat$|student-chat/).*)",
-      "destination": "https://desktop-am9pktf.taild32f83.ts.net/api/:path*"
+      "destination": "https://desktop-am9pktf.tailb6f945.ts.net/api/:path*"
     },
     {
       "source": "/((?!api$|api/).*)",

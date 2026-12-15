@@ -332,11 +332,10 @@ test('vercel.json configures maxDuration 90, PC rewrites excluding student-chat,
 
   assert.equal(cfg.functions['api/student-chat.js'].maxDuration, 90);
 
-  const pcRewrite = cfg.rewrites.find((r) =>
-    r.destination.includes('REPLACE-WITH-TUNNEL-HOSTNAME.invalid')
-  );
+  const pcRewrite = cfg.rewrites.find((r) => /^https:\/\/[^/]+\/api\/:path\*$/.test(r.destination));
   const spaRewrite = cfg.rewrites.find((r) => r.destination === '/index.html');
   assert.ok(pcRewrite, 'PC rewrite must exist');
+  assert.ok(!/\.invalid\b|REPLACE/.test(pcRewrite.destination), 'PC rewrite still has the placeholder host');
   assert.ok(spaRewrite, 'SPA fallback rewrite must exist');
 
   // Verify PC rewrite pattern matches other /api/* endpoints and excludes /api/student-chat.

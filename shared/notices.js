@@ -1,4 +1,5 @@
-// Which notices a visitor sees. Display only: published content is public either way.
+// Which notices a visitor sees. The server withholds notices outside their dates from the public;
+// the audience choice is display only.
 // student is {semester, section} from the USN or college sign-in, or null for a visitor.
 
 export function noticeMatchesAudience(notice, student) {
@@ -9,15 +10,21 @@ export function noticeMatchesAudience(notice, student) {
 }
 
 // today is 'YYYY-MM-DD'. A notice shows from publishAt up to and including expiresAt.
+export function isNoticeLive(notice, today) {
+  return (!notice.publishAt || notice.publishAt <= today) && (!notice.expiresAt || notice.expiresAt >= today);
+}
+
 export function visibleNotices(notices, { today, student = null }) {
   return notices
-    .filter((n) => (!n.publishAt || n.publishAt <= today) && (!n.expiresAt || n.expiresAt >= today))
+    .filter((n) => isNoticeLive(n, today))
     .filter((n) => noticeMatchesAudience(n, student))
     .sort((a, b) => Number(b.pinned === 'yes') - Number(a.pinned === 'yes'));
 }
 
-// The visitor's local calendar day.
-export function todayIso(now = new Date()) {
+// The calendar day in timeZone, or the local one when it is not given.
+export function todayIso(now = new Date(), timeZone) {
+  // en-CA writes dates as YYYY-MM-DD.
+  if (timeZone) return new Intl.DateTimeFormat('en-CA', { timeZone }).format(now);
   const pad = (n) => String(n).padStart(2, '0');
   return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
 }

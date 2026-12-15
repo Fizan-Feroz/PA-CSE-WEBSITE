@@ -234,6 +234,55 @@ async function mirrorGallery(dataDir, destDir) {
 }
 
 /**
+ * Copies gallery photos that are missing from `dataDir` back from the mirror under `dest`. Photos
+ * recorded as deleted stay deleted, and existing files are left alone.
+ */
+export async function restoreGallery({ dataDir, dest } = {}) {
+  if (!dataDir || typeof dataDir !== 'string') {
+    throw new Error('Data directory is required.');
+  }
+  if (!dest || typeof dest !== 'string') {
+    throw new Error('Backup directory is required (--dest).');
+  }
+  const mirrorDir = path.join(path.resolve(dest), GALLERY_MIRROR);
+  if (!(await pathExists(mirrorDir))) {
+    throw new Error(`No gallery backup found at ${mirrorDir}`);
+  }
+  // A mistyped path must not look like a successful restore.
+  const dataStat = await fsPromises.stat(dataDir).catch((err) => {
+    if (err?.code === 'ENOENT') return null;
+    throw err;
+  });
+  if (!dataStat?.isDirectory()) {
+    throw new Error(`Data directory does not exist: ${path.resolve(dataDir)}`);
+  }
+  const targetDir = path.join(path.resolve(dataDir), GALLERY_DIR);
+  const deleted = await readDeletedPhotos(dataDir);
+  const result = { targetDir, restored: 0, present: 0, deleted: 0 };
+
+  await fsPromises.mkdir(targetDir, { recursive: true });
+  for (const name of await listPhotoFiles(mirrorDir)) {
+    if (deleted.has(GALLERY_FILE_PATTERN.exec(name)[1])) {
+      result.deleted += 1;
+      continue;
+    }
+    const from = path.join(mirrorDir, name);
+    const to = path.join(targetDir, name);
+    try {
+      await fsPromises.copyFile(from, to, fs.constants.COPYFILE_EXCL);
+    } catch (err) {
+      if (err?.code !== 'EEXIST') throw err;
+      result.present += 1;
+      continue;
+    }
+    const source = await fsPromises.stat(from);
+    await fsPromises.utimes(to, source.atime, source.mtime);
+    result.restored += 1;
+  }
+  return result;
+}
+
+/**
  * Copies `dataDir` into a new dated folder under `dest`, records it in the
  * destination manifest, and prunes older backups created by this script beyond `keep`.
  */
@@ -376,11 +425,15 @@ export async function backupData({
 function printUsage() {
   console.log(`Usage:
   node scripts/backup-data.mjs --dest <backup-dir> [--data-dir <dir>] [--keep <N>]
+  node scripts/backup-data.mjs --restore-gallery --dest <backup-dir> [--data-dir <dir>]
 
 Options:
   --dest, --to <dir>  Destination directory for dated backup folders (or set BACKUP_DIR)
   --data-dir <dir>    Source DATA_DIR to copy (default: process.env.DATA_DIR || ./data)
   --keep <N>          Number of newest backups created by this script to retain (default: ${DEFAULT_KEEP})
+  --restore-gallery   Copy missing gallery photos from <backup-dir>/${GALLERY_MIRROR} into
+                      <data-dir>/gallery. Deleted photos are not restored and no file is
+                      overwritten. Stop the server and restore the data snapshot first.
   -h, --help          Show this help message`);
 }
 
@@ -389,6 +442,7 @@ export function parseArgs(argv) {
     dest: '',
     dataDir: '',
     keep: DEFAULT_KEEP,
+    restoreGallery: false,
     help: false
   };
 
@@ -396,6 +450,8 @@ export function parseArgs(argv) {
     const token = argv[i];
     if (token === '-h' || token === '--help') {
       args.help = true;
+    } else if (token === '--restore-gallery') {
+      args.restoreGallery = true;
     } else if (token === '--dest' || token === '--to') {
       const next = argv[++i];
       if (!next) throw new Error(`Missing value for ${token}`);
@@ -419,6 +475,10 @@ export function parseArgs(argv) {
     }
   }
 
+  if (args.restoreGallery && argv.includes('--keep')) {
+    throw new Error('--keep cannot be used with --restore-gallery.');
+  }
+
   return args;
 }
 
@@ -435,6 +495,15 @@ async function main() {
   if (!dest) {
     printUsage();
     throw new Error('Backup destination is required (--dest <dir> or BACKUP_DIR).');
+  }
+
+  if (args.restoreGallery) {
+    const restored = await restoreGallery({ dataDir, dest });
+    console.log(
+      `[backup-data] Restored ${restored.restored} gallery file(s) into ${restored.targetDir}; ` +
+        `${restored.present} already there, ${restored.deleted} skipped as deleted.`
+    );
+    return;
   }
 
   const result = await backupData({ dataDir, dest, keep: args.keep });

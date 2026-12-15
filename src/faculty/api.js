@@ -82,7 +82,11 @@ export function getStoredToken() {
   }
 }
 
+// Kept so requests still carry the session when sessionStorage is restricted.
+let memoryToken = '';
+
 export function storeToken(token) {
+  memoryToken = token || '';
   try {
     if (token) {
       sessionStorage.setItem(TOKEN_STORAGE_KEY, token);
@@ -95,6 +99,7 @@ export function storeToken(token) {
 }
 
 export function clearStoredToken() {
+  memoryToken = '';
   try {
     sessionStorage.removeItem(TOKEN_STORAGE_KEY);
   } catch {
@@ -432,9 +437,11 @@ export function fetchStudentActivity(token, { usn, limit, before } = {}) {
 
 // Announcements and events (phase 3). Submitting never publishes: it creates a pending
 // proposal, and publishing goes through decideProposal when canApprove is true.
-export async function fetchContentCollections() {
+// The session is sent so that staff also get scheduled and expired notices.
+export async function fetchContentCollections(token = getStoredToken() || memoryToken) {
   try {
-    const res = await fetch('/api/content', { cache: 'no-store' });
+    const headers = token ? { Authorization: `Bearer ${token}` } : {};
+    const res = await fetch('/api/content', { cache: 'no-store', headers });
     if (!res.ok || !res.headers.get('content-type')?.includes('application/json')) {
       return null;
     }

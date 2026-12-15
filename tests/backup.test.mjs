@@ -264,3 +264,45 @@ test('snapshots live WAL portal.db with VACUUM INTO and omits -wal/-shm files', 
     liveDb.close();
   }
 });
+
+test('restores missing gallery photos without overwriting or reviving deleted ones', async (t) => {
+  const root = await makeTempSandbox(t);
+  const dataDir = path.join(root, 'data');
+  const destDir = path.join(root, 'backups');
+  const mirror = path.join(destDir, 'pace-cse-gallery-mirror');
+  const gallery = path.join(dataDir, 'gallery');
+  const id = (n) => `gal-0000000${n}-0000-0000-0000-000000000000`;
+  const files = (n) => [`${id(n)}.jpg`, `${id(n)}-thumb.jpg`];
+  await fs.mkdir(mirror, { recursive: true });
+  await fs.mkdir(gallery, { recursive: true });
+  for (const name of [1, 2, 3].flatMap(files)) await fs.writeFile(path.join(mirror, name), 'mirror');
+  await fs.writeFile(path.join(mirror, 'notes.txt'), 'stray');
+  await fs.writeFile(path.join(gallery, files(2)[0]), 'live');
+  await fs.writeFile(path.join(dataDir, 'gallery-deleted.json'), JSON.stringify([id(3)]));
+
+  const { stdout } = await execFileAsync(process.execPath, [
+    BACKUP_SCRIPT, '--restore-gallery', '--dest', destDir, '--data-dir', dataDir
+  ]);
+  assert.match(stdout, /Restored 3 gallery file\(s\).*1 already there, 2 skipped as deleted/);
+  assert.deepEqual((await fs.readdir(gallery)).sort(), [...files(1), ...files(2)].sort());
+  assert.equal(await fs.readFile(path.join(gallery, files(2)[0]), 'utf8'), 'live');
+  assert.equal(await fs.readFile(path.join(gallery, files(1)[0]), 'utf8'), 'mirror');
+  // A restore is not a backup: no dated folder or manifest appears.
+  assert.deepEqual(await fs.readdir(destDir), ['pace-cse-gallery-mirror']);
+
+  await assert.rejects(
+    execFileAsync(process.execPath, [
+      BACKUP_SCRIPT, '--restore-gallery', '--dest', path.join(root, 'nowhere'), '--data-dir', dataDir
+    ]),
+    /No gallery backup found/
+  );
+  const missing = path.join(root, 'typo');
+  await assert.rejects(
+    execFileAsync(process.execPath, [
+      BACKUP_SCRIPT, '--restore-gallery', '--dest', destDir, '--data-dir', missing
+    ]),
+    /Data directory does not exist/
+  );
+  await assert.rejects(fs.stat(missing), { code: 'ENOENT' });
+  assert.throws(() => parseArgs(['--restore-gallery', '--keep', '3']), /cannot be used/);
+});

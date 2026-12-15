@@ -33,6 +33,8 @@ import { errorResponse, SECURITY_HEADERS } from './handlers/http.mjs';
 const DEFAULT_PORT = 8787;
 const DEFAULT_API_BODY_BYTES = 1024 * 1024;
 const DEFAULT_GALLERY_LIMIT_MB = 1024;
+// One person's share of the gallery when GALLERY_USER_LIMIT_MB is not set.
+const DEFAULT_GALLERY_USER_SHARE = 0.2;
 const CLEANUP_INTERVAL_MS = 60 * 60 * 1000;
 const ROOT_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -129,6 +131,7 @@ export async function createApp({
   // Limits faculty course changes to their assigned courses. The server entrypoint turns it on.
   enforceCourseAssignments = false,
   galleryLimitMb = process.env.GALLERY_LIMIT_MB,
+  galleryUserLimitMb = process.env.GALLERY_USER_LIMIT_MB,
   baseContent: customBaseContent,
   verifyToken,
   now = () => Date.now(),
@@ -182,7 +185,7 @@ export async function createApp({
     return overlayPublishedContent(baseContent, published.collections).faculty;
   };
 
-  const handleContent = createContentHandler({ pipeline });
+  const handleContent = createContentHandler({ pipeline, auth, now });
   const handleFacultyLogin = createFacultyLoginHandler({
     findUser: pipeline.findUser,
     activity,
@@ -245,11 +248,16 @@ export async function createApp({
   const handleSubmit = createSubmitHandler({ auth, pipeline });
   const handleFiles = createFilesHandler({ store });
   const limitMb = Number(galleryLimitMb) > 0 ? Number(galleryLimitMb) : DEFAULT_GALLERY_LIMIT_MB;
+  const userLimitMb = Math.min(
+    Number(galleryUserLimitMb) > 0 ? Number(galleryUserLimitMb) : limitMb * DEFAULT_GALLERY_USER_SHARE,
+    limitMb
+  );
   const handleUploads = createUploadsHandler({
     auth,
     store,
     activity,
     limitBytes: limitMb * 1024 * 1024,
+    userLimitBytes: userLimitMb * 1024 * 1024,
     now
   });
   const handleWhatsApp = createWhatsAppHandler({

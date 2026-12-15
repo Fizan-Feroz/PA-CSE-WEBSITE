@@ -141,7 +141,7 @@ Once `enable-funnel.ps1` prints your `https://<pc>.<tailnet>.ts.net` address:
 
 Choose a backup destination **outside** `DATA_DIR` (for example a second drive `D:\pace-cse-backups` or `C:\pace-cse-backups`). [`scripts/backup-data.mjs`](../scripts/backup-data.mjs) refuses any destination inside or equal to `DATA_DIR`, copies `DATA_DIR` into a dated folder (`pace-cse-data-YYYY-MM-DD_HH-mm-ss-SSS`), snapshots `portal.db` with SQLite `VACUUM INTO` (skipping live `portal.db`, `-wal`, and `-shm` file copies), keeps the newest `N` backups, and never deletes files or folders it did not create.
 
-Gallery photos (`DATA_DIR\gallery`) are not copied into each dated folder. The script keeps one copy in `<BackupDest>\pace-cse-gallery-mirror`, adds new photos to it and removes only photos the server has deleted. The server limits the gallery to 1 GB; set `GALLERY_LIMIT_MB` in `.env` to change this.
+Gallery photos (`DATA_DIR\gallery`) are not copied into each dated folder. The script keeps one copy in `<BackupDest>\pace-cse-gallery-mirror`, adds new photos to it and removes only photos the server has deleted. The server limits the gallery to 1 GB, and each faculty member or coordinator to 20% of that; set `GALLERY_LIMIT_MB` or `GALLERY_USER_LIMIT_MB` in `.env` to change this.
 
 Preview the Task Scheduler registration first with `-DryRun` (all paths and backup settings are parameters):
 
@@ -169,7 +169,11 @@ To remove all 3 tasks later (and clean up any legacy `PACE-CSE-Tunnel` task if p
 ### Restoring from Backup
 
 1. Stop `PACE-CSE-Node` in Task Scheduler (`Stop-ScheduledTask -TaskName "PACE-CSE-Node"`).
-2. Copy the desired `pace-cse-data-*` snapshot contents back into `DATA_DIR`, then copy the files in `pace-cse-gallery-mirror` into `DATA_DIR\gallery`.
+2. Copy the desired `pace-cse-data-*` snapshot contents back into `DATA_DIR`. Use the newest snapshot: the server deletes day-old photos that the restored content does not use. Then copy the missing gallery photos back:
+   ```powershell
+   node scripts\backup-data.mjs --restore-gallery --dest "D:\pace-cse-backups" --data-dir <DATA_DIR>
+   ```
+   This reads `pace-cse-gallery-mirror` under `--dest`, skips photos listed in `gallery-deleted.json` and never overwrites a file.
 3. Start `PACE-CSE-Node` again (`Start-ScheduledTask -TaskName "PACE-CSE-Node"`).
 
 ---

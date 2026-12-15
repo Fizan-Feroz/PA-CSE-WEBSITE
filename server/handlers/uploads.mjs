@@ -35,7 +35,14 @@ function decodeJpeg(value, label, maxBytes) {
   return { buffer };
 }
 
-export function createUploadsHandler({ auth, store, activity, limitBytes, now = () => Date.now() }) {
+export function createUploadsHandler({
+  auth,
+  store,
+  activity,
+  limitBytes,
+  userLimitBytes = limitBytes,
+  now = () => Date.now()
+}) {
   const recent = new Map(); // username -> upload times in the last hour; a restart clears it.
 
   const record = (user, action, target, result = 'ok', detail = '') =>
@@ -59,8 +66,15 @@ export function createUploadsHandler({ auth, store, activity, limitBytes, now = 
       id,
       data: data.buffer,
       thumb: thumb.buffer,
-      limitBytes
+      limitBytes,
+      owner: user.username,
+      // The HOD manages the gallery, so only the total cap applies to them.
+      ownerLimitBytes: user.role === 'hod' ? limitBytes : userLimitBytes
     });
+    if (saved === 'owner-limit') {
+      const mb = Number((userLimitBytes / (1024 * 1024)).toFixed(1));
+      return errorResponse(507, `Your gallery storage limit of ${mb} MB is reached. Ask the HOD to remove some of your photos.`);
+    }
     if (!saved) {
       return errorResponse(507, 'Gallery storage is full. Ask the HOD to remove old photos.');
     }

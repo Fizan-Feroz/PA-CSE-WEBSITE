@@ -34,6 +34,7 @@ Create a `.env` file in the project root (git-ignored) or export variables in yo
 | `GEMINI_API_KEY` | Yes | — | Google AI Studio / Gemini API key for proposal drafting. |
 | `GEMINI_MODEL` | No | `gemini-3.8-flash` | Gemini model ID used with structured JSON output. |
 | `GALLERY_LIMIT_MB` | No | `1024` | Total disk space for gallery photos and thumbnails. Uploads get `507` when it is full. |
+| `GALLERY_USER_LIMIT_MB` | No | 20% of `GALLERY_LIMIT_MB` | Gallery space for the photos of one faculty member or coordinator, never more than the total. The HOD is limited only by the total. Photos uploaded before this limit existed are not counted. |
 
 ---
 
@@ -110,7 +111,7 @@ Albums are the `gallery` collection, published through the same proposal and app
 
 | Route | Who | Description |
 | --- | --- | --- |
-| `POST /api/uploads` | HOD, faculty, coordinator | `{ name, data, thumb }` (base64 JPEG; photo at most 2 MB, thumbnail at most 200 KB) -> `{ id, url, thumbUrl }`. At most 200 uploads per person per hour (`429`); `507` when the gallery is full. |
+| `POST /api/uploads` | HOD, faculty, coordinator | `{ name, data, thumb }` (base64 JPEG; photo at most 2 MB, thumbnail at most 200 KB) -> `{ id, url, thumbUrl }`. At most 200 uploads per person per hour (`429`); `507` when the gallery is full or the uploader's own storage limit is reached. |
 | `DELETE /api/uploads` | HOD only | `{ id }`. For photo removal requests: deletes both files at once, removes the photo from published albums and from undo snapshots (an album left empty is removed). **This cannot be undone.** |
 | `POST /api/submit` | HOD, faculty, coordinator | Also accepts `gallery` add, update and remove. Every photo must be an uploaded file. |
 
@@ -288,6 +289,7 @@ Everything mutable lives inside `DATA_DIR`:
 - `files/` — uploaded PDFs and images served via `/api/files/:id`
 - `gallery/` — gallery photos and thumbnails
 - `gallery-deleted.json` — ids of deleted photos, so the backup copy drops them too
+- `gallery-owners.json` — who uploaded each photo, for the per-person storage limit
 
 ### Automated Daily Backup
 
@@ -303,7 +305,12 @@ Gallery photos are not copied into each dated folder. One shared copy is kept in
 
 1. Stop the server so no writes occur during restore: `sudo systemctl stop pace-cse`
 2. Extract the archive into `DATA_DIR` (preserving permissions for the service user).
-   Then copy the files in `pace-cse-gallery-mirror/` into `DATA_DIR/gallery/`, before starting the server.
+   Use the newest snapshot: the server deletes day-old photos that the restored content does not use.
+   Then copy the missing gallery photos back, before starting the server:
+   ```bash
+   node scripts/backup-data.mjs --restore-gallery --dest /var/backups/pace-cse --data-dir /var/lib/pace-cse/data
+   ```
+   This reads `pace-cse-gallery-mirror/` under `--dest`, skips photos listed in `gallery-deleted.json` and never overwrites a file. Run it as the service user.
 3. Start the server: `sudo systemctl start pace-cse`
 
 ---

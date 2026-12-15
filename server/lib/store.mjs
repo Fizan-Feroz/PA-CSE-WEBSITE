@@ -31,6 +31,8 @@ export const GALLERY_DIR = 'gallery';
 export const GALLERY_ID_PATTERN = /^gal-[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/;
 export const GALLERY_FILE_PATTERN = /^(gal-[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12})(-thumb)?\.jpg$/;
 export const GALLERY_DELETED_FILE = 'gallery-deleted.json';
+// { photo id: username of the uploader }, for the per-person storage limit.
+export const GALLERY_OWNERS_FILE = 'gallery-owners.json';
 
 export const galleryFileNames = (id) => [`${id}.jpg`, `${id}-thumb.jpg`];
 
@@ -138,6 +140,11 @@ export function createFileStore(dataDir = process.env.DATA_DIR || './data') {
       const deleted = await readJsonRaw(GALLERY_DELETED_FILE, []);
       await writeJsonRaw(GALLERY_DELETED_FILE, [...deleted, id]);
       for (const name of present) await fs.rm(path.join(galleryDir, name), { force: true });
+      const owners = await readJsonRaw(GALLERY_OWNERS_FILE, {});
+      if (Object.hasOwn(owners, id)) {
+        delete owners[id];
+        await writeJsonRaw(GALLERY_OWNERS_FILE, owners);
+      }
       return true;
     }
   };
@@ -161,20 +168,30 @@ export function createFileStore(dataDir = process.env.DATA_DIR || './data') {
   return {
     dataDir: rootDir,
 
-    // False when the photo would take the gallery over limitBytes.
-    saveGalleryPhoto({ id, data, thumb, limitBytes }) {
+    // False when the photo would take the gallery over limitBytes, 'owner-limit' when it would take
+    // the uploader's own photos over ownerLimitBytes.
+    saveGalleryPhoto({ id, data, thumb, limitBytes, owner, ownerLimitBytes }) {
       if (!GALLERY_ID_PATTERN.test(id)) {
         return Promise.reject(new Error(`Invalid photo id "${String(id)}"`));
       }
       return withLock(async () => {
-        const used = (await galleryEntries()).reduce((sum, entry) => sum + entry.size, 0);
-        if (used + data.length + thumb.length > limitBytes) return false;
+        const entries = await galleryEntries();
+        const sum = (list) => list.reduce((total, entry) => total + entry.size, 0);
+        const size = data.length + thumb.length;
+        if (sum(entries) + size > limitBytes) return false;
+        const owners = await readJsonRaw(GALLERY_OWNERS_FILE, {});
+        if (owner) {
+          const own = entries.filter((e) => owners[GALLERY_FILE_PATTERN.exec(e.name)[1]] === owner);
+          if (sum(own) + size > ownerLimitBytes) return 'owner-limit';
+        }
         const [dataPath, thumbPath] = galleryFileNames(id).map((name) => path.join(galleryDir, name));
         try {
           await atomicWrite(dataPath, data);
           await atomicWrite(thumbPath, thumb);
+          if (owner) await writeJsonRaw(GALLERY_OWNERS_FILE, { ...owners, [id]: owner });
         } catch (err) {
           await fs.rm(dataPath, { force: true });
+          await fs.rm(thumbPath, { force: true });
           throw err;
         }
         return true;
@@ -334,11 +351,15 @@ export function createMemoryStore(initial = {}) {
 
   return {
     dataDir: null,
-    saveGalleryPhoto: ({ id, data, thumb, limitBytes }) =>
+    saveGalleryPhoto: ({ id, data, thumb, limitBytes, owner, ownerLimitBytes }) =>
       withLock(async () => {
-        const used = [...photos.values()].reduce((sum, p) => sum + p.data.length + p.thumb.length, 0);
-        if (used + data.length + thumb.length > limitBytes) return false;
-        photos.set(id, { data: Buffer.from(data), thumb: Buffer.from(thumb), createdMs: Date.now() });
+        const sum = (list) => list.reduce((total, p) => total + p.data.length + p.thumb.length, 0);
+        const size = data.length + thumb.length;
+        if (sum([...photos.values()]) + size > limitBytes) return false;
+        if (owner && sum([...photos.values()].filter((p) => p.owner === owner)) + size > ownerLimitBytes) {
+          return 'owner-limit';
+        }
+        photos.set(id, { data: Buffer.from(data), thumb: Buffer.from(thumb), owner, createdMs: Date.now() });
         return true;
       }),
     transact: (fn) => withLock(() => fn(txApi)),

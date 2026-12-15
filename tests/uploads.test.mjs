@@ -114,7 +114,7 @@ test('uploads are limited per person per hour and by total storage', async (t) =
   clock.offset = 61 * 60 * 1000;
   assert.equal((await upload()).status, 200);
 
-  const full = await setup(t, { galleryLimitMb: 1 });
+  const full = await setup(t, { galleryLimitMb: 1, galleryUserLimitMb: 1 });
   const big = { data: jpeg(600 * 1024) };
   assert.equal((await full.upload(undefined, big)).status, 200);
   const refused = await full.upload(undefined, big);
@@ -242,4 +242,37 @@ test('the Node server accepts a full-size upload and keeps other limits', async 
 
   assert.equal(await post('/api/uploads', { data: jpeg(MAX_PHOTO_BYTES), thumb: jpeg(MAX_THUMB_BYTES) }), 200);
   assert.ok([413, 'closed'].includes(await post('/api/submit', { note: 'x'.repeat(2 * 1024 * 1024) })));
+});
+
+test('one person cannot fill the gallery; the HOD is limited only by the total', async (t) => {
+  const dir = await tempDir(t);
+  for (const store of [createMemoryStore({ allowlist: ALLOWLIST }), createFileStore(dir)]) {
+    await store.setAllowlist(ALLOWLIST);
+    const { upload, call, tokens } = await setup(t, { store, galleryLimitMb: 3, galleryUserLimitMb: 1 });
+    const big = { data: jpeg(600 * 1024) };
+
+    // Parallel uploads cannot slip past the limit together.
+    const both = await Promise.all([upload(tokens.coord, big), upload(tokens.coord, big)]);
+    assert.deepEqual(both.map((r) => r.status).sort(), [200, 507]);
+    assert.match(both.find((r) => r.status === 507).data.error, /Your gallery storage limit of 1 MB/);
+    assert.equal((await upload(tokens.alice, big)).status, 200);
+
+    // The HOD goes past the per-person limit, up to the total.
+    assert.equal((await upload(tokens.hod, big)).status, 200);
+    assert.equal((await upload(tokens.hod, big)).status, 200);
+    assert.equal((await upload(tokens.hod, big)).status, 200);
+    assert.match((await upload(tokens.hod, big)).data.error, /Gallery storage is full/);
+
+    // Removing a photo gives its uploader the space back.
+    const { id } = both.find((r) => r.status === 200).data;
+    assert.equal((await call('DELETE', '/api/uploads', { token: tokens.hod, body: { id } })).status, 200);
+    assert.equal((await upload(tokens.coord, big)).status, 200);
+  }
+});
+
+test('the default per-person limit is a share of the total', async (t) => {
+  const { upload, tokens } = await setup(t, { galleryLimitMb: 5 });
+  const big = { data: jpeg(600 * 1024) };
+  assert.equal((await upload(tokens.coord, big)).status, 200);
+  assert.match((await upload(tokens.coord, big)).data.error, /limit of 1 MB/);
 });

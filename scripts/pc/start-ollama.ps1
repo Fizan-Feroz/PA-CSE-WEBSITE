@@ -34,6 +34,14 @@ function Resolve-OllamaExe {
         $candidates += (Join-Path (Join-Path $env:ProgramFiles "Ollama") "ollama.exe")
     }
 
+    # A SYSTEM scheduled task has no per-user PATH or LOCALAPPDATA, so also look in every user profile.
+    $usersRoot = Join-Path $env:SystemDrive "Users"
+    if (Test-Path -LiteralPath $usersRoot) {
+        foreach ($profileDir in (Get-ChildItem -LiteralPath $usersRoot -Directory -ErrorAction SilentlyContinue)) {
+            $candidates += (Join-Path $profileDir.FullName "AppData\Local\Programs\Ollama\ollama.exe")
+        }
+    }
+
     foreach ($candidate in $candidates) {
         if (Test-Path -LiteralPath $candidate) {
             return $candidate

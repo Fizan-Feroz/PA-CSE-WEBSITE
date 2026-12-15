@@ -2,7 +2,7 @@ param(
     [string]$BindHost = "127.0.0.1:11434",
     [int]$NumParallel = 2,
     [int]$MaxLoadedModels = 1,
-    [string]$KeepAlive = "30m",
+    [string]$KeepAlive = "2m",
     [string]$ModelsDir = "",
     [string]$OllamaExe = "",
     [string]$LogFile = ""

@@ -83,6 +83,8 @@ try {
         if ((-not [string]::IsNullOrWhiteSpace($logParent)) -and (-not (Test-Path -LiteralPath $logParent))) {
             New-Item -ItemType Directory -Path $logParent -Force | Out-Null
         }
+        # Ollama logs to stderr; under Stop, Windows PowerShell 5.1 would treat those lines as errors and quit.
+        $ErrorActionPreference = "Continue"
         & $resolvedExe serve *>> $LogFile
     }
     else {

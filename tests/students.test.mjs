@@ -195,7 +195,7 @@ test('a class teacher is limited to their own class for read, write, import and 
   assert.equal((await call('GET', '/api/logs?actor=student:4pa25cs002', { token: alice })).status, 403);
   assert.equal((await call('GET', '/api/logs?actor=student:4pa25cs002', { token: hod })).status, 200);
 
-  // A section move is judged by the student's current class; afterwards it is no longer theirs.
+  // The student's current class and the class they move to must both be the teacher's.
   const move = { usn: '4PA25CS001', section: 'CSE-3B' };
   // A class teacher cannot move a student into a class they do not teach (the HOD can).
   assert.equal((await call('PATCH', '/api/students', { token: alice, body: move })).status, 403);

@@ -374,10 +374,12 @@ export default function RolesPanel({
                 <p className="font-mono text-xs">{formatDateTime(entry.at)}</p>
                 <p className="break-words">
                   <span className="font-bold">{entry.actor || 'unknown'}</span>{' '}
-                  {entry.action === 'account.create' ? 'created' : 'changed'}{' '}
+                  {entry.detail === 'forbidden'
+                    ? `was refused: tried to ${entry.action === 'account.create' ? 'create' : 'change'}`
+                    : entry.action === 'account.create' ? 'created' : 'changed'}{' '}
                   <span className="font-bold break-all">{entry.target || 'an account'}</span>
                 </p>
-                {entry.detail && <p className="text-xs break-words text-[#111111]/85">{entry.detail}</p>}
+                {entry.detail && entry.detail !== 'forbidden' && <p className="text-xs break-words text-[#111111]/85">{entry.detail}</p>}
               </li>
             ))}
           </ul>

@@ -69,7 +69,7 @@ export function createUploadsHandler({
       limitBytes,
       owner: user.username,
       // The HOD manages the gallery, so only the total cap applies to them.
-      ownerLimitBytes: user.role === 'hod' ? limitBytes : userLimitBytes
+      ownerLimitBytes: can(user, PERMISSIONS.MANAGE_ACCOUNTS) ? limitBytes : userLimitBytes
     });
     if (saved === 'owner-limit') {
       const mb = Number((userLimitBytes / (1024 * 1024)).toFixed(1));
@@ -100,7 +100,7 @@ export function createUploadsHandler({
     try {
       const user = await auth(request);
       const deleting = request.method === 'DELETE';
-      if (deleting ? user.role !== 'hod' : !can(user, PERMISSIONS.SUBMIT_CONTENT)) {
+      if (deleting ? !can(user, PERMISSIONS.MANAGE_ACCOUNTS) : !can(user, PERMISSIONS.SUBMIT_CONTENT)) {
         record(user, deleting ? 'gallery.delete' : 'gallery.upload', '', 'denied', 'forbidden');
         return errorResponse(403, deleting ? 'Only the HOD can delete photos.' : 'You cannot upload photos.');
       }

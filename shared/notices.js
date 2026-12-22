@@ -28,3 +28,11 @@ export function todayIso(now = new Date(), timeZone) {
   const pad = (n) => String(n).padStart(2, '0');
   return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
 }
+
+// The notices one viewer may be sent. Staff get everything. Anyone else gets live notices only:
+// a visitor those for everyone, a signed-in student also those for their own semester or section.
+// student is {semester, section} or null.
+export function noticesForViewer(notices, { today, student = null, staff = false }) {
+  if (staff) return notices;
+  return notices.filter((n) => isNoticeLive(n, today) && noticeMatchesAudience(n, student));
+}

@@ -3,6 +3,7 @@ import { ExternalLink, Compass, Users, ArrowRight, Calendar, CheckCircle2, Alert
 import { useDepartmentData } from '../context/DepartmentContextCore';
 import { isTargetVisible } from '../settings/appearance';
 import { SectionHeader, FilterRow, Button } from '../ui';
+import { getStudentToken } from '../student/session';
 import { todayIso, visibleNotices } from '../../shared/notices.js';
 
 const NOTICE_CATEGORIES = ['ALL', 'EXAMS', 'PLACEMENTS', 'CIRCULARS', 'EVENTS'];
@@ -135,6 +136,11 @@ export default function StudentHubSection({
 
           {/* Left: Notice Board (7 cols) */}
           <div className="lg:col-span-7 space-y-4">
+            {student && !getStudentToken() && (
+              <p className="font-sans text-sm font-medium text-ink">
+                Notices for your own class show after you sign in with your password.
+              </p>
+            )}
             {filteredNotices.length === 0 && (
               <div className="bg-paper-50 border-2 border-ink shadow-print-sm rounded-[2px] p-5 font-tech text-sm font-bold uppercase text-ink/70">
                 No notices published for you right now.

@@ -1,5 +1,7 @@
 // Student sign-in token. It lives in sessionStorage only: it is gone when the tab closes.
 export const STUDENT_TOKEN_KEY = 'pace_cse_student_token';
+// Fired on sign-in and sign-out, so content cut for one student is fetched again.
+export const STUDENT_SESSION_EVENT = 'pace-cse-student-session';
 
 function decodeExp(token) {
   try {
@@ -35,6 +37,7 @@ export function setStudentToken(token) {
   } catch {
     // Storage blocked: the student simply stays signed out after a reload.
   }
+  window.dispatchEvent(new Event(STUDENT_SESSION_EVENT));
 }
 
 export function clearStudentSession() {

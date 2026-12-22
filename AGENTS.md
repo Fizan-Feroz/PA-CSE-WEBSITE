@@ -120,6 +120,8 @@ scripts/tokenize-colors.mjs   # Turns raw hex colour classes into theme tokens (
 - A new home section needs an entry in `HOME_SECTIONS` (`shared/contentSchema.js`) and in `sections` in `src/App.jsx`. Links to sections go through `isTargetVisible`.
 - Placement records hold counts only, never student names. Student names on achievements stay hidden while `STUDENT_NAMES_APPROVED` is false.
 - Event registration is individual only (no teams).
+- Every `/api` route and method must be listed with its roles in `server/lib/routePolicy.mjs`; anything unlisted is refused. `tests/routePolicy.test.mjs` checks each route for every role.
+- `/api/content` is cut per viewer on the server. Never hide restricted content only in the browser.
 
 ## 3. Data Contracts & Canonical Schema (`src/data/cseData.js`)
 

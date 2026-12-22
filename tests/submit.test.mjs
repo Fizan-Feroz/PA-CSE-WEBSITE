@@ -127,8 +127,10 @@ test('faculty submits a notice, which stays pending until approved', async (t) =
 
   const approved = await call('POST', '/api/decide', { token: alice, body: { action: 'approve', id: proposal.id } });
   assert.equal(approved.status, 200);
-  const after = await call('GET', '/api/content');
+  // The notice is for semester 3 only, so a visitor no longer receives it; staff do.
+  const after = await call('GET', '/api/content', { token: alice });
   assert.ok(JSON.stringify(after.data).includes('not-s1'));
+  assert.ok(!JSON.stringify((await call('GET', '/api/content')).data).includes('not-s1'));
 });
 
 test('coordinator submits an event but only others can publish it', async (t) => {

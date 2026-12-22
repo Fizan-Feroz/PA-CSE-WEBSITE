@@ -8,6 +8,7 @@ import {
   MessageSquare,
   User,
   Users,
+  ShieldCheck,
   ScrollText,
   KeyRound,
   X,
@@ -65,6 +66,7 @@ const NAV_GROUPS = [
 ];
 
 const GalleryPanel = lazy(() => import('./GalleryPanel'));
+const RolesPanel = lazy(() => import('./roles/RolesPanel'));
 
 // NBA records and portal extras, each loaded when opened.
 const NBA_PANELS = {
@@ -319,6 +321,7 @@ export default function FacultyPortal() {
     }
     if (canManageAccounts) {
       items.push({ id: 'people', group: 'admin', label: 'People', desc: 'Accounts & roles', icon: Users });
+      items.push({ id: 'roles', group: 'admin', label: 'Roles', desc: 'Who can do what', icon: ShieldCheck });
     }
     items.push({ id: 'logs', group: 'admin', label: 'Activity log', desc: 'Audit trail', icon: ScrollText });
     return items;
@@ -857,6 +860,18 @@ export default function FacultyPortal() {
                 onPasswordChangeRequired={handlePasswordChangeRequired}
                 onWorkspaceDenied={handleWorkspaceDenied}
               />
+            )}
+
+            {effectiveSection === 'roles' && canManageAccounts && (
+              <Suspense fallback={<div className="font-tech text-xs uppercase tracking-wider">Loading...</div>}>
+                <RolesPanel
+                  token={token}
+                  me={me}
+                  onRefreshMe={handleRefreshMe}
+                  onSessionExpired={handleSessionExpired}
+                  onPasswordChangeRequired={handlePasswordChangeRequired}
+                />
+              </Suspense>
             )}
 
             {isTourVisible && (

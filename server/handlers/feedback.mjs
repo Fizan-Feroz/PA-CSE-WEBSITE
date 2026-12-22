@@ -26,6 +26,7 @@
 //            status: 'open'|'closed'|'upcoming', responseCount, owner, ownerName, editable }.
 // Fields that do not apply to a kind are ''. Creating, closing and deleting forms goes to the
 // activity log; answers never do.
+import { can, PERMISSIONS } from '../../shared/permissions.js';
 import { findCourse, semesterOfSection } from '../../shared/usn.js';
 import { isCoordinator } from '../lib/accounts.mjs';
 import { safeRecordActivity } from '../lib/activity.mjs';
@@ -103,7 +104,7 @@ export function createFeedbackHandler({
     return caller;
   }
 
-  const isHod = (caller) => caller.role === 'hod';
+  const isHod = (caller) => can(caller, PERMISSIONS.MANAGE_ACCOUNTS);
   // Someone else's form reads as missing, so ids cannot be probed.
   const ownerCheck = (caller) => (form) => {
     if (!isHod(caller) && form.owner !== caller.username) throw new FeedbackError(404, 'Form not found.');

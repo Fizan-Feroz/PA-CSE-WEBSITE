@@ -39,6 +39,23 @@ function findUnknownKeys(body, allowedSet) {
   return Object.keys(body).filter((key) => !allowedSet.has(key));
 }
 
+// "role: faculty -> hod; permissions: +logs.viewAll; active: true -> false".
+// Phones and hashes are never written to the log, only that a phone changed.
+export function describeAccountChanges(before, after) {
+  const parts = [];
+  const show = (value) => (value === undefined || value === null || value === '' ? '(none)' : String(value));
+  for (const key of ['name', 'role', 'directoryId']) {
+    if (show(before?.[key]) !== show(after?.[key])) parts.push(`${key}: ${show(before?.[key])} -> ${show(after?.[key])}`);
+  }
+  if ((before?.phone || '') !== (after?.phone || '')) parts.push('phone: changed');
+  const was = new Set(Array.isArray(before?.permissions) ? before.permissions : []);
+  const is = new Set(Array.isArray(after?.permissions) ? after.permissions : []);
+  const diff = [...[...is].filter((p) => !was.has(p)).map((p) => `+${p}`), ...[...was].filter((p) => !is.has(p)).map((p) => `-${p}`)];
+  if (diff.length > 0) parts.push(`permissions: ${diff.join(',')}`);
+  if (isActive(before) !== isActive(after)) parts.push(`active: ${isActive(before)} -> ${isActive(after)}`);
+  return parts.join('; ');
+}
+
 function validateName(rawName) {
   if (typeof rawName !== 'string') {
     return { ok: false, error: 'name must be a non-empty string.' };
@@ -154,17 +171,16 @@ export function createAccountsHandler({
       return errorResponse(txResult.status, txResult.error);
     }
 
-    const detailParts = [`role=${role}`];
-    if (dirCheck.value) detailParts.push(`directoryId=${dirCheck.value}`);
-    if (txResult.account.permissions.length > 0) {
-      detailParts.push(`permissions=${txResult.account.permissions.join(',')}`);
-    }
+    const detail = describeAccountChanges(
+      { ...txResult.account, phone: '', role: '', directoryId: '', permissions: [], active: false },
+      txResult.account
+    );
     safeRecordActivity(activity, {
       actor: caller.username,
       action: 'account.create',
       target: username,
       result: 'ok',
-      detail: detailParts.join('; ')
+      detail
     });
 
     return jsonResponse(
@@ -275,7 +291,7 @@ export function createAccountsHandler({
       }
 
       await tx.writeAllowlist(list);
-      return { ok: true, account: updated, changedKeys: Object.keys(patch) };
+      return { ok: true, account: updated, before: existing };
     });
 
     if (!txResult.ok) {
@@ -296,7 +312,7 @@ export function createAccountsHandler({
       action: 'account.update',
       target: txResult.account.username,
       result: 'ok',
-      detail: txResult.changedKeys.length > 0 ? `fields=${txResult.changedKeys.join(',')}` : ''
+      detail: describeAccountChanges(txResult.before, txResult.account)
     });
 
     return jsonResponse({ account: toPublicAccount(txResult.account) }, 200);

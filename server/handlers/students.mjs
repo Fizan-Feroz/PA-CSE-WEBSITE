@@ -100,10 +100,14 @@ export function createStudentsHandler({ auth, students, activity = null, onReset
       const current = q.getStudent(usn);
       if (!mayManage(q, caller, current)) return { status: 403 };
       if (!current) return { status: 404 };
+      // The new section must be one the caller teaches too, or a student could be moved into any class.
+      if (changes.section && !managesAll(caller) && !q.ownSections(caller.username).includes(changes.section)) {
+        return { status: 403, section: changes.section };
+      }
       return { student: q.updateStudent(usn, changes) };
     });
 
-    if (result.status === 403) return deny(caller, 'student.update', usn);
+    if (result.status === 403) return deny(caller, 'student.update', result.section ? `${usn} -> ${result.section}` : usn);
     if (result.status === 404) return errorResponse(404, 'Student not found.');
     safeRecordActivity(activity, {
       actor: caller.username,

@@ -34,6 +34,7 @@ import { createFeedbackHandler } from './handlers/feedback.mjs';
 import { createRegistrationsHandler } from './handlers/registrations.mjs';
 import { createAlumniSignupHandler } from './handlers/alumniSignup.mjs';
 import { errorResponse, SECURITY_HEADERS } from './handlers/http.mjs';
+import { checkRoute, createViewerResolver, findRoute } from './lib/routePolicy.mjs';
 
 const DEFAULT_PORT = 8787;
 const DEFAULT_API_BODY_BYTES = 1024 * 1024;
@@ -190,7 +191,9 @@ export async function createApp({
     return overlayPublishedContent(baseContent, published.collections).faculty;
   };
 
-  const handleContent = createContentHandler({ pipeline, auth, now });
+  const studentAuth = createStudentAuthenticator({ findStudent: students.getStudent, now });
+  const resolveViewer = createViewerResolver({ auth, studentAuth });
+  const handleContent = createContentHandler({ pipeline, resolveViewer, now });
   const handleFacultyLogin = createFacultyLoginHandler({
     findUser: pipeline.findUser,
     activity,
@@ -216,7 +219,6 @@ export async function createApp({
     students,
     activity
   });
-  const studentAuth = createStudentAuthenticator({ findStudent: students.getStudent, now });
   const studentPortal = createStudentPortalHandler({
     auth: studentAuth,
     students,
@@ -292,12 +294,27 @@ export async function createApp({
   async function handleRequest(request) {
     const url = new URL(request.url);
     const { pathname } = url;
+    let viewer = null;
+
+    if (pathname === '/api' || pathname.startsWith('/api/')) {
+      // A path the caller added through extraHandlers is theirs to protect, unless the table lists it.
+      const listed = findRoute(pathname, request.method).known;
+      if (listed || !Object.hasOwn(extraHandlers, pathname)) {
+        const verdict = await checkRoute({ pathname, method: request.method, resolveViewer, request });
+        if (verdict.status) {
+          const refusal = errorResponse(verdict.status, verdict.message, verdict.code);
+          if (verdict.allow) refusal.headers.set('Allow', verdict.allow);
+          return refusal;
+        }
+        viewer = verdict.viewer;
+      }
+    }
 
     if (Object.hasOwn(studentRoutes, pathname)) {
       return studentRoutes[pathname](request);
     }
     if (pathname === '/api/content') {
-      return handleContent(request);
+      return handleContent(request, viewer);
     }
     if (pathname === '/api/faculty-login') {
       return handleFacultyLogin(request);

@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { Cpu, Terminal, Copy, Check, Download, Sparkles, Activity, Layers, Code2 } from 'lucide-react';
+import { Terminal, Copy, Check, Download, Sparkles, Activity, Layers, Code2 } from 'lucide-react';
 import { LOCAL_AI_PROFILES } from '../data/cseData';
+import { SectionHeader, Button } from '../ui';
 
 const OS_OPTIONS = [
   { id: 'windows', label: 'Windows (PowerShell)', installCmd: 'winget install Ollama.Ollama' },
@@ -85,28 +86,18 @@ export default function LocalAISection() {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
 
         {/* Section Header */}
-        <div className="flex flex-col md:flex-row md:items-end justify-between mb-8 gap-4">
-          <div>
-            <span className="font-tech text-xs font-bold tracking-widest text-cobalt uppercase flex items-center gap-1.5">
-              <Cpu className="w-4 h-4 text-cobalt" />
-              OFFLINE CAMPUS &amp; LAPTOP LLM TOOLKIT
-            </span>
-            <h2 className="font-heading text-3xl sm:text-5xl font-bold text-ink tracking-wide uppercase mt-1 leading-none">
-              LOCAL AI SETUP WORKBENCH
-            </h2>
-            <p className="font-sans text-xs sm:text-sm text-ink/75 max-w-2xl mt-2 font-medium">
-              Run private coding assistants and study helpers completely offline on your laptop or LAB-101 workstations—zero API keys, zero subscription fees.
-            </p>
-          </div>
-
-          <button
-            onClick={handlePingOllama}
-            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-[2px] bg-paper hover:bg-cobalt hover:text-paper-50 text-ink border-2 border-ink shadow-print-sm font-tech text-xs font-bold uppercase tracking-wider cursor-pointer transition-colors self-start md:self-auto"
-          >
-            <Activity className="w-4 h-4" />
-            <span>TEST LOCAL OLLAMA (11434)</span>
-          </button>
-        </div>
+        <SectionHeader
+          eyebrow="OFFLINE CAMPUS & LAPTOP LLM TOOLKIT"
+          title="LOCAL AI SETUP WORKBENCH"
+          actions={
+            <Button onClick={handlePingOllama}>
+              <Activity className="w-4 h-4" />
+              <span>TEST LOCAL OLLAMA (11434)</span>
+            </Button>
+          }
+        >
+          Run private coding assistants and study helpers completely offline on your laptop or LAB-101 workstations—zero API keys, zero subscription fees.
+        </SectionHeader>
 
         {/* Live Ping Status Banner */}
         {ollamaState.status !== 'idle' && (

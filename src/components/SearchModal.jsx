@@ -4,6 +4,7 @@ import {
   CornerDownLeft, Bell, Terminal, Activity, Network, Layers, Database
 } from 'lucide-react';
 import { useDepartmentData } from '../context/DepartmentContextCore';
+import { isTargetVisible } from '../settings/appearance';
 import { LOCAL_AI_PROFILES } from '../data/cseData';
 import { code2025For } from '../data/vtuSchemes';
 import { todayIso, visibleNotices } from '../../shared/notices.js';
@@ -105,7 +106,7 @@ export default function SearchModal({
 }) {
   // Index the same data the rendered sections use.
   const {
-    faculty, labs, projects, events, notices, timetables, curriculum: courses, guides
+    faculty, labs, projects, events, notices, timetables, curriculum: courses, guides, appearance
   } = useDepartmentData();
 
   const [query, setQuery] = useState('');
@@ -292,8 +293,9 @@ export default function SearchModal({
       });
     });
 
-    return list;
-  }, [courses, timetables, notices, faculty, labs, projects, events, guides, student]);
+    // A result that would scroll to a hidden section leads nowhere, so it is left out.
+    return list.filter((item) => item.href || isTargetVisible(appearance, item.targetId));
+  }, [courses, timetables, notices, faculty, labs, projects, events, guides, student, appearance]);
 
   const filteredResults = useMemo(() => {
     let items = allItems;

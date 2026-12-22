@@ -1,11 +1,16 @@
 import React, { useState, useMemo } from 'react';
-import { Mail, MapPin, Search, Users } from 'lucide-react';
+import { Mail, MapPin, Search } from 'lucide-react';
 import { useDepartmentData } from '../context/DepartmentContextCore';
+import { SectionHeader, FilterRow, Card, Badge, Button } from '../ui';
+
+// On phones the directory starts with a few cards; "Show all" reveals the rest.
+const PHONE_PREVIEW = 4;
 
 export default function FacultySection() {
   const { faculty } = useDepartmentData();
   const [activeDepartment, setActiveDepartment] = useState('All');
   const [searchTerm, setSearchTerm] = useState('');
+  const [showAll, setShowAll] = useState(false);
 
   const departments = useMemo(() => {
     const counts = { All: faculty.length };
@@ -33,60 +38,33 @@ export default function FacultySection() {
     <section id="faculty-section" className="py-12 sm:py-16 border-t-2 border-ink bg-paper">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         
-        {/* Section Header */}
-        <div className="flex flex-col md:flex-row md:items-end justify-between mb-8 gap-4">
-          <div>
-            <span className="font-tech text-xs font-bold tracking-widest text-cobalt uppercase flex items-center gap-1.5">
-              <Users className="w-4 h-4 text-cobalt" />
-              ACADEMIC COUNCIL &amp; FACULTY DIRECTORY
-            </span>
-            <h2 className="font-heading text-3xl sm:text-5xl font-bold text-ink tracking-wide uppercase mt-1 leading-none">
-              FACULTY &amp; RESEARCH MENTORS ({faculty.length})
-            </h2>
-            <p className="font-sans text-xs sm:text-sm text-ink/70 max-w-xl mt-2 font-medium">
-              Distinguished professors, doctoral supervisors, and industry fellows heading research labs and student innovation chapters.
-            </p>
-          </div>
-
-          <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
-            {/* Quick in-section search styled like print register */}
+        <SectionHeader
+          eyebrow="ACADEMIC COUNCIL & FACULTY DIRECTORY"
+          title={`FACULTY & RESEARCH MENTORS (${faculty.length})`}
+          actions={
             <div className="relative w-full sm:w-72">
-              <Search className="w-4 h-4 text-ink/65 absolute left-3 top-1/2 -translate-y-1/2" />
+              <Search className="w-4 h-4 text-ink/65 absolute left-3 top-1/2 -translate-y-1/2" aria-hidden="true" />
               <input
                 type="text"
+                aria-label="Filter faculty by name or specialization"
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
                 placeholder="Filter by name / specialization..."
-                className="w-full pl-9 pr-3 py-2 rounded-[2px] bg-paper-50 border-2 border-ink font-tech text-sm text-ink placeholder-ink/65 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cobalt shadow-print-sm"
+                className="w-full min-h-11 pl-9 pr-3 py-2 rounded-[2px] bg-paper-50 border-2 border-ink font-tech text-sm text-ink placeholder-ink/65 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cobalt shadow-print-sm"
               />
             </div>
-          </div>
-        </div>
+          }
+        >
+          Distinguished professors, doctoral supervisors, and industry fellows heading research labs and student innovation chapters.
+        </SectionHeader>
 
-        {/* Filter Pills */}
-        <div className="flex items-center gap-2 mb-8 overflow-x-auto pb-2">
-          {departments.map((dept) => {
-            const isSelected = activeDepartment === dept.name;
-            return (
-              <button
-                key={dept.name}
-                onClick={() => setActiveDepartment(dept.name)}
-                className={`px-3 sm:px-3.5 py-1.5 rounded-[2px] font-tech text-xs font-bold uppercase tracking-wider transition-all shrink-0 cursor-pointer flex items-center gap-2 border-2 ${
-                  isSelected
-                    ? 'bg-cobalt text-paper-50 border-ink shadow-print-sm -translate-x-px -translate-y-px'
-                    : 'bg-paper-50 border-ink text-ink hover:bg-paper'
-                }`}
-              >
-                <span>{dept.name}</span>
-                <span className={`text-xs px-1.5 py-0.2 rounded-[2px] font-mono font-bold ${
-                  isSelected ? 'bg-saffron text-ink' : 'bg-paper text-ink'
-                }`}>
-                  {dept.count}
-                </span>
-              </button>
-            );
-          })}
-        </div>
+        <FilterRow
+          label="Filter faculty by subject area"
+          className="mb-8"
+          value={activeDepartment}
+          onChange={(v) => { setActiveDepartment(v); setShowAll(false); }}
+          options={departments.map((d) => ({ value: d.name, label: `${d.name} (${d.count})` }))}
+        />
 
         {/* Faculty Placards Grid */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
@@ -95,10 +73,12 @@ export default function FacultySection() {
               No faculty found matching the active search query.
             </div>
           ) : (
-            filteredFaculty.map((f) => (
-              <div
+            filteredFaculty.map((f, idx) => (
+              <Card
                 key={f.id}
-                className="bg-paper-50 border-2 border-ink shadow-print rounded-[2px] p-5 flex flex-col justify-between transition-transform hover:-translate-x-px hover:-translate-y-px"
+                className={`shadow-print p-5 flex-col justify-between transition-transform hover:-translate-x-px hover:-translate-y-px ${
+                  !showAll && !searchTerm && idx >= PHONE_PREVIEW ? 'hidden md:flex' : 'flex'
+                }`}
               >
                 <div>
                   <div className="flex items-start gap-3.5 mb-4">
@@ -125,17 +105,17 @@ export default function FacultySection() {
                     )}
                     <div className="min-w-0 flex-1">
                       <div className="flex items-center gap-1.5 mb-1 flex-wrap">
-                        <span className="font-tech text-xs font-bold uppercase px-1.5 py-0.2 rounded-[2px] bg-cobalt text-paper-50 border border-ink truncate max-w-[140px]">
+                        <Badge tone="cobalt" className="whitespace-normal">
                           {f.department}
-                        </span>
+                        </Badge>
                         <span className="font-mono text-xs font-bold text-ink/65">
                           {f.experience} EXP
                         </span>
                       </div>
-                      <h4 className="font-tech text-base sm:text-lg font-bold text-ink truncate uppercase">
+                      <h4 className="font-tech text-base sm:text-lg font-bold text-ink uppercase break-words leading-tight">
                         {f.name}
                       </h4>
-                      <p className="font-tech text-xs text-cobalt font-bold uppercase tracking-wide truncate">
+                      <p className="font-tech text-xs text-cobalt font-bold uppercase tracking-wide break-words">
                         {f.designation}
                       </p>
                     </div>
@@ -159,23 +139,32 @@ export default function FacultySection() {
                 </div>
 
                 <div className="pt-3 border-t-2 border-ink flex items-center justify-between font-tech text-xs">
-                  <span className="flex items-center gap-1.5 text-ink font-semibold truncate">
+                  <span className="flex min-w-0 items-center gap-1.5 text-ink font-semibold">
                     <MapPin className="w-3.5 h-3.5 text-cobalt shrink-0" />
-                    <span className="truncate">{f.office || f.cabin || 'Academic Block A'}</span>
+                    <span className="break-words">{f.office || f.cabin || 'Academic Block A'}</span>
                   </span>
                   <a
                     href={`mailto:${f.email}`}
-                    className="p-1.5 rounded-[2px] bg-paper hover:bg-cobalt hover:text-paper-50 border border-ink text-ink transition-colors"
+                    className="inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center rounded-[2px] bg-paper hover:bg-cobalt hover:text-paper-50 border border-ink text-ink transition-colors"
                     title={f.email}
+                    aria-label={`Email ${f.name}`}
                   >
                     <Mail className="w-3.5 h-3.5" />
                   </a>
                 </div>
 
-              </div>
+              </Card>
             ))
           )}
         </div>
+
+        {!showAll && !searchTerm && filteredFaculty.length > PHONE_PREVIEW && (
+          <div className="mt-6 md:hidden">
+            <Button className="w-full" onClick={() => setShowAll(true)}>
+              Show all {filteredFaculty.length}
+            </Button>
+          </div>
+        )}
 
       </div>
     </section>

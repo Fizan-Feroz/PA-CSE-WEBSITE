@@ -1,6 +1,7 @@
 import React, { useMemo } from 'react';
 import { useDepartmentData } from '../../context/DepartmentContextCore';
 import { OUTCOME_LISTS, hasOutcomes, normalizeOutcomes } from '../../../shared/nbaRecords.js';
+import { SectionHeader } from '../../ui';
 
 function OutcomeBlock({ label, short, items }) {
   return (
@@ -39,14 +40,7 @@ export default function OutcomesSection() {
   return (
     <section id="outcomes-section" aria-labelledby="outcomes-heading" className="scroll-mt-16 py-8 bg-paper-50 border-b-2 border-ink">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="mb-5">
-          <span className="font-tech text-xs font-bold uppercase tracking-widest text-cobalt block">
-            NBA · PEO · PO · PSO
-          </span>
-          <h2 id="outcomes-heading" className="font-heading text-3xl sm:text-4xl font-bold uppercase text-ink leading-none mt-1">
-            Programme Objectives &amp; Outcomes
-          </h2>
-        </div>
+        <SectionHeader id="outcomes-heading" eyebrow="NBA · PEO · PO · PSO" title="Programme Objectives & Outcomes" className="mb-5" />
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
           {side && (
             <div className={`space-y-6 min-w-0 ${hasPos ? 'lg:col-span-5' : 'lg:col-span-12'}`}>

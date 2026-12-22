@@ -112,10 +112,15 @@ export default function PasswordSlips({ slips, title = 'Temporary Password Slips
   const list = Array.isArray(slips) ? slips : [];
   const timerRef = useRef(null);
   const empty = list.length === 0;
+  // Latest onClose in a ref so the effect below does not rerun when it changes.
+  const closeRef = useRef(onClose);
+  useEffect(() => {
+    closeRef.current = onClose;
+  });
 
   useEffect(() => {
     function handleKey(event) {
-      if (event.key === 'Escape' && typeof onClose === 'function') onClose();
+      if (event.key === 'Escape' && typeof closeRef.current === 'function') closeRef.current();
     }
     function handleAfterPrint() {
       document.body.classList.remove('printing-slips');
@@ -128,7 +133,7 @@ export default function PasswordSlips({ slips, title = 'Temporary Password Slips
       if (timerRef.current) window.clearTimeout(timerRef.current);
       document.body.classList.remove('printing-slips');
     };
-  }, [onClose]);
+  }, []);
 
   function handleDownloadCsv() {
     if (empty) return;

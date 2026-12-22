@@ -109,6 +109,15 @@ src/certificates/             # Printable participation certificates (signature 
 src/lab/sims/simInputs.js     # Simulator inputs in the URL; /lab?tab=exercises lists published exercises
 ```
 
+```
+src/ui/                       # Shared Button, Card, Badge, Field, SectionHeader, FilterRow, Dialog
+src/settings/displayPrefs.js  # Visitor display settings (text size, contrast, motion, spacing), saved in the browser
+src/settings/appearance.js    # HOD `appearance` collection: accent, headline, banner, section order and hiding
+scripts/tokenize-colors.mjs   # Turns raw hex colour classes into theme tokens (--check to verify)
+```
+
+- Use the colour tokens (`bg-paper`, `text-ink`, `bg-cobalt` ...), not hex classes: contrast and accent settings rely on them.
+- A new home section needs an entry in `HOME_SECTIONS` (`shared/contentSchema.js`) and in `sections` in `src/App.jsx`. Links to sections go through `isTargetVisible`.
 - Placement records hold counts only, never student names. Student names on achievements stay hidden while `STUDENT_NAMES_APPROVED` is false.
 - Event registration is individual only (no teams).
 

@@ -1,8 +1,9 @@
 import React, { useMemo, useState } from 'react';
-import { Briefcase, GraduationCap } from 'lucide-react';
+import { GraduationCap } from 'lucide-react';
 import { useDepartmentData } from '../../context/DepartmentContextCore';
 import { PLACEMENT_KINDS } from '../../../shared/nba.js';
 import { formatLpa, placementTotals, recordsForYear, yearsWithRecords } from '../../faculty/nba/placementsUtils';
+import { SectionHeader, FilterRow } from '../../ui';
 
 function Stat({ value, label }) {
   return (
@@ -30,38 +31,15 @@ export default function PlacementsSection() {
   return (
     <section id="placements-section" className="py-12 sm:py-16 border-t-2 border-ink bg-paper">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex flex-wrap items-end justify-between gap-4 mb-8">
-          <div>
-            <span className="font-tech text-xs font-bold tracking-widest text-cobalt uppercase flex items-center gap-1.5">
-              <Briefcase className="w-4 h-4" />
-              CAREERS AFTER CSE
-            </span>
-            <h2 className="font-heading text-3xl sm:text-5xl font-bold text-ink tracking-wide uppercase mt-1 leading-none">
-              PLACEMENTS &amp; HIGHER STUDIES
-            </h2>
-            <p className="font-sans text-xs sm:text-sm text-ink/70 max-w-xl mt-2 font-medium">
-              Offers, internships and higher-studies admissions recorded by the department for each academic year.
-            </p>
-          </div>
-          {years.length > 1 && (
-            <div role="group" aria-label="Academic year" className="flex flex-wrap gap-2">
-              {years.map((option) => {
-                const selected = option === year;
-                return (
-                  <button
-                    key={option}
-                    type="button"
-                    aria-pressed={selected}
-                    onClick={() => setPicked(option)}
-                    className={`btn-print px-3 py-1.5 border-2 border-ink rounded-[2px] font-mono text-xs font-bold cursor-pointer ${selected ? 'bg-cobalt text-paper-50' : 'bg-paper-50 text-ink'}`}
-                  >
-                    {option}
-                  </button>
-                );
-              })}
-            </div>
-          )}
-        </div>
+        <SectionHeader
+          eyebrow="CAREERS AFTER CSE"
+          title="PLACEMENTS & HIGHER STUDIES"
+        >
+          Offers, internships and higher-studies admissions recorded by the department for each academic year.
+        </SectionHeader>
+        {years.length > 1 && (
+          <FilterRow label="Academic year" className="mb-8" value={year} onChange={setPicked} options={years} />
+        )}
 
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-8" aria-label={`Totals for ${year}`}>
           <Stat value={totals.offers} label="Placement offers" />

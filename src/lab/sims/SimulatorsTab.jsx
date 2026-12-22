@@ -65,25 +65,47 @@ export default function SimulatorsTab() {
 
   return (
     <div className="space-y-4">
-      <div className="space-y-2">
+      {/* Phone: one grouped menu instead of a long wall of buttons */}
+      <div className="md:hidden">
+        <label htmlFor="sim-select" className="mb-1 block font-tech text-xs font-bold uppercase tracking-wider text-cobalt">
+          Simulator
+        </label>
+        <select
+          id="sim-select"
+          value={active.id}
+          onChange={(e) => choose(e.target.value)}
+          className="min-h-11 w-full rounded-[2px] border-2 border-ink bg-paper-50 px-3 font-tech text-sm font-bold uppercase text-ink shadow-print-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cobalt"
+        >
+          {groups.map((group) => (
+            <optgroup key={group} label={group}>
+              {SIMS.filter((s) => s.group === group).map((s) => (
+                <option key={s.id} value={s.id}>
+                  {s.label}
+                </option>
+              ))}
+            </optgroup>
+          ))}
+        </select>
+      </div>
+      <div className="hidden space-y-2 md:block">
         {groups.map((group) => (
-          <div key={group} className="flex flex-wrap items-center gap-2">
-            <span className="w-44 shrink-0 font-tech text-xs font-bold uppercase tracking-wider text-cobalt">
-              {group}
-            </span>
-            {SIMS.filter((s) => s.group === group).map((s) => (
-              <button
-                key={s.id}
-                type="button"
-                onClick={() => choose(s.id)}
-                aria-pressed={s.id === active.id}
-                className={`px-3 py-1.5 rounded-[2px] border-2 border-ink shadow-print-sm font-tech text-xs font-bold uppercase tracking-wider cursor-pointer ${
-                  s.id === active.id ? 'bg-cobalt text-paper-50' : 'bg-paper-50 hover:bg-saffron'
-                }`}
-              >
-                {s.label}
-              </button>
-            ))}
+          <div key={group} className="grid grid-cols-[11rem_1fr] items-center gap-2">
+            <span className="font-tech text-xs font-bold uppercase tracking-wider text-cobalt">{group}</span>
+            <div className="flex flex-wrap items-center gap-2">
+              {SIMS.filter((s) => s.group === group).map((s) => (
+                <button
+                  key={s.id}
+                  type="button"
+                  onClick={() => choose(s.id)}
+                  aria-pressed={s.id === active.id}
+                  className={`min-h-9 px-3 rounded-[2px] border-2 border-ink shadow-print-sm font-tech text-xs font-bold uppercase tracking-wider cursor-pointer ${
+                    s.id === active.id ? 'bg-cobalt text-paper-50' : 'bg-paper-50 hover:bg-saffron'
+                  }`}
+                >
+                  {s.label}
+                </button>
+              ))}
+            </div>
           </div>
         ))}
       </div>
@@ -91,7 +113,7 @@ export default function SimulatorsTab() {
         <button
           type="button"
           onClick={copyLink}
-          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[2px] border-2 border-ink shadow-print-sm bg-paper-50 hover:bg-saffron font-tech text-xs font-bold uppercase tracking-wider cursor-pointer"
+          className="inline-flex min-h-11 items-center gap-1.5 px-3 rounded-[2px] border-2 border-ink shadow-print-sm bg-paper-50 hover:bg-saffron font-tech text-xs font-bold uppercase tracking-wider cursor-pointer"
         >
           {copied ? <Check className="w-3.5 h-3.5" /> : <Link2 className="w-3.5 h-3.5" />} Copy exercise link
         </button>

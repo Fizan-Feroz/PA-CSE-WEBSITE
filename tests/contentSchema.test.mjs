@@ -1,3 +1,4 @@
+import appearanceJson from '../src/data/content/appearance.json' with { type: 'json' };
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { COLLECTIONS, validateRecord, validateContent } from '../shared/contentSchema.js';
@@ -20,7 +21,8 @@ const current = {
   placements: [],
   outcomes: { peos: [], pos: [], psos: [] },
   labExercises: [],
-  alumni: []
+  alumni: [],
+  appearance: appearanceJson
 };
 
 const notice = current.notices[0];

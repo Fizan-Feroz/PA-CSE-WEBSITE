@@ -1,5 +1,14 @@
 @import "tailwindcss";
 
+/* The full navigation row: wide screens at normal text size. Otherwise the header uses its Menu. */
+@custom-variant navwide {
+  @media (width >= 80rem) {
+    html:not([data-text-size='large']):not([data-text-size='larger']) & {
+      @slot;
+    }
+  }
+}
+
 @layer base {
   :root {
     --paper: #E6DED4;
@@ -45,6 +54,41 @@
 
 html {
   scroll-padding-top: 6rem;
+}
+
+/* Visitor display settings (src/settings/displayPrefs.js sets these data attributes) */
+html[data-text-size='large'] { font-size: 112.5%; }
+html[data-text-size='larger'] { font-size: 125%; }
+
+/* High contrast: white paper, darker accents, underlined links. No dark mode. */
+html[data-contrast='high'] {
+  --paper: #FFFFFF;
+  --paper-50: #FFFFFF;
+  --paper-200: #EDEDED;
+  --cobalt: #0A1F4D;
+  --cobalt-light: #0F2C73;
+  --danger: #7F1111;
+  --success: #0F4A25;
+  --warning: #7A3A06;
+}
+html[data-contrast='high'] main a:not([class*='btn']):not([class*='bg-']) {
+  text-decoration: underline;
+}
+html[data-contrast='high'] [class*='text-ink/'] {
+  color: var(--ink);
+}
+
+/* Compact spacing: tighter page sections */
+html[data-spacing='compact'] section[id$='-section'] {
+  padding-top: 2rem !important;
+  padding-bottom: 2rem !important;
+}
+
+/* Phones: every button in a home section is tall enough to tap */
+@media (width < 40rem) {
+  [id$='-section'] button {
+    min-height: 2.75rem;
+  }
 }
 
 /* Section anchors clear the sticky header */
@@ -230,17 +274,28 @@ body {
   border-radius: 2px;
 }
 
+/* Less motion: the device asks for it, or the visitor chose it (unless they chose full motion) */
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after {
+  html:not([data-motion='full']) *, html:not([data-motion='full']) *::before, html:not([data-motion='full']) *::after {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     scroll-behavior: auto !important;
     transition-duration: 0.01ms !important;
   }
-  .auto-cycle-progress,
-  .ticker-track {
+  html:not([data-motion='full']) .auto-cycle-progress,
+  html:not([data-motion='full']) .ticker-track {
     animation: none !important;
   }
+}
+html[data-motion='reduce'] *, html[data-motion='reduce'] *::before, html[data-motion='reduce'] *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  scroll-behavior: auto !important;
+  transition-duration: 0.01ms !important;
+}
+html[data-motion='reduce'] .auto-cycle-progress,
+html[data-motion='reduce'] .ticker-track {
+  animation: none !important;
 }
 
 @media print {

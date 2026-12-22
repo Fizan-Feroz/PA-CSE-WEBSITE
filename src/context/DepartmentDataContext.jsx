@@ -19,6 +19,7 @@ import placementsJson from '../data/content/placements.json' with { type: 'json'
 import outcomesJson from '../data/content/outcomes.json' with { type: 'json' };
 import labExercisesJson from '../data/content/labExercises.json' with { type: 'json' };
 import alumniJson from '../data/content/alumni.json' with { type: 'json' };
+import appearanceJson from '../data/content/appearance.json' with { type: 'json' };
 
 const DEFAULTS = {
   collegeInfo: COLLEGE_INFO,
@@ -38,7 +39,8 @@ const DEFAULTS = {
   placements: placementsJson,
   outcomes: outcomesJson,
   labExercises: labExercisesJson,
-  alumni: alumniJson
+  alumni: alumniJson,
+  appearance: appearanceJson
 };
 
 // Published list collection (API key) -> context key.
@@ -72,6 +74,10 @@ function overlayContent(base, collections) {
   const outcomes = collections.outcomes;
   if (outcomes && typeof outcomes === 'object' && !Array.isArray(outcomes)) {
     next.outcomes = { ...base.outcomes, ...outcomes };
+  }
+  const appearance = collections.appearance;
+  if (appearance && typeof appearance === 'object' && !Array.isArray(appearance)) {
+    next.appearance = { ...base.appearance, ...appearance };
   }
   return next;
 }

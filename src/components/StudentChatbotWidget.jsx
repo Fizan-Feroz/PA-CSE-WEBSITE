@@ -104,7 +104,7 @@ export default function StudentChatbotWidget({ onExpandFull, studentProfile = nu
   }
 
   return (
-    <div className="fixed bottom-4 right-4 sm:bottom-6 sm:right-6 z-40 flex flex-col items-end">
+    <div className="fixed bottom-3 right-3 sm:bottom-6 sm:right-6 z-40 flex flex-col items-end">
       {isOpen && (
         <div
           className="mb-3 w-[calc(100vw-2rem)] sm:w-[400px] h-[540px] max-h-[78vh] bg-paper border-2 border-ink shadow-print rounded-[2px] flex flex-col overflow-hidden text-ink"
@@ -140,7 +140,7 @@ export default function StudentChatbotWidget({ onExpandFull, studentProfile = nu
                     setIsOpen(false);
                     onExpandFull('ALL');
                   }}
-                  className="p-1.5 rounded-[2px] hover:bg-paper-50/15 text-paper-50 cursor-pointer"
+                  className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-[2px] hover:bg-paper-50/15 text-paper-50 cursor-pointer"
                   title="Open full study assistant"
                   aria-label="Open full study assistant"
                 >
@@ -150,7 +150,7 @@ export default function StudentChatbotWidget({ onExpandFull, studentProfile = nu
               <button
                 type="button"
                 onClick={handleReset}
-                className="p-1.5 rounded-[2px] hover:bg-paper-50/15 text-paper-50 cursor-pointer"
+                className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-[2px] hover:bg-paper-50/15 text-paper-50 cursor-pointer"
                 title="Reset chat"
                 aria-label="Reset chat"
               >
@@ -159,7 +159,7 @@ export default function StudentChatbotWidget({ onExpandFull, studentProfile = nu
               <button
                 type="button"
                 onClick={() => setIsOpen(false)}
-                className="p-1.5 rounded-[2px] hover:bg-paper-50/15 text-paper-50 cursor-pointer"
+                className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-[2px] hover:bg-paper-50/15 text-paper-50 cursor-pointer"
                 title="Close chat"
                 aria-label="Close chat"
               >
@@ -275,7 +275,7 @@ export default function StudentChatbotWidget({ onExpandFull, studentProfile = nu
       <button
         type="button"
         onClick={() => setIsOpen((prev) => !prev)}
-        className="flex items-center gap-2 px-4 py-2.5 bg-cobalt hover:bg-[#0c2352] text-paper-50 border-2 border-ink shadow-print rounded-[2px] font-tech font-bold text-xs uppercase tracking-widest cursor-pointer transition-transform active:translate-y-0.5"
+        className="flex min-h-11 items-center gap-2 px-3 sm:px-4 bg-cobalt hover:bg-cobalt-light text-paper-50 border-2 border-ink shadow-print rounded-[2px] font-tech font-bold text-xs uppercase tracking-widest cursor-pointer transition-transform active:translate-y-0.5"
         aria-expanded={isOpen}
         aria-label={isOpen ? 'Close PACE CSE AI chat' : 'Open PACE CSE AI chat'}
       >
@@ -287,7 +287,7 @@ export default function StudentChatbotWidget({ onExpandFull, studentProfile = nu
         ) : (
           <>
             <MessageSquare className="w-4 h-4 text-saffron" />
-            <span>Ask PACE AI</span>
+            <span><span className="sm:hidden">Ask AI</span><span className="hidden sm:inline">Ask PACE AI</span></span>
           </>
         )}
       </button>

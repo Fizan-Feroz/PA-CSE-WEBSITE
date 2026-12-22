@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback, useMemo, lazy, Suspense } from 'react';
+import React, { useState, useEffect, useCallback, useMemo, useSyncExternalStore, lazy, Suspense } from 'react';
 import Navbar from './components/Navbar';
 import SearchModal from './components/SearchModal';
 import FacultySection from './components/FacultySection';
@@ -15,6 +15,10 @@ import { finishTour, isTourPending, startTourIfNew } from './utils/tour';
 import HeroLanding from './components/HeroLanding';
 import StudentChatbotWidget from './components/StudentChatbotWidget';
 import { useDepartmentData } from './context/DepartmentContextCore';
+import SiteBanner from './settings/SiteBanner';
+import DisplaySettings from './settings/DisplaySettings';
+import { isTargetVisible, sectionOrder } from './settings/appearance';
+import { motionReduced, SETTINGS_EVENT } from './settings/displayPrefs';
 import { Phone, Mail, MapPin } from 'lucide-react';
 
 // Heavy, interaction-dependent views are split out of the initial bundle.
@@ -27,13 +31,31 @@ const AlumniSection = lazy(() => import('./components/nba/AlumniSection'));
 const AcademicChatbotModal = lazy(() => import('./components/AcademicChatbotModal'));
 const StudentLoginModal = lazy(() => import('./components/StudentLoginModal'));
 
-const prefersReducedMotion = typeof window !== 'undefined' &&
-  Boolean(window.matchMedia?.('(prefers-reduced-motion: reduce)').matches);
+// Follows the device setting and the visitor's own choice in Display settings.
+function subscribeMotion(onChange) {
+  const query = window.matchMedia?.('(prefers-reduced-motion: reduce)');
+  query?.addEventListener('change', onChange);
+  window.addEventListener(SETTINGS_EVENT, onChange);
+  return () => {
+    query?.removeEventListener('change', onChange);
+    window.removeEventListener(SETTINGS_EVENT, onChange);
+  };
+}
+
+const FOOTER_LINKS = [
+  ['#student-hub-section', 'Student Hub'],
+  ['#curriculum-section', 'Materials'],
+  ['#local-ai-section', 'Local AI'],
+  ['/lab', 'CSE Lab'],
+  ['#faculty-section', 'Faculty'],
+  ['#labs-section', 'Labs']
+];
 
 const CURRENT_YEAR = new Date().getFullYear();
 
 export default function App() {
-  const { collegeInfo, gallery } = useDepartmentData();
+  const { collegeInfo, gallery, appearance } = useDepartmentData();
+  const prefersReducedMotion = useSyncExternalStore(subscribeMotion, () => motionReduced());
   // The gallery (and its navbar link) only exists once an album is published.
   const hasGallery = Array.isArray(gallery) && gallery.length > 0;
   const [isSearchOpen, setIsSearchOpen] = useState(false);
@@ -104,6 +126,50 @@ export default function App() {
     setIsAssistantOpen(true);
   }
 
+  const heavyPlaceholder = <div className="h-96 border-t-2 border-ink bg-paper" aria-hidden="true" />;
+  // Outcomes, achievements, placements and alumni render nothing until faculty publish records.
+  // The observatory and gallery (and three.js) download only when a visitor scrolls near them.
+  const sections = {
+    'outcomes-section': <OutcomesSection />,
+    'student-hub-section': (
+      <StudentHubSection
+        selectedSection={selectedSection}
+        onSelectSection={setSelectedSection}
+        onOpenAssistant={handleOpenAssistant}
+        student={noticeStudent}
+      />
+    ),
+    'curriculum-section': (
+      <CurriculumSection
+        onOpenAssistant={handleOpenAssistant}
+        activeCourseCode={activeCourseCode}
+        onSelectCourseCode={setActiveCourseCode}
+      />
+    ),
+    'local-ai-section': <LocalAISection />,
+    'lab-section': <LabTeaser />,
+    'timeline-observatory': (
+      <LoadWhenNear anchorId="timeline-observatory" placeholder={heavyPlaceholder}>
+        <Suspense fallback={heavyPlaceholder}>
+          <TimelineObservatory3D />
+        </Suspense>
+      </LoadWhenNear>
+    ),
+    'faculty-section': <FacultySection />,
+    'labs-section': <LabsSection />,
+    'projects-section': <ProjectsAndEventsSection />,
+    'achievements-section': <AchievementsSection />,
+    'placements-section': <PlacementsSection />,
+    'alumni-section': <AlumniSection />,
+    'gallery-section': hasGallery ? (
+      <LoadWhenNear anchorId="gallery-section" placeholder={heavyPlaceholder}>
+        <Suspense fallback={heavyPlaceholder}>
+          <GallerySection />
+        </Suspense>
+      </LoadWhenNear>
+    ) : null
+  };
+
   return (
     <div className="min-h-screen bg-paper text-ink selection:bg-cobalt selection:text-paper-50">
       <a href="#main-content" className="skip-link">Skip to content</a>
@@ -143,6 +209,8 @@ export default function App() {
 
       {/* First sign-in walkthrough */}
       {isTourOpen && <OnboardingTour onClose={handleCloseTour} />}
+
+      <SiteBanner />
 
       {/* Top Navbar */}
       <Navbar
@@ -214,73 +282,15 @@ export default function App() {
         </div>
       </section>
 
-      {/* Department outcomes: PEOs, POs and PSOs (renders nothing until published) */}
+      {/* Every other section, in the order the HOD chose, without the ones they hid */}
       <Suspense fallback={null}>
-        <OutcomesSection />
+        {sectionOrder(appearance).map((id) => (
+          sections[id] ? <React.Fragment key={id}>{sections[id]}</React.Fragment> : null
+        ))}
       </Suspense>
-
-      {/* One-Stop Student Hub: Notice Board, Quick Portals & Chapters */}
-      <StudentHubSection
-        selectedSection={selectedSection}
-        onSelectSection={setSelectedSection}
-        onOpenAssistant={handleOpenAssistant}
-        student={noticeStudent}
-      />
-
-      {/* Autonomous Curriculum & Course Materials Vault (Semesters 1–8) */}
-      <CurriculumSection
-        onOpenAssistant={handleOpenAssistant}
-        activeCourseCode={activeCourseCode}
-        onSelectCourseCode={setActiveCourseCode}
-      />
-
-      {/* Local AI Setup Workbench for Offline Coding & Study */}
-      <LocalAISection />
-
-      {/* Interactive In-Browser CSE Lab Teaser */}
-      <LabTeaser />
-
-      {/* 3D Astronomical Clock / Department Chronology Observatory */}
-      {/* Mounted (and three.js downloaded) only when a visitor scrolls near it */}
-      <LoadWhenNear
-        anchorId="timeline-observatory"
-        placeholder={<div className="h-96 border-t-2 border-ink bg-paper" aria-hidden="true" />}
-      >
-        <Suspense fallback={<div className="h-96 border-t-2 border-ink bg-paper" aria-hidden="true" />}>
-          <TimelineObservatory3D />
-        </Suspense>
-      </LoadWhenNear>
-
-      {/* Faculty Directory Section with Pill Filters */}
-      <FacultySection />
-
-      {/* Laboratories & Centers of Excellence */}
-      <LabsSection />
-
-      {/* Student Research, Prototypes & Events */}
-      <ProjectsAndEventsSection />
-
-      {/* NBA records: each section renders nothing until faculty publish records */}
-      <Suspense fallback={null}>
-        <AchievementsSection />
-        <PlacementsSection />
-        <AlumniSection />
-      </Suspense>
-
-      {/* Published Photo Albums (only mounted once the HOD publishes one) */}
-      {hasGallery && (
-        <LoadWhenNear
-          anchorId="gallery-section"
-          placeholder={<div className="h-96 border-t-2 border-ink bg-paper" aria-hidden="true" />}
-        >
-          <Suspense fallback={<div className="h-96 border-t-2 border-ink bg-paper" aria-hidden="true" />}>
-            <GallerySection />
-          </Suspense>
-        </LoadWhenNear>
-      )}
 
       {/* Department Footer with Authentic Contact Details */}
-      <footer className="border-t-2 border-ink bg-ink py-12 text-paper-50 font-tech text-xs">
+      <footer className="border-t-2 border-ink bg-ink pt-12 pb-28 sm:pb-24 text-paper-50 font-tech text-xs">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
           <div className="space-y-1 text-left">
             <p className="font-heading text-2xl font-bold uppercase text-paper-50 tracking-wider leading-none">
@@ -305,23 +315,21 @@ export default function App() {
             </div>
           </div>
 
-          <div className="flex flex-wrap items-center gap-6 font-bold uppercase tracking-wider text-paper-50">
-            <a href="#student-hub-section" className="hover:text-saffron transition-colors underline-offset-4 hover:underline">Student Hub</a>
-            <a href="#curriculum-section" className="hover:text-saffron transition-colors underline-offset-4 hover:underline">Materials</a>
-            <a href="#local-ai-section" className="hover:text-saffron transition-colors underline-offset-4 hover:underline">Local AI</a>
-            <a href="/lab" className="hover:text-saffron transition-colors underline-offset-4 hover:underline">CSE Lab</a>
-            <a href="#faculty-section" className="hover:text-saffron transition-colors underline-offset-4 hover:underline">Faculty</a>
-            <a href="#labs-section" className="hover:text-saffron transition-colors underline-offset-4 hover:underline">Labs</a>
+          <nav aria-label="Footer" className="flex flex-wrap items-center gap-x-6 gap-y-1 font-bold uppercase tracking-wider text-paper-50 [&_a]:inline-flex [&_a]:min-h-11 [&_a]:items-center">
+            {FOOTER_LINKS.filter(([href]) => isTargetVisible(appearance, href)).map(([href, label]) => (
+              <a key={href} href={href} className="hover:text-saffron transition-colors underline-offset-4 hover:underline">{label}</a>
+            ))}
+            <DisplaySettings className="sm:hidden" />
             <button 
               onClick={() => setIsSearchOpen(true)}
-              className="text-saffron underline cursor-pointer"
+              className="min-h-11 text-saffron underline cursor-pointer"
             >
               Spotlight Search (Ctrl+K)
             </button>
             <a href="/faculty" className="text-paper-50/70 hover:text-saffron underline">
               FACULTY DESK
             </a>
-          </div>
+          </nav>
         </div>
 
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-8 pt-6 border-t border-paper-50/20 flex flex-col sm:flex-row items-center justify-between gap-3 text-paper-50/60 text-xs uppercase tracking-widest">

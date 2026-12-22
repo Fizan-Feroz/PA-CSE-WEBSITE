@@ -1,4 +1,5 @@
 import { useEffect, useId, useRef } from 'react';
+import { createPortal } from 'react-dom';
 import clsx from 'clsx';
 
 const FOCUSABLE =
@@ -50,7 +51,8 @@ export default function Dialog({ open, onClose, title, children, className }) {
   }, [open]);
 
   if (!open) return null;
-  return (
+  // On <body>, because a transformed parent (the sticky header) would trap a fixed box inside itself.
+  return createPortal(
     <div
       className="fixed inset-0 z-50 flex items-center justify-center bg-ink/60 p-4"
       onMouseDown={(e) => e.target === e.currentTarget && onClose()}
@@ -73,6 +75,7 @@ export default function Dialog({ open, onClose, title, children, className }) {
         )}
         {children}
       </div>
-    </div>
+    </div>,
+    document.body
   );
 }

@@ -1,6 +1,8 @@
 import React, { useState, useMemo } from 'react';
-import { Bell, ExternalLink, Compass, Users, ArrowRight, Calendar, CheckCircle2, AlertTriangle, Calculator, Plus, Trash2, Bot } from 'lucide-react';
+import { ExternalLink, Compass, Users, ArrowRight, Calendar, CheckCircle2, AlertTriangle, Calculator, Plus, Trash2, Bot } from 'lucide-react';
 import { useDepartmentData } from '../context/DepartmentContextCore';
+import { isTargetVisible } from '../settings/appearance';
+import { SectionHeader, FilterRow, Button } from '../ui';
 import { todayIso, visibleNotices } from '../../shared/notices.js';
 
 const NOTICE_CATEGORIES = ['ALL', 'EXAMS', 'PLACEMENTS', 'CIRCULARS', 'EVENTS'];
@@ -26,8 +28,10 @@ export default function StudentHubSection({
   onOpenAssistant,
   student = null
 }) {
-  const { collegeInfo, notices, timetables, links } = useDepartmentData();
+  const { collegeInfo, notices, timetables, links: allLinks, appearance } = useDepartmentData();
+  const links = allLinks.filter((l) => !l.url.startsWith('#') || isTargetVisible(appearance, l.url));
   const [selectedCat, setSelectedCat] = useState('ALL');
+  const [showAllNotices, setShowAllNotices] = useState(false);
   const [localSectionIdx, setLocalSectionIdx] = useState(0);
   const [toolTab, setToolTab] = useState('attendance'); // 'attendance' | 'sgpa'
   const [totalClasses, setTotalClasses] = useState(40);
@@ -111,41 +115,20 @@ export default function StudentHubSection({
     <section id="student-hub-section" className="py-12 sm:py-16 border-b-2 border-ink bg-paper">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
 
-        {/* Section Header */}
-        <div className="flex flex-col md:flex-row md:items-end justify-between mb-8 gap-4">
-          <div>
-            <span className="font-tech text-xs font-bold tracking-widest text-cobalt uppercase flex items-center gap-1.5">
-              <Bell className="w-4 h-4 text-cobalt" />
-              ONE-STOP STUDENT UTILITY &amp; NOTICE BOARD
-            </span>
-            <h2 className="font-heading text-3xl sm:text-5xl font-bold text-ink tracking-wide uppercase mt-1 leading-none">
-              STUDENT HUB, CIRCULARS &amp; CHAPTERS
-            </h2>
-            <p className="font-sans text-xs sm:text-sm text-ink/75 max-w-2xl mt-2 font-medium">
-              Direct access to VTU exam notices, placement drives, essential academic portals, and PACE CSE technical student bodies.
-            </p>
-          </div>
+        <SectionHeader
+          eyebrow="ONE-STOP STUDENT UTILITY & NOTICE BOARD"
+          title="STUDENT HUB, CIRCULARS & CHAPTERS"
+        >
+          Direct access to VTU exam notices, placement drives, essential academic portals, and PACE CSE technical student bodies.
+        </SectionHeader>
 
-          {/* Notice Category Filter Pills */}
-          <div className="flex items-center gap-1.5 overflow-x-auto pb-1">
-            {NOTICE_CATEGORIES.map((cat) => {
-              const active = selectedCat === cat;
-              return (
-                <button
-                  key={cat}
-                  onClick={() => setSelectedCat(cat)}
-                  className={`px-3 py-1.5 rounded-[2px] font-tech text-xs font-bold uppercase tracking-wider border-2 border-ink transition-all cursor-pointer shrink-0 ${
-                    active
-                      ? 'bg-cobalt text-paper-50 shadow-print-sm -translate-x-px -translate-y-px'
-                      : 'bg-paper-50 text-ink hover:bg-paper-200'
-                  }`}
-                >
-                  {cat}
-                </button>
-              );
-            })}
-          </div>
-        </div>
+        <FilterRow
+          label="Filter notices by category"
+          className="mb-6"
+          value={selectedCat}
+          onChange={(v) => { setSelectedCat(v); setShowAllNotices(false); }}
+          options={NOTICE_CATEGORIES}
+        />
 
         {/* Notices + Quick Links Grid */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 mb-10">
@@ -157,10 +140,10 @@ export default function StudentHubSection({
                 No notices published for you right now.
               </div>
             )}
-            {filteredNotices.map((notice) => (
+            {filteredNotices.map((notice, idx) => (
               <div
                 key={notice.id}
-                className="bg-paper-50 border-2 border-ink shadow-print-sm rounded-[2px] p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 hover:-translate-x-px hover:-translate-y-px transition-transform"
+                className={`${!showAllNotices && idx >= 3 ? 'hidden md:flex' : 'flex'} bg-paper-50 border-2 border-ink shadow-print-sm rounded-[2px] p-4 sm:p-5 flex-col sm:flex-row sm:items-center justify-between gap-4 hover:-translate-x-px hover:-translate-y-px transition-transform`}
               >
                 <div className="space-y-1.5">
                   <div className="flex flex-wrap items-center gap-2">
@@ -187,15 +170,20 @@ export default function StudentHubSection({
                   </p>
                 </div>
 
-                <button
+                {isTargetVisible(appearance, notice.targetId) && <button
                   onClick={() => handleScrollTo(notice.targetId)}
                   className="shrink-0 inline-flex items-center gap-1.5 px-3.5 py-2 rounded-[2px] bg-paper hover:bg-cobalt hover:text-paper-50 border-2 border-ink font-tech text-xs font-bold uppercase tracking-wider transition-colors cursor-pointer self-start sm:self-center"
                 >
                   <span>{notice.actionText}</span>
                   <ArrowRight className="w-3.5 h-3.5" />
-                </button>
+                </button>}
               </div>
             ))}
+            {!showAllNotices && filteredNotices.length > 3 && (
+              <Button className="w-full md:hidden" onClick={() => setShowAllNotices(true)}>
+                Show all {filteredNotices.length}
+              </Button>
+            )}
           </div>
 
           {/* Right: Quick Student Links Directory (5 cols) */}

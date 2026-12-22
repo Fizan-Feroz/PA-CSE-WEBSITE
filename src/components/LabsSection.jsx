@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
-import { Cpu, Server, HardDrive } from 'lucide-react';
+import { Cpu, HardDrive } from 'lucide-react';
 import { useDepartmentData } from '../context/DepartmentContextCore';
+import { SectionHeader } from '../ui';
 
 export default function LabsSection() {
   const { labs } = useDepartmentData();
@@ -14,20 +15,12 @@ export default function LabsSection() {
     <section id="labs-section" className="py-12 sm:py-16 border-t-2 border-ink bg-paper-50">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         
-        <div className="flex flex-col md:flex-row md:items-end justify-between mb-8 gap-4">
-          <div>
-            <span className="font-tech text-xs font-bold tracking-widest text-cobalt uppercase flex items-center gap-1.5">
-              <Server className="w-4 h-4 text-cobalt" />
-              CENTERS OF EXCELLENCE &amp; R&amp;D RIGS
-            </span>
-            <h2 className="font-heading text-3xl sm:text-5xl font-bold text-ink tracking-wide uppercase mt-1 leading-none">
-              COMPUTING &amp; CYBER LABORATORIES ({labs.length})
-            </h2>
-            <p className="font-sans text-xs sm:text-sm text-ink/70 max-w-xl mt-2 font-medium">
-              Air-gapped penetration testing facilities, high-density GPU model training rigs, and AWS cloud staging clusters.
-            </p>
-          </div>
-        </div>
+        <SectionHeader
+          eyebrow="CENTERS OF EXCELLENCE & R&D RIGS"
+          title={`COMPUTING & CYBER LABORATORIES (${labs.length})`}
+        >
+          Air-gapped penetration testing facilities, high-density GPU model training rigs, and AWS cloud staging clusters.
+        </SectionHeader>
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
           
@@ -36,10 +29,12 @@ export default function LabsSection() {
             {labs.map((lab) => {
               const isSelected = lab.id === activeLab?.id;
               return (
-                <div
+                <button
+                  type="button"
                   key={lab.id}
+                  aria-pressed={isSelected}
                   onClick={() => setSelectedLabId(lab.id)}
-                  className={`p-3.5 sm:p-4 rounded-[2px] border-2 cursor-pointer transition-all ${
+                  className={`block w-full min-h-11 text-left p-3.5 sm:p-4 rounded-[2px] border-2 cursor-pointer transition-all ${
                     isSelected
                       ? 'bg-cobalt text-paper-50 border-ink shadow-print -translate-x-px -translate-y-px'
                       : 'bg-paper border-ink text-ink hover:bg-paper-50 shadow-print-sm'
@@ -62,12 +57,12 @@ export default function LabsSection() {
                   }`}>
                     {lab.name}
                   </h4>
-                  <p className={`font-sans text-xs mt-1 truncate ${
+                  <p className={`font-sans text-xs mt-1 break-words ${
                     isSelected ? 'text-paper-50/75' : 'text-ink/70'
                   }`}>
                     Lead: {lab.inCharge}
                   </p>
-                </div>
+                </button>
               );
             })}
           </div>

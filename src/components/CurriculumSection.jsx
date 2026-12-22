@@ -1,7 +1,8 @@
 import React, { useState, useMemo } from 'react';
-import { BookOpen, Search, FileText, Eye, Download, Bot } from 'lucide-react';
+import { Search, FileText, Eye, Download, Bot } from 'lucide-react';
 import { useDepartmentData } from '../context/DepartmentContextCore';
 import { code2025For } from '../data/vtuSchemes';
+import { SectionHeader, FilterRow, Button } from '../ui';
 import MaterialViewerModal from './MaterialViewerModal';
 
 const SEMESTERS = [
@@ -27,6 +28,7 @@ export default function CurriculumSection({
   const [selectedSemester, setSelectedSemester] = useState('All');
   const [selectedType, setSelectedType] = useState('All');
   const [query, setQuery] = useState('');
+  const [showAll, setShowAll] = useState(false);
   const [localActiveCode, setLocalActiveCode] = useState(null);
 
   const effectiveCode = activeCourseCode !== undefined ? activeCourseCode : localActiveCode;
@@ -62,78 +64,38 @@ export default function CurriculumSection({
     });
   }, [courses, selectedSemester, selectedType, query]);
 
+  // Phones start with a few cards while no filter is set; every card stays in the page for search and deep links.
+  const collapsed = !showAll && selectedSemester === 'All' && selectedType === 'All' && !query.trim();
+
   return (
     <section id="curriculum-section" className="py-12 sm:py-16 border-t-2 border-ink bg-paper">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
 
-        {/* Section Header */}
-        <div className="flex flex-col md:flex-row md:items-end justify-between mb-6 gap-4">
-          <div>
-            <span className="font-tech text-xs font-bold tracking-widest text-cobalt uppercase flex items-center gap-1.5">
-              <BookOpen className="w-4 h-4 text-cobalt" />
-              SEMESTER 1–8 COURSE MATERIALS VAULT
-            </span>
-            <h2 className="font-heading text-3xl sm:text-5xl font-bold text-ink tracking-wide uppercase mt-1 leading-none">
-              SYLLABI, NOTES, LAB MANUALS &amp; PYQS
-            </h2>
-            <p className="font-sans text-xs sm:text-sm text-ink/75 max-w-2xl mt-2 font-medium">
-              View study guides, lab programs, and previous year question papers directly in-browser or download them offline in one click.
-            </p>
-          </div>
+        <SectionHeader
+          eyebrow="SEMESTER 1–8 COURSE MATERIALS VAULT"
+          title="SYLLABI, NOTES, LAB MANUALS & PYQS"
+          actions={
+            <div className="relative w-full sm:w-80">
+              <Search className="w-4 h-4 text-ink/65 absolute left-3 top-1/2 -translate-y-1/2" aria-hidden="true" />
+              <input
+                type="text"
+                aria-label="Filter courses by subject code or title"
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+                placeholder="Filter subject code, e.g. 'BCS304' or 'Lab'..."
+                className="w-full min-h-11 pl-9 pr-3 py-2 rounded-[2px] bg-paper-50 border-2 border-ink font-tech text-sm text-ink placeholder-ink/65 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cobalt shadow-print-sm"
+              />
+            </div>
+          }
+        >
+          View study guides, lab programs, and previous year question papers directly in-browser or download them offline in one click.
+        </SectionHeader>
 
-          <div className="relative w-full sm:w-80">
-            <Search className="w-4 h-4 text-ink/65 absolute left-3 top-1/2 -translate-y-1/2" />
-            <input
-              type="text"
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-              placeholder="Filter subject code, e.g. 'BCS304' or 'Lab'..."
-              className="w-full pl-9 pr-3 py-2 rounded-[2px] bg-paper-50 border-2 border-ink font-tech text-sm text-ink placeholder-ink/65 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cobalt shadow-print-sm"
-            />
-          </div>
-        </div>
+        <FilterRow label="Filter by semester" className="mb-2" value={selectedSemester} onChange={setSelectedSemester} options={SEMESTERS} />
 
-        {/* Semester Filter Pills */}
-        <div className="flex items-center gap-2 mb-3 overflow-x-auto pb-2">
-          {SEMESTERS.map((sem) => {
-            const isSelected = selectedSemester === sem;
-            return (
-              <button
-                key={sem}
-                onClick={() => setSelectedSemester(sem)}
-                className={`px-3 py-1.5 rounded-[2px] font-tech text-xs font-bold uppercase tracking-wider transition-all shrink-0 cursor-pointer border-2 ${
-                  isSelected
-                    ? 'bg-cobalt text-paper-50 border-ink shadow-print-sm -translate-x-px -translate-y-px'
-                    : 'bg-paper-50 border-ink text-ink hover:bg-paper-200'
-                }`}
-              >
-                {sem}
-              </button>
-            );
-          })}
-        </div>
-
-        {/* Material Type Filter Pills */}
-        <div className="flex flex-wrap items-center gap-2 mb-8 pb-4 border-b-2 border-ink/20">
-          <span className="font-tech text-xs font-bold uppercase tracking-wider text-ink/70 mr-1">
-            RESOURCE TYPE:
-          </span>
-          {RESOURCE_TYPES.map((type) => {
-            const isSelected = selectedType === type;
-            return (
-              <button
-                key={type}
-                onClick={() => setSelectedType(type)}
-                className={`px-2.5 py-1 rounded-[2px] font-mono text-xs font-bold uppercase transition-all cursor-pointer border ${
-                  isSelected
-                    ? 'bg-saffron text-ink border-ink shadow-print-sm'
-                    : 'bg-paper-50/70 text-ink/80 border-ink/40 hover:border-ink'
-                }`}
-              >
-                {type}
-              </button>
-            );
-          })}
+        <div className="mb-8 border-b-2 border-ink/20 pb-4">
+          <span className="font-tech text-xs font-bold uppercase tracking-wider text-ink/70">RESOURCE TYPE</span>
+          <FilterRow label="Filter by resource type" value={selectedType} onChange={setSelectedType} options={RESOURCE_TYPES} />
         </div>
 
         {/* Course Cards Grid */}
@@ -148,19 +110,20 @@ export default function CurriculumSection({
                 setSelectedType('All');
                 setQuery('');
               }}
-              className="mt-3 px-4 py-1.5 rounded-[2px] bg-cobalt text-paper-50 border-2 border-ink font-tech text-xs font-bold uppercase cursor-pointer"
+              className="mt-3 min-h-11 px-4 rounded-[2px] bg-cobalt text-paper-50 border-2 border-ink font-tech text-xs font-bold uppercase cursor-pointer"
             >
               RESET FILTERS
             </button>
           </div>
         ) : (
+          <>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {filteredCourses.map((course) => {
+            {filteredCourses.map((course, idx) => {
               const mats = course.materials || [];
               return (
                 <div
                   key={course.code}
-                  className="bg-paper-50 border-2 border-ink shadow-print rounded-[2px] p-5 transition-transform hover:-translate-x-px hover:-translate-y-px flex flex-col justify-between"
+                  className={`${collapsed && idx >= 4 ? 'hidden md:flex' : 'flex'} bg-paper-50 border-2 border-ink shadow-print rounded-[2px] p-5 transition-transform hover:-translate-x-px hover:-translate-y-px flex-col justify-between`}
                 >
                   <div>
                     <div className="flex items-center justify-between mb-2 pb-2 border-b-2 border-ink">
@@ -220,7 +183,7 @@ export default function CurriculumSection({
                       <button
                         onClick={() => openCourseModal(course)}
                         disabled={mats.length === 0}
-                        className="disabled:opacity-50 disabled:cursor-not-allowed flex-1 py-2.5 px-3 rounded-[2px] bg-cobalt hover:bg-cobalt-light text-paper-50 border-2 border-ink shadow-print-sm font-tech text-xs font-bold uppercase tracking-wider flex items-center justify-between cursor-pointer transition-all"
+                        className="disabled:opacity-50 disabled:cursor-not-allowed flex-1 min-h-11 px-3 rounded-[2px] bg-cobalt hover:bg-cobalt-light text-paper-50 border-2 border-ink shadow-print-sm font-tech text-xs font-bold uppercase tracking-wider flex items-center justify-between cursor-pointer transition-all"
                       >
                         <span className="flex items-center gap-1.5">
                           <Eye className="w-3.5 h-3.5 text-saffron" />
@@ -232,7 +195,7 @@ export default function CurriculumSection({
                         <button
                           onClick={() => onOpenAssistant(course)}
                           title={`Ask VTU AI Tutor about ${course.code}`}
-                          className="py-2.5 px-2.5 rounded-[2px] bg-saffron hover:bg-saffron-dark text-ink border-2 border-ink shadow-print-sm font-tech text-xs font-bold uppercase flex items-center gap-1 cursor-pointer transition-all shrink-0"
+                          className="min-h-11 px-3 rounded-[2px] bg-saffron hover:bg-saffron-dark text-ink border-2 border-ink shadow-print-sm font-tech text-xs font-bold uppercase flex items-center gap-1 cursor-pointer transition-all shrink-0"
                         >
                           <Bot className="w-3.5 h-3.5" />
                           <span>AI</span>
@@ -244,6 +207,14 @@ export default function CurriculumSection({
               );
             })}
           </div>
+          {collapsed && filteredCourses.length > 4 && (
+            <div className="mt-6 md:hidden">
+              <Button className="w-full" onClick={() => setShowAll(true)}>
+                Show all {filteredCourses.length}
+              </Button>
+            </div>
+          )}
+          </>
         )}
 
       </div>

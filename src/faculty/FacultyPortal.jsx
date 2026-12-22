@@ -26,8 +26,10 @@ import {
   MessageSquareText,
   FlaskConical,
   Ticket,
-  Contact
+  Contact,
+  ChevronDown
 } from 'lucide-react';
+import { Button, Card } from '../ui';
 import { PERMISSIONS, ROLE_LABELS } from '../../shared/permissions.js';
 import bundledFacultyDirectory from '../data/content/faculty.json' with { type: 'json' };
 import {
@@ -54,6 +56,14 @@ import VersionBadge from './VersionBadge';
 import { buildTourSteps, isTourDone, markTourDone } from './tourUtils';
 
 // Loaded on demand: the gallery brings the image resize code with it.
+const NAV_GROUPS = [
+  { id: 'content', label: 'Content' },
+  { id: 'records', label: 'Records' },
+  { id: 'students', label: 'Students & classes' },
+  { id: 'admin', label: 'Admin' },
+  { id: 'me', label: 'Me' }
+];
+
 const GalleryPanel = lazy(() => import('./GalleryPanel'));
 
 // NBA records and portal extras, each loaded when opened.
@@ -72,6 +82,7 @@ const NBA_PANELS = {
 
 export default function FacultyPortal() {
   const [token, setToken] = useState(() => getStoredToken());
+  const [menuOpen, setMenuOpen] = useState(false);
   const [loginName, setLoginName] = useState('');
   const [loginPassword, setLoginPassword] = useState('');
   const [isLoggingIn, setIsLoggingIn] = useState(false);
@@ -275,46 +286,66 @@ export default function FacultyPortal() {
   const navItems = useMemo(() => {
     const items = [];
     if (canManageAccounts) {
-      items.push({ id: 'dashboard', label: 'Dashboard', desc: 'Department at a glance', icon: LayoutDashboard });
+      items.push({ id: 'dashboard', group: 'admin', label: 'Dashboard', desc: 'Department at a glance', icon: LayoutDashboard });
     }
     items.push(
-      { id: 'updates', label: 'Updates', desc: 'Chat & approvals', icon: MessageSquare },
-      { id: 'announcements', label: 'Announcements', desc: 'Notice board', icon: Megaphone },
-      { id: 'events', label: 'Events', desc: 'Conferences & programmes', icon: CalendarDays },
-      { id: 'gallery', label: 'Gallery', desc: 'Event photo albums', icon: Images },
-      { id: 'registrations', label: 'Registrations', desc: 'Event sign-ups & certificates', icon: Ticket },
-      { id: 'achievements', label: 'Achievements', desc: 'Papers, FDPs, awards', icon: Trophy }
+      { id: 'updates', group: 'content', label: 'Updates', desc: 'Chat & approvals', icon: MessageSquare },
+      { id: 'announcements', group: 'content', label: 'Announcements', desc: 'Notice board', icon: Megaphone },
+      { id: 'events', group: 'content', label: 'Events', desc: 'Conferences & programmes', icon: CalendarDays },
+      { id: 'gallery', group: 'content', label: 'Gallery', desc: 'Event photo albums', icon: Images },
+      { id: 'registrations', group: 'records', label: 'Registrations', desc: 'Event sign-ups & certificates', icon: Ticket },
+      { id: 'achievements', group: 'records', label: 'Achievements', desc: 'Papers, FDPs, awards', icon: Trophy }
     );
     if (!isCoordinator) {
       items.push(
-        { id: 'placements', label: 'Placements', desc: 'Offers & higher studies', icon: Briefcase },
-        { id: 'outcomes', label: 'Outcomes', desc: 'PEO, PO & PSO', icon: Target },
-        { id: 'attainment', label: 'CO-PO attainment', desc: 'From ERP marks', icon: Calculator },
-        { id: 'feedback', label: 'Feedback', desc: 'Course exit & stakeholders', icon: MessageSquareText },
-        { id: 'lab-exercises', label: 'Lab exercises', desc: 'Simulator assignments', icon: FlaskConical },
-        { id: 'accuracy', label: 'Accuracy check', desc: 'Confirm public claims', icon: ClipboardCheck }
+        { id: 'placements', group: 'records', label: 'Placements', desc: 'Offers & higher studies', icon: Briefcase },
+        { id: 'outcomes', group: 'records', label: 'Outcomes', desc: 'PEO, PO & PSO', icon: Target },
+        { id: 'attainment', group: 'records', label: 'CO-PO attainment', desc: 'From ERP marks', icon: Calculator },
+        { id: 'feedback', group: 'records', label: 'Feedback', desc: 'Course exit & stakeholders', icon: MessageSquareText },
+        { id: 'lab-exercises', group: 'records', label: 'Lab exercises', desc: 'Simulator assignments', icon: FlaskConical },
+        { id: 'accuracy', group: 'records', label: 'Accuracy check', desc: 'Confirm public claims', icon: ClipboardCheck }
       );
     }
     if (canManageAccounts) {
-      items.push({ id: 'alumni', label: 'Alumni', desc: 'Opt-in directory', icon: Contact });
+      items.push({ id: 'alumni', group: 'records', label: 'Alumni', desc: 'Opt-in directory', icon: Contact });
     }
     if (!isCoordinator) {
-      items.push({ id: 'site-content', label: 'Site content', desc: 'College, labs & links', icon: Globe });
+      items.push({ id: 'site-content', group: 'content', label: 'Site content', desc: 'College, labs & links', icon: Globe });
     }
-    items.push({ id: 'profile', label: 'My profile', desc: 'Account & password', icon: User });
+    items.push({ id: 'profile', group: 'me', label: 'My profile', desc: 'Account & password', icon: User });
     if (!isCoordinator) {
-      items.push({ id: 'courses', label: 'Courses', desc: 'Assignments & class teachers', icon: BookOpen });
-      items.push({ id: 'students', label: 'Students', desc: 'Classes & sign-in', icon: GraduationCap });
+      items.push({ id: 'courses', group: 'students', label: 'Courses', desc: 'Assignments & class teachers', icon: BookOpen });
+      items.push({ id: 'students', group: 'students', label: 'Students', desc: 'Classes & sign-in', icon: GraduationCap });
     }
     if (canManageAccounts) {
-      items.push({ id: 'people', label: 'People', desc: 'Accounts & roles', icon: Users });
+      items.push({ id: 'people', group: 'admin', label: 'People', desc: 'Accounts & roles', icon: Users });
     }
-    items.push({ id: 'logs', label: 'Activity log', desc: 'Audit trail', icon: ScrollText });
+    items.push({ id: 'logs', group: 'admin', label: 'Activity log', desc: 'Audit trail', icon: ScrollText });
     return items;
   }, [canManageAccounts, isCoordinator]);
 
   // Falls back to Updates when the saved section is not in this user's menu.
   const effectiveSection = navItems.some((item) => item.id === activeSection) ? activeSection : 'updates';
+
+  const activeItem = navItems.find((item) => item.id === effectiveSection);
+  const selectSection = (id) => {
+    setActiveSection(id);
+    setMenuOpen(false);
+  };
+  // Lists the items under their group headings, in the fixed group order.
+  const renderGroups = (renderItem) =>
+    NAV_GROUPS.map((group) => {
+      const items = navItems.filter((item) => item.group === group.id);
+      if (items.length === 0) return null;
+      return (
+        <div key={group.id} className="space-y-1.5">
+          <div className="font-tech text-xs font-bold uppercase tracking-widest text-ink/70 pb-1 border-b-2 border-ink">
+            {group.label}
+          </div>
+          {items.map((item) => renderItem(item, effectiveSection === item.id))}
+        </div>
+      );
+    });
 
   const mustChangePassword = Boolean(me?.mustChangePassword) || forcePasswordChange;
   const roleLabel = ROLE_LABELS[me?.role] || (me?.role ? String(me.role).toUpperCase() : '');
@@ -634,78 +665,66 @@ export default function FacultyPortal() {
       {/* 4. Unlocked Portal Shell (Sidebar on desktop, top tabs on phones) */}
       {shellStatus === 'ready' && !mustChangePassword && me && (
         <div className="flex-1 w-full max-w-7xl mx-auto px-3 sm:px-6 py-3 sm:py-5 flex flex-col lg:flex-row gap-4 items-stretch lg:items-start min-w-0">
-          {/* Phone / Tablet Top Tabs */}
-          <nav
-            aria-label="Faculty portal sections"
-            className={`grid grid-cols-2 ${
-              navItems.length === 4 ? 'sm:grid-cols-4' : 'sm:grid-cols-3'
-            } gap-2 lg:hidden`}
-          >
-            {navItems.map((item) => {
-              const Icon = item.icon;
-              const isSelected = effectiveSection === item.id;
-              return (
+          {/* Phone / Tablet: one button that opens the grouped menu */}
+          <nav aria-label="Faculty portal sections" className="lg:hidden relative">
+            <Button
+              variant="primary"
+              className="w-full justify-between"
+              aria-expanded={menuOpen}
+              aria-controls="portal-section-menu"
+              onClick={() => setMenuOpen((open) => !open)}
+            >
+              <span className="truncate">Section: {activeItem?.label}</span>
+              <ChevronDown className={`w-4 h-4 shrink-0 ${menuOpen ? 'rotate-180' : ''}`} aria-hidden="true" />
+            </Button>
+            {menuOpen && (
+              <Card
+                id="portal-section-menu"
+                className="absolute left-0 right-0 top-full mt-2 z-30 max-h-[70vh] overflow-y-auto space-y-3 p-3"
+              >
+                {renderGroups((item, isSelected) => (
+                  <button
+                    key={item.id}
+                    type="button"
+                    aria-current={isSelected ? 'page' : undefined}
+                    onClick={() => selectSection(item.id)}
+                    className={`w-full min-h-11 flex items-center gap-2 px-3 py-2 rounded-[2px] border-2 border-ink font-tech text-sm font-bold uppercase tracking-wider cursor-pointer text-left ${
+                      isSelected ? 'bg-cobalt text-paper-50' : 'bg-paper-50 text-ink hover:bg-saffron'
+                    }`}
+                  >
+                    <item.icon className="w-4 h-4 shrink-0" aria-hidden="true" />
+                    <span className="truncate">{item.label}</span>
+                  </button>
+                ))}
+              </Card>
+            )}
+          </nav>
+
+          {/* Desktop Left Sidebar */}
+          <aside className="hidden lg:flex lg:flex-col lg:w-56 xl:w-60 shrink-0 lg:sticky lg:top-[76px] gap-3">
+            <Card as="nav" aria-label="Faculty portal navigation" className="shadow-print p-3 space-y-3">
+              {renderGroups((item, isSelected) => (
                 <button
                   key={item.id}
                   type="button"
                   aria-current={isSelected ? 'page' : undefined}
                   onClick={() => setActiveSection(item.id)}
-                  className={`flex items-center justify-center gap-1.5 px-2.5 py-2 rounded-[2px] border-2 border-ink font-tech text-xs font-bold uppercase tracking-wider cursor-pointer min-w-0 ${
-                    isSelected
-                      ? 'bg-cobalt text-paper-50 shadow-print-sm'
-                      : 'bg-paper-50 text-ink hover:bg-saffron'
+                  className={`w-full text-left flex items-start gap-2.5 px-3 py-2 rounded-[2px] border-2 border-ink cursor-pointer transition-colors ${
+                    isSelected ? 'bg-cobalt text-paper-50 shadow-print-sm' : 'bg-paper text-ink hover:bg-saffron'
                   }`}
                 >
-                  <Icon className="w-3.5 h-3.5 shrink-0" />
-                  <span className="truncate">{item.label}</span>
+                  <item.icon className="w-4 h-4 shrink-0 mt-0.5" aria-hidden="true" />
+                  <span className="min-w-0">
+                    <span className="block font-tech text-xs font-bold uppercase tracking-wider leading-tight">
+                      {item.label}
+                    </span>
+                    <span className={`block text-xs leading-tight mt-0.5 ${isSelected ? 'text-paper-50/80' : 'text-ink/70'}`}>
+                      {item.desc}
+                    </span>
+                  </span>
                 </button>
-              );
-            })}
-          </nav>
-
-          {/* Desktop Left Sidebar */}
-          <aside className="hidden lg:flex lg:flex-col lg:w-56 xl:w-60 shrink-0 lg:sticky lg:top-[76px] gap-3">
-            <nav
-              aria-label="Faculty portal navigation"
-              className="border-2 border-ink rounded-[2px] bg-paper-50 shadow-print p-3 space-y-2"
-            >
-              <div className="font-tech text-xs font-bold uppercase tracking-widest text-ink/70 pb-2 border-b-2 border-ink">
-                PORTAL SECTIONS
-              </div>
-              <div className="space-y-1.5">
-                {navItems.map((item) => {
-                  const Icon = item.icon;
-                  const isSelected = effectiveSection === item.id;
-                  return (
-                    <button
-                      key={item.id}
-                      type="button"
-                      aria-current={isSelected ? 'page' : undefined}
-                      onClick={() => setActiveSection(item.id)}
-                      className={`w-full text-left flex items-start gap-2.5 px-3 py-2 rounded-[2px] border-2 border-ink cursor-pointer transition-colors ${
-                        isSelected
-                          ? 'bg-cobalt text-paper-50 shadow-print-sm'
-                          : 'bg-paper text-ink hover:bg-saffron'
-                      }`}
-                    >
-                      <Icon className="w-4 h-4 shrink-0 mt-0.5" />
-                      <span className="min-w-0">
-                        <span className="block font-tech text-xs font-bold uppercase tracking-wider leading-tight">
-                          {item.label}
-                        </span>
-                        <span
-                          className={`block text-xs leading-tight mt-0.5 ${
-                            isSelected ? 'text-paper-50/80' : 'text-ink/70'
-                          }`}
-                        >
-                          {item.desc}
-                        </span>
-                      </span>
-                    </button>
-                  );
-                })}
-              </div>
-            </nav>
+              ))}
+            </Card>
             <VersionBadge />
 
             <div className="border-2 border-ink rounded-[2px] bg-paper-50 shadow-print-sm p-3 space-y-1 text-xs">

@@ -1,5 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { AlertTriangle, CheckCircle2, ExternalLink, Send, Users } from 'lucide-react';
+import { SectionHeader } from '../../ui';
 import { useDepartmentData } from '../../context/DepartmentContextCore';
 import { sendAlumniSignup } from '../../faculty/nba/alumniApi';
 import {
@@ -176,18 +177,9 @@ export default function AlumniSection() {
   return (
     <section id="alumni-section" className="py-12 sm:py-16 border-t-2 border-ink bg-paper-50">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="mb-8">
-          <span className="font-tech text-xs font-bold tracking-widest text-cobalt uppercase flex items-center gap-1.5">
-            <Users className="w-4 h-4" />
-            ALUMNI DIRECTORY
-          </span>
-          <h2 className="font-heading text-3xl sm:text-5xl font-bold text-ink tracking-wide uppercase mt-1 leading-none">
-            WHERE OUR GRADUATES ARE
-          </h2>
-          <p className="font-sans text-xs sm:text-sm text-ink/70 max-w-xl mt-2 font-medium">
-            Former students who asked to be listed. Each entry is shown with the person&apos;s consent.
-          </p>
-        </div>
+        <SectionHeader eyebrow="ALUMNI DIRECTORY" title="WHERE OUR GRADUATES ARE">
+          Former students who asked to be listed. Each entry is shown with the person&apos;s consent.
+        </SectionHeader>
 
         <div className="space-y-6">
           {groups.map(([batch, people]) => (

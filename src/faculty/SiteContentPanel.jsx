@@ -4,6 +4,8 @@ import bundledCollegeInfo from '../data/content/collegeInfo.json' with { type: '
 import bundledLabs from '../data/content/labs.json' with { type: 'json' };
 import bundledQuickLinks from '../data/content/quickLinks.json' with { type: 'json' };
 import bundledMilestones from '../data/content/milestones.json' with { type: 'json' };
+import bundledAppearance from '../data/content/appearance.json' with { type: 'json' };
+import AppearanceForm from '../settings/AppearanceForm';
 import {
   fetchContentCollections,
   submitContentOps,
@@ -26,13 +28,15 @@ import {
   updateOp
 } from './contentUtils';
 
-const TAB_IDS = ['collegeInfo', 'labs', 'quickLinks', 'milestones'];
+const TAB_IDS = ['collegeInfo', 'labs', 'quickLinks', 'milestones', 'appearance'];
+const APPEARANCE_CONFIG = { label: 'Appearance', heading: 'Appearance', appearance: true };
 
 const BUNDLED = {
   collegeInfo: bundledCollegeInfo,
   labs: bundledLabs,
   quickLinks: bundledQuickLinks,
-  milestones: bundledMilestones
+  milestones: bundledMilestones,
+  appearance: bundledAppearance
 };
 
 const FIELD_CLASS =
@@ -57,7 +61,7 @@ export default function SiteContentPanel({ token, onSessionExpired, onPasswordCh
   const [editor, setEditor] = useState(null); // { mode: 'add'|'edit', id, form, original }
   const [review, setReview] = useState(null);
 
-  const config = SITE_COLLECTIONS[tab];
+  const config = SITE_COLLECTIONS[tab] || APPEARANCE_CONFIG;
   const items = Array.isArray(records[tab]) ? records[tab] : [];
 
   const handleError = useCallback(
@@ -76,7 +80,8 @@ export default function SiteContentPanel({ token, onSessionExpired, onPasswordCh
       collegeInfo: pick('collegeInfo'),
       labs: pick('labs'),
       quickLinks: pick('quickLinks'),
-      milestones: pick('milestones')
+      milestones: pick('milestones'),
+      appearance: pick('appearance')
     };
   }, []);
 
@@ -309,7 +314,7 @@ export default function SiteContentPanel({ token, onSessionExpired, onPasswordCh
               disabled={busy}
               className={`${BUTTON_CLASS} justify-center min-w-0 ${selected ? 'bg-cobalt text-paper-50' : 'bg-paper-50 text-ink'}`}
             >
-              <span className="truncate">{SITE_COLLECTIONS[id].label}</span>
+              <span className="truncate">{(SITE_COLLECTIONS[id] || APPEARANCE_CONFIG).label}</span>
             </button>
           );
         })}
@@ -356,7 +361,17 @@ export default function SiteContentPanel({ token, onSessionExpired, onPasswordCh
 
       {loading && <p className="font-tech text-xs font-bold uppercase tracking-widest text-cobalt">Loading site content...</p>}
 
-      {!loading && config.single && (
+      {!loading && config.appearance && !review && (
+        <AppearanceForm
+          key={JSON.stringify(records.appearance)}
+          record={records.appearance}
+          busy={busy}
+          onSubmit={(fields, rows) =>
+            sendOps([{ op: 'update', collection: 'appearance', id: null, fields }], 'Appearance change submitted', rows)}
+        />
+      )}
+
+      {!loading && config.single && !config.appearance && (
         <div className="space-y-3 min-w-0">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <h3 className="font-tech text-sm font-bold uppercase tracking-wider">Current college info</h3>
@@ -381,7 +396,7 @@ export default function SiteContentPanel({ token, onSessionExpired, onPasswordCh
         </div>
       )}
 
-      {!loading && !config.single && (
+      {!loading && !config.single && !config.appearance && (
         <div className="space-y-3 min-w-0">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <h3 className="font-tech text-sm font-bold uppercase tracking-wider">

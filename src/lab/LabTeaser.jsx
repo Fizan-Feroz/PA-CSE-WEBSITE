@@ -1,6 +1,8 @@
 import React from 'react';
 import { ArrowRight, BookOpen, Cpu, Database, Terminal } from 'lucide-react';
 import { useDepartmentData } from '../context/DepartmentContextCore';
+import { LAB_SIMS } from '../../shared/labSims.js';
+import { SectionHeader, Card, Badge } from '../ui';
 
 export default function LabTeaser() {
   const { guides } = useDepartmentData();
@@ -16,9 +18,9 @@ export default function LabTeaser() {
     },
     {
       href: '/lab?tab=sims',
-      tag: '5 SIMS',
+      tag: `${LAB_SIMS.length} SIMS`,
       title: 'CS Simulators',
-      summary: 'OS scheduling & paging, sorting, graphs, DFA/NFA, and networking.',
+      summary: 'Operating systems, data structures and algorithms, automata, networks, computer organization, DBMS theory, cryptography, machine learning and more.',
       icon: Cpu
     },
     {
@@ -41,44 +43,36 @@ export default function LabTeaser() {
     <section id="lab-section" className="py-10 sm:py-12 border-t-2 border-ink bg-paper">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
 
-        <div className="flex flex-col md:flex-row md:items-end justify-between mb-6 gap-4">
-          <div>
-            <span className="font-tech text-xs font-bold tracking-widest text-cobalt uppercase flex items-center gap-1.5">
-              <Terminal className="w-4 h-4 text-cobalt" />
-              INTERACTIVE BROWSER WORKBENCH
-            </span>
-            <h2 className="font-heading text-3xl sm:text-5xl font-bold text-ink tracking-wide uppercase mt-1 leading-none">
-              CSE LAB — CODE, SIMULATE &amp; QUERY
-            </h2>
-            <p className="font-sans text-xs sm:text-sm text-ink/75 max-w-2xl mt-2 font-medium">
-              Compile and trace code, step through OS, DSA, automata, and networking simulators, test SQL queries, and follow starter project guides right in the browser.
-            </p>
-          </div>
-
-          <a
-            data-tour="lab"
-            href="/lab"
-            className="btn-print inline-flex items-center gap-2 px-4 py-2.5 rounded-[2px] bg-cobalt hover:bg-cobalt-light text-paper-50 font-tech text-xs font-bold uppercase tracking-wider shrink-0 self-start md:self-auto"
-          >
-            <span>OPEN CSE LAB</span>
-            <ArrowRight className="w-4 h-4 text-saffron" />
-          </a>
-        </div>
+        <SectionHeader
+          eyebrow="INTERACTIVE BROWSER WORKBENCH"
+          title="CSE LAB — CODE, SIMULATE & QUERY"
+          actions={
+            <a
+              data-tour="lab"
+              href="/lab"
+              className="btn-print inline-flex min-h-11 items-center gap-2 px-4 rounded-[2px] bg-cobalt hover:bg-cobalt-light text-paper-50 font-tech text-xs font-bold uppercase tracking-wider shrink-0"
+            >
+              <span>OPEN CSE LAB</span>
+              <ArrowRight className="w-4 h-4 text-saffron" />
+            </a>
+          }
+        >
+          Compile and trace code, step through OS, DSA, automata, and networking simulators, test SQL queries, and follow starter project guides right in the browser.
+        </SectionHeader>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
           {tiles.map((tile) => {
             const Icon = tile.icon;
             return (
-              <a
+              <Card
+                as="a"
                 key={tile.href}
                 href={tile.href}
-                className="group bg-paper-50 border-2 border-ink shadow-print-sm hover:shadow-print hover:-translate-x-px hover:-translate-y-px active:translate-x-0.5 active:translate-y-0.5 rounded-[2px] p-4 flex flex-col justify-between gap-3 transition-all"
+                className="group hover:shadow-print hover:-translate-x-px hover:-translate-y-px active:translate-x-0.5 active:translate-y-0.5 flex flex-col justify-between gap-3 transition-all"
               >
                 <div>
                   <div className="flex items-center justify-between gap-2 pb-2 mb-2.5 border-b-2 border-ink">
-                    <span className="font-mono text-xs font-bold uppercase px-2 py-0.5 rounded-[2px] bg-saffron text-ink border border-ink">
-                      {tile.tag}
-                    </span>
+                    <Badge tone="saffron">{tile.tag}</Badge>
                     <Icon className="w-4 h-4 text-cobalt" />
                   </div>
                   <h3 className="font-tech text-base font-bold uppercase text-ink leading-snug">
@@ -93,7 +87,7 @@ export default function LabTeaser() {
                   <span>Open Tab</span>
                   <ArrowRight className="w-3.5 h-3.5" />
                 </span>
-              </a>
+              </Card>
             );
           })}
         </div>

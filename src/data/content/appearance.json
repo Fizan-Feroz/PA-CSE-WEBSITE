@@ -1,0 +1,27 @@
+{
+  "accent": "cobalt",
+  "headline": "",
+  "banner": {
+    "text": "",
+    "tone": "info",
+    "until": ""
+  },
+  "sectionOrder": [
+    "hero",
+    "outcomes-section",
+    "student-hub-section",
+    "curriculum-section",
+    "local-ai-section",
+    "lab-section",
+    "timeline-observatory",
+    "faculty-section",
+    "labs-section",
+    "projects-section",
+    "achievements-section",
+    "placements-section",
+    "alumni-section",
+    "gallery-section",
+    "footer"
+  ],
+  "hiddenSections": []
+}

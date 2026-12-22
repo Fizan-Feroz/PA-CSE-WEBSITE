@@ -33,7 +33,7 @@ export const MAX_SUBMIT_NOTE_CHARS = 1000;
 const COORDINATOR_COLLECTIONS = ['notices', 'events', 'gallery', 'achievements'];
 const SUBMIT_COLLECTIONS = [
   'notices', 'events', 'gallery', 'labs', 'quickLinks', 'milestones', 'collegeInfo',
-  'achievements', 'placements', 'outcomes', 'labExercises', 'alumni'
+  'achievements', 'placements', 'outcomes', 'labExercises', 'alumni', 'appearance'
 ];
 
 export const HTTP_STATUS = Symbol('httpStatus');
@@ -55,7 +55,8 @@ const COLLECTION_FILES = {
   placements: 'placements.json',
   outcomes: 'outcomes.json',
   labExercises: 'labExercises.json',
-  alumni: 'alumni.json'
+  alumni: 'alumni.json',
+  appearance: 'appearance.json'
 };
 
 export const ALLOWED_MIME_EXT = {
@@ -242,7 +243,9 @@ function describeOps(preview) {
   const text = preview
     .map((item) => {
       const title = (item.after || item.before)?.title || item.id;
-      return `${item.op} ${item.collection.replace(/s$/, '')} "${title}"`;
+      const what = `${item.op} ${item.collection.replace(/s$/, '')}`;
+      // Single-record collections (college info, appearance) have no id to name.
+      return title ? `${what} "${title}"` : what;
     })
     .join(', ');
   return text.length > 200 ? `${text.slice(0, 197)}...` : text;

@@ -24,7 +24,9 @@ export default function LabPage() {
     setTabId(id);
     setOpened((list) => (list.includes(id) ? list : [...list, id]));
     // The simulators tab keeps its simulator and inputs in the address, so the link stays shareable.
-    const extra = id === 'sims' ? simQuery() : '';
+    // Other tabs keep the chosen simulator (?sim=) so coming back lands on the same one.
+    const sim = new URLSearchParams(window.location.search).get('sim');
+    const extra = id === 'sims' ? simQuery() || (sim ? `sim=${encodeURIComponent(sim)}` : '') : sim ? `sim=${encodeURIComponent(sim)}` : '';
     window.history.replaceState(null, '', `/lab?tab=${id}${extra ? `&${extra}` : ''}`);
   }
 
@@ -38,7 +40,7 @@ export default function LabPage() {
               Run, step through and simulate · P.A. College of Engineering
             </p>
           </div>
-          <a href="/" className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-[2px] border-2 border-ink bg-paper shadow-print-sm font-tech text-xs font-bold uppercase tracking-wider">
+          <a href="/" className="inline-flex min-h-11 items-center gap-1.5 px-3 rounded-[2px] border-2 border-ink bg-paper shadow-print-sm font-tech text-xs font-bold uppercase tracking-wider">
             <ArrowLeft className="w-3.5 h-3.5" /> Portal
           </a>
         </div>
@@ -49,7 +51,7 @@ export default function LabPage() {
               type="button"
               onClick={() => select(t.id)}
               aria-current={t.id === tabId ? 'page' : undefined}
-              className={`px-3 py-1.5 rounded-[2px] border-2 border-ink shadow-print-sm font-tech text-xs font-bold uppercase tracking-wider cursor-pointer ${
+              className={`min-h-11 px-3 rounded-[2px] border-2 border-ink shadow-print-sm font-tech text-xs font-bold uppercase tracking-wider cursor-pointer ${
                 t.id === tabId ? 'bg-cobalt text-paper-50' : 'bg-paper hover:bg-saffron'
               }`}
             >

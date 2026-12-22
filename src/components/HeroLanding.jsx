@@ -3,6 +3,7 @@ import { Search, BookOpen, Cpu, Compass, MousePointer2, IdCard } from 'lucide-re
 import { VTU_SCHEMES } from '../data/vtuSchemes';
 import { coursesFor, currentYearGroups, describeStudent } from '../utils/usn';
 import { useDepartmentData } from '../context/DepartmentContextCore';
+import { isTargetVisible } from '../settings/appearance';
 
 const HeroStage3D = lazy(() => import('./HeroStage3D'));
 
@@ -163,7 +164,7 @@ export default function HeroLanding({
   onOpenSearch,
   onOpenSubject
 }) {
-  const { collegeInfo } = useDepartmentData();
+  const { appearance, collegeInfo } = useDepartmentData();
   const [showStage, setShowStage] = useState(false);
   const [stageReady, setStageReady] = useState(false);
   // WebGL support is checked once on mount; the stage can also report failure.
@@ -239,29 +240,29 @@ export default function HeroLanding({
               <p className="font-tech text-xs font-bold uppercase tracking-[0.25em] text-cobalt sm:text-sm">
                 Department of · P.A. College of Engineering
               </p>
-              <h1 className="mt-2 font-heading text-6xl font-bold uppercase leading-[0.86] tracking-tight text-ink sm:text-8xl lg:text-[5.6rem] xl:text-[6.6rem]">
+              <h1 className="mt-2 font-heading text-6xl font-bold uppercase leading-[0.86] tracking-tight text-ink sm:text-8xl lg:text-[4.2rem] xl:text-[5.2rem] 2xl:text-[6.6rem]">
                 Computer
                 <br />
                 Science <span className="text-saffron [-webkit-text-stroke:2px_#111111]">&amp;</span>
                 <br />
-                <span className="whitespace-nowrap text-cobalt underline decoration-saffron decoration-[6px] underline-offset-[10px]">
+                <span className="text-cobalt underline decoration-saffron decoration-[6px] underline-offset-[10px]">
                   Engineering
                 </span>
               </h1>
               <p className="mt-6 max-w-xl font-sans text-sm font-medium leading-relaxed text-ink/80 sm:text-base">
-                Autonomous VTU curriculum, a VTU-recognized research centre, an AI tutor for core subjects,
-                and the student bodies ASCII &amp; GLUG PACE.
+                {appearance?.headline || 'Autonomous VTU curriculum, a VTU-recognized research centre, an AI tutor for core subjects, and the student bodies ASCII & GLUG PACE.'}
               </p>
 
               <div className="mt-8 grid grid-cols-1 gap-3 sm:grid-cols-2">
                 <button
                   onClick={onOpenSearch}
-                  className="flex items-center justify-center gap-2 rounded-[2px] border-2 border-ink bg-cobalt px-5 py-3.5 font-tech text-sm font-bold uppercase tracking-wider text-paper-50 shadow-print transition-all hover:-translate-x-px hover:-translate-y-px hover:bg-cobalt-light hover:shadow-print-cobalt active:translate-x-0.5 active:translate-y-0.5 active:shadow-print-sm cursor-pointer"
+                  className="flex items-center justify-center min-h-11 gap-2 rounded-[2px] border-2 border-ink bg-cobalt px-5 py-3.5 font-tech text-sm font-bold uppercase tracking-wider text-paper-50 shadow-print transition-all hover:-translate-x-px hover:-translate-y-px hover:bg-cobalt-light hover:shadow-print-cobalt active:translate-x-0.5 active:translate-y-0.5 active:shadow-print-sm cursor-pointer"
                 >
                   <Search className="h-4 w-4 text-saffron" />
                   <span>Search everything</span>
                   <kbd className="rounded-[2px] bg-paper-50 px-1.5 font-mono text-xs text-ink">CTRL K</kbd>
                 </button>
+                {isTargetVisible(appearance, 'curriculum-section') && (
                 <a
                   data-tour="materials"
                   href="#curriculum-section"
@@ -270,6 +271,8 @@ export default function HeroLanding({
                   <BookOpen className="h-4 w-4" />
                   <span>Course materials</span>
                 </a>
+                )}
+                {isTargetVisible(appearance, 'local-ai-section') && (
                 <a
                   href="#local-ai-section"
                   className="flex items-center justify-center gap-2 rounded-[2px] border-2 border-ink bg-paper-50 px-5 py-3 font-tech text-sm font-bold uppercase tracking-wider text-ink shadow-print-sm transition-all hover:-translate-x-px hover:-translate-y-px hover:shadow-print"
@@ -277,6 +280,8 @@ export default function HeroLanding({
                   <Cpu className="h-4 w-4 text-cobalt" />
                   <span>Local AI setup</span>
                 </a>
+                )}
+                {isTargetVisible(appearance, 'timeline-observatory') && (
                 <a
                   href="#timeline-observatory"
                   className="flex items-center justify-center gap-2 rounded-[2px] border-2 border-ink bg-paper-50 px-5 py-3 font-tech text-sm font-bold uppercase tracking-wider text-ink shadow-print-sm transition-all hover:-translate-x-px hover:-translate-y-px hover:shadow-print"
@@ -284,6 +289,7 @@ export default function HeroLanding({
                   <Compass className="h-4 w-4 text-cobalt" />
                   <span>3D observatory</span>
                 </a>
+                )}
               </div>
 
               {/* Metric placards */}
@@ -359,7 +365,7 @@ export default function HeroLanding({
                           type="button"
                           onClick={() => setYearTab(g.year)}
                           aria-pressed={yearTab === g.year}
-                          className={`rounded-[2px] border-2 border-ink px-2 py-0.5 font-tech text-xs font-bold uppercase tracking-wider cursor-pointer ${
+                          className={`min-h-11 rounded-[2px] border-2 border-ink px-3 font-tech text-xs font-bold uppercase tracking-wider cursor-pointer ${
                             yearTab === g.year ? 'bg-cobalt text-paper-50' : 'bg-paper-50 text-ink hover:bg-paper-200'
                           }`}
                         >
@@ -371,7 +377,7 @@ export default function HeroLanding({
                   <button
                     type="button"
                     onClick={onOpenStudent}
-                    className="inline-flex items-center gap-1 font-tech text-xs font-bold uppercase tracking-wider text-cobalt underline-offset-2 hover:underline cursor-pointer"
+                    className="inline-flex min-h-11 items-center gap-1 font-tech text-xs font-bold uppercase tracking-wider text-cobalt underline-offset-2 hover:underline cursor-pointer"
                   >
                     <IdCard className="h-3.5 w-3.5" />
                     {student ? 'Change USN' : 'Sign in with USN for yours'}

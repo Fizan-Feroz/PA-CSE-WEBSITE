@@ -1,8 +1,9 @@
 import React, { useState, useMemo } from 'react';
-import { Rocket, Calendar, MapPin, UserCheck } from 'lucide-react';
+import { Calendar, MapPin, UserCheck } from 'lucide-react';
 import { useDepartmentData } from '../context/DepartmentContextCore';
 import { splitByDate } from '../../shared/events.js';
 import { todayIso } from '../../shared/notices.js';
+import { SectionHeader } from '../ui';
 
 function EventCard({ ev, upcoming = false }) {
   return (
@@ -64,18 +65,12 @@ export default function ProjectsAndEventsSection() {
         
         {/* Student Innovation Projects */}
         <div className="mb-14">
-          <div className="mb-8">
-            <span className="font-tech text-xs font-bold tracking-widest text-cobalt uppercase flex items-center gap-1.5">
-              <Rocket className="w-4 h-4 text-cobalt" />
-              KSCST RESEARCH, PATENTS &amp; STUDENT PROTOTYPES
-            </span>
-            <h2 className="font-heading text-3xl sm:text-5xl font-bold text-ink tracking-wide uppercase mt-1 leading-none">
-              STUDENT RESEARCH &amp; INNOVATIONS
-            </h2>
-            <p className="font-sans text-xs sm:text-sm text-ink/70 max-w-xl mt-2 font-medium">
-              Prototypes engineered by PACE CSE students under ASCII and GLUG PACE for state &amp; national platforms like KSCST, Smart India Hackathon, and smart campus deployments.
-            </p>
-          </div>
+          <SectionHeader
+            eyebrow="KSCST RESEARCH, PATENTS & STUDENT PROTOTYPES"
+            title="STUDENT RESEARCH & INNOVATIONS"
+          >
+            Prototypes engineered by PACE CSE students under ASCII and GLUG PACE for state &amp; national platforms like KSCST, Smart India Hackathon, and smart campus deployments.
+          </SectionHeader>
 
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
             {projects.map((proj) => (

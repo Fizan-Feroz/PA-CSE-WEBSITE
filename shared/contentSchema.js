@@ -23,7 +23,46 @@ export const COLLECTIONS = {
   outcomes: { idField: null, kind: 'object', hodOnly: true },
   labExercises: { idField: 'id', kind: 'list', hodOnly: false },
   // Opt-in alumni; the HOD publishes each entry after the person asked to be listed.
-  alumni: { idField: 'id', kind: 'list', hodOnly: true }
+  alumni: { idField: 'id', kind: 'list', hodOnly: true },
+  // How the public site looks: accent colour, headline, banner, section order. HOD only.
+  appearance: { idField: null, kind: 'object', hodOnly: true }
+};
+
+// --- Appearance settings (see src/settings/appearance.js) ---
+// Accent presets recolour the cobalt of buttons and bars. Each `cobalt` and `cobaltLight` must keep
+// at least 4.5:1 against paper-50 text (tests/appearance.test.mjs proves it).
+export const ACCENT_PRESETS = {
+  cobalt: { label: 'Heritage cobalt', cobalt: '#102D69', cobaltLight: '#163A96' },
+  maroon: { label: 'Maroon', cobalt: '#6B1D2A', cobaltLight: '#8A2538' },
+  forest: { label: 'Forest green', cobalt: '#1B5233', cobaltLight: '#256B43' },
+  plum: { label: 'Plum', cobalt: '#4E2A6B', cobaltLight: '#673789' },
+  slate: { label: 'Slate', cobalt: '#2B3A48', cobaltLight: '#3C5064' }
+};
+export const BANNER_TONES = ['info', 'notice', 'warning'];
+// Sections of the home page in today's order. `locked` ones can move but never be hidden.
+export const HOME_SECTIONS = [
+  { id: 'hero', label: 'Hero', locked: true },
+  { id: 'outcomes-section', label: 'Outcomes' },
+  { id: 'student-hub-section', label: 'Student hub and notices', locked: true },
+  { id: 'curriculum-section', label: 'Curriculum' },
+  { id: 'local-ai-section', label: 'Local AI' },
+  { id: 'lab-section', label: 'CSE Lab teaser' },
+  { id: 'timeline-observatory', label: 'Timeline' },
+  { id: 'faculty-section', label: 'Faculty' },
+  { id: 'labs-section', label: 'Laboratories' },
+  { id: 'projects-section', label: 'Projects and events' },
+  { id: 'achievements-section', label: 'Achievements' },
+  { id: 'placements-section', label: 'Placements' },
+  { id: 'alumni-section', label: 'Alumni' },
+  { id: 'gallery-section', label: 'Gallery' },
+  { id: 'footer', label: 'Footer', locked: true }
+];
+export const APPEARANCE_DEFAULTS = {
+  accent: 'cobalt',
+  headline: '',
+  banner: { text: '', tone: 'info', until: '' },
+  sectionOrder: HOME_SECTIONS.map((s) => s.id),
+  hiddenSections: []
 };
 
 // Section ids a notice button can scroll to; keep in step with the page.
@@ -94,6 +133,13 @@ const SCHEMAS = {
     vision: 'text',
     mission: ['text'],
     associations: [textFields('name fullName role')]
+  },
+  appearance: {
+    accent: 'text',
+    headline: 'string',
+    banner: { text: 'string', tone: 'text', until: 'string' },
+    sectionOrder: ['text'],
+    hiddenSections: ['string']
   },
   achievements: {
     ...textFields('id title category owner people date academicYear'),
@@ -312,6 +358,37 @@ function checkAlumni(record, errors) {
   }
 }
 
+function checkAppearance(record, errors) {
+  if (typeof record.accent === 'string' && !Object.hasOwn(ACCENT_PRESETS, record.accent)) {
+    errors.push(`accent: must be one of ${Object.keys(ACCENT_PRESETS).join(', ')}`);
+  }
+  if (typeof record.headline === 'string' && record.headline.length > 120) errors.push('headline: at most 120 characters');
+  const banner = record.banner;
+  if (isPlainObject(banner)) {
+    if (typeof banner.text === 'string' && banner.text.length > 200) errors.push('banner.text: at most 200 characters');
+    if (typeof banner.tone === 'string' && !BANNER_TONES.includes(banner.tone)) {
+      errors.push(`banner.tone: must be one of ${BANNER_TONES.join(', ')}`);
+    }
+    if (typeof banner.until === 'string' && banner.until && !isDate(banner.until)) errors.push('banner.until: must be YYYY-MM-DD or empty');
+  }
+  const ids = HOME_SECTIONS.map((s) => s.id);
+  const locked = HOME_SECTIONS.filter((s) => s.locked).map((s) => s.id);
+  if (Array.isArray(record.sectionOrder)) {
+    const seen = new Set();
+    for (const id of record.sectionOrder) {
+      if (!ids.includes(id)) errors.push(`sectionOrder: unknown section "${String(id)}"`);
+      else if (seen.has(id)) errors.push(`sectionOrder: "${id}" is listed twice`);
+      seen.add(id);
+    }
+  }
+  if (Array.isArray(record.hiddenSections)) {
+    for (const id of record.hiddenSections) {
+      if (locked.includes(id)) errors.push(`hiddenSections: "${id}" cannot be hidden`);
+      else if (!ids.includes(id)) errors.push(`hiddenSections: unknown section "${String(id)}"`);
+    }
+  }
+}
+
 export function validateRecord(collection, record) {
   if (!Object.hasOwn(SCHEMAS, collection)) return [`${collection}: unknown collection`];
   if (!isPlainObject(record)) return [`${collection}: record must be an object`];
@@ -327,6 +404,7 @@ export function validateRecord(collection, record) {
   if (collection === 'achievements') checkAchievement(record, errors);
   if (collection === 'placements') checkPlacement(record, errors);
   if (collection === 'outcomes') checkOutcomes(record, errors);
+  if (collection === 'appearance') checkAppearance(record, errors);
   if (collection === 'labExercises') checkLabExercise(record, errors);
   if (collection === 'alumni') checkAlumni(record, errors);
   const { idField } = COLLECTIONS[collection];

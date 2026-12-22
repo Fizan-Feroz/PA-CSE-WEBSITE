@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { ArrowUpRight, Compass, Eye, Pause, Play, Sparkles } from 'lucide-react';
 import { useDepartmentData } from '../context/DepartmentContextCore';
+import { motionReduced, SETTINGS_EVENT } from '../settings/displayPrefs';
 
 const ERA_DEFS = [
   {
@@ -162,7 +163,18 @@ export default function TimelineObservatory3D() {
   const [viewMode, setViewMode] = useState('3d');
   const [activeMilestoneIndex, setActiveMilestoneIndex] = useState(0);
   const [isSealFlipped, setIsSealFlipped] = useState(false);
-  const [isPaused, setIsPaused] = useState(false);
+  // Less motion (device or Display settings): starts paused. Play still works when asked for.
+  const [isPaused, setIsPaused] = useState(() => motionReduced());
+  const stillRef = useRef(motionReduced());
+  useEffect(() => {
+    const onSettings = () => {
+      const still = motionReduced();
+      if (still && !stillRef.current) setIsPaused(true);
+      stillRef.current = still;
+    };
+    window.addEventListener(SETTINGS_EVENT, onSettings);
+    return () => window.removeEventListener(SETTINGS_EVENT, onSettings);
+  }, []);
   const [isSectionInView, setIsSectionInView] = useState(
     () => typeof IntersectionObserver === 'undefined'
   );
@@ -962,7 +974,7 @@ export default function TimelineObservatory3D() {
       const delta = Math.min(clock.getDelta(), 0.05);
       // Skip GPU work while the canvas is scrolled away or the tab is hidden.
       if (!canvasVisible || document.hidden) return;
-      pulseTime += delta;
+      if (!stillRef.current) pulseTime += delta;
 
       const isPausedNow = pausedRef.current;
       const activeIdx = activeIndexRef.current;

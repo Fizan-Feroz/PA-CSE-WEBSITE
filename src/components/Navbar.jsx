@@ -164,6 +164,7 @@ export default function Navbar({
             <div className="relative navwide:hidden">
               <button
                 ref={menuButtonRef}
+                data-tour="tutor account"
                 type="button"
                 aria-expanded={menuOpen}
                 aria-controls="site-menu"

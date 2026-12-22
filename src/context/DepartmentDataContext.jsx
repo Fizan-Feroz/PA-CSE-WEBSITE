@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { DepartmentDataContext } from './DepartmentContextCore';
+import { applyAccent } from '../settings/appearance';
 import {
   COLLEGE_INFO,
   FACULTY_MEMBERS,
@@ -88,6 +89,11 @@ function overlayContent(base, collections) {
  */
 export function DepartmentDataProvider({ children }) {
   const [data, setData] = useState(DEFAULTS);
+
+  // The HOD's accent colour applies to every page that uses this data (home and lab).
+  useEffect(() => {
+    applyAccent(data.appearance);
+  }, [data.appearance]);
 
   useEffect(() => {
     const controller = new AbortController();

@@ -1,6 +1,6 @@
 import React, { useEffect, useId, useRef, useState } from 'react';
 
-// Each target is the visible element carrying data-tour="<id>".
+// Each target is the visible element carrying <id> in data-tour (ids separated by spaces).
 const STEPS = [
   {
     target: 'courses',
@@ -37,7 +37,7 @@ const STEPS = [
 const PADDING = 6;
 
 function findTarget(id) {
-  const matches = document.querySelectorAll(`[data-tour="${id}"]`);
+  const matches = document.querySelectorAll(`[data-tour~="${id}"]`);
   return [...matches].find((el) => el.getClientRects().length > 0) || null;
 }
 

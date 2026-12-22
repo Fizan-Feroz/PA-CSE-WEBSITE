@@ -1,6 +1,5 @@
-import { useEffect } from 'react';
 import { useDepartmentData } from '../context/DepartmentContextCore';
-import { activeBanner, applyAccent } from './appearance';
+import { activeBanner } from './appearance';
 
 const TONES = {
   info: 'bg-cobalt text-paper-50',
@@ -8,13 +7,9 @@ const TONES = {
   warning: 'bg-danger text-paper-50'
 };
 
-/** Applies the HOD's accent colour and shows the dated banner, if any. Render once near the top of the page. */
+/** Shows the HOD's dated banner, if any. Render once near the top of the page. */
 export default function SiteBanner() {
   const { appearance } = useDepartmentData();
-
-  useEffect(() => {
-    applyAccent(appearance);
-  }, [appearance]);
 
   const banner = activeBanner(appearance);
   if (!banner) return null;

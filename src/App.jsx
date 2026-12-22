@@ -283,11 +283,10 @@ export default function App() {
       </section>
 
       {/* Every other section, in the order the HOD chose, without the ones they hid */}
-      <Suspense fallback={null}>
-        {sectionOrder(appearance).map((id) => (
-          sections[id] ? <React.Fragment key={id}>{sections[id]}</React.Fragment> : null
-        ))}
-      </Suspense>
+      {/* One boundary each: a section still downloading must not blank the others */}
+      {sectionOrder(appearance).map((id) => (
+        sections[id] ? <Suspense key={id} fallback={null}>{sections[id]}</Suspense> : null
+      ))}
 
       {/* Department Footer with Authentic Contact Details */}
       <footer className="border-t-2 border-ink bg-ink pt-12 pb-28 sm:pb-24 text-paper-50 font-tech text-xs">

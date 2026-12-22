@@ -27,6 +27,9 @@ const VIEWS = {
 
 const SIMS = LAB_SIMS.filter((s) => VIEWS[s.id]).map((s) => ({ ...s, View: VIEWS[s.id] }));
 
+// The address that opens one simulator with no inputs set (the same form the tab writes itself).
+const simHref = (id) => `/lab?tab=sims&sim=${encodeURIComponent(id)}`;
+
 const initialId = () => {
   if (typeof window === 'undefined') return SIMS[0].id;
   const id = new URLSearchParams(window.location.search).get('sim');
@@ -49,6 +52,13 @@ export default function SimulatorsTab() {
     const url = clearInputs(new URL(window.location.href));
     url.searchParams.set('sim', id);
     window.history.replaceState(null, '', url);
+  };
+
+  // Each simulator is a real link (copy it, open it in a new tab). A plain click switches in place.
+  const pick = (event, id) => {
+    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) return;
+    event.preventDefault();
+    choose(id);
   };
 
   async function copyLink() {
@@ -86,6 +96,13 @@ export default function SimulatorsTab() {
             </optgroup>
           ))}
         </select>
+        <a
+          href={simHref(active.id)}
+          onClick={(e) => pick(e, active.id)}
+          className="mt-2 inline-flex min-h-11 items-center font-tech text-xs font-bold uppercase tracking-wider text-cobalt underline underline-offset-2"
+        >
+          Direct link to this simulator
+        </a>
       </div>
       <div className="hidden space-y-2 md:block">
         {groups.map((group) => (
@@ -93,17 +110,18 @@ export default function SimulatorsTab() {
             <span className="font-tech text-xs font-bold uppercase tracking-wider text-cobalt">{group}</span>
             <div className="flex flex-wrap items-center gap-2">
               {SIMS.filter((s) => s.group === group).map((s) => (
-                <button
+                <a
                   key={s.id}
-                  type="button"
-                  onClick={() => choose(s.id)}
-                  aria-pressed={s.id === active.id}
-                  className={`min-h-9 px-3 rounded-[2px] border-2 border-ink shadow-print-sm font-tech text-xs font-bold uppercase tracking-wider cursor-pointer ${
+                  href={simHref(s.id)}
+                  onClick={(e) => pick(e, s.id)}
+                  aria-current={s.id === active.id ? 'true' : undefined}
+                  title={`Direct link: ${simHref(s.id)}`}
+                  className={`inline-flex min-h-9 items-center px-3 rounded-[2px] border-2 border-ink shadow-print-sm font-tech text-xs font-bold uppercase tracking-wider cursor-pointer ${
                     s.id === active.id ? 'bg-cobalt text-paper-50' : 'bg-paper-50 hover:bg-saffron'
                   }`}
                 >
                   {s.label}
-                </button>
+                </a>
               ))}
             </div>
           </div>

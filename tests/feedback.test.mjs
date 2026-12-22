@@ -355,7 +355,12 @@ test('public answers are capped per form per hour', async (t) => {
 
 test('feedback.db keeps no USN and no answer time; the voter key needs the secret', (t) => {
   const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'feedback-'));
-  t.after(() => fs.rmSync(dataDir, { recursive: true, force: true }));
+  let db;
+  // Hooks run in the order they were added, and Windows cannot delete an open file.
+  t.after(() => {
+    db?.close();
+    fs.rmSync(dataDir, { recursive: true, force: true });
+  });
   const now = () => START;
   const store = createFeedbackStore({ dataDir, now });
   assert.deepEqual(store.listForms(), []);
@@ -374,8 +379,7 @@ test('feedback.db keeps no USN and no answer time; the voter key needs the secre
   assert.match(fs.readFileSync(secretFile, 'utf8'), /^[0-9a-f]{64}$/);
   if (process.platform !== 'win32') assert.equal(fs.statSync(secretFile).mode & 0o077, 0);
 
-  const db = new DatabaseSync(path.join(dataDir, 'feedback.db'));
-  t.after(() => db.close());
+  db = new DatabaseSync(path.join(dataDir, 'feedback.db'));
   const responseCols = db.prepare('PRAGMA table_info(response)').all().map((c) => c.name);
   assert.deepEqual(responseCols.sort(), ['comment', 'formId', 'id', 'ratings']);
   const dump = JSON.stringify([

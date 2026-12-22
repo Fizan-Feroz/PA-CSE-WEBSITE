@@ -20,6 +20,10 @@ import { Phone, Mail, MapPin } from 'lucide-react';
 // Heavy, interaction-dependent views are split out of the initial bundle.
 const TimelineObservatory3D = lazy(() => import('./components/TimelineObservatory3D'));
 const GallerySection = lazy(() => import('./components/GallerySection'));
+const OutcomesSection = lazy(() => import('./components/nba/OutcomesSection'));
+const AchievementsSection = lazy(() => import('./components/nba/AchievementsSection'));
+const PlacementsSection = lazy(() => import('./components/nba/PlacementsSection'));
+const AlumniSection = lazy(() => import('./components/nba/AlumniSection'));
 const AcademicChatbotModal = lazy(() => import('./components/AcademicChatbotModal'));
 const StudentLoginModal = lazy(() => import('./components/StudentLoginModal'));
 
@@ -207,6 +211,11 @@ export default function App() {
         </div>
       </section>
 
+      {/* Department outcomes: PEOs, POs and PSOs (renders nothing until published) */}
+      <Suspense fallback={null}>
+        <OutcomesSection />
+      </Suspense>
+
       {/* One-Stop Student Hub: Notice Board, Quick Portals & Chapters */}
       <StudentHubSection
         selectedSection={selectedSection}
@@ -247,6 +256,13 @@ export default function App() {
 
       {/* Student Research, Prototypes & Events */}
       <ProjectsAndEventsSection />
+
+      {/* NBA records: each section renders nothing until faculty publish records */}
+      <Suspense fallback={null}>
+        <AchievementsSection />
+        <PlacementsSection />
+        <AlumniSection />
+      </Suspense>
 
       {/* Published Photo Albums (only mounted once the HOD publishes one) */}
       {hasGallery && (

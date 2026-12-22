@@ -14,6 +14,11 @@ import {
   STUDENT_QUICK_LINKS
 } from '../data/cseData';
 import galleryJson from '../data/content/gallery.json' with { type: 'json' };
+import achievementsJson from '../data/content/achievements.json' with { type: 'json' };
+import placementsJson from '../data/content/placements.json' with { type: 'json' };
+import outcomesJson from '../data/content/outcomes.json' with { type: 'json' };
+import labExercisesJson from '../data/content/labExercises.json' with { type: 'json' };
+import alumniJson from '../data/content/alumni.json' with { type: 'json' };
 
 const DEFAULTS = {
   collegeInfo: COLLEGE_INFO,
@@ -28,7 +33,12 @@ const DEFAULTS = {
   timetables: SECTION_TIMETABLES,
   notices: STUDENT_NOTICES,
   // Bundled default is an empty list; albums arrive from /api/content.
-  gallery: galleryJson
+  gallery: galleryJson,
+  achievements: achievementsJson,
+  placements: placementsJson,
+  outcomes: outcomesJson,
+  labExercises: labExercisesJson,
+  alumni: alumniJson
 };
 
 // Published list collection (API key) -> context key.
@@ -43,7 +53,11 @@ const PUBLISHED_LISTS = {
   labs: 'labs',
   quickLinks: 'links',
   milestones: 'milestones',
-  gallery: 'gallery'
+  gallery: 'gallery',
+  achievements: 'achievements',
+  placements: 'placements',
+  labExercises: 'labExercises',
+  alumni: 'alumni'
 };
 
 function overlayContent(base, collections) {
@@ -54,6 +68,10 @@ function overlayContent(base, collections) {
   const info = collections.collegeInfo;
   if (info && typeof info === 'object' && !Array.isArray(info)) {
     next.collegeInfo = { ...base.collegeInfo, ...info };
+  }
+  const outcomes = collections.outcomes;
+  if (outcomes && typeof outcomes === 'object' && !Array.isArray(outcomes)) {
+    next.outcomes = { ...base.outcomes, ...outcomes };
   }
   return next;
 }

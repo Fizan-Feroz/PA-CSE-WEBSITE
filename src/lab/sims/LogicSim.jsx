@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { firstRun, useLinkRun, useSimInput } from './simInputs.js';
 import { Activity, AlertTriangle, Binary, Cpu, Play, RotateCcw } from 'lucide-react';
 import StepPlayer from '../StepPlayer.jsx';
 import {
@@ -726,15 +727,30 @@ function KmapAndGatesPanel() {
   const initPreset = KMAP_PRESETS[0];
   const initOutputs = outputsFromMinterms(4, [0, 1, 2, 5, 8, 9, 10]);
 
-  const [numVars, setNumVars] = useState(initPreset.numVars);
-  const [form, setForm] = useState('sop');
-  const [outputs, setOutputs] = useState(initOutputs);
-  const [mintermsText, setMintermsText] = useState(initPreset.minterms);
-  const [dontCaresText, setDontCaresText] = useState(initPreset.dontCares);
+  const [numVars, setNumVars] = useSimInput('kmap_vars', initPreset.numVars, [2, 3, 4]);
+  const [form, setForm] = useSimInput('kmap_form', 'sop', ['sop', 'pos']);
+  const [mintermsText, setMintermsText] = useSimInput('kmap_minterms', initPreset.minterms);
+  const [dontCaresText, setDontCaresText] = useSimInput('kmap_dontcares', initPreset.dontCares);
+  // A shared link may set the variable count and lists, so the first table is built from them.
+  const [outputs, setOutputs] = useState(() =>
+    firstRun(
+      () => {
+        const maxVal = (1 << numVars) - 1;
+        const m = parseIndexList(mintermsText, maxVal, 'Minterms');
+        const d = parseIndexList(dontCaresText, maxVal, "Don't-cares");
+        if (m.error || d.error) throw new Error('bad lists');
+        return outputsFromMinterms(numVars, m.values, d.values);
+      },
+      () => (numVars === 4 ? initOutputs : Array(1 << numVars).fill(0))
+    )
+  );
   const [probe, setProbe] = useState([0, 0, 0, 0]);
   const [error, setError] = useState('');
   const [sim, setSim] = useState(() => ({
-    steps: solveKmap({ numVars: 4, outputs: initOutputs, form: 'sop' }),
+    steps: firstRun(
+      () => solveKmap({ numVars, outputs, form }),
+      () => solveKmap({ numVars: 4, outputs: initOutputs, form: 'sop' })
+    ),
     runId: 1
   }));
 
@@ -812,6 +828,7 @@ function KmapAndGatesPanel() {
     runKmap(numVars, nextOut, form);
   }
 
+  useLinkRun('kmap', () => applyTextLists());
   function switchForm(nextForm) {
     setForm(nextForm);
     runKmap(numVars, outputs, nextForm);
@@ -1390,10 +1407,10 @@ function FlipFlopWaveformSvg({ type, history, activeCycle }) {
 }
 
 function FlipFlopPanel() {
-  const [ffType, setFfType] = useState('JK');
-  const [initialQ, setInitialQ] = useState(FF_PRESETS.JK.initialQ);
-  const [seqA, setSeqA] = useState(FF_PRESETS.JK.a);
-  const [seqB, setSeqB] = useState(FF_PRESETS.JK.b);
+  const [ffType, setFfType] = useSimInput('ff_type', 'JK', FF_TYPES.map((t) => t.id));
+  const [initialQ, setInitialQ] = useSimInput('ff_initialq', FF_PRESETS.JK.initialQ);
+  const [seqA, setSeqA] = useSimInput('ff_a', FF_PRESETS.JK.a);
+  const [seqB, setSeqB] = useSimInput('ff_b', FF_PRESETS.JK.b);
   const [error, setError] = useState('');
   const [sim, setSim] = useState(() => {
     const aBits = parseBitStream(FF_PRESETS.JK.a, 'J').bits;
@@ -1454,6 +1471,7 @@ function FlipFlopPanel() {
     buildAndRun(nextType, preset.initialQ, preset.a, preset.b);
   }
 
+  useLinkRun('ff', () => buildAndRun(ffType, initialQ, seqA, seqB));
   return (
     <div className="space-y-4">
       <div className={CARD}>
@@ -1832,9 +1850,9 @@ function CounterWaveformSvg({ history, activeCycle }) {
 }
 
 function CounterPanel() {
-  const [mode, setMode] = useState('up');
-  const [initialText, setInitialText] = useState('0');
-  const [cyclesText, setCyclesText] = useState('8');
+  const [mode, setMode] = useSimInput('counter_mode', 'up', COUNTER_MODES.map((m) => m.id));
+  const [initialText, setInitialText] = useSimInput('counter_initial', '0');
+  const [cyclesText, setCyclesText] = useSimInput('counter_cycles', '8');
   const [error, setError] = useState('');
   const [sim, setSim] = useState(() => ({
     steps: simulateCounter({ mode: 'up', initial: 0, cycles: 8 }),
@@ -1857,6 +1875,7 @@ function CounterPanel() {
     setSim((prev) => ({ steps, runId: prev.runId + 1 }));
   }
 
+  useLinkRun('counter', () => runWith(mode, initialText, cyclesText));
   const modeMeta = COUNTER_MODES.find((m) => m.id === mode) || COUNTER_MODES[0];
 
   return (
@@ -2010,7 +2029,7 @@ function CounterPanel() {
 }
 
 export default function LogicSim() {
-  const [section, setSection] = useState('kmap');
+  const [section, setSection] = useSimInput('section', 'kmap', ['kmap', 'flipflop', 'counter']);
 
   return (
     <section className="space-y-4">

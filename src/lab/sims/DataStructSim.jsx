@@ -1,4 +1,5 @@
 import React, { useMemo, useState } from 'react';
+import { useLinkRun, useSimInput } from './simInputs.js';
 import {
   AlertTriangle,
   ArrowRightLeft,
@@ -1096,7 +1097,7 @@ const BST_PRESETS = [
 
 function BstPanel() {
   const [keyText, setKeyText] = useState('45');
-  const [batchText, setBatchText] = useState(BST_PRESETS[0].keys);
+  const [batchText, setBatchText] = useSimInput('bst_keys', BST_PRESETS[0].keys);
   const [error, setError] = useState('');
   const [sim, setSim] = useState(() => {
     const steps = bstRun(
@@ -1129,6 +1130,7 @@ function BstPanel() {
     runSteps(bstRun(parsed.values.map((v) => ({ op: 'insert', value: v })), []));
   }
 
+  useLinkRun('bst', () => handleBuildBatch());
   function handleSingleOp(kind, order) {
     setError('');
     if (kind === 'traverse') {
@@ -1281,7 +1283,7 @@ const AVL_PRESETS = [
 ];
 
 function AvlPanel() {
-  const [seqText, setSeqText] = useState(AVL_PRESETS[4].keys);
+  const [seqText, setSeqText] = useSimInput('avl_keys', AVL_PRESETS[4].keys);
   const [keyText, setKeyText] = useState('28');
   const [error, setError] = useState('');
   const [sim, setSim] = useState(() => {
@@ -1305,6 +1307,7 @@ function AvlPanel() {
     runSteps(avlRun(parsed.values));
   }
 
+  useLinkRun('avl', () => handleBuild());
   function handleInsertOne() {
     const val = parseStrictNum(keyText);
     if (val === null) {
@@ -1505,9 +1508,9 @@ function HeapTreeSvg({ step }) {
 }
 
 function HeapPanel() {
-  const [mode, setMode] = useState('min');
+  const [mode, setMode] = useSimInput('heap_mode', 'min', ['min', 'max']);
   const [valueText, setValueText] = useState('8');
-  const [batchText, setBatchText] = useState(HEAP_PRESETS[0].values);
+  const [batchText, setBatchText] = useSimInput('heap_values', HEAP_PRESETS[0].values);
   const [error, setError] = useState('');
   const [sim, setSim] = useState(() => {
     const p = HEAP_PRESETS[0];
@@ -1557,6 +1560,7 @@ function HeapPanel() {
     applySteps(heapBuild(parsed.values, mode));
   }
 
+  useLinkRun('heap', () => handleBuild());
   function applyPreset(preset) {
     setMode(preset.mode);
     setBatchText(preset.values);
@@ -1995,9 +1999,9 @@ const POSTFIX_PRESETS = [
 ];
 
 function ExpressionPanel() {
-  const [subMode, setSubMode] = useState('infix');
-  const [infixText, setInfixText] = useState(INFIX_PRESETS[0].expr);
-  const [postfixText, setPostfixText] = useState(POSTFIX_PRESETS[0].expr);
+  const [subMode, setSubMode] = useSimInput('expr_mode', 'infix', ['infix', 'postfix']);
+  const [infixText, setInfixText] = useSimInput('expr_infix', INFIX_PRESETS[0].expr);
+  const [postfixText, setPostfixText] = useSimInput('expr_postfix', POSTFIX_PRESETS[0].expr);
   const [error, setError] = useState('');
   const [sim, setSim] = useState(() => ({
     mode: 'infix',
@@ -2027,6 +2031,7 @@ function ExpressionPanel() {
     }
   }
 
+  useLinkRun('expr', () => subMode === 'postfix' ? runPostfix() : runInfix());
   function switchSubMode(next) {
     setSubMode(next);
     if (next === 'infix') runInfix(infixText);
@@ -2265,7 +2270,7 @@ function ExpressionPanel() {
 // ============================================================================
 
 export default function DataStructSim() {
-  const [section, setSection] = useState('stack');
+  const [section, setSection] = useSimInput('section', 'stack', STRUCTURES.map((s) => s.id));
   const activeMeta = STRUCTURES.find((s) => s.id === section) || STRUCTURES[0];
 
   return (

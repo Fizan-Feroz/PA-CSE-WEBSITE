@@ -16,7 +16,17 @@ import {
   Megaphone,
   CalendarDays,
   Images,
-  Globe
+  Globe,
+  LayoutDashboard,
+  ClipboardCheck,
+  Trophy,
+  Briefcase,
+  Target,
+  Calculator,
+  MessageSquareText,
+  FlaskConical,
+  Ticket,
+  Contact
 } from 'lucide-react';
 import { PERMISSIONS, ROLE_LABELS } from '../../shared/permissions.js';
 import bundledFacultyDirectory from '../data/content/faculty.json' with { type: 'json' };
@@ -40,10 +50,25 @@ import AnnouncementsPanel from './AnnouncementsPanel';
 import EventsPanel from './EventsPanel';
 import SiteContentPanel from './SiteContentPanel';
 import FacultyTour from './FacultyTour';
+import VersionBadge from './VersionBadge';
 import { buildTourSteps, isTourDone, markTourDone } from './tourUtils';
 
 // Loaded on demand: the gallery brings the image resize code with it.
 const GalleryPanel = lazy(() => import('./GalleryPanel'));
+
+// NBA records and portal extras, each loaded when opened.
+const NBA_PANELS = {
+  dashboard: lazy(() => import('./nba/DashboardPanel')),
+  accuracy: lazy(() => import('./nba/AccuracyPanel')),
+  achievements: lazy(() => import('./nba/AchievementsPanel')),
+  placements: lazy(() => import('./nba/PlacementsPanel')),
+  outcomes: lazy(() => import('./nba/OutcomesPanel')),
+  attainment: lazy(() => import('./nba/AttainmentPanel')),
+  feedback: lazy(() => import('./nba/FeedbackPanel')),
+  'lab-exercises': lazy(() => import('./nba/LabExercisesPanel')),
+  registrations: lazy(() => import('./nba/RegistrationsPanel')),
+  alumni: lazy(() => import('./nba/AlumniPanel'))
+};
 
 export default function FacultyPortal() {
   const [token, setToken] = useState(() => getStoredToken());
@@ -248,12 +273,31 @@ export default function FacultyPortal() {
   const isCoordinator = me?.role === 'coordinator';
 
   const navItems = useMemo(() => {
-    const items = [
+    const items = [];
+    if (canManageAccounts) {
+      items.push({ id: 'dashboard', label: 'Dashboard', desc: 'Department at a glance', icon: LayoutDashboard });
+    }
+    items.push(
       { id: 'updates', label: 'Updates', desc: 'Chat & approvals', icon: MessageSquare },
       { id: 'announcements', label: 'Announcements', desc: 'Notice board', icon: Megaphone },
       { id: 'events', label: 'Events', desc: 'Conferences & programmes', icon: CalendarDays },
-      { id: 'gallery', label: 'Gallery', desc: 'Event photo albums', icon: Images }
-    ];
+      { id: 'gallery', label: 'Gallery', desc: 'Event photo albums', icon: Images },
+      { id: 'registrations', label: 'Registrations', desc: 'Event sign-ups & certificates', icon: Ticket },
+      { id: 'achievements', label: 'Achievements', desc: 'Papers, FDPs, awards', icon: Trophy }
+    );
+    if (!isCoordinator) {
+      items.push(
+        { id: 'placements', label: 'Placements', desc: 'Offers & higher studies', icon: Briefcase },
+        { id: 'outcomes', label: 'Outcomes', desc: 'PEO, PO & PSO', icon: Target },
+        { id: 'attainment', label: 'CO-PO attainment', desc: 'From ERP marks', icon: Calculator },
+        { id: 'feedback', label: 'Feedback', desc: 'Course exit & stakeholders', icon: MessageSquareText },
+        { id: 'lab-exercises', label: 'Lab exercises', desc: 'Simulator assignments', icon: FlaskConical },
+        { id: 'accuracy', label: 'Accuracy check', desc: 'Confirm public claims', icon: ClipboardCheck }
+      );
+    }
+    if (canManageAccounts) {
+      items.push({ id: 'alumni', label: 'Alumni', desc: 'Opt-in directory', icon: Contact });
+    }
     if (!isCoordinator) {
       items.push({ id: 'site-content', label: 'Site content', desc: 'College, labs & links', icon: Globe });
     }
@@ -662,6 +706,7 @@ export default function FacultyPortal() {
                 })}
               </div>
             </nav>
+            <VersionBadge />
 
             <div className="border-2 border-[#111111] rounded-[2px] bg-[#F6F2EB] shadow-print-sm p-3 space-y-1 text-xs">
               <div className="font-tech text-[10px] font-bold uppercase tracking-widest text-[#111111]/65">
@@ -808,6 +853,21 @@ export default function FacultyPortal() {
                 onWorkspaceDenied={handleWorkspaceDenied}
               />
             )}
+            {Object.hasOwn(NBA_PANELS, effectiveSection) &&
+              (() => {
+                const Panel = NBA_PANELS[effectiveSection];
+                return (
+                  <Suspense fallback={<div className="font-tech text-xs uppercase tracking-wider">Loading...</div>}>
+                    <Panel
+                      token={token}
+                      me={me}
+                      onSessionExpired={handleSessionExpired}
+                      onPasswordChangeRequired={handlePasswordChangeRequired}
+                      onNavigate={setActiveSection}
+                    />
+                  </Suspense>
+                );
+              })()}
           </main>
         </div>
       )}

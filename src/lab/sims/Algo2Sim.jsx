@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { firstRun, useSimForm, useSimInput } from './simInputs.js';
 import { AlertTriangle, Backpack, Crown, GitBranch, Network, Play, Route, Sigma, Table2 } from 'lucide-react';
 import StepPlayer from '../StepPlayer.jsx';
 import { floydWarshall, huffman, knapsack, lcs, nQueens, subsetSum, topoDfs, topoKahn } from './algo2.js';
@@ -106,11 +107,15 @@ function Note({ children }) {
 
 // Generic panel: presets + text fields + Run button + StepPlayer.
 // compute(values) returns steps array or { error }; render(step) draws one step.
-function Panel({ title, presets, fields, compute, render }) {
-  const [values, setValues] = useState(presets[0].values);
+// prefix names this panel's inputs in a shared link (see simInputs.js).
+function Panel({ prefix, title, presets, fields, compute, render }) {
+  const [values, setValues] = useSimForm(prefix, presets[0].values);
   const [run, setRun] = useState(() => {
-    const r = compute(presets[0].values);
-    return { id: 0, used: presets[0].values, ...(Array.isArray(r) ? { steps: r, error: '' } : { steps: [], error: r.error }) };
+    const first = (vals) => {
+      const r = compute(vals);
+      return { id: 0, used: vals, ...(Array.isArray(r) ? { steps: r, error: '' } : { steps: [], error: r.error }) };
+    };
+    return firstRun(() => first(values), () => first(presets[0].values));
   });
 
   function execute(vals) {
@@ -204,6 +209,7 @@ function Cell({ children, active, hit, head, className = '' }) {
 function KnapsackPanel() {
   return (
     <Panel
+      prefix="knap"
       title="0/1 Knapsack"
       presets={[
         { label: 'Textbook', values: { w: '2 3 4 5', v: '3 4 5 6', cap: '5' } },
@@ -261,6 +267,7 @@ function KnapsackPanel() {
 function LcsPanel() {
   return (
     <Panel
+      prefix="lcs"
       title="Longest Common Subsequence"
       presets={[
         { label: 'ABCBDAB', values: { a: 'ABCBDAB', b: 'BDCABA' } },
@@ -311,6 +318,7 @@ function LcsTable({ step, xs, ys }) {
 function FloydPanel() {
   return (
     <Panel
+      prefix="floyd"
       title="Floyd–Warshall"
       presets={[
         { label: '4 vertices', values: { m: '0 3 - 7\n8 0 2 -\n5 - 0 1\n2 - - 0' } },
@@ -361,6 +369,7 @@ function FloydPanel() {
 function QueensPanel() {
   return (
     <Panel
+      prefix="queens"
       title="N-Queens Backtracking"
       presets={[
         { label: 'N = 4', values: { n: '4' } },
@@ -410,6 +419,7 @@ function QueensBoard({ step, n }) {
 function SubsetPanel() {
   return (
     <Panel
+      prefix="subset"
       title="Subset Sum (Backtracking)"
       presets={[
         { label: '5 numbers', values: { nums: '3 5 6 7', target: '15' } },
@@ -527,6 +537,7 @@ function HuffmanSvg({ forest }) {
 function HuffmanPanel() {
   return (
     <Panel
+      prefix="huff"
       title="Huffman Coding"
       presets={[
         { label: 'a–f', values: { f: 'a:5, b:9, c:12, d:13, e:16, f:45' } },
@@ -617,7 +628,7 @@ const TOPO_PRESETS = [
 ];
 
 function TopoPanel() {
-  const [mode, setMode] = useState('kahn');
+  const [mode, setMode] = useSimInput('topo_mode', 'kahn', ['kahn', 'dfs']);
   return (
     <>
       <div className={`${CARD} flex flex-wrap items-center gap-2`}>
@@ -650,6 +661,7 @@ function TopoRunner({ mode }) {
   };
   return (
     <Panel
+      prefix="topo"
       title={kahn ? "Topological Sort: Kahn's Algorithm" : 'Topological Sort: DFS'}
       presets={TOPO_PRESETS}
       fields={[
@@ -726,7 +738,7 @@ function DfsView({ step, graph }) {
 // ---------- entrypoint ----------
 
 export default function Algo2Sim() {
-  const [section, setSection] = useState('knapsack');
+  const [section, setSection] = useSimInput('section', 'knapsack', FEATURES.map((f) => f.id));
   const meta = FEATURES.find((f) => f.id === section) || FEATURES[0];
 
   return (

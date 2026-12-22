@@ -17,13 +17,21 @@ export function createContentHandler({ pipeline, auth, now = () => Date.now() })
   }
 
   function publicContent(content) {
-    const { notices } = content.collections;
-    if (!Array.isArray(notices)) return content;
-    const today = todayIso(new Date(now()), 'Asia/Kolkata');
-    return {
-      ...content,
-      collections: { ...content.collections, notices: notices.filter((n) => isNoticeLive(n, today)) }
-    };
+    const { notices, alumni } = content.collections;
+    const collections = { ...content.collections };
+    if (Array.isArray(notices)) {
+      const today = todayIso(new Date(now()), 'Asia/Kolkata');
+      collections.notices = notices.filter((n) => isNoticeLive(n, today));
+    }
+    // When someone consented is for the HOD's records, not for visitors.
+    if (Array.isArray(alumni)) {
+      collections.alumni = alumni.map((entry) => {
+        if (!entry || typeof entry !== 'object') return entry;
+        const { consentAt: _consentAt, ...shown } = entry;
+        return shown;
+      });
+    }
+    return { ...content, collections };
   }
 
   return async function handleContent(request) {

@@ -3,13 +3,17 @@ import { LogOut, RefreshCw, AlertTriangle, ArrowLeft } from 'lucide-react';
 import { VTU_SCHEMES } from '../data/vtuSchemes';
 import { fetchStudentMe, fetchStudentLogs } from './api';
 import StudentPasswordForm from './StudentPasswordForm';
+import FeedbackForms from './FeedbackForms';
+import EventRegistrations from './EventRegistrations';
 
 // Rendered through a lazy import from the sign-in box, so it is not in the first page load.
 const ACTION_LABELS = {
   'student.login': 'Signed in',
   'student.login.failed': 'Failed sign-in attempt',
   'student.password.change': 'Changed password',
-  'material.download': 'Downloaded a material'
+  'material.download': 'Downloaded a material',
+  'event.register': 'Registered for an event',
+  'event.cancel': 'Cancelled an event registration'
 };
 
 function formatWhen(iso) {
@@ -151,6 +155,9 @@ export default function StudentProfile({ token, onClose, onSignOut, onSessionExp
           </button>
         )}
       </section>
+
+      <FeedbackForms token={token} onSessionExpired={onSessionExpired} />
+      <EventRegistrations token={token} onSessionExpired={onSessionExpired} />
 
       <section aria-labelledby="student-password-title" className="space-y-3 border-t-2 border-[#111111] pt-4">
         <h3 id="student-password-title" className="font-tech text-xs font-bold uppercase tracking-wider text-[#111111]">Change password</h3>

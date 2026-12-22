@@ -48,7 +48,8 @@ function Resolve-TailscaleExe {
 $taskNames = @(
     "PACE-CSE-Ollama",
     "PACE-CSE-Node",
-    "PACE-CSE-Backup"
+    "PACE-CSE-Backup",
+    "PACE-CSE-BackupVerify"
 )
 
 Write-Output "=== Task Scheduler Status ==="

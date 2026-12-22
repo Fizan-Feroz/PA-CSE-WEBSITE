@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useLinkRun, useSimInput } from './simInputs.js';
 import { Activity, AlertTriangle, Binary, Network, Play, Plus, RotateCcw, Trash2 } from 'lucide-react';
 import StepPlayer from '../StepPlayer.jsx';
 import { crc, distanceVector, leakyBucket, verifyCrc } from './net.js';
@@ -183,8 +184,8 @@ function validateAndRunDv(nodesRaw, linksRows) {
 }
 
 function CrcPanel() {
-  const [dataText, setDataText] = useState(CRC_PRESETS[0].data);
-  const [polyText, setPolyText] = useState(CRC_PRESETS[0].poly);
+  const [dataText, setDataText] = useSimInput('crc_data', CRC_PRESETS[0].data);
+  const [polyText, setPolyText] = useSimInput('crc_poly', CRC_PRESETS[0].poly);
   const [error, setError] = useState('');
   const [sim, setSim] = useState(() => {
     const init = validateAndRunCrc(CRC_PRESETS[0].data, CRC_PRESETS[0].poly);
@@ -201,6 +202,7 @@ function CrcPanel() {
     setSim((prev) => ({ ...out, runId: prev.runId + 1, rxBits: out.result.codeword }));
   }
 
+  useLinkRun('crc', () => runWith(dataText, polyText));
   function applyPreset(preset) {
     setDataText(preset.data);
     setPolyText(preset.poly);
@@ -437,9 +439,9 @@ function CrcPanel() {
 }
 
 function LeakyBucketPanel() {
-  const [arrivalsText, setArrivalsText] = useState(BUCKET_PRESETS[0].arrivals);
-  const [capacityText, setCapacityText] = useState(BUCKET_PRESETS[0].capacity);
-  const [rateText, setRateText] = useState(BUCKET_PRESETS[0].rate);
+  const [arrivalsText, setArrivalsText] = useSimInput('bucket_arrivals', BUCKET_PRESETS[0].arrivals);
+  const [capacityText, setCapacityText] = useSimInput('bucket_capacity', BUCKET_PRESETS[0].capacity);
+  const [rateText, setRateText] = useSimInput('bucket_rate', BUCKET_PRESETS[0].rate);
   const [error, setError] = useState('');
   const [sim, setSim] = useState(() => {
     const p = BUCKET_PRESETS[0];
@@ -456,6 +458,7 @@ function LeakyBucketPanel() {
     setSim((prev) => ({ ...out, runId: prev.runId + 1 }));
   }
 
+  useLinkRun('bucket', () => runWith(arrivalsText, capacityText, rateText));
   function applyPreset(preset) {
     setArrivalsText(preset.arrivals);
     setCapacityText(preset.capacity);
@@ -1007,7 +1010,7 @@ function DistanceVectorPanel() {
 }
 
 export default function NetSim() {
-  const [section, setSection] = useState('crc');
+  const [section, setSection] = useSimInput('section', 'crc', ['crc', 'bucket', 'dv']);
 
   return (
     <section className="space-y-4">

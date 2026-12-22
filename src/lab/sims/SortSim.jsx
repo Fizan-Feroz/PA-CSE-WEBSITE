@@ -2,6 +2,7 @@ import React, { useMemo, useState } from 'react';
 import { Play, RotateCcw, Shuffle } from 'lucide-react';
 import StepPlayer from '../StepPlayer.jsx';
 import { binarySearch, bubble, heap, insertion, merge, quick } from './sorting.js';
+import { useSimInput } from './simInputs.js';
 
 const BUTTON =
   'inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-[2px] border-2 border-[#111111] shadow-print-sm font-tech text-xs font-bold uppercase tracking-wider cursor-pointer transition-transform active:translate-x-0.5 active:translate-y-0.5';
@@ -61,11 +62,15 @@ function barClasses(idx, step, algoId) {
 }
 
 export default function SortSim() {
-  const [algoId, setAlgoId] = useState('bubble');
-  const [arrayText, setArrayText] = useState(DEFAULT_INPUT);
-  const [targetText, setTargetText] = useState(DEFAULT_TARGET);
-  const [activeValues, setActiveValues] = useState([38, 27, 43, 3, 9, 82, 10]);
-  const [activeTarget, setActiveTarget] = useState(27);
+  const [algoId, setAlgoId] = useSimInput('sort_algo', 'bubble', ALGORITHMS.map((a) => a.id));
+  const [arrayText, setArrayText] = useSimInput('sort_array', DEFAULT_INPUT);
+  const [targetText, setTargetText] = useSimInput('sort_target', DEFAULT_TARGET);
+  // A shared link may preset the array; a bad one falls back to the default.
+  const [activeValues, setActiveValues] = useState(() => parseNumbers(arrayText).values || [38, 27, 43, 3, 9, 82, 10]);
+  const [activeTarget, setActiveTarget] = useState(() => {
+    const n = Number(String(targetText).trim());
+    return String(targetText).trim() !== '' && Number.isFinite(n) ? n : 27;
+  });
   const [error, setError] = useState('');
   const [delay, setDelay] = useState(600);
   const [runId, setRunId] = useState(1);

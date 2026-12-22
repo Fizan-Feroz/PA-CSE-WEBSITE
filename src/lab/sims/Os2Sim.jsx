@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useLinkRun, useSimInput } from './simInputs.js';
 import {
   AlertTriangle,
   HardDrive,
@@ -816,10 +817,10 @@ function BankersPanel() {
 // ---------------------------------------------------------------------------
 
 function MemoryPanel() {
-  const [algo, setAlgo] = useState('best');
-  const [mode, setMode] = useState('fixed');
-  const [blocksText, setBlocksText] = useState(MEMORY_PRESETS[0].blocks);
-  const [procsText, setProcsText] = useState(MEMORY_PRESETS[0].processes);
+  const [algo, setAlgo] = useSimInput('mem_algo', 'best', MEMORY_ALGOS.map((a) => a.id));
+  const [mode, setMode] = useSimInput('mem_mode', 'fixed', ['fixed', 'dynamic']);
+  const [blocksText, setBlocksText] = useSimInput('mem_blocks', MEMORY_PRESETS[0].blocks);
+  const [procsText, setProcsText] = useSimInput('mem_procs', MEMORY_PRESETS[0].processes);
   const [error, setError] = useState('');
   const [sim, setSim] = useState(() => {
     const out = validateAndRunMemory(MEMORY_PRESETS[0].blocks, MEMORY_PRESETS[0].processes, 'best', 'fixed');
@@ -836,6 +837,7 @@ function MemoryPanel() {
     setSim((prev) => ({ ...out, algo: nextAlgo, mode: nextMode, runId: prev.runId + 1 }));
   }
 
+  useLinkRun('mem', () => runWith(blocksText, procsText, algo, mode));
   function applyPreset(preset) {
     setBlocksText(preset.blocks);
     setProcsText(preset.processes);
@@ -1196,11 +1198,11 @@ function DiskMovementSvg({ step, fullPath }) {
 
 function DiskPanel() {
   const initPreset = DISK_PRESETS[0];
-  const [algo, setAlgo] = useState('sstf');
-  const [direction, setDirection] = useState(initPreset.direction);
-  const [requestsText, setRequestsText] = useState(initPreset.requests);
-  const [headText, setHeadText] = useState(initPreset.head);
-  const [maxCylText, setMaxCylText] = useState(initPreset.maxCylinder);
+  const [algo, setAlgo] = useSimInput('disk_algo', 'sstf', DISK_ALGOS.map((a) => a.id));
+  const [direction, setDirection] = useSimInput('disk_direction', initPreset.direction, ['up', 'down']);
+  const [requestsText, setRequestsText] = useSimInput('disk_requests', initPreset.requests);
+  const [headText, setHeadText] = useSimInput('disk_head', initPreset.head);
+  const [maxCylText, setMaxCylText] = useSimInput('disk_maxCylinder', initPreset.maxCylinder);
   const [error, setError] = useState('');
   const [sim, setSim] = useState(() => {
     const out = validateAndRunDisk(
@@ -1223,6 +1225,7 @@ function DiskPanel() {
     setSim((prev) => ({ ...out, algo: nextAlgo, runId: prev.runId + 1 }));
   }
 
+  useLinkRun('disk', () => runWith(requestsText, headText, maxCylText, algo, direction));
   function applyPreset(preset) {
     setRequestsText(preset.requests);
     setHeadText(preset.head);
@@ -1427,8 +1430,8 @@ function DiskPanel() {
 
 function ProducerConsumerPanel() {
   const initPreset = PRODCON_PRESETS[0];
-  const [capacityText, setCapacityText] = useState(initPreset.capacity);
-  const [opsText, setOpsText] = useState(initPreset.ops);
+  const [capacityText, setCapacityText] = useSimInput('pc_capacity', initPreset.capacity);
+  const [opsText, setOpsText] = useSimInput('pc_ops', initPreset.ops);
   const [error, setError] = useState('');
   const [sim, setSim] = useState(() => {
     const out = validateAndRunProdCon(initPreset.capacity, initPreset.ops);
@@ -1445,6 +1448,7 @@ function ProducerConsumerPanel() {
     setSim((prev) => ({ ...out, runId: prev.runId + 1 }));
   }
 
+  useLinkRun('pc', () => runWith(capacityText, opsText));
   function applyPreset(preset) {
     setCapacityText(preset.capacity);
     setOpsText(preset.ops);
@@ -1733,7 +1737,7 @@ function ProducerConsumerPanel() {
 // ---------------------------------------------------------------------------
 
 export default function Os2Sim() {
-  const [section, setSection] = useState('banker');
+  const [section, setSection] = useSimInput('section', 'banker', ['banker', 'memory', 'disk', 'prodcon']);
 
   const tabs = [
     { id: 'banker', label: "Banker's Algorithm", Icon: ShieldCheck },

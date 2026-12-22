@@ -1,26 +1,31 @@
-import React, { Suspense, lazy, useState } from 'react';
+import React, { Suspense, lazy, useEffect, useState } from 'react';
+import { Check, Link2 } from 'lucide-react';
+import { LAB_SIMS } from '../../../shared/labSims.js';
+import { clearInputs, exerciseLink, setActiveSim } from './simInputs.js';
 
-// Registry: add a simulator by adding one line. `group` is the subject heading in the menu.
+// Registry: add a simulator by adding its id, group and label to shared/labSims.js and one line here.
 // Views are lazy so a student only downloads the simulator they open.
-const SIMS = [
-  { id: 'ds', group: 'Data Structures', label: 'Data Structures', View: lazy(() => import('./DataStructSim.jsx')) },
-  { id: 'os', group: 'Operating Systems', label: 'CPU & Paging', View: lazy(() => import('./OsSim.jsx')) },
-  { id: 'os2', group: 'Operating Systems', label: 'Deadlock, Memory & Disk', View: lazy(() => import('./Os2Sim.jsx')) },
-  { id: 'logic', group: 'Digital Logic', label: 'K-Map & Flip-flops', View: lazy(() => import('./LogicSim.jsx')) },
-  { id: 'sorting', group: 'Algorithms', label: 'Sorting & Search', View: lazy(() => import('./SortSim.jsx')) },
-  { id: 'graphs', group: 'Algorithms', label: 'Graphs', View: lazy(() => import('./GraphSim.jsx')) },
-  { id: 'algo2', group: 'Algorithms', label: 'DP, Backtracking, Huffman', View: lazy(() => import('./Algo2Sim.jsx')) },
-  { id: 'automata', group: 'Theory of Computation', label: 'DFA / NFA', View: lazy(() => import('./AutomataSim.jsx')) },
-  { id: 'automata2', group: 'Theory of Computation', label: 'NFA→DFA, PDA, Turing', View: lazy(() => import('./Automata2Sim.jsx')) },
-  { id: 'networks', group: 'Computer Networks', label: 'Networking', View: lazy(() => import('./NetSim.jsx')) },
-  { id: 'net2', group: 'Computer Networks', label: 'ARQ, TCP, CIDR, Link-state', View: lazy(() => import('./Net2Sim.jsx')) },
-  { id: 'comporg', group: 'Computer Organization', label: 'Cache, Booth, Pipeline', View: lazy(() => import('./CompOrgSim.jsx')) },
-  { id: 'dbms', group: 'Database Systems', label: 'Normal Forms, B+ Tree, Serializability', View: lazy(() => import('./DbmsTheorySim.jsx')) },
-  { id: 'crypto', group: 'Cryptography', label: 'Ciphers, RSA, DH', View: lazy(() => import('./CryptoSim.jsx')) },
-  { id: 'ml', group: 'Machine Learning', label: 'k-means, KNN, ID3', View: lazy(() => import('./MlSim.jsx')) },
-  { id: 'parallel', group: 'Parallel Computing', label: 'Amdahl, OpenMP, MPI', View: lazy(() => import('./ParallelSim.jsx')) },
-  { id: 'discrete', group: 'Discrete Maths', label: 'Logic, Relations, Euler', View: lazy(() => import('./DiscreteSim.jsx')) }
-];
+const VIEWS = {
+  ds: lazy(() => import('./DataStructSim.jsx')),
+  os: lazy(() => import('./OsSim.jsx')),
+  os2: lazy(() => import('./Os2Sim.jsx')),
+  logic: lazy(() => import('./LogicSim.jsx')),
+  sorting: lazy(() => import('./SortSim.jsx')),
+  graphs: lazy(() => import('./GraphSim.jsx')),
+  algo2: lazy(() => import('./Algo2Sim.jsx')),
+  automata: lazy(() => import('./AutomataSim.jsx')),
+  automata2: lazy(() => import('./Automata2Sim.jsx')),
+  networks: lazy(() => import('./NetSim.jsx')),
+  net2: lazy(() => import('./Net2Sim.jsx')),
+  comporg: lazy(() => import('./CompOrgSim.jsx')),
+  dbms: lazy(() => import('./DbmsTheorySim.jsx')),
+  crypto: lazy(() => import('./CryptoSim.jsx')),
+  ml: lazy(() => import('./MlSim.jsx')),
+  parallel: lazy(() => import('./ParallelSim.jsx')),
+  discrete: lazy(() => import('./DiscreteSim.jsx'))
+};
+
+const SIMS = LAB_SIMS.filter((s) => VIEWS[s.id]).map((s) => ({ ...s, View: VIEWS[s.id] }));
 
 const initialId = () => {
   if (typeof window === 'undefined') return SIMS[0].id;
@@ -32,13 +37,31 @@ export default function SimulatorsTab() {
   const [simId, setSimId] = useState(initialId);
   const active = SIMS.find((s) => s.id === simId) || SIMS[0];
   const groups = [...new Set(SIMS.map((s) => s.group))];
+  const [copied, setCopied] = useState('');
+
+  useEffect(() => {
+    setActiveSim(active.id);
+  }, [active.id]);
 
   const choose = (id) => {
     setSimId(id);
-    const url = new URL(window.location.href);
+    setCopied('');
+    const url = clearInputs(new URL(window.location.href));
     url.searchParams.set('sim', id);
     window.history.replaceState(null, '', url);
   };
+
+  async function copyLink() {
+    const link = exerciseLink();
+    let ok = false;
+    try {
+      await navigator.clipboard.writeText(link);
+      ok = true;
+    } catch {
+      ok = false;
+    }
+    setCopied(ok ? 'Link copied. Paste it into Lab exercises on the Faculty Desk.' : link);
+  }
 
   return (
     <div className="space-y-4">
@@ -63,6 +86,21 @@ export default function SimulatorsTab() {
             ))}
           </div>
         ))}
+      </div>
+      <div className="flex flex-wrap items-center gap-2">
+        <button
+          type="button"
+          onClick={copyLink}
+          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[2px] border-2 border-[#111111] shadow-print-sm bg-[#F6F2EB] hover:bg-[#F5B700] font-tech text-xs font-bold uppercase tracking-wider cursor-pointer"
+        >
+          {copied ? <Check className="w-3.5 h-3.5" /> : <Link2 className="w-3.5 h-3.5" />} Copy exercise link
+        </button>
+        <span className="text-[11px] text-[#111111]/70">Opens this simulator with the inputs on screen.</span>
+        {copied && (
+          <p role="status" className="basis-full font-mono text-[11px] break-all">
+            {copied}
+          </p>
+        )}
       </div>
       <Suspense fallback={<p className="font-tech text-xs uppercase tracking-wider">Loading simulator…</p>}>
         <active.View />

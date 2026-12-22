@@ -9,6 +9,7 @@ import {
   toPublicAccount,
   withoutCoordinatorExtras
 } from './accounts.mjs';
+import { COLLECTIONS } from '../../shared/contentSchema.js';
 import { safeRecordActivity } from './activity.mjs';
 import { missingPhotoError } from './uploads.mjs';
 import {
@@ -29,9 +30,10 @@ export const MAX_MESSAGE_CHARS = 20000;
 export const MAX_SUBMIT_OPS = 20;
 export const MAX_SUBMIT_NOTE_CHARS = 1000;
 // What the submission forms (POST /api/submit) may change.
-const COORDINATOR_COLLECTIONS = ['notices', 'events', 'gallery'];
+const COORDINATOR_COLLECTIONS = ['notices', 'events', 'gallery', 'achievements'];
 const SUBMIT_COLLECTIONS = [
-  'notices', 'events', 'gallery', 'labs', 'quickLinks', 'milestones', 'collegeInfo'
+  'notices', 'events', 'gallery', 'labs', 'quickLinks', 'milestones', 'collegeInfo',
+  'achievements', 'placements', 'outcomes', 'labExercises', 'alumni'
 ];
 
 export const HTTP_STATUS = Symbol('httpStatus');
@@ -48,7 +50,12 @@ const COLLECTION_FILES = {
   gallery: 'gallery.json',
   labs: 'labs.json',
   quickLinks: 'quickLinks.json',
-  milestones: 'milestones.json'
+  milestones: 'milestones.json',
+  achievements: 'achievements.json',
+  placements: 'placements.json',
+  outcomes: 'outcomes.json',
+  labExercises: 'labExercises.json',
+  alumni: 'alumni.json'
 };
 
 export const ALLOWED_MIME_EXT = {
@@ -92,9 +99,9 @@ export function overlayPublishedContent(baseContent, publishedCollections) {
   for (const key of Object.keys(COLLECTION_FILES)) {
     if (!Object.hasOwn(publishedCollections, key)) continue;
     const val = publishedCollections[key];
-    if (key === 'collegeInfo') {
+    if (COLLECTIONS[key]?.kind === 'object') {
       if (isPlainObject(val)) {
-        next.collegeInfo = { ...next.collegeInfo, ...structuredClone(val) };
+        next[key] = { ...next[key], ...structuredClone(val) };
       }
     } else if (Array.isArray(val)) {
       next[key] = structuredClone(val);
@@ -197,7 +204,7 @@ function deepEqual(a, b) {
 }
 
 function findCurrentRecord(content, collection, id) {
-  if (collection === 'collegeInfo') return content.collegeInfo;
+  if (COLLECTIONS[collection]?.kind === 'object') return content[collection];
   const idField = collection === 'timetables' ? 'section' : collection === 'courses' ? 'code' : 'id';
   const list = content[collection];
   if (!Array.isArray(list)) return undefined;

@@ -15,7 +15,12 @@ const current = {
   gallery: [],
   labs: data.LABORATORIES,
   quickLinks: data.STUDENT_QUICK_LINKS,
-  milestones: data.DEPARTMENT_MILESTONES
+  milestones: data.DEPARTMENT_MILESTONES,
+  achievements: [],
+  placements: [],
+  outcomes: { peos: [], pos: [], psos: [] },
+  labExercises: [],
+  alumni: []
 };
 
 const notice = current.notices[0];

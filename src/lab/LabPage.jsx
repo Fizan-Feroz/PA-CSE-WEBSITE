@@ -1,11 +1,13 @@
 import React, { Suspense, lazy, useState } from 'react';
 import { ArrowLeft } from 'lucide-react';
+import { simQuery } from './sims/simInputs.js';
 
 const TABS = [
   { id: 'code', label: 'Code', Panel: lazy(() => import('./CodeTab.jsx')) },
   { id: 'sims', label: 'Simulators', Panel: lazy(() => import('./sims/SimulatorsTab.jsx')) },
   { id: 'sql', label: 'SQL', Panel: lazy(() => import('./sql/SqlTab.jsx')) },
-  { id: 'guides', label: 'Start a Project', Panel: lazy(() => import('./guides/GuidesTab.jsx')) }
+  { id: 'guides', label: 'Start a Project', Panel: lazy(() => import('./guides/GuidesTab.jsx')) },
+  { id: 'exercises', label: 'Exercises', Panel: lazy(() => import('./ExercisesTab.jsx')) }
 ];
 
 function initialTab() {
@@ -21,7 +23,9 @@ export default function LabPage() {
   function select(id) {
     setTabId(id);
     setOpened((list) => (list.includes(id) ? list : [...list, id]));
-    window.history.replaceState(null, '', `/lab?tab=${id}`);
+    // The simulators tab keeps its simulator and inputs in the address, so the link stays shareable.
+    const extra = id === 'sims' ? simQuery() : '';
+    window.history.replaceState(null, '', `/lab?tab=${id}${extra ? `&${extra}` : ''}`);
   }
 
   return (

@@ -1,6 +1,24 @@
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
+import { execFileSync } from 'node:child_process'
+
+// Short commit the bundle was built from, shown in the faculty portal next to the college PC's.
+function readBuildCommit() {
+  try {
+    const sha = execFileSync('git', ['rev-parse', '--short', 'HEAD'], {
+      encoding: 'utf8',
+      timeout: 3000,
+      stdio: ['ignore', 'pipe', 'ignore']
+    }).trim()
+    if (/^[0-9a-f]{4,40}$/i.test(sha)) return sha.toLowerCase()
+  } catch {
+    // No git (for example a tarball build): fall back to the host's variable.
+  }
+  const vercelSha = String(process.env.VERCEL_GIT_COMMIT_SHA || '').trim()
+  if (/^[0-9a-f]{7,40}$/i.test(vercelSha)) return vercelSha.slice(0, 7).toLowerCase()
+  return 'dev'
+}
 
 // https://vite.dev/config/
 export default defineConfig({
@@ -8,6 +26,9 @@ export default defineConfig({
     react(),
     tailwindcss()
   ],
+  define: {
+    'import.meta.env.VITE_BUILD_COMMIT': JSON.stringify(readBuildCommit())
+  },
   server: {
     proxy: {
       '/api': {

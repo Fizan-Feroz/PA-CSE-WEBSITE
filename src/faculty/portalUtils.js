@@ -19,7 +19,18 @@ export const ACTIVITY_ACTIONS = [
   { value: 'student.login', label: 'Student sign in' },
   { value: 'student.login.failed', label: 'Failed student sign in' },
   { value: 'student.password.change', label: 'Student password change' },
-  { value: 'material.download', label: 'Material downloaded' }
+  { value: 'material.download', label: 'Material downloaded' },
+  { value: 'content.review', label: 'Accuracy mark' },
+  { value: 'alumni.approve', label: 'Alumni listed' },
+  { value: 'alumni.reject', label: 'Alumni request rejected' },
+  { value: 'alumni.decide', label: 'Alumni decision refused' },
+  { value: 'feedback.create', label: 'Feedback form created' },
+  { value: 'feedback.close', label: 'Feedback form closed' },
+  { value: 'feedback.delete', label: 'Feedback form deleted' },
+  { value: 'registration.export', label: 'Registrations exported' },
+  { value: 'registration.attendance', label: 'Attendance marked' },
+  { value: 'event.register', label: 'Event registration' },
+  { value: 'event.cancel', label: 'Event registration cancelled' }
 ];
 
 const ACTION_LABEL_MAP = Object.fromEntries(

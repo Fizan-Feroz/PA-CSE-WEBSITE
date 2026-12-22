@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useSimForm, useSimInput } from './simInputs.js';
 import { AlertTriangle, KeyRound, ShieldAlert } from 'lucide-react';
 import StepPlayer from '../StepPlayer.jsx';
 import {
@@ -159,9 +160,9 @@ const sigOf = (...a) => JSON.stringify(a);
 
 // ----------------------------------------------------------------- Caesar
 function CaesarView() {
-  const [text, setText] = useState('ATTACK AT DAWN');
-  const [shift, setShift] = useState('3');
-  const [dec, setDec] = useState(false);
+  const [text, setText] = useSimInput('caesar_text', 'ATTACK AT DAWN');
+  const [shift, setShift] = useSimInput('caesar_shift', '3');
+  const [dec, setDec] = useSimInput('caesar_dec', false);
   const sh = parseInt10(shift);
   const steps = Number.isNaN(sh) ? { error: 'Shift must be an integer.' } : caesar(text, sh, dec);
   const alphabet = [...'ABCDEFGHIJKLMNOPQRSTUVWXYZ'];
@@ -211,9 +212,9 @@ function CaesarView() {
 
 // --------------------------------------------------------------- Vigenere
 function VigenereView() {
-  const [text, setText] = useState('ATTACKATDAWN');
-  const [key, setKey] = useState('LEMON');
-  const [dec, setDec] = useState(false);
+  const [text, setText] = useSimInput('vig_text', 'ATTACKATDAWN');
+  const [key, setKey] = useSimInput('vig_key', 'LEMON');
+  const [dec, setDec] = useSimInput('vig_dec', false);
   const steps = vigenere(text, key, dec);
   return (
     <div className="space-y-4">
@@ -245,9 +246,9 @@ function VigenereView() {
 
 // --------------------------------------------------------------- Playfair
 function PlayfairView() {
-  const [text, setText] = useState('INSTRUMENTS');
-  const [key, setKey] = useState('MONARCHY');
-  const [dec, setDec] = useState(false);
+  const [text, setText] = useSimInput('pf_text', 'INSTRUMENTS');
+  const [key, setKey] = useSimInput('pf_key', 'MONARCHY');
+  const [dec, setDec] = useSimInput('pf_dec', false);
   const steps = playfair(text, key, dec);
   return (
     <div className="space-y-4">
@@ -290,9 +291,9 @@ function PlayfairView() {
 
 // ------------------------------------------------------------------- Hill
 function HillView() {
-  const [text, setText] = useState('HELP');
+  const [text, setText] = useSimInput('hill_text', 'HELP');
   const [key, setKey] = useState(['3', '3', '2', '5']);
-  const [dec, setDec] = useState(false);
+  const [dec, setDec] = useSimInput('hill_dec', false);
   const nums = key.map(parseInt10);
   const steps = nums.some(Number.isNaN)
     ? { error: 'Every key entry must be an integer.' }
@@ -370,8 +371,8 @@ function ModPowStage({ steps, sig }) {
 }
 
 function RsaView() {
-  const [mode, setMode] = useState('keygen');
-  const [f, setF] = useState(PRESETS.rsa[0]);
+  const [mode, setMode] = useSimInput('rsa_mode', 'keygen', ['keygen', 'enc', 'dec', 'pow']);
+  const [f, setF] = useSimForm('rsa', PRESETS.rsa[0]);
   const set = (k) => (v) => setF((o) => ({ ...o, [k]: v }));
   const [p, q, e, m, d, n, c] = ['p', 'q', 'e', 'm', 'd', 'n', 'c'].map((k) => parseInt10(f[k]));
   const anyNaN = (...v) => v.some(Number.isNaN);
@@ -429,7 +430,7 @@ function RsaView() {
 
 // ---------------------------------------------------------- Diffie-Hellman
 function DhView() {
-  const [f, setF] = useState(PRESETS.dh[0]);
+  const [f, setF] = useSimForm('dh', PRESETS.dh[0]);
   const set = (k) => (v) => setF((o) => ({ ...o, [k]: v }));
   const [p, g, a, b] = ['p', 'g', 'a', 'b'].map((k) => parseInt10(f[k]));
   const steps = [p, g, a, b].some(Number.isNaN) ? { error: 'Every field must be an integer.' } : diffieHellman(p, g, a, b);
@@ -488,7 +489,7 @@ function DhView() {
 
 // ------------------------------------------------------------------ S-DES
 function SdesView() {
-  const [f, setF] = useState(PRESETS.sdes[0]);
+  const [f, setF] = useSimForm('sdes', PRESETS.sdes[0]);
   const set = (k) => (v) => setF((o) => ({ ...o, [k]: v }));
   const steps = sdes(f.block.trim(), f.key.trim(), f.dec);
   return (
@@ -539,7 +540,7 @@ function SdesView() {
 const VIEWS = { caesar: CaesarView, vigenere: VigenereView, playfair: PlayfairView, hill: HillView, rsa: RsaView, dh: DhView, sdes: SdesView };
 
 export default function CryptoSim() {
-  const [feature, setFeature] = useState('caesar');
+  const [feature, setFeature] = useSimInput('section', 'caesar', Object.keys(VIEWS));
   const View = VIEWS[feature];
   const info = FEATURES.find((x) => x.id === feature);
   return (

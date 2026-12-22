@@ -2,6 +2,7 @@ import React, { useMemo, useState } from 'react';
 import { Play, Plus, Trash2 } from 'lucide-react';
 import StepPlayer from '../StepPlayer.jsx';
 import { bfs, dfs, dijkstra, kruskal, prim } from './graph.js';
+import { readSimInput, useLinkRun, useShareSimInput, useSimInput } from './simInputs.js';
 
 const BUTTON =
   'inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-[2px] border-2 border-[#111111] shadow-print-sm font-tech text-xs font-bold uppercase tracking-wider cursor-pointer transition-transform active:translate-x-0.5 active:translate-y-0.5';
@@ -125,12 +126,25 @@ function edgeKey(e) {
   return `${e.id ?? ''}:${e.u}->${e.v}`;
 }
 
+// Edge list as text for shared links: "A-B:4, A-C:2" (from-to:weight).
+const rowsToText = (rows) => rows.map((r) => `${r.u.trim()}-${r.v.trim()}:${r.w.trim()}`).join(', ');
+function textToRows(text) {
+  const rows = String(text)
+    .split(',')
+    .map((part) => /^\s*([^-:,\s]+)\s*-\s*([^-:,\s]+)\s*:\s*([^,\s]*)\s*$/.exec(part))
+    .filter(Boolean)
+    .map(([, u, v, w], i) => ({ key: `link-${i}-${u}-${v}`, u, v, w }));
+  return rows.length > 0 && rows.length <= 30 ? rows : null;
+}
+const DEFAULT_EDGES = rowsToText(nextEdgeRows(PRESETS[0].edges));
+
 export default function GraphSim() {
-  const [algoId, setAlgoId] = useState('bfs');
-  const [directed, setDirected] = useState(false);
-  const [rows, setRows] = useState(() => nextEdgeRows(PRESETS[0].edges));
+  const [algoId, setAlgoId] = useSimInput('graph_algo', 'bfs', ALGORITHMS.map((a) => a.id));
+  const [directed, setDirected] = useSimInput('graph_directed', false);
+  const [rows, setRows] = useState(() => textToRows(readSimInput('graph_edges', DEFAULT_EDGES)) || nextEdgeRows(PRESETS[0].edges));
   const [activeEdges, setActiveEdges] = useState(PRESETS[0].edges);
-  const [startNode, setStartNode] = useState(PRESETS[0].start);
+  const [startNode, setStartNode] = useSimInput('graph_start', PRESETS[0].start);
+  useShareSimInput('graph_edges', rowsToText(rows), DEFAULT_EDGES);
   const [activeStart, setActiveStart] = useState(PRESETS[0].start);
   const [error, setError] = useState('');
   const [runId, setRunId] = useState(1);
@@ -189,6 +203,8 @@ export default function GraphSim() {
     setActiveStart(resolvedStart);
     setRunId((id) => id + 1);
   }
+
+  useLinkRun('graph', () => runWith());
 
   function applyPreset(preset) {
     const freshRows = preset.edges.map((e, i) => ({

@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useLinkRun, useSimForm, useSimInput } from './simInputs.js';
 import { AlertTriangle, Cpu, LineChart, Network, Play, Rows3 } from 'lucide-react';
 import StepPlayer from '../StepPlayer.jsx';
 import {
@@ -181,9 +182,9 @@ function CurveChart({ curves, n }) {
 }
 
 function LawsPanel() {
-  const [pText, setPText] = useState('0.9');
-  const [nText, setNText] = useState('16');
-  const [maxText, setMaxText] = useState('64');
+  const [pText, setPText] = useSimInput('laws_p', '0.9');
+  const [nText, setNText] = useSimInput('laws_n', '16');
+  const [maxText, setMaxText] = useSimInput('laws_max', '64');
   const result = computeLaws(pText, nText, maxText);
 
   return (
@@ -346,11 +347,12 @@ function OmpGantt({ step, threads }) {
 }
 
 function OmpPanel() {
-  const [form, setForm] = useState(OMP_PRESETS[2]);
+  const [form, setForm] = useSimForm('omp', OMP_PRESETS[2]);
   const [sim, setSim] = useState(() => ({ ...runOmp(OMP_PRESETS[2]), runId: 1 }));
   const set = (k, v) => setForm((f) => ({ ...f, [k]: v }));
   const run = (f = form) => setSim((prev) => ({ ...runOmp(f), runId: prev.runId + 1 }));
 
+  useLinkRun('omp', () => run());
   return (
     <div className="space-y-4">
       <div className={CARD}>
@@ -576,11 +578,12 @@ function MpiDiagram({ step, ranks, root, op }) {
 }
 
 function MpiPanel() {
-  const [form, setForm] = useState(MPI_PRESETS[0]);
+  const [form, setForm] = useSimForm('mpi', MPI_PRESETS[0]);
   const [sim, setSim] = useState(() => ({ ...runMpi(MPI_PRESETS[0]), runId: 1 }));
   const set = (k, v) => setForm((f) => ({ ...f, [k]: v }));
   const run = (f = form) => setSim((prev) => ({ ...runMpi(f), runId: prev.runId + 1 }));
 
+  useLinkRun('mpi', () => run());
   return (
     <div className="space-y-4">
       <div className={CARD}>
@@ -711,7 +714,7 @@ function MpiPanel() {
 // ============================================================================
 
 export default function ParallelSim() {
-  const [section, setSection] = useState('laws');
+  const [section, setSection] = useSimInput('section', 'laws', FEATURES.map((f) => f.id));
   const meta = FEATURES.find((f) => f.id === section) || FEATURES[0];
 
   return (

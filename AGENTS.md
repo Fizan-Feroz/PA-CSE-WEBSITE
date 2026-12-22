@@ -91,6 +91,27 @@ src/
 
 ---
 
+### NBA records and portal extras (December 2026)
+
+```
+shared/nba.js                 # STUDENT_NAMES_APPROVED (false until written college approval), categories, CSV helper
+shared/nbaRecords.js          # Achievements and outcomes helpers
+shared/attainment.js          # CO-PO attainment maths (runs in the browser; marks never reach the server)
+shared/labSims.js             # Simulator ids and exercise link checks (no React)
+server/handlers/{version,contentReview,feedback,registrations,alumniSignup}.mjs
+server/lib/{contentReview,feedback,registrations,alumni}.mjs   # feedback.db / registrations.db / JSON files in DATA_DIR
+src/faculty/nba/*Panel.jsx    # Dashboard, Accuracy, Achievements, Placements, Outcomes, Attainment, Feedback,
+                              # Lab exercises, Registrations, Alumni (lazy-loaded from FacultyPortal.jsx)
+src/faculty/VersionBadge.jsx  # Site build vs college PC vs GitHub main
+src/components/nba/*Section.jsx  # Public Outcomes, Achievements, Placements, Alumni (render nothing when empty)
+src/feedback/                 # Public stakeholder feedback page at /feedback/<id>
+src/certificates/             # Printable participation certificates (signature lines left blank)
+src/lab/sims/simInputs.js     # Simulator inputs in the URL; /lab?tab=exercises lists published exercises
+```
+
+- Placement records hold counts only, never student names. Student names on achievements stay hidden while `STUDENT_NAMES_APPROVED` is false.
+- Event registration is individual only (no teams).
+
 ## 3. Data Contracts & Canonical Schema (`src/data/cseData.js`)
 
 All dynamic content is strictly governed by [`src/data/cseData.js`](src/data/cseData.js). Agents modifying or adding data must satisfy these TypeScript-equivalent shapes:
@@ -163,5 +184,5 @@ Before concluding any turn modifying this codebase:
 - [ ] Run `npm run lint` and ensure 0 warnings and 0 errors.
 - [ ] Run `npm run build` and ensure bundle output builds cleanly under 1 second.
 - [ ] Verify that no stray hackathon terms ("prize pool", "admit one", "entry pass", "hackathon clock") are reintroduced.
-- [ ] Ensure all hyperlinks use valid anchors (`#student-hub-section`, `#curriculum-section`, `#local-ai-section`, `#lab-section`, `#timeline-observatory`, `#faculty-section`, `#labs-section`, `#projects-section`, `#events-section`, `#gallery-section`).
+- [ ] Ensure all hyperlinks use valid anchors (`#student-hub-section`, `#curriculum-section`, `#local-ai-section`, `#lab-section`, `#timeline-observatory`, `#faculty-section`, `#labs-section`, `#projects-section`, `#events-section`, `#gallery-section`, and, once their records are published, `#outcomes-section`, `#achievements-section`, `#placements-section`, `#alumni-section`).
 - [ ] Ensure all file links in documentation are repository-relative Markdown links with forward slashes.

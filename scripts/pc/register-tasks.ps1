@@ -4,6 +4,11 @@ param(
     [string]$BackupDest = "",
     [int]$KeepBackups = 14,
     [string]$BackupTime = "02:30",
+    # Extra backup destinations, separated by ';' (second drive, Google Drive for desktop folder).
+    [string]$MirrorDest = "",
+    [string]$VerifyTime = "03:30",
+    [ValidateSet("Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday")]
+    [string]$VerifyDay = "Sunday",
     [int]$NodePort = 8787,
     [string]$ListenHost = "127.0.0.1",
     [int]$OllamaParallel = 2,
@@ -20,7 +25,8 @@ $ErrorActionPreference = "Stop"
 $TaskNames = @(
     "PACE-CSE-Ollama",
     "PACE-CSE-Node",
-    "PACE-CSE-Backup"
+    "PACE-CSE-Backup",
+    "PACE-CSE-BackupVerify"
 )
 
 $LegacyTaskNames = @(
@@ -104,6 +110,9 @@ try {
     if ($BackupTime -notmatch '^\d{2}:\d{2}$') {
         throw "-BackupTime must use HH:mm 24-hour format (e.g. 02:30)."
     }
+    if ($VerifyTime -notmatch '^\d{2}:\d{2}$') {
+        throw "-VerifyTime must use HH:mm 24-hour format (e.g. 03:30)."
+    }
     if ($NodePort -eq 11434) {
         throw "-NodePort cannot be 11434 (reserved for Ollama)."
     }
@@ -123,6 +132,20 @@ try {
     if (($resolvedDestFull.Equals($resolvedDataFull, [System.StringComparison]::OrdinalIgnoreCase)) -or
         ($resolvedDestFull.StartsWith($resolvedDataFull + '\', [System.StringComparison]::OrdinalIgnoreCase))) {
         throw "Refusing -BackupDest '$BackupDest' because it is inside or equal to DATA_DIR '$effectiveDataDir'."
+    }
+    $mirrorList = @()
+    if (-not [string]::IsNullOrWhiteSpace($MirrorDest)) {
+        $mirrorList = @($MirrorDest.Split(';') | ForEach-Object { $_.Trim() } | Where-Object { $_ -ne "" })
+    }
+    foreach ($mirror in $mirrorList) {
+        $mirrorFull = [System.IO.Path]::GetFullPath($mirror).TrimEnd('\')
+        if (($mirrorFull.Equals($resolvedDataFull, [System.StringComparison]::OrdinalIgnoreCase)) -or
+            ($mirrorFull.StartsWith($resolvedDataFull + '\', [System.StringComparison]::OrdinalIgnoreCase))) {
+            throw "Refusing -MirrorDest '$mirror' because it is inside or equal to DATA_DIR '$effectiveDataDir'."
+        }
+        if ($mirrorFull.Equals($resolvedDestFull, [System.StringComparison]::OrdinalIgnoreCase)) {
+            throw "Refusing -MirrorDest '$mirror' because it is the same as -BackupDest."
+        }
     }
 
     if ([string]::IsNullOrWhiteSpace($LogDir)) {
@@ -164,8 +187,17 @@ try {
         RepoDir = $RepoDir
         DataDir = $DataDir
         Keep = $KeepBackups
+        MirrorDest = $MirrorDest
         LogFile = (Join-Path $LogDir "backup.log")
     }
+    $verifyParams = [ordered]@{
+        BackupDest = $BackupDest
+        RepoDir = $RepoDir
+        DataDir = $DataDir
+        MirrorDest = $MirrorDest
+        LogFile = (Join-Path $LogDir "backup-verify.log")
+    }
+    $verifyArgs = (Build-PowerShellArgs -ScriptPath $backupScript -Params $verifyParams) + " -Verify"
 
     $daemonSettings = New-ScheduledTaskSettingsSet `
         -AllowStartIfOnBatteries `
@@ -186,6 +218,8 @@ try {
     $nodeTrigger = New-ScheduledTaskTrigger -AtStartup
     $nodeTrigger.Delay = "PT15S"
     $backupTrigger = New-ScheduledTaskTrigger -Daily -At $BackupTime
+    # The ScheduledTasks cmdlets have no monthly trigger; every four weeks is the closest.
+    $verifyTrigger = New-ScheduledTaskTrigger -Weekly -WeeksInterval 4 -DaysOfWeek $VerifyDay -At $VerifyTime
 
     $definitions = @(
         @{
@@ -207,6 +241,13 @@ try {
             Desc = "Daily backup of PACE CSE DATA_DIR to $BackupDest (keep newest $KeepBackups)."
             Args = (Build-PowerShellArgs -ScriptPath $backupScript -Params $backupParams)
             Trigger = $backupTrigger
+            Settings = $backupSettings
+        },
+        @{
+            Name = "PACE-CSE-BackupVerify"
+            Desc = "Every four weeks: checks the newest PACE CSE backup in $BackupDest (and mirrors) opens and parses."
+            Args = $verifyArgs
+            Trigger = $verifyTrigger
             Settings = $backupSettings
         }
     )

@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { firstRun, useSimInput } from './simInputs.js';
 import { AlertTriangle, Play } from 'lucide-react';
 import StepPlayer from '../StepPlayer.jsx';
 import {
@@ -83,8 +84,8 @@ const TRUTH_PRESETS = [
 ];
 
 function TruthPanel() {
-  const [text, setText] = useState(TRUTH_PRESETS[2].a);
-  const [result, setResult] = useState(() => truthTable(TRUTH_PRESETS[2].a));
+  const [text, setText] = useSimInput('truth_formula', TRUTH_PRESETS[2].a);
+  const [result, setResult] = useState(() => firstRun(() => truthTable(text), () => truthTable(TRUTH_PRESETS[2].a)));
 
   function run(t) {
     setResult(truthTable(t));
@@ -170,9 +171,11 @@ const EQUIV_PRESETS = [
 ];
 
 function EquivPanel() {
-  const [a, setA] = useState(EQUIV_PRESETS[0].a);
-  const [b, setB] = useState(EQUIV_PRESETS[0].b);
-  const [result, setResult] = useState(() => checkEquivalence(EQUIV_PRESETS[0].a, EQUIV_PRESETS[0].b));
+  const [a, setA] = useSimInput('equiv_a', EQUIV_PRESETS[0].a);
+  const [b, setB] = useSimInput('equiv_b', EQUIV_PRESETS[0].b);
+  const [result, setResult] = useState(() =>
+    firstRun(() => checkEquivalence(a, b), () => checkEquivalence(EQUIV_PRESETS[0].a, EQUIV_PRESETS[0].b))
+  );
 
   return (
     <div className="space-y-3">
@@ -307,10 +310,13 @@ function MatrixView({ elems, step }) {
 
 function ClosurePanel() {
   const first = CLOSURE_PRESETS[0];
-  const [elems, setElems] = useState(first.elems);
-  const [pairs, setPairs] = useState(first.pairs);
-  const [kind, setKind] = useState(first.kind);
-  const [sim, setSim] = useState(() => ({ ...parseClosure(first.elems, first.pairs, first.kind), runId: 0 }));
+  const [elems, setElems] = useSimInput('rel_elems', first.elems);
+  const [pairs, setPairs] = useSimInput('rel_pairs', first.pairs);
+  const [kind, setKind] = useSimInput('rel_kind', first.kind, ['reflexive', 'symmetric', 'transitive']);
+  const [sim, setSim] = useState(() => ({
+    ...firstRun(() => parseClosure(elems, pairs, kind), () => parseClosure(first.elems, first.pairs, first.kind)),
+    runId: 0
+  }));
 
   function run(e, p, k) {
     setSim((s) => ({ ...parseClosure(e, p, k), runId: s.runId + 1 }));
@@ -477,9 +483,12 @@ function buildEuler(nRaw, edgesRaw) {
 
 function EulerPanel() {
   const first = GRAPH_PRESETS[0];
-  const [n, setN] = useState(first.n);
-  const [edges, setEdges] = useState(first.edges);
-  const [sim, setSim] = useState(() => ({ ...buildEuler(first.n, first.edges), runId: 0 }));
+  const [n, setN] = useSimInput('euler_n', first.n);
+  const [edges, setEdges] = useSimInput('euler_edges', first.edges);
+  const [sim, setSim] = useState(() => ({
+    ...firstRun(() => buildEuler(n, edges), () => buildEuler(first.n, first.edges)),
+    runId: 0
+  }));
 
   function run(nv, ev) {
     setSim((s) => ({ ...buildEuler(nv, ev), runId: s.runId + 1 }));
@@ -560,10 +569,13 @@ function buildHamilton(nRaw, edgesRaw, mode) {
 
 function HamiltonPanel() {
   const first = GRAPH_PRESETS[3];
-  const [n, setN] = useState(first.n);
-  const [edges, setEdges] = useState(first.edges);
-  const [mode, setMode] = useState('cycle');
-  const [sim, setSim] = useState(() => ({ ...buildHamilton(first.n, first.edges, 'cycle'), runId: 0 }));
+  const [n, setN] = useSimInput('ham_n', first.n);
+  const [edges, setEdges] = useSimInput('ham_edges', first.edges);
+  const [mode, setMode] = useSimInput('ham_mode', 'cycle', ['cycle', 'path']);
+  const [sim, setSim] = useState(() => ({
+    ...firstRun(() => buildHamilton(n, edges, mode), () => buildHamilton(first.n, first.edges, 'cycle')),
+    runId: 0
+  }));
 
   function run(nv, ev, m) {
     setSim((s) => ({ ...buildHamilton(nv, ev, m), runId: s.runId + 1 }));
@@ -622,7 +634,7 @@ function HamiltonPanel() {
 // ----------------------------------------------------------------------------
 
 export default function DiscreteSim() {
-  const [feature, setFeature] = useState('truth');
+  const [feature, setFeature] = useSimInput('section', 'truth', FEATURES.map((f) => f.id));
   return (
     <div className="space-y-4">
       <div className={CARD}>

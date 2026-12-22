@@ -1,4 +1,5 @@
 import React, { useMemo, useState } from 'react';
+import { useSimInput } from './simInputs.js';
 import { Play, Plus, Trash2 } from 'lucide-react';
 import StepPlayer from '../StepPlayer.jsx';
 import { simulate } from './automata.js';
@@ -129,15 +130,17 @@ function groupEdges(states, alphabet, table) {
 }
 
 export default function AutomataSim() {
-  const [presetId, setPresetId] = useState(PRESETS[0].id);
-  const [states, setStates] = useState(PRESETS[0].states);
-  const [alphabetText, setAlphabetText] = useState(PRESETS[0].alphabet.join(', '));
-  const [alphabet, setAlphabet] = useState(PRESETS[0].alphabet);
-  const [startState, setStartState] = useState(PRESETS[0].start);
-  const [acceptStates, setAcceptStates] = useState(PRESETS[0].accept);
-  const [table, setTable] = useState(PRESETS[0].table);
-  const [inputText, setInputText] = useState(PRESETS[0].sampleInput);
-  const [activeInput, setActiveInput] = useState(PRESETS[0].sampleInput);
+  // A shared link can pick the machine (by preset) and the input string.
+  const [presetId, setPresetId] = useSimInput('dfa_preset', PRESETS[0].id, PRESETS.map((p) => p.id));
+  const [first] = useState(() => PRESETS.find((p) => p.id === presetId) || PRESETS[0]);
+  const [states, setStates] = useState(first.states);
+  const [alphabetText, setAlphabetText] = useState(first.alphabet.join(', '));
+  const [alphabet, setAlphabet] = useState(first.alphabet);
+  const [startState, setStartState] = useState(first.start);
+  const [acceptStates, setAcceptStates] = useState(first.accept);
+  const [table, setTable] = useState(first.table);
+  const [inputText, setInputText] = useSimInput('dfa_input', first.sampleInput);
+  const [activeInput, setActiveInput] = useState(inputText);
   const [newStateName, setNewStateName] = useState('');
   const [error, setError] = useState('');
   const [runId, setRunId] = useState(1);

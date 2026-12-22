@@ -1,4 +1,5 @@
 import React, { useMemo, useState } from 'react';
+import { useLinkRun, useSimInput } from './simInputs.js';
 import { AlertTriangle, Calculator, Network, Play, Route, Send, TrendingUp } from 'lucide-react';
 import StepPlayer from '../StepPlayer.jsx';
 import { arqSimulate, linkState, splitSubnets, subnetInfo, tcpCongestion } from './net2.js';
@@ -192,11 +193,11 @@ function ArqView({ step, frames }) {
 }
 
 function ArqPanel() {
-  const [protocol, setProtocol] = useState('go-back-n');
-  const [framesText, setFramesText] = useState('8');
-  const [windowText, setWindowText] = useState('4');
-  const [lfText, setLfText] = useState('2');
-  const [laText, setLaText] = useState('');
+  const [protocol, setProtocol] = useSimInput('arq_protocol', 'go-back-n', ARQ_PROTOCOLS.map(([id]) => id));
+  const [framesText, setFramesText] = useSimInput('arq_frames', '8');
+  const [windowText, setWindowText] = useSimInput('arq_window', '4');
+  const [lfText, setLfText] = useSimInput('arq_lostframes', '2');
+  const [laText, setLaText] = useSimInput('arq_lostacks', '');
   const [error, setError] = useState('');
   const [sim, setSim] = useState(() => ({
     steps: arqSimulate('go-back-n', { frames: 8, window: 4, lostFrames: [2], lostAcks: [] }),
@@ -218,6 +219,7 @@ function ArqPanel() {
     setError('');
     setSim((prev) => ({ steps, frames, runId: prev.runId + 1 }));
   }
+  useLinkRun('arq', () => run(protocol, framesText, windowText, lfText, laText));
 
   function pick(p) {
     setProtocol(p.protocol);
@@ -377,11 +379,11 @@ function CwndChart({ steps, upto }) {
 }
 
 function TcpPanel() {
-  const [variant, setVariant] = useState('tahoe');
-  const [roundsText, setRoundsText] = useState('14');
-  const [ssText, setSsText] = useState('8');
-  const [cwndText, setCwndText] = useState('1');
-  const [lossText, setLossText] = useState('7:timeout');
+  const [variant, setVariant] = useSimInput('tcp_variant', 'tahoe', ['tahoe', 'reno']);
+  const [roundsText, setRoundsText] = useSimInput('tcp_rounds', '14');
+  const [ssText, setSsText] = useSimInput('tcp_ssthresh', '8');
+  const [cwndText, setCwndText] = useSimInput('tcp_cwnd', '1');
+  const [lossText, setLossText] = useSimInput('tcp_losses', '7:timeout');
   const [error, setError] = useState('');
   const [sim, setSim] = useState(() => ({
     steps: tcpCongestion('tahoe', { rounds: 14, ssthresh: 8, initialCwnd: 1, losses: [{ round: 7, type: 'timeout' }] }),
@@ -402,6 +404,7 @@ function TcpPanel() {
     setError('');
     setSim((prev) => ({ steps, runId: prev.runId + 1 }));
   }
+  useLinkRun('tcp', () => run(variant, roundsText, ssText, cwndText, lossText));
 
   function pick(p) {
     setVariant(p.variant);
@@ -538,8 +541,8 @@ function BitStrip({ ip, prefix, label }) {
 }
 
 function SubnetPanel() {
-  const [cidr, setCidr] = useState('192.168.10.37/26');
-  const [countText, setCountText] = useState('4');
+  const [cidr, setCidr] = useSimInput('cidr_block', '192.168.10.37/26');
+  const [countText, setCountText] = useSimInput('cidr_count', '4');
   const [applied, setApplied] = useState({ cidr: '192.168.10.37/26', count: 4 });
 
   const result = useMemo(() => {
@@ -553,6 +556,7 @@ function SubnetPanel() {
     const count = parseIntStrict(n);
     setApplied({ cidr: c, count: count === null ? NaN : count });
   }
+  useLinkRun('cidr', () => apply(cidr, countText));
 
   const info = result.info;
   const rows = info
@@ -874,9 +878,9 @@ function LsView({ step, graph, source }) {
 
 function LinkStatePanel() {
   const first = LS_PRESETS[0];
-  const [nodesText, setNodesText] = useState(first.nodes);
-  const [linksText, setLinksText] = useState(first.links);
-  const [source, setSource] = useState(first.source);
+  const [nodesText, setNodesText] = useSimInput('ls_nodes', first.nodes);
+  const [linksText, setLinksText] = useSimInput('ls_links', first.links);
+  const [source, setSource] = useSimInput('ls_source', first.source);
   const [error, setError] = useState('');
   const [sim, setSim] = useState(() => {
     const g = parseGraph(first.nodes, first.links);
@@ -892,6 +896,7 @@ function LinkStatePanel() {
     setError('');
     setSim((prev) => ({ steps, graph: g, source: s, runId: prev.runId + 1 }));
   }
+  useLinkRun('ls', () => run(nodesText, linksText, source));
 
   function pick(p) {
     setNodesText(p.nodes);
@@ -945,7 +950,7 @@ function LinkStatePanel() {
 // ============================================================================
 
 export default function Net2Sim() {
-  const [section, setSection] = useState('arq');
+  const [section, setSection] = useSimInput('section', 'arq', FEATURES.map((f) => f.id));
   const meta = FEATURES.find((f) => f.id === section) || FEATURES[0];
 
   return (

@@ -28,6 +28,11 @@ import { createDecideHandler, DECIDE_MAX_BODY_BYTES } from './handlers/decide.mj
 import { createFilesHandler } from './handlers/files.mjs';
 import { createWhatsAppHandler, WHATSAPP_MAX_BODY_BYTES } from './handlers/whatsapp.mjs';
 import { createStaticHandler } from './handlers/static.mjs';
+import { createVersionHandler } from './handlers/version.mjs';
+import { createContentReviewHandler } from './handlers/contentReview.mjs';
+import { createFeedbackHandler } from './handlers/feedback.mjs';
+import { createRegistrationsHandler } from './handlers/registrations.mjs';
+import { createAlumniSignupHandler } from './handlers/alumniSignup.mjs';
 import { errorResponse, SECURITY_HEADERS } from './handlers/http.mjs';
 
 const DEFAULT_PORT = 8787;
@@ -211,8 +216,9 @@ export async function createApp({
     students,
     activity
   });
+  const studentAuth = createStudentAuthenticator({ findStudent: students.getStudent, now });
   const studentPortal = createStudentPortalHandler({
-    auth: createStudentAuthenticator({ findStudent: students.getStudent, now }),
+    auth: studentAuth,
     students,
     activity,
     now
@@ -267,6 +273,20 @@ export async function createApp({
     verifyToken: whatsappVerifyToken,
     appSecret: whatsappAppSecret
   });
+  // NBA records and portal extras. Each handler owns its own data file under DATA_DIR.
+  const extraDeps = { auth, studentAuth, store, students, activity, pipeline, baseContent, now, rootDir: ROOT_DIR };
+  const handleVersion = createVersionHandler(extraDeps);
+  const handleContentReview = createContentReviewHandler(extraDeps);
+  const handleFeedback = createFeedbackHandler(extraDeps);
+  const handleRegistrations = createRegistrationsHandler(extraDeps);
+  const handleAlumniSignup = createAlumniSignupHandler(extraDeps);
+  const prefixRoutes = [
+    ['/api/version', handleVersion],
+    ['/api/content-review', handleContentReview],
+    ['/api/feedback', handleFeedback],
+    ['/api/registrations', handleRegistrations],
+    ['/api/alumni-signup', handleAlumniSignup]
+  ];
   const handleStatic = createStaticHandler({ distDir, dataDir: store.dataDir || dataDir });
 
   async function handleRequest(request) {
@@ -324,6 +344,9 @@ export async function createApp({
     if (pathname.startsWith('/api/files/')) {
       return handleFiles(request);
     }
+    for (const [prefix, handler] of prefixRoutes) {
+      if (pathname === prefix || pathname.startsWith(`${prefix}/`)) return handler(request);
+    }
     if (Object.hasOwn(extraHandlers, pathname)) {
       return extraHandlers[pathname](request, { store, pipeline, auth });
     }
@@ -346,6 +369,7 @@ export async function createApp({
     close: () => {
       activity?.close?.();
       students.close?.();
+      for (const [, handler] of prefixRoutes) handler.close?.();
     },
     handleRequest
   };

@@ -23,7 +23,18 @@ export const ACTIVITY_ACTIONS = Object.freeze([
   'classteacher.set',
   'material.download',
   'gallery.upload',
-  'gallery.delete'
+  'gallery.delete',
+  'content.review',
+  'alumni.approve',
+  'alumni.reject',
+  'alumni.decide',
+  'feedback.create',
+  'feedback.close',
+  'feedback.delete',
+  'registration.export',
+  'registration.attendance',
+  'event.register',
+  'event.cancel'
 ]);
 
 const DEFAULT_LIMIT = 50;

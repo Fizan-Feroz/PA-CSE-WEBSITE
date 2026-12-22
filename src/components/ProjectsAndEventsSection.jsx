@@ -1,10 +1,10 @@
 import React, { useState, useMemo } from 'react';
-import { Rocket, Calendar, MapPin } from 'lucide-react';
+import { Rocket, Calendar, MapPin, UserCheck } from 'lucide-react';
 import { useDepartmentData } from '../context/DepartmentContextCore';
 import { splitByDate } from '../../shared/events.js';
 import { todayIso } from '../../shared/notices.js';
 
-function EventCard({ ev }) {
+function EventCard({ ev, upcoming = false }) {
   return (
     <div className="bg-[#E6DED4] border-2 border-[#111111] shadow-print-sm rounded-[2px] p-5 flex flex-col justify-between">
       <div>
@@ -29,6 +29,13 @@ function EventCard({ ev }) {
         <h4 className="font-tech text-lg font-bold uppercase text-[#111111] mb-2 leading-snug">
           {ev.title}
         </h4>
+
+        {upcoming && ev.registration === 'open' && (
+          <p className="inline-flex items-start gap-1.5 mb-3 px-2 py-1 rounded-[2px] border-2 border-[#111111] bg-[#102D69] text-[#F6F2EB] font-tech text-[11px] font-bold uppercase tracking-wider leading-tight">
+            <UserCheck className="w-3.5 h-3.5 shrink-0" />
+            <span>Registration open: sign in with your USN to register</span>
+          </p>
+        )}
 
         <p className="font-sans text-xs text-[#111111]/80 leading-relaxed mb-4 font-medium">
           {ev.description}
@@ -131,7 +138,7 @@ export default function ProjectsAndEventsSection() {
 
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
             {upcomingEvents.map((ev) => (
-              <EventCard key={ev.id} ev={ev} />
+              <EventCard key={ev.id} ev={ev} upcoming={groups.upcoming.includes(ev)} />
             ))}
           </div>
 

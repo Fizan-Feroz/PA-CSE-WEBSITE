@@ -1,4 +1,5 @@
-import React, { useId, useMemo, useState } from 'react';
+import React, { useId, useMemo } from 'react';
+import { useSimInput } from './simInputs.js';
 import { AlertTriangle, Binary, BookOpen, Cpu, GitBranch, Layers, Network, Regex } from 'lucide-react';
 import StepPlayer from '../StepPlayer.jsx';
 import {
@@ -301,11 +302,11 @@ const NFA_PRESETS = [
 ];
 
 function NfaDfaPanel() {
-  const [pid, setPid] = useState(NFA_PRESETS[0].id);
-  const [text, setText] = useState(NFA_PRESETS[0].text);
-  const [start, setStart] = useState(NFA_PRESETS[0].start);
-  const [accept, setAccept] = useState(NFA_PRESETS[0].accept);
-  const [test, setTest] = useState(NFA_PRESETS[0].test);
+  const [pid, setPid] = useSimInput('nfa_preset', NFA_PRESETS[0].id, NFA_PRESETS.map((p) => p.id));
+  const [text, setText] = useSimInput('nfa_text', NFA_PRESETS[0].text);
+  const [start, setStart] = useSimInput('nfa_start', NFA_PRESETS[0].start);
+  const [accept, setAccept] = useSimInput('nfa_accept', NFA_PRESETS[0].accept);
+  const [test, setTest] = useSimInput('nfa_test', NFA_PRESETS[0].test);
 
   function pick(id) {
     const p = NFA_PRESETS.find((x) => x.id === id);
@@ -415,10 +416,10 @@ const DFA_PRESETS = [
 ];
 
 function MinimizePanel() {
-  const [pid, setPid] = useState(DFA_PRESETS[0].id);
-  const [text, setText] = useState(DFA_PRESETS[0].text);
-  const [start, setStart] = useState(DFA_PRESETS[0].start);
-  const [accept, setAccept] = useState(DFA_PRESETS[0].accept);
+  const [pid, setPid] = useSimInput('min_preset', DFA_PRESETS[0].id, DFA_PRESETS.map((p) => p.id));
+  const [text, setText] = useSimInput('min_text', DFA_PRESETS[0].text);
+  const [start, setStart] = useSimInput('min_start', DFA_PRESETS[0].start);
+  const [accept, setAccept] = useSimInput('min_accept', DFA_PRESETS[0].accept);
 
   function pick(id) {
     const p = DFA_PRESETS.find((x) => x.id === id);
@@ -533,9 +534,9 @@ const REGEX_PRESETS = [
 ];
 
 function RegexPanel() {
-  const [pid, setPid] = useState(REGEX_PRESETS[0].id);
-  const [re, setRe] = useState(REGEX_PRESETS[0].re);
-  const [tests, setTests] = useState(REGEX_PRESETS[0].tests);
+  const [pid, setPid] = useSimInput('regex_preset', REGEX_PRESETS[0].id, REGEX_PRESETS.map((p) => p.id));
+  const [re, setRe] = useSimInput('regex_re', REGEX_PRESETS[0].re);
+  const [tests, setTests] = useSimInput('regex_tests', REGEX_PRESETS[0].tests);
 
   function pick(id) {
     const p = REGEX_PRESETS.find((x) => x.id === id);
@@ -622,12 +623,12 @@ const PDA_PRESETS = [
 ];
 
 function PdaPanel() {
-  const [pid, setPid] = useState(PDA_PRESETS[0].id);
-  const [text, setText] = useState(PDA_PRESETS[0].text);
-  const [start, setStart] = useState(PDA_PRESETS[0].start);
-  const [accept, setAccept] = useState(PDA_PRESETS[0].accept);
-  const [mode, setMode] = useState(PDA_PRESETS[0].mode);
-  const [input, setInput] = useState(PDA_PRESETS[0].input);
+  const [pid, setPid] = useSimInput('pda_preset', PDA_PRESETS[0].id, PDA_PRESETS.map((p) => p.id));
+  const [text, setText] = useSimInput('pda_text', PDA_PRESETS[0].text);
+  const [start, setStart] = useSimInput('pda_start', PDA_PRESETS[0].start);
+  const [accept, setAccept] = useSimInput('pda_accept', PDA_PRESETS[0].accept);
+  const [mode, setMode] = useSimInput('pda_mode', PDA_PRESETS[0].mode, ['final', 'empty']);
+  const [input, setInput] = useSimInput('pda_input', PDA_PRESETS[0].input);
 
   function pick(id) {
     const p = PDA_PRESETS.find((x) => x.id === id);
@@ -723,12 +724,12 @@ const TM_UI_PRESETS = [
 ];
 
 function TmPanel() {
-  const [pid, setPid] = useState(TM_UI_PRESETS[0].id);
-  const [text, setText] = useState(TM_UI_PRESETS[0].text);
-  const [start, setStart] = useState(TM_UI_PRESETS[0].start);
-  const [accept, setAccept] = useState(TM_UI_PRESETS[0].accept);
-  const [input, setInput] = useState(TM_UI_PRESETS[0].input);
-  const [limit, setLimit] = useState('500');
+  const [pid, setPid] = useSimInput('tm_preset', TM_UI_PRESETS[0].id, TM_UI_PRESETS.map((p) => p.id));
+  const [text, setText] = useSimInput('tm_text', TM_UI_PRESETS[0].text);
+  const [start, setStart] = useSimInput('tm_start', TM_UI_PRESETS[0].start);
+  const [accept, setAccept] = useSimInput('tm_accept', TM_UI_PRESETS[0].accept);
+  const [input, setInput] = useSimInput('tm_input', TM_UI_PRESETS[0].input);
+  const [limit, setLimit] = useSimInput('tm_limit', '500');
 
   function pick(id) {
     const p = TM_UI_PRESETS.find((x) => x.id === id);
@@ -848,10 +849,10 @@ function ParseTreeSvg({ tree }) {
 }
 
 function CfgPanel() {
-  const [pid, setPid] = useState(CFG_PRESETS[0].id);
-  const [text, setText] = useState(CFG_PRESETS[0].text);
-  const [target, setTarget] = useState(CFG_PRESETS[0].target);
-  const [mode, setMode] = useState('leftmost');
+  const [pid, setPid] = useSimInput('cfg_preset', CFG_PRESETS[0].id, CFG_PRESETS.map((p) => p.id));
+  const [text, setText] = useSimInput('cfg_text', CFG_PRESETS[0].text);
+  const [target, setTarget] = useSimInput('cfg_target', CFG_PRESETS[0].target);
+  const [mode, setMode] = useSimInput('cfg_mode', 'leftmost', ['leftmost', 'rightmost']);
 
   function pick(id) {
     const p = CFG_PRESETS.find((x) => x.id === id);
@@ -925,7 +926,7 @@ const TABS = [
 ];
 
 export default function Automata2Sim() {
-  const [section, setSection] = useState('nfa');
+  const [section, setSection] = useSimInput('section', 'nfa', TABS.map((t) => t.id));
   const active = TABS.find((t) => t.id === section) || TABS[0];
   const Panel = active.Panel;
 

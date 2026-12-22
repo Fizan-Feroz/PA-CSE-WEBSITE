@@ -3,6 +3,11 @@ param(
     [string]$RepoDir = "",
     [string]$DataDir = "",
     [int]$Keep = 14,
+    # Extra backup destinations (second drive, Google Drive for desktop folder). Separate several
+    # with ';'. Each becomes one --mirror for scripts/backup-data.mjs.
+    [string]$MirrorDest = "",
+    # Check the newest backup in -BackupDest and each -MirrorDest instead of making a new one.
+    [switch]$Verify,
     [string]$NodeExe = "",
     [string]$LogFile = ""
 )
@@ -58,14 +63,33 @@ try {
         throw "Backup script not found at: $backupScript"
     }
 
+    $mirrors = @()
+    if (-not [string]::IsNullOrWhiteSpace($MirrorDest)) {
+        $mirrors = @($MirrorDest.Split(';') | ForEach-Object { $_.Trim() } | Where-Object { $_ -ne "" })
+    }
+
     $resolvedNode = Resolve-NodeExe -ExplicitPath $NodeExe
-    $nodeArgs = @($backupScript, "--dest", $BackupDest, "--keep", [string]$Keep)
+    if ($Verify) {
+        $nodeArgs = @($backupScript, "--verify", "--dest", $BackupDest)
+    }
+    else {
+        $nodeArgs = @($backupScript, "--dest", $BackupDest, "--keep", [string]$Keep)
+    }
+    foreach ($mirror in $mirrors) {
+        $nodeArgs += @("--mirror", $mirror)
+    }
     if (-not [string]::IsNullOrWhiteSpace($DataDir)) {
         $nodeArgs += @("--data-dir", $DataDir)
     }
 
     Set-Location -LiteralPath $RepoDir
-    Write-Output "[INFO] Running data backup to $BackupDest (keep=$Keep)"
+    $mirrorNote = if ($mirrors.Count -gt 0) { " + mirrors: " + ($mirrors -join ", ") } else { "" }
+    if ($Verify) {
+        Write-Output "[INFO] Verifying newest backup in $BackupDest$mirrorNote"
+    }
+    else {
+        Write-Output "[INFO] Running data backup to $BackupDest (keep=$Keep)$mirrorNote"
+    }
 
     if (-not [string]::IsNullOrWhiteSpace($LogFile)) {
         $logParent = Split-Path -Parent $LogFile

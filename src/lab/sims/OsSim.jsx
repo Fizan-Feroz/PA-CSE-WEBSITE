@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { readSimInput, useLinkRun, useShareSimInput, useSimInput } from './simInputs.js';
 import { AlertTriangle, Cpu, Layers, Play, Plus, Trash2 } from 'lucide-react';
 import StepPlayer from '../StepPlayer.jsx';
 import { fcfs, fifo, lru, optimal, priority, roundRobin, sjf, srtf } from './os.js';
@@ -195,10 +196,23 @@ function validateAndRunPages(refsRaw, framesRaw, algo) {
   return { result, refs, frameCount };
 }
 
+// Process table as text for shared links: "P1,0,8,3; P2,1,4,1" (id, arrival, burst, priority).
+const rowsToText = (rows) => rows.map((r) => [r.id, r.arrival, r.burst, r.priority].join(',')).join('; ');
+function textToRows(text) {
+  const rows = String(text)
+    .split(';')
+    .map((part) => part.split(',').map((x) => x.trim()))
+    .filter((cells) => cells.length === 4 && cells[0])
+    .map(([id, arrival, burst, priority]) => ({ id, arrival, burst, priority }));
+  return rows.length > 0 && rows.length <= 12 ? rows : null;
+}
+const DEFAULT_PROCS = rowsToText(CPU_PRESETS[0].rows);
+
 function CpuSchedulingPanel() {
-  const [algo, setAlgo] = useState('srtf');
-  const [rows, setRows] = useState(CPU_PRESETS[0].rows);
-  const [quantum, setQuantum] = useState(CPU_PRESETS[0].quantum);
+  const [algo, setAlgo] = useSimInput('cpu_algo', 'srtf', CPU_ALGOS.map((a) => a.id));
+  const [rows, setRows] = useState(() => textToRows(readSimInput('cpu_procs', DEFAULT_PROCS)) || CPU_PRESETS[0].rows);
+  const [quantum, setQuantum] = useSimInput('cpu_quantum', CPU_PRESETS[0].quantum);
+  useShareSimInput('cpu_procs', rowsToText(rows), DEFAULT_PROCS);
   const [error, setError] = useState('');
   const [sim, setSim] = useState(() => {
     const init = validateAndRunCpu(CPU_PRESETS[0].rows, 'srtf', CPU_PRESETS[0].quantum);
@@ -217,6 +231,7 @@ function CpuSchedulingPanel() {
     setSim((prev) => ({ ...out, algo: nextAlgo, runId: prev.runId + 1 }));
   }
 
+  useLinkRun('cpu', () => runWith(rows, algo, quantum));
   function applyPreset(preset) {
     setRows(preset.rows.map((r) => ({ ...r })));
     setQuantum(preset.quantum);
@@ -565,9 +580,9 @@ function CpuSchedulingPanel() {
 }
 
 function PageReplacementPanel() {
-  const [algo, setAlgo] = useState('lru');
-  const [refsText, setRefsText] = useState(PAGE_PRESETS[0].refs);
-  const [framesText, setFramesText] = useState(PAGE_PRESETS[0].frames);
+  const [algo, setAlgo] = useSimInput('page_algo', 'lru', PAGE_ALGOS.map((a) => a.id));
+  const [refsText, setRefsText] = useSimInput('page_refs', PAGE_PRESETS[0].refs);
+  const [framesText, setFramesText] = useSimInput('page_frames', PAGE_PRESETS[0].frames);
   const [error, setError] = useState('');
   const [sim, setSim] = useState(() => {
     const init = validateAndRunPages(PAGE_PRESETS[0].refs, PAGE_PRESETS[0].frames, 'lru');
@@ -586,6 +601,7 @@ function PageReplacementPanel() {
     setSim((prev) => ({ ...out, algo: nextAlgo, runId: prev.runId + 1 }));
   }
 
+  useLinkRun('page', () => runWith(refsText, framesText, algo));
   function applyPreset(preset) {
     setRefsText(preset.refs);
     setFramesText(preset.frames);
@@ -820,7 +836,7 @@ function PageReplacementPanel() {
 }
 
 export default function OsSim() {
-  const [section, setSection] = useState('cpu');
+  const [section, setSection] = useSimInput('section', 'cpu', ['cpu', 'pages']);
 
   return (
     <section className="space-y-4">

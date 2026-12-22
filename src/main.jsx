@@ -5,13 +5,17 @@ import App from './App.jsx'
 import { DepartmentDataProvider } from './context/DepartmentDataContext.jsx'
 import FacultyRoute from './faculty/FacultyRoute.jsx'
 import LabRoute from './lab/LabRoute.jsx'
+import FeedbackRoute from './feedback/FeedbackRoute.jsx'
 
 const route = window.location.pathname.replace(/\/+$/, '')
+const feedbackId = /^\/feedback\/([A-Za-z0-9-]{1,40})$/.exec(route)?.[1]
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>
     {route === '/faculty' ? (
       <FacultyRoute />
+    ) : feedbackId ? (
+      <FeedbackRoute formId={feedbackId} />
     ) : (
       <DepartmentDataProvider>
         {route === '/lab' ? <LabRoute /> : <App />}

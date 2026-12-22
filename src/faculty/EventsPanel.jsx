@@ -27,6 +27,28 @@ import {
 const FIELD_CLASS =
   'w-full px-3 py-2 bg-[#E6DED4] border-2 border-[#111111] rounded-[2px] text-sm font-sans focus:outline-none focus:bg-[#F6F2EB]';
 const LABEL_CLASS = 'block font-tech text-[11px] font-bold uppercase tracking-wider';
+// Individual student registration (see server/handlers/registrations.mjs). Kept here so the
+// shared event helpers stay unchanged; capacity 0 means no limit.
+const REGISTRATION_LABELS = { ...EVENT_LABELS, registration: 'Registration', capacity: 'Places' };
+
+function registrationForm(record = {}) {
+  return {
+    registration: record.registration === 'open' || record.registration === 'closed' ? record.registration : '',
+    capacity: Number.isInteger(record.capacity) && record.capacity > 0 ? String(record.capacity) : ''
+  };
+}
+
+function checkRegistrationForm(form) {
+  const text = String(form.capacity ?? '').trim();
+  if (text && (!/^\d{1,6}$/.test(text) || Number(text) > 100000)) return 'Places must be a whole number, or left empty for no limit.';
+  return '';
+}
+
+function registrationFields(form) {
+  const text = String(form.capacity ?? '').trim();
+  return { registration: form.registration || '', capacity: text ? Number(text) : 0 };
+}
+
 const BUTTON_CLASS =
   'btn-print inline-flex items-center gap-1.5 px-3 py-2 rounded-[2px] border-2 border-[#111111] font-tech text-xs font-bold uppercase tracking-wider cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed';
 
@@ -82,14 +104,14 @@ export default function EventsPanel({ token, onSessionExpired, onPasswordChangeR
     setErrorMessage('');
     setNotice('');
     setReview(null);
-    setEditor({ mode: 'add', id: newRecordId('ev'), form: emptyEvent() });
+    setEditor({ mode: 'add', id: newRecordId('ev'), form: { ...emptyEvent(), ...registrationForm() } });
   }
 
   function startEdit(record) {
     setErrorMessage('');
     setNotice('');
     setReview(null);
-    setEditor({ mode: 'edit', id: record.id, form: eventToForm(record) });
+    setEditor({ mode: 'edit', id: record.id, form: { ...eventToForm(record), ...registrationForm(record) } });
   }
 
   function updateForm(key, value) {
@@ -114,19 +136,19 @@ export default function EventsPanel({ token, onSessionExpired, onPasswordChangeR
   function handleSave(event) {
     event.preventDefault();
     if (!editor) return;
-    const problem = checkEventForm(editor.form);
+    const problem = checkEventForm(editor.form) || checkRegistrationForm(editor.form);
     if (problem) {
       setErrorMessage(problem);
       return;
     }
-    const fields = eventFields(editor.form);
+    const fields = { ...eventFields(editor.form), ...registrationFields(editor.form) };
     const op = editor.mode === 'add'
       ? addOp('events', editor.id, fields)
       : updateOp('events', editor.id, fields);
     sendOps(
       [op],
       editor.mode === 'add' ? 'New event submitted' : 'Edit submitted',
-      summarizeFields(fields, EVENT_LABELS)
+      summarizeFields({ ...fields, capacity: fields.capacity || '' }, REGISTRATION_LABELS)
     );
   }
 
@@ -173,6 +195,12 @@ export default function EventsPanel({ token, onSessionExpired, onPasswordChangeR
               {dates || item.date}
               {item.venue ? ` · ${item.venue}` : ''}
             </p>
+            {item.registration && (
+              <p className="font-tech text-[10px] font-bold uppercase tracking-wider text-[#102D69]">
+                Registration {item.registration}
+                {Number.isInteger(item.capacity) && item.capacity > 0 ? ` · ${item.capacity} places` : ''}
+              </p>
+            )}
           </div>
           <div className="flex gap-2 shrink-0">
             <button type="button" onClick={() => startEdit(item)} disabled={busy} aria-label={`Edit ${item.title}`} className={`${BUTTON_CLASS} bg-[#F6F2EB] text-[#111111]`}>
@@ -288,6 +316,19 @@ export default function EventsPanel({ token, onSessionExpired, onPasswordChangeR
             <div className="space-y-1 md:col-span-2 min-w-0">
               <label htmlFor="event-description" className={LABEL_CLASS}>Description</label>
               <textarea id="event-description" rows={3} value={editor.form.description} onChange={(e) => updateForm('description', e.target.value)} className={FIELD_CLASS} />
+            </div>
+            <div className="space-y-1 min-w-0">
+              <label htmlFor="event-registration" className={LABEL_CLASS}>Student registration</label>
+              <select id="event-registration" value={editor.form.registration} onChange={(e) => updateForm('registration', e.target.value)} className={FIELD_CLASS}>
+                <option value="">None</option>
+                <option value="open">Open: students can register</option>
+                <option value="closed">Closed: no new registrations</option>
+              </select>
+              <p className="text-[11px] text-[#111111]/70">Students register on their own with their USN, until the start date.</p>
+            </div>
+            <div className="space-y-1 min-w-0">
+              <label htmlFor="event-capacity" className={LABEL_CLASS}>Places (optional)</label>
+              <input id="event-capacity" type="number" inputMode="numeric" min={1} value={editor.form.capacity} onChange={(e) => updateForm('capacity', e.target.value)} placeholder="No limit" className={FIELD_CLASS} />
             </div>
             <div className="space-y-1 md:col-span-2 min-w-0">
               <label htmlFor="event-poster" className={LABEL_CLASS}>Poster link (optional)</label>

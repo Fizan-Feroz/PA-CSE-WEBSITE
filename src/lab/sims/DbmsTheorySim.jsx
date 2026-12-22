@@ -1,4 +1,5 @@
 import React, { useMemo, useState } from 'react';
+import { useLinkRun, useSimInput } from './simInputs.js';
 import { AlertTriangle, Play, RotateCcw } from 'lucide-react';
 import StepPlayer from '../StepPlayer.jsx';
 import {
@@ -182,9 +183,9 @@ const CLOSURE_PRESETS = [
 
 function ClosurePanel() {
   const first = CLOSURE_PRESETS[0];
-  const [attrs, setAttrs] = useState(first.attrs);
-  const [fds, setFds] = useState(first.fds);
-  const [seed, setSeed] = useState(first.seed);
+  const [attrs, setAttrs] = useSimInput('fdclosure_attrs', first.attrs);
+  const [fds, setFds] = useSimInput('fdclosure_fds', first.fds);
+  const [seed, setSeed] = useSimInput('fdclosure_seed', first.seed);
   const [error, setError] = useState('');
   const [sim, setSim] = useState(() => ({ steps: attributeClosure(first.attrs, parseFdLines(first.fds, first.attrs), first.seed), runId: 1 }));
 
@@ -194,6 +195,7 @@ function ClosurePanel() {
     setError('');
     setSim((prev) => ({ steps: r.result, runId: prev.runId + 1 }));
   }
+  useLinkRun('fdclosure', () => run());
   function pick(p) {
     setAttrs(p.attrs);
     setFds(p.fds);
@@ -254,8 +256,8 @@ const KEY_PRESETS = [
 
 function KeysPanel() {
   const first = KEY_PRESETS[0];
-  const [attrs, setAttrs] = useState(first.attrs);
-  const [fds, setFds] = useState(first.fds);
+  const [attrs, setAttrs] = useSimInput('keys_attrs', first.attrs);
+  const [fds, setFds] = useSimInput('keys_fds', first.fds);
   const [error, setError] = useState('');
   const [res, setRes] = useState(() => candidateKeys(first.attrs, parseFdLines(first.fds, first.attrs)));
 
@@ -265,6 +267,7 @@ function KeysPanel() {
     setError('');
     setRes(r.result);
   }
+  useLinkRun('keys', () => run());
   function pick(p) {
     setAttrs(p.attrs);
     setFds(p.fds);
@@ -319,8 +322,8 @@ const PHASE_LABEL = { split: 'Split', lhs: 'Reduce left', redundant: 'Drop redun
 
 function CoverPanel() {
   const first = COVER_PRESETS[0];
-  const [attrs, setAttrs] = useState(first.attrs);
-  const [fds, setFds] = useState(first.fds);
+  const [attrs, setAttrs] = useSimInput('cover_attrs', first.attrs);
+  const [fds, setFds] = useSimInput('cover_fds', first.fds);
   const [error, setError] = useState('');
   const [sim, setSim] = useState(() => ({ steps: minimalCover(first.attrs, parseFdLines(first.fds, first.attrs)), runId: 1 }));
 
@@ -330,6 +333,7 @@ function CoverPanel() {
     setError('');
     setSim((prev) => ({ steps: r.result, runId: prev.runId + 1 }));
   }
+  useLinkRun('cover', () => run());
   function pick(p) {
     setAttrs(p.attrs);
     setFds(p.fds);
@@ -380,8 +384,8 @@ const NF_PRESETS = [
 
 function NormalFormPanel() {
   const first = NF_PRESETS[0];
-  const [attrs, setAttrs] = useState(first.attrs);
-  const [fds, setFds] = useState(first.fds);
+  const [attrs, setAttrs] = useSimInput('nf_attrs', first.attrs);
+  const [fds, setFds] = useSimInput('nf_fds', first.fds);
   const [error, setError] = useState('');
   const [res, setRes] = useState(() => checkNormalForm(first.attrs, parseFdLines(first.fds, first.attrs)));
 
@@ -391,6 +395,7 @@ function NormalFormPanel() {
     setError('');
     setRes(r.result);
   }
+  useLinkRun('nf', () => run());
   function pick(p) {
     setAttrs(p.attrs);
     setFds(p.fds);
@@ -483,9 +488,9 @@ const DECOMP_PRESETS = [
 
 function DecompPanel() {
   const first = DECOMP_PRESETS[0];
-  const [mode, setMode] = useState('bcnf');
-  const [attrs, setAttrs] = useState(first.attrs);
-  const [fds, setFds] = useState(first.fds);
+  const [mode, setMode] = useSimInput('decomp_mode', 'bcnf', ['bcnf', '3nf']);
+  const [attrs, setAttrs] = useSimInput('decomp_attrs', first.attrs);
+  const [fds, setFds] = useSimInput('decomp_fds', first.fds);
   const [error, setError] = useState('');
   const [sim, setSim] = useState(() => ({
     mode: 'bcnf',
@@ -502,6 +507,7 @@ function DecompPanel() {
     setError('');
     setSim((prev) => ({ mode: m, attrs: a, fds: list, steps: r.result, runId: prev.runId + 1 }));
   }
+  useLinkRun('decomp', () => run());
   function pick(p) {
     setAttrs(p.attrs);
     setFds(p.fds);
@@ -695,8 +701,8 @@ function BplusSvg({ tree }) {
 
 function BplusPanel() {
   const first = BPLUS_PRESETS[0];
-  const [order, setOrder] = useState(String(first.order));
-  const [opsText, setOpsText] = useState(first.ops);
+  const [order, setOrder] = useSimInput('bplus_order', String(first.order));
+  const [opsText, setOpsText] = useSimInput('bplus_ops', first.ops);
   const [error, setError] = useState('');
   const [sim, setSim] = useState(() => ({ steps: bplusRun(first.order, parseBplusOps(first.ops).ops), runId: 1 }));
 
@@ -710,6 +716,7 @@ function BplusPanel() {
     setError('');
     setSim((prev) => ({ steps: r.result, runId: prev.runId + 1 }));
   }
+  useLinkRun('bplus', () => run());
   function pick(p) {
     setOrder(String(p.order));
     setOpsText(p.ops);
@@ -870,7 +877,7 @@ function PrecedenceSvg({ step }) {
 
 function SerialPanel() {
   const first = SERIAL_PRESETS[0];
-  const [text, setText] = useState(first.text);
+  const [text, setText] = useSimInput('serial_text', first.text);
   const [error, setError] = useState('');
   const [sim, setSim] = useState(() => ({
     steps: conflictSerializability(first.text.split(/[\s,;]+/)),
@@ -885,6 +892,7 @@ function SerialPanel() {
     setError('');
     setSim((prev) => ({ steps: r.result, runId: prev.runId + 1 }));
   }
+  useLinkRun('serial', () => run());
   function pick(p) {
     setText(p.text);
     run(p.text);
@@ -993,7 +1001,7 @@ function SerialPanel() {
 // ---------------------------------------------------------------- entry
 
 export default function DbmsTheorySim() {
-  const [section, setSection] = useState('closure');
+  const [section, setSection] = useSimInput('section', 'closure', FEATURES.map((f) => f.id));
   const active = FEATURES.find((f) => f.id === section) || FEATURES[0];
 
   return (

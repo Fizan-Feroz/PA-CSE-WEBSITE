@@ -1,4 +1,5 @@
 import { Fragment, useState } from 'react';
+import { useLinkRun, useSimForm, useSimInput } from './simInputs.js';
 import { AlertTriangle, Binary, Calculator, GitBranch, Layers, Play, RotateCcw, Search } from 'lucide-react';
 import StepPlayer from '../StepPlayer.jsx';
 import { id3, kmeans, knn, linearRegression, perceptron } from './ml.js';
@@ -257,7 +258,7 @@ function runKmeans(cfg) {
 }
 
 function KmeansPanel() {
-  const [cfg, setCfg] = useState(KMEANS_PRESETS[0]);
+  const [cfg, setCfg] = useSimForm('kmeans', KMEANS_PRESETS[0]);
   const [error, setError] = useState('');
   const [sim, setSim] = useState(() => ({ ...runKmeans(KMEANS_PRESETS[0]), runId: 1 }));
 
@@ -272,6 +273,7 @@ function KmeansPanel() {
   }
   const set = (key) => (e) => setCfg((c) => ({ ...c, [key]: e.target.value }));
 
+  useLinkRun('kmeans', () => run());
   return (
     <div className="space-y-4">
       <div className={CARD}>
@@ -439,7 +441,7 @@ function runKnn(cfg) {
 }
 
 function KnnPanel() {
-  const [cfg, setCfg] = useState(KNN_PRESETS[0]);
+  const [cfg, setCfg] = useSimForm('knn', KNN_PRESETS[0]);
   const [error, setError] = useState('');
   const [sim, setSim] = useState(() => ({ ...runKnn(KNN_PRESETS[0]), runId: 1 }));
 
@@ -457,6 +459,7 @@ function KnnPanel() {
   const colorOf = (l) => PALETTE[labels.indexOf(l) % PALETTE.length];
   const plottable = sim.query.length <= 2;
 
+  useLinkRun('knn', () => run());
   return (
     <div className="space-y-4">
       <div className={CARD}>
@@ -622,7 +625,7 @@ function runPerceptron(cfg) {
 }
 
 function PerceptronPanel() {
-  const [cfg, setCfg] = useState(PERCEPTRON_PRESETS[0]);
+  const [cfg, setCfg] = useSimForm('perc', PERCEPTRON_PRESETS[0]);
   const [error, setError] = useState('');
   const [sim, setSim] = useState(() => ({ ...runPerceptron(PERCEPTRON_PRESETS[0]), runId: 1 }));
 
@@ -638,6 +641,7 @@ function PerceptronPanel() {
   const set = (key) => (e) => setCfg((c) => ({ ...c, [key]: e.target.value }));
   const dim = sim.samples[0].x.length;
 
+  useLinkRun('perc', () => run());
   return (
     <div className="space-y-4">
       <div className={CARD}>
@@ -814,7 +818,7 @@ function MseChart({ steps, upTo }) {
 }
 
 function LinregPanel() {
-  const [cfg, setCfg] = useState(LINREG_PRESETS[0]);
+  const [cfg, setCfg] = useSimForm('linreg', LINREG_PRESETS[0]);
   const [error, setError] = useState('');
   const [sim, setSim] = useState(() => ({ ...runLinreg(LINREG_PRESETS[0]), runId: 1 }));
 
@@ -829,6 +833,7 @@ function LinregPanel() {
   }
   const set = (key) => (e) => setCfg((c) => ({ ...c, [key]: e.target.value }));
 
+  useLinkRun('linreg', () => run());
   return (
     <div className="space-y-4">
       <div className={CARD}>
@@ -1014,7 +1019,7 @@ function TreeNode({ node, path, label, reached, activeKey }) {
 }
 
 function Id3Panel() {
-  const [csv, setCsv] = useState(ID3_PRESETS[0].csv);
+  const [csv, setCsv] = useSimInput('id3_csv', ID3_PRESETS[0].csv);
   const [error, setError] = useState('');
   const [sim, setSim] = useState(() => ({ ...runId3(ID3_PRESETS[0].csv), runId: 1 }));
 
@@ -1029,6 +1034,7 @@ function Id3Panel() {
   }
   const fullTree = sim.steps[sim.steps.length - 1].tree;
 
+  useLinkRun('id3', () => run());
   return (
     <div className="space-y-4">
       <div className={CARD}>
@@ -1112,7 +1118,7 @@ function Id3Panel() {
 // ============================================================================
 
 export default function MlSim() {
-  const [section, setSection] = useState('kmeans');
+  const [section, setSection] = useSimInput('section', 'kmeans', FEATURES.map((f) => f.id));
   const activeMeta = FEATURES.find((f) => f.id === section) || FEATURES[0];
 
   return (

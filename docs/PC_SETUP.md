@@ -139,18 +139,44 @@ Once `enable-funnel.ps1` prints your `https://<pc>.<tailnet>.ts.net` address:
 
 ## 5. Register Boot Tasks & Daily Backups
 
-Choose a backup destination **outside** `DATA_DIR` (for example a second drive `D:\pace-cse-backups` or `C:\pace-cse-backups`). [`scripts/backup-data.mjs`](../scripts/backup-data.mjs) refuses any destination inside or equal to `DATA_DIR`, copies `DATA_DIR` into a dated folder (`pace-cse-data-YYYY-MM-DD_HH-mm-ss-SSS`), snapshots `portal.db` with SQLite `VACUUM INTO` (skipping live `portal.db`, `-wal`, and `-shm` file copies), keeps the newest `N` backups, and never deletes files or folders it did not create.
+Choose a backup destination **outside** `DATA_DIR` (for example a second drive `D:\pace-cse-backups` or `C:\pace-cse-backups`). [`scripts/backup-data.mjs`](../scripts/backup-data.mjs) refuses any destination inside or equal to `DATA_DIR`, copies `DATA_DIR` into a dated folder (`pace-cse-data-YYYY-MM-DD_HH-mm-ss-SSS`), snapshots every SQLite `*.db` file at the top of `DATA_DIR` (`portal.db` and any later ones such as `feedback.db` or `registrations.db`) with `VACUUM INTO` (the live `.db`, `-wal`, `-shm` and `-journal` files are never copied byte for byte), keeps the newest `N` backups, and never deletes files or folders it did not create.
 
 Gallery photos (`DATA_DIR\gallery`) are not copied into each dated folder. The script keeps one copy in `<BackupDest>\pace-cse-gallery-mirror`, adds new photos to it and removes only photos the server has deleted. The server limits the gallery to 1 GB, and each faculty member or coordinator to 20% of that; set `GALLERY_LIMIT_MB` or `GALLERY_USER_LIMIT_MB` in `.env` to change this.
 
-Preview the Task Scheduler registration first with `-DryRun` (all paths and backup settings are parameters):
+### Off-site copy (`--mirror`)
+
+A backup on the same PC is lost with the PC. Pass one or more extra destinations and each run also copies the new dated folder and `pace-cse-gallery-mirror` there, with the same `--keep` pruning:
+
+```powershell
+node scripts\backup-data.mjs --dest "D:\pace-cse-backups" --mirror "E:\pace-cse-backups" --mirror "C:\Users\<you>\My Drive\pace-cse-backups" --keep 14
+```
+
+- Good targets are a second internal or USB drive and a Google Drive for desktop folder. The mirror's gallery is filled from the main backup's mirror, so it also keeps photos that the live gallery may have lost.
+- A mirror that fails (drive unplugged, folder missing) is reported as `Mirror ... FAILED` and the run exits with code 1, but the main backup is kept. A mirror inside `DATA_DIR`, equal to `--dest` or inside `--dest` is refused.
+- **Google Drive for desktop:** the scheduled tasks run as `SYSTEM`, which cannot see the `G:` drive that Drive's streaming mode creates for the signed-in user. Set Drive to **Mirror files** for the backup folder and point `--mirror` at the local path (for example `C:\Users\<you>\My Drive\pace-cse-backups`). Drive uploads it only while that user is signed in and Drive is running.
+- The backups hold student records and faculty account data. Keep the off-site folder unshared, on an account the college approves.
+
+### Checking backups (`--verify`)
+
+```powershell
+node scripts\backup-data.mjs --verify --dest "D:\pace-cse-backups" --mirror "E:\pace-cse-backups" --data-dir "C:\pace-cse-data"
+```
+
+For the newest backup in `--dest` and in each `--mirror`, this opens every `*.db` read-only and runs `PRAGMA integrity_check`, parses every `*.json`, and checks that every live gallery photo older than the backup is in the gallery mirror with the same size (only when `--data-dir` is given or `DATA_DIR` is set in `.env`). It writes nothing, prints one `ok`/`FAIL` line per check plus a `PASS`/`FAIL` summary, warns when the newest backup is more than 2 days old, and exits 1 on any failure.
+
+### Register the tasks
+
+Preview the Task Scheduler registration first with `-DryRun` (all paths and backup settings are parameters). `-MirrorDest` is optional; separate several destinations with `;`:
 
 ```powershell
 .\scripts\pc\register-tasks.ps1 `
   -DataDir "C:\pace-cse-data" `
   -BackupDest "D:\pace-cse-backups" `
+  -MirrorDest "E:\pace-cse-backups;C:\Users\<you>\My Drive\pace-cse-backups" `
   -KeepBackups 14 `
   -BackupTime "02:30" `
+  -VerifyTime "03:30" `
+  -VerifyDay Sunday `
   -OllamaParallel 2 `
   -ModelsDir "C:\OllamaModels" `
   -DryRun
@@ -160,11 +186,14 @@ Run the same command **without `-DryRun`** from an **Administrator** PowerShell 
 
 - `PACE-CSE-Ollama`: starts Ollama at boot on `127.0.0.1:11434` (`OLLAMA_NUM_PARALLEL=2`).
 - `PACE-CSE-Node`: starts [`server/index.mjs`](../server/index.mjs) at boot (`HOST=127.0.0.1`, `PORT=8787`, 15s delay).
-- `PACE-CSE-Backup`: runs [`scripts/pc/run-backup.ps1`](../scripts/pc/run-backup.ps1) daily at `02:30`.
+- `PACE-CSE-Backup`: runs [`scripts/pc/run-backup.ps1`](../scripts/pc/run-backup.ps1) daily at `02:30`, copying to each `-MirrorDest` too. Log: `logs\pc\backup.log`.
+- `PACE-CSE-BackupVerify`: runs `run-backup.ps1 -Verify` every four weeks on `-VerifyDay` at `-VerifyTime` (the PowerShell Task Scheduler cmdlets have no monthly trigger, so four-weekly is the closest). Log: `logs\pc\backup-verify.log`. A failed check shows as a non-zero `LastResult` in [`scripts/pc/check-status.ps1`](../scripts/pc/check-status.ps1). Run it by hand any time with `Start-ScheduledTask -TaskName "PACE-CSE-BackupVerify"`.
+
+`run-backup.ps1` takes the same `-MirrorDest` and `-Verify` options when run by hand.
 
 Tailscale Funnel persists across reboots via `tailscale funnel --bg` + `tailscale up --unattended`, so no separate tunnel scheduled task is registered.
 
-To remove all 3 tasks later (and clean up any legacy `PACE-CSE-Tunnel` task if present): `.\scripts\pc\register-tasks.ps1 -Unregister`.
+To remove all 4 tasks later (and clean up any legacy `PACE-CSE-Tunnel` task if present): `.\scripts\pc\register-tasks.ps1 -Unregister`.
 
 ### Restoring from Backup
 
@@ -173,7 +202,7 @@ To remove all 3 tasks later (and clean up any legacy `PACE-CSE-Tunnel` task if p
    ```powershell
    node scripts\backup-data.mjs --restore-gallery --dest "D:\pace-cse-backups" --data-dir <DATA_DIR>
    ```
-   This reads `pace-cse-gallery-mirror` under `--dest`, skips photos listed in `gallery-deleted.json` and never overwrites a file.
+   This reads `pace-cse-gallery-mirror` under `--dest`, skips photos listed in `gallery-deleted.json` and never overwrites a file. If the main backup drive is lost, use a `--mirror` destination as `--dest`: it has the same layout.
 3. Start `PACE-CSE-Node` again (`Start-ScheduledTask -TaskName "PACE-CSE-Node"`).
 
 ---
@@ -215,6 +244,8 @@ If the college PC runs Ubuntu/Linux instead of Windows:
 3. Install Tailscale on Linux, sign in (`sudo tailscale up`), enable MagicDNS/HTTPS and approve Funnel in the Tailscale admin console, and run once (after setting `PC_SHARED_SECRET` in `.env`): `sudo tailscale funnel --bg --https=443 http://127.0.0.1:8787` (persists across reboots; never forward `11434`). Use the resulting `https://<pc>.<tailnet>.ts.net` URL for `PC_BACKEND_URL` and `vercel.json`.
 4. Schedule daily backups via `cron` (`02:30`) outside `DATA_DIR`:
    ```bash
-   30 2 * * * /usr/bin/node /opt/pace-cse-website/scripts/backup-data.mjs --data-dir /var/lib/pace-cse/data --dest /var/backups/pace-cse --keep 14
+   30 2 * * * /usr/bin/node /opt/pace-cse-website/scripts/backup-data.mjs --data-dir /var/lib/pace-cse/data --dest /var/backups/pace-cse --mirror /mnt/second-drive/pace-cse --keep 14
+   30 3 1 * * /usr/bin/node /opt/pace-cse-website/scripts/backup-data.mjs --verify --data-dir /var/lib/pace-cse/data --dest /var/backups/pace-cse --mirror /mnt/second-drive/pace-cse
    ```
+   Drop `--mirror` if there is no second destination. The second line checks the backups on the 1st of each month.
 5. Verify `ollama ps` shows `100% GPU` under [`scripts/load-test.mjs`](../scripts/load-test.mjs).

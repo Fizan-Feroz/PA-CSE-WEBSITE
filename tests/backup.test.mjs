@@ -8,7 +8,15 @@ import { DatabaseSync } from 'node:sqlite';
 import { promisify } from 'node:util';
 import { fileURLToPath } from 'node:url';
 
-import { BACKUP_PREFIX, backupData, isSameOrInsidePath, parseArgs } from '../scripts/backup-data.mjs';
+import {
+  BACKUP_PREFIX,
+  GALLERY_MIRROR,
+  backupData,
+  formatVerifyReport,
+  isSameOrInsidePath,
+  parseArgs,
+  verifyBackups
+} from '../scripts/backup-data.mjs';
 
 const execFileAsync = promisify(execFile);
 const ROOT_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -305,4 +313,230 @@ test('restores missing gallery photos without overwriting or reviving deleted on
   );
   await assert.rejects(fs.stat(missing), { code: 'ENOENT' });
   assert.throws(() => parseArgs(['--restore-gallery', '--keep', '3']), /cannot be used/);
+});
+
+const photoId = (n) => `gal-${String(n).padStart(8, '0')}-0000-0000-0000-000000000000`;
+
+async function seedGallery(dataDir, ids) {
+  const gallery = path.join(dataDir, 'gallery');
+  await fs.mkdir(gallery, { recursive: true });
+  for (const n of ids) {
+    await fs.writeFile(path.join(gallery, `${photoId(n)}.jpg`), `photo-${n}`);
+    await fs.writeFile(path.join(gallery, `${photoId(n)}-thumb.jpg`), `thumb-${n}`);
+  }
+  // Photos must predate the backups that verify compares them with.
+  const old = new Date(2026, 0, 1);
+  for (const name of await fs.readdir(gallery)) await fs.utimes(path.join(gallery, name), old, old);
+}
+
+function makeSqlite(dbPath, wal = false) {
+  const db = new DatabaseSync(dbPath);
+  db.exec(`${wal ? 'PRAGMA journal_mode = WAL;' : ''}CREATE TABLE t (id INTEGER PRIMARY KEY, v TEXT);`);
+  db.prepare('INSERT INTO t (v) VALUES (?)').run(path.basename(dbPath));
+  return db;
+}
+
+test('snapshots every top-level *.db with VACUUM INTO and skips their -wal/-shm files', async (t) => {
+  const root = await makeTempSandbox(t);
+  const dataDir = path.join(root, 'data');
+  const destDir = path.join(root, 'backups');
+  await seedSampleDataDir(dataDir);
+  const open = ['portal.db', 'feedback.db', 'registrations.db'].map((name) =>
+    makeSqlite(path.join(dataDir, name), true)
+  );
+  try {
+    assert.ok((await fs.readdir(dataDir)).includes('feedback.db-wal'));
+    const result = await backupData({ dataDir, dest: destDir, keep: 3 });
+    const files = await fs.readdir(result.backupPath);
+    for (const name of ['portal.db', 'feedback.db', 'registrations.db']) {
+      assert.ok(files.includes(name), `${name} missing`);
+      assert.equal(files.includes(`${name}-wal`), false);
+      assert.equal(files.includes(`${name}-shm`), false);
+      const snap = new DatabaseSync(path.join(result.backupPath, name), { readOnly: true });
+      try {
+        assert.equal(snap.prepare('SELECT v FROM t').get().v, name);
+      } finally {
+        snap.close();
+      }
+    }
+  } finally {
+    for (const db of open) db.close();
+  }
+});
+
+test('--mirror copies the new backup and gallery mirror to each extra destination with the same pruning', async (t) => {
+  const root = await makeTempSandbox(t);
+  const dataDir = path.join(root, 'data');
+  const destDir = path.join(root, 'backups');
+  const mirrorA = path.join(root, 'second-drive', 'pace');
+  const mirrorB = path.join(root, 'gdrive-sync');
+  await seedSampleDataDir(dataDir);
+  await seedGallery(dataDir, [1, 2]);
+  makeSqlite(path.join(dataDir, 'portal.db')).close();
+  await fs.mkdir(mirrorB, { recursive: true });
+  await fs.writeFile(path.join(mirrorB, 'other-file.txt'), 'not ours');
+
+  let last;
+  for (let day = 1; day <= 3; day += 1) {
+    last = await backupData({
+      dataDir,
+      dest: destDir,
+      keep: 2,
+      mirrors: [mirrorA, mirrorB],
+      now: () => new Date(2026, 11, day, 2, 30, 0, 0)
+    });
+  }
+  assert.equal(last.mirrors.length, 2);
+  for (const [i, mirror] of [mirrorA, mirrorB].entries()) {
+    assert.equal(last.mirrors[i].ok, true, last.mirrors[i].error);
+    assert.equal(last.mirrors[i].pruned.length, 1);
+    const dated = (await fs.readdir(mirror)).filter((name) => name.startsWith(BACKUP_PREFIX)).sort();
+    assert.equal(dated.length, 2);
+    assert.ok(dated[1].startsWith(`${BACKUP_PREFIX}2026-12-03_`));
+    assert.deepEqual(
+      (await fs.readdir(path.join(mirror, dated[1]))).sort(),
+      (await fs.readdir(last.backupPath)).sort()
+    );
+    assert.equal(
+      await fs.readFile(path.join(mirror, dated[1], 'allowlist.json'), 'utf8'),
+      '[{"username":"hod"}]\n'
+    );
+    assert.equal((await fs.readdir(path.join(mirror, GALLERY_MIRROR))).length, 4);
+  }
+  assert.equal(await fs.readFile(path.join(mirrorB, 'other-file.txt'), 'utf8'), 'not ours');
+
+  // A deleted photo leaves every mirror; a photo lost from the live folder stays.
+  await fs.writeFile(path.join(dataDir, 'gallery-deleted.json'), JSON.stringify([photoId(1)]));
+  await fs.rm(path.join(dataDir, 'gallery', `${photoId(1)}.jpg`));
+  await fs.rm(path.join(dataDir, 'gallery', `${photoId(1)}-thumb.jpg`));
+  await fs.rm(path.join(dataDir, 'gallery', `${photoId(2)}-thumb.jpg`));
+  await backupData({ dataDir, dest: destDir, keep: 2, mirrors: [mirrorA], now: () => new Date(2026, 11, 4) });
+  assert.deepEqual(
+    (await fs.readdir(path.join(mirrorA, GALLERY_MIRROR))).sort(),
+    [`${photoId(2)}-thumb.jpg`, `${photoId(2)}.jpg`]
+  );
+});
+
+test('--mirror refuses unsafe destinations and reports a failed mirror without losing the main backup', async (t) => {
+  const root = await makeTempSandbox(t);
+  const dataDir = path.join(root, 'data');
+  const destDir = path.join(root, 'backups');
+  await seedSampleDataDir(dataDir);
+
+  await assert.rejects(
+    () => backupData({ dataDir, dest: destDir, mirrors: [path.join(dataDir, 'offsite')] }),
+    /Refusing mirror destination/
+  );
+  await assert.rejects(fs.stat(destDir), { code: 'ENOENT' });
+
+  const fileAsMirror = path.join(root, 'not-a-dir');
+  await fs.writeFile(fileAsMirror, 'x');
+  const good = path.join(root, 'good');
+  const result = await backupData({
+    dataDir,
+    dest: destDir,
+    mirrors: [fileAsMirror, destDir, path.join(destDir, 'inner'), good]
+  });
+  assert.ok((await fs.stat(result.backupPath)).isDirectory());
+  assert.deepEqual(result.mirrors.map((m) => m.ok), [false, false, false, true]);
+  assert.match(result.mirrors[0].error, /not a directory/);
+  assert.match(result.mirrors[1].error, /same as the backup destination/);
+  assert.match(result.mirrors[2].error, /inside the backup destination/);
+
+  const { stdout, stderr } = await execFileAsync(process.execPath, [
+    BACKUP_SCRIPT, '--data-dir', dataDir, '--dest', destDir, '--mirror', fileAsMirror, '--mirror', good
+  ]).catch((err) => err);
+  assert.match(stdout, /Created/);
+  assert.match(stdout, /Mirrored to/);
+  assert.match(stderr, /Mirror .* FAILED/);
+  await assert.rejects(
+    execFileAsync(process.execPath, [BACKUP_SCRIPT, '--data-dir', dataDir, '--dest', destDir, '--mirror', fileAsMirror]),
+    (err) => err.code === 1
+  );
+});
+
+test('--verify passes on a good backup and its mirrors and checks the gallery against DATA_DIR', async (t) => {
+  const root = await makeTempSandbox(t);
+  const dataDir = path.join(root, 'data');
+  const destDir = path.join(root, 'backups');
+  const mirror = path.join(root, 'offsite');
+  await seedSampleDataDir(dataDir);
+  await seedGallery(dataDir, [1, 2, 3]);
+  makeSqlite(path.join(dataDir, 'portal.db')).close();
+  makeSqlite(path.join(dataDir, 'feedback.db')).close();
+  await backupData({ dataDir, dest: destDir, keep: 3, mirrors: [mirror] });
+
+  const report = await verifyBackups({ dest: destDir, mirrors: [mirror], dataDir });
+  assert.equal(report.ok, true, formatVerifyReport(report));
+  assert.equal(report.results.length, 2);
+  for (const item of report.results) {
+    assert.deepEqual(item.databases.map((db) => db.file).sort(), ['feedback.db', 'portal.db']);
+    assert.ok(item.jsonCount >= 3);
+    assert.equal(item.gallery.checked, 6);
+    assert.deepEqual(item.gallery.missing, []);
+  }
+
+  // A photo uploaded after the backup is reported, not failed.
+  await fs.writeFile(path.join(dataDir, 'gallery', `${photoId(9)}.jpg`), 'new');
+  const later = await verifyBackups({ dest: destDir, dataDir });
+  assert.equal(later.ok, true);
+  assert.equal(later.results[0].gallery.newer, 1);
+
+  const { stdout } = await execFileAsync(process.execPath, [
+    BACKUP_SCRIPT, '--verify', '--dest', destDir, '--mirror', mirror, '--data-dir', dataDir
+  ]);
+  assert.match(stdout, /ok {3}portal\.db: integrity ok/);
+  assert.match(stdout, /\[verify\] PASS: 2 backup location\(s\) checked/);
+  // Verify writes nothing.
+  assert.equal((await fs.readdir(destDir)).filter((name) => name.startsWith(BACKUP_PREFIX)).length, 1);
+});
+
+test('--verify fails on a corrupt database, invalid JSON, missing photos or no backup', async (t) => {
+  const root = await makeTempSandbox(t);
+  const dataDir = path.join(root, 'data');
+  const destDir = path.join(root, 'backups');
+  await seedSampleDataDir(dataDir);
+  await seedGallery(dataDir, [1, 2]);
+  makeSqlite(path.join(dataDir, 'portal.db')).close();
+  const { backupPath } = await backupData({ dataDir, dest: destDir });
+
+  await fs.writeFile(path.join(backupPath, 'portal.db'), 'this is not sqlite at all, just text');
+  await fs.writeFile(path.join(backupPath, 'files', 'circular-1.meta.json'), '{broken');
+  await fs.rm(path.join(destDir, GALLERY_MIRROR, `${photoId(2)}.jpg`));
+
+  const report = await verifyBackups({ dest: destDir, dataDir });
+  assert.equal(report.ok, false);
+  const [item] = report.results;
+  assert.equal(item.databases[0].ok, false);
+  assert.deepEqual(item.jsonErrors, [path.join('files', 'circular-1.meta.json')]);
+  assert.deepEqual(item.gallery.missing, [`${photoId(2)}.jpg`]);
+  assert.equal(item.problems.length, 3);
+
+  const text = formatVerifyReport(report);
+  assert.match(text, /FAIL portal\.db/);
+  assert.match(text, /FAIL Gallery mirror is missing 1 of 4/);
+  assert.match(text, /\[verify\] FAIL: 1 of 1/);
+
+  await assert.rejects(
+    execFileAsync(process.execPath, [BACKUP_SCRIPT, '--verify', '--dest', destDir, '--data-dir', dataDir]),
+    (err) => err.code === 1 && /\[verify\] FAIL/.test(err.stdout)
+  );
+
+  const empty = path.join(root, 'empty');
+  await fs.mkdir(empty);
+  const none = await verifyBackups({ dest: empty, mirrors: [path.join(root, 'missing')] });
+  assert.equal(none.ok, false);
+  assert.match(none.results[0].problems[0], /No dated backup folder/);
+  assert.match(none.results[1].problems[0], /not found/);
+});
+
+test('parses --mirror and --verify and rejects conflicting options', () => {
+  const args = parseArgs(['--dest', 'a', '--mirror', 'b', '--mirror', 'c', '--keep', '3']);
+  assert.deepEqual(args.mirrors, ['b', 'c']);
+  assert.equal(args.keep, 3);
+  assert.equal(parseArgs(['--verify', '--dest', 'a']).verify, true);
+  assert.throws(() => parseArgs(['--mirror']), /Missing value/);
+  assert.throws(() => parseArgs(['--verify', '--keep', '2']), /cannot be used with --verify/);
+  assert.throws(() => parseArgs(['--verify', '--restore-gallery']), /cannot be used/);
+  assert.throws(() => parseArgs(['--restore-gallery', '--mirror', 'x']), /cannot be used/);
 });

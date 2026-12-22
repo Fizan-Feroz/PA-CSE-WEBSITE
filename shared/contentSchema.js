@@ -1,4 +1,6 @@
 // Validation for the faculty-editable content collections. Pure ESM: runs in node and the browser.
+import { ACADEMIC_YEAR, ACHIEVEMENT_CATEGORIES, ACHIEVEMENT_OWNERS, academicYearOf } from './nba.js';
+import { LAB_SIM_IDS, checkExerciseParams } from './labSims.js';
 
 export const COLLECTIONS = {
   notices: { idField: 'id', kind: 'list', hodOnly: false },
@@ -13,7 +15,15 @@ export const COLLECTIONS = {
   gallery: { idField: 'id', kind: 'list', hodOnly: true },
   labs: { idField: 'id', kind: 'list', hodOnly: true },
   quickLinks: { idField: 'id', kind: 'list', hodOnly: true },
-  milestones: { idField: 'id', kind: 'list', hodOnly: true }
+  milestones: { idField: 'id', kind: 'list', hodOnly: true },
+  // NBA records and department outcomes (see shared/nba.js).
+  achievements: { idField: 'id', kind: 'list', hodOnly: false },
+  // Counts only: placement records never carry student names.
+  placements: { idField: 'id', kind: 'list', hodOnly: true },
+  outcomes: { idField: null, kind: 'object', hodOnly: true },
+  labExercises: { idField: 'id', kind: 'list', hodOnly: false },
+  // Opt-in alumni; the HOD publishes each entry after the person asked to be listed.
+  alumni: { idField: 'id', kind: 'list', hodOnly: true }
 };
 
 // Section ids a notice button can scroll to; keep in step with the page.
@@ -46,7 +56,9 @@ const SCHEMAS = {
   },
   events: {
     ...textFields('id title date venue type description'),
-    startDate: 'string?', endDate: 'string?', posterUrl: 'url?'
+    startDate: 'string?', endDate: 'string?', posterUrl: 'url?',
+    // Individual student registration: 'open', 'closed' or '' (none). capacity: seats; 0 or absent = no limit.
+    registration: 'string?', capacity: 'number?'
   },
   timetables: {
     ...textFields('section semester room'),
@@ -82,6 +94,37 @@ const SCHEMAS = {
     vision: 'text',
     mission: ['text'],
     associations: [textFields('name fullName role')]
+  },
+  achievements: {
+    ...textFields('id title category owner people date academicYear'),
+    description: 'string',
+    evidenceUrl: 'url?',
+    nbaCriterion: 'string?'
+  },
+  placements: {
+    ...textFields('id academicYear company kind'),
+    offers: 'number',
+    ctcLpa: 'string?',
+    notes: 'string?'
+  },
+  outcomes: {
+    peos: [textFields('id text')],
+    pos: [textFields('id text')],
+    psos: [textFields('id text')]
+  },
+  labExercises: {
+    ...textFields('id title sim'),
+    params: 'string',
+    instructions: 'string',
+    course: 'string?',
+    dueDate: 'string?'
+  },
+  alumni: {
+    ...textFields('id name batch consentAt'),
+    company: 'string?',
+    role: 'string?',
+    city: 'string?',
+    profileUrl: 'url?'
   }
 };
 
@@ -165,6 +208,110 @@ function checkPhotos(record, errors) {
   }
 }
 
+function checkEventRegistration(record, errors) {
+  if (typeof record.registration === 'string' && !['', 'open', 'closed'].includes(record.registration)) {
+    errors.push('registration: must be "open", "closed" or empty');
+  }
+  if (Object.hasOwn(record, 'capacity') && Number.isFinite(record.capacity)
+    && (!Number.isInteger(record.capacity) || record.capacity > 100000)) {
+    errors.push('capacity: must be a whole number up to 100000 (0 for no limit)');
+  }
+}
+
+// --- NBA record checks: one function per collection, each owned by its feature. ---
+
+function checkAchievement(record, errors) {
+  checkDates(record, 'date', 'date', errors);
+  if (typeof record.category === 'string' && !Object.hasOwn(ACHIEVEMENT_CATEGORIES, record.category)) {
+    errors.push(`category: must be one of ${Object.keys(ACHIEVEMENT_CATEGORIES).join(', ')}`);
+  }
+  if (typeof record.owner === 'string' && !Object.hasOwn(ACHIEVEMENT_OWNERS, record.owner)) {
+    errors.push(`owner: must be one of ${Object.keys(ACHIEVEMENT_OWNERS).join(', ')}`);
+  }
+  if (typeof record.academicYear === 'string') {
+    if (!ACADEMIC_YEAR.test(record.academicYear)) {
+      errors.push('academicYear: must look like 2025-26');
+    } else if (isDate(record.date) && record.academicYear !== academicYearOf(record.date)) {
+      errors.push(`academicYear: must be ${academicYearOf(record.date)} for date ${record.date}`);
+    }
+  }
+}
+
+function checkPlacement(record, errors) {
+  // Keep in step with PLACEMENT_KINDS and ACADEMIC_YEAR in shared/nba.js (tests check this).
+  const kinds = ['placement', 'internship', 'higher-studies'];
+  if (typeof record.kind === 'string' && !kinds.includes(record.kind)) {
+    errors.push(`kind: must be one of ${kinds.join(', ')}`);
+  }
+  const year = typeof record.academicYear === 'string' ? /^(\d{4})-(\d{2})$/.exec(record.academicYear) : null;
+  if (typeof record.academicYear === 'string' && (!year || (Number(year[1]) + 1) % 100 !== Number(year[2]))) {
+    errors.push('academicYear: must be like 2025-26');
+  }
+  if (typeof record.offers === 'number' && !(Number.isInteger(record.offers) && record.offers >= 1)) {
+    errors.push('offers: must be a whole number, 1 or more');
+  }
+  const ctc = record.ctcLpa;
+  if (typeof ctc === 'string' && ctc !== '') {
+    if (record.kind === 'higher-studies') errors.push('ctcLpa: leave empty for higher studies');
+    else if (!/^\d{1,3}(\.\d{1,2})?$/.test(ctc) || !(Number(ctc) > 0)) {
+      errors.push('ctcLpa: must be a positive number in lakhs per annum, like 4.5, or empty');
+    }
+  }
+}
+
+function checkOutcomes(record, errors) {
+  const OUTCOME_PREFIXES = { peos: 'PEO', pos: 'PO', psos: 'PSO' };
+  const MAX_OUTCOME_TEXT = 600;
+  for (const [key, prefix] of Object.entries(OUTCOME_PREFIXES)) {
+    const pattern = new RegExp(`^${prefix}[1-9]\\d*$`);
+    if (!Array.isArray(record[key])) continue;
+    const seen = new Set();
+    record[key].forEach((item, i) => {
+      if (!isPlainObject(item)) return;
+      if (typeof item.id === 'string') {
+        if (!pattern.test(item.id)) errors.push(`${key}[${i}].id: must look like ${prefix}1`);
+        if (seen.has(item.id)) errors.push(`${key}[${i}].id: duplicate id ${item.id}`);
+        seen.add(item.id);
+      }
+      if (typeof item.text === 'string' && item.text.length > MAX_OUTCOME_TEXT) {
+        errors.push(`${key}[${i}].text: must be at most ${MAX_OUTCOME_TEXT} characters`);
+      }
+    });
+  }
+}
+
+function checkLabExercise(record, errors) {
+  checkDates(record, 'dueDate', 'dueDate', errors);
+  if (typeof record.sim === 'string' && !LAB_SIM_IDS.includes(record.sim)) {
+    errors.push(`sim: must be one of ${LAB_SIM_IDS.join(', ')}`);
+  }
+  const problem = typeof record.params === 'string' ? checkExerciseParams(record.params) : '';
+  if (problem) errors.push(`params: ${problem}`);
+  if (typeof record.course === 'string' && record.course.length > 20) errors.push('course: at most 20 characters');
+  if (typeof record.title === 'string' && record.title.length > 200) errors.push('title: at most 200 characters');
+  if (typeof record.instructions === 'string' && record.instructions.length > 4000) {
+    errors.push('instructions: at most 4000 characters');
+  }
+}
+
+function checkAlumni(record, errors) {
+  const batch = typeof record.batch === 'string' ? record.batch : '';
+  if (typeof record.batch === 'string' && (!/^\d{4}$/.test(batch) || Number(batch) < 2000 || Number(batch) > 2100)) {
+    errors.push('batch: must be a four-digit graduation year');
+  }
+  if (typeof record.consentAt === 'string' && record.consentAt.trim()
+    && (!/^\d{4}-\d{2}-\d{2}T/.test(record.consentAt) || Number.isNaN(Date.parse(record.consentAt)))) {
+    errors.push('consentAt: must be an ISO date and time');
+  }
+  if (typeof record.profileUrl === 'string' && record.profileUrl && !/^https:\/\/[^\s/]+\.[^\s]+$/i.test(record.profileUrl)) {
+    errors.push('profileUrl: must start with https:// or be empty');
+  }
+  const limits = { name: 80, company: 100, role: 80, city: 60, profileUrl: 300 };
+  for (const [key, max] of Object.entries(limits)) {
+    if (typeof record[key] === 'string' && record[key].length > max) errors.push(`${key}: at most ${max} characters`);
+  }
+}
+
 export function validateRecord(collection, record) {
   if (!Object.hasOwn(SCHEMAS, collection)) return [`${collection}: unknown collection`];
   if (!isPlainObject(record)) return [`${collection}: record must be an object`];
@@ -175,7 +322,13 @@ export function validateRecord(collection, record) {
   }
   if (collection === 'notices') checkNoticeExtras(record, errors);
   if (collection === 'events') checkDates(record, 'startDate', 'endDate', errors);
+  if (collection === 'events') checkEventRegistration(record, errors);
   if (collection === 'gallery') checkPhotos(record, errors);
+  if (collection === 'achievements') checkAchievement(record, errors);
+  if (collection === 'placements') checkPlacement(record, errors);
+  if (collection === 'outcomes') checkOutcomes(record, errors);
+  if (collection === 'labExercises') checkLabExercise(record, errors);
+  if (collection === 'alumni') checkAlumni(record, errors);
   const { idField } = COLLECTIONS[collection];
   const label = idField && typeof record[idField] === 'string' ? `${collection}/${record[idField]}` : collection;
   return errors.map((error) => `${label} ${error}`);

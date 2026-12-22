@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useLinkRun, useSimForm, useSimInput } from './simInputs.js';
 import { AlertTriangle, Cpu, Divide, Layers, Play, Workflow, X } from 'lucide-react';
 import StepPlayer from '../StepPlayer.jsx';
 import { boothMultiply, cacheSim, pipelineSim, restoringDivide } from './comporg.js';
@@ -124,7 +125,7 @@ function runCache(f) {
 }
 
 function CachePanel() {
-  const [form, setForm] = useState(CACHE_PRESETS[0]);
+  const [form, setForm] = useSimForm('cache', CACHE_PRESETS[0]);
   const [error, setError] = useState('');
   const [sim, setSim] = useState(() => ({ ...runCache(CACHE_PRESETS[0]), runId: 1 }));
   const set = (k) => (v) => setForm((p) => ({ ...p, [k]: v }));
@@ -136,6 +137,7 @@ function CachePanel() {
     setSim((p) => ({ steps: r.steps, runId: p.runId + 1 }));
   }
 
+  useLinkRun('cache', () => go(form));
   return (
     <div className="space-y-4">
       <div className={CARD}>
@@ -248,7 +250,7 @@ const BOOTH_PRESETS = [
 ];
 
 function BoothPanel() {
-  const [form, setForm] = useState(BOOTH_PRESETS[0]);
+  const [form, setForm] = useSimForm('booth', BOOTH_PRESETS[0]);
   const [error, setError] = useState('');
   const [sim, setSim] = useState(() => ({ steps: boothMultiply(7, 3, 4), runId: 1 }));
   const set = (k) => (v) => setForm((p) => ({ ...p, [k]: v }));
@@ -264,6 +266,7 @@ function BoothPanel() {
     setSim((p) => ({ steps: r, runId: p.runId + 1 }));
   }
 
+  useLinkRun('booth', () => go(form));
   return (
     <div className="space-y-4">
       <div className={CARD}>
@@ -350,7 +353,7 @@ const DIV_PRESETS = [
 ];
 
 function DividePanel() {
-  const [form, setForm] = useState(DIV_PRESETS[0]);
+  const [form, setForm] = useSimForm('div', DIV_PRESETS[0]);
   const [error, setError] = useState('');
   const [sim, setSim] = useState(() => ({ steps: restoringDivide(11, 3, 4), runId: 1 }));
   const set = (k) => (v) => setForm((p) => ({ ...p, [k]: v }));
@@ -366,6 +369,7 @@ function DividePanel() {
     setSim((p) => ({ steps: r, runId: p.runId + 1 }));
   }
 
+  useLinkRun('div', () => go(form));
   return (
     <div className="space-y-4">
       <div className={CARD}>
@@ -464,8 +468,8 @@ function runPipe(text, fwd) {
 }
 
 function PipelinePanel() {
-  const [text, setText] = useState(PIPE_PRESETS[0].text);
-  const [fwd, setFwd] = useState(PIPE_PRESETS[0].fwd);
+  const [text, setText] = useSimInput('pipe_text', PIPE_PRESETS[0].text);
+  const [fwd, setFwd] = useSimInput('pipe_fwd', PIPE_PRESETS[0].fwd);
   const [error, setError] = useState('');
   const [sim, setSim] = useState(() => ({ ...runPipe(PIPE_PRESETS[0].text, false), runId: 1 }));
 
@@ -476,6 +480,7 @@ function PipelinePanel() {
     setSim((p) => ({ steps: r.steps, runId: p.runId + 1 }));
   }
 
+  useLinkRun('pipe', () => go());
   return (
     <div className="space-y-4">
       <div className={CARD}>
@@ -593,7 +598,7 @@ function PipelinePanel() {
 // ============================================================================
 
 export default function CompOrgSim() {
-  const [section, setSection] = useState('cache');
+  const [section, setSection] = useSimInput('section', 'cache', FEATURES.map((f) => f.id));
   const meta = FEATURES.find((f) => f.id === section) || FEATURES[0];
 
   return (

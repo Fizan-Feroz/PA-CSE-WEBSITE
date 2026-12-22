@@ -1,6 +1,7 @@
 import React, { useState, useMemo } from 'react';
 import { Bell, ExternalLink, Compass, Users, ArrowRight, Calendar, CheckCircle2, AlertTriangle, Calculator, Plus, Trash2, Bot } from 'lucide-react';
 import { useDepartmentData } from '../context/DepartmentContextCore';
+import { getStudentToken } from '../student/session';
 import { todayIso, visibleNotices } from '../../shared/notices.js';
 
 const NOTICE_CATEGORIES = ['ALL', 'EXAMS', 'PLACEMENTS', 'CIRCULARS', 'EVENTS'];
@@ -152,6 +153,11 @@ export default function StudentHubSection({
 
           {/* Left: Notice Board (7 cols) */}
           <div className="lg:col-span-7 space-y-4">
+            {student && !getStudentToken() && (
+              <p className="font-sans text-sm font-medium text-[#111111]">
+                Notices for your own class show after you sign in with your password.
+              </p>
+            )}
             {filteredNotices.length === 0 && (
               <div className="bg-[#F6F2EB] border-2 border-[#111111] shadow-print-sm rounded-[2px] p-5 font-tech text-sm font-bold uppercase text-[#111111]/70">
                 No notices published for you right now.

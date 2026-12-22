@@ -111,6 +111,8 @@ src/lab/sims/simInputs.js     # Simulator inputs in the URL; /lab?tab=exercises 
 
 - Placement records hold counts only, never student names. Student names on achievements stay hidden while `STUDENT_NAMES_APPROVED` is false.
 - Event registration is individual only (no teams).
+- Every `/api` route and method must be listed with its roles in `server/lib/routePolicy.mjs`; anything unlisted is refused. `tests/routePolicy.test.mjs` checks each route for every role.
+- `/api/content` is cut per viewer on the server. Never hide restricted content only in the browser.
 
 ## 3. Data Contracts & Canonical Schema (`src/data/cseData.js`)
 

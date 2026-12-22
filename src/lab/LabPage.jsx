@@ -5,6 +5,7 @@ import { simQuery } from './sims/simInputs.js';
 const TABS = [
   { id: 'code', label: 'Code', Panel: lazy(() => import('./CodeTab.jsx')) },
   { id: 'sims', label: 'Simulators', Panel: lazy(() => import('./sims/SimulatorsTab.jsx')) },
+  { id: 'machines', label: '3D Machines', Panel: lazy(() => import('./machines/MachinesTab.jsx')) },
   { id: 'sql', label: 'SQL', Panel: lazy(() => import('./sql/SqlTab.jsx')) },
   { id: 'guides', label: 'Start a Project', Panel: lazy(() => import('./guides/GuidesTab.jsx')) },
   { id: 'exercises', label: 'Exercises', Panel: lazy(() => import('./ExercisesTab.jsx')) }
@@ -25,9 +26,12 @@ export default function LabPage() {
     setOpened((list) => (list.includes(id) ? list : [...list, id]));
     // The simulators tab keeps its simulator and inputs in the address, so the link stays shareable.
     // Other tabs keep the chosen simulator (?sim=) so coming back lands on the same one.
-    const sim = new URLSearchParams(window.location.search).get('sim');
+    // The 3D machine on screen (?machine=) is kept the same way.
+    const current = new URLSearchParams(window.location.search);
+    const sim = current.get('sim');
+    const machine = current.get('machine');
     const extra = id === 'sims' ? simQuery() || (sim ? `sim=${encodeURIComponent(sim)}` : '') : sim ? `sim=${encodeURIComponent(sim)}` : '';
-    window.history.replaceState(null, '', `/lab?tab=${id}${extra ? `&${extra}` : ''}`);
+    window.history.replaceState(null, '', `/lab?tab=${id}${extra ? `&${extra}` : ''}${machine ? `&machine=${encodeURIComponent(machine)}` : ''}`);
   }
 
   return (

@@ -74,13 +74,14 @@ src/
 │   └── ProjectsAndEventsSection.jsx  # Student research (ASCII / KSCST) and academic conferences/symposia
 ├── lab/
 │   ├── LabRoute.jsx                  # Lazy route wrapper for /lab
-│   ├── LabPage.jsx                   # Interactive CSE Lab shell (/lab?tab=code|sims|sql|guides)
+│   ├── LabPage.jsx                   # Interactive CSE Lab shell (/lab?tab=code|sims|machines|sql|guides|exercises)
 │   ├── LabTeaser.jsx                 # Home-page teaser section (#lab-section) linking to /lab
 │   ├── CodeTab.jsx                   # Browser C, Python, JS & Java runner and step-through visualizer
 │   ├── StepPlayer.jsx                # Reusable step-through player for execution traces & simulators
 │   ├── draft.js                      # localStorage handoff for study-pack snippets into CodeTab
 │   ├── runners/                      # Sandboxed workers & runners (C, Python, JS, Java)
 │   ├── sims/                         # SimulatorsTab + OsSim, SortSim, GraphSim, AutomataSim, NetSim
+│   ├── machines/                     # 3D Machines tab: models/ (pure logic, tested), scenes/ (three.js), panels/ (controls), MachineStage (one shared renderer)
 │   ├── sql/                          # SqlTab + sqlWorker (in-browser SQLite via sql.js)
 │   └── guides/                       # GuidesTab: starter project guides with saved step checklists
 └── faculty/

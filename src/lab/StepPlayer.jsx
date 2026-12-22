@@ -4,10 +4,10 @@ import { ChevronLeft, ChevronRight, Pause, Play, RotateCcw } from 'lucide-react'
 const BUTTON = 'inline-flex items-center gap-1 px-2.5 py-1.5 rounded-[2px] border-2 border-ink bg-paper-50 hover:bg-saffron shadow-print-sm font-tech text-xs font-bold uppercase tracking-wider cursor-pointer disabled:opacity-40 disabled:cursor-default';
 
 // Plays a list of precomputed states. `render(step, index)` draws one state.
-// Give it a new `key` when `steps` changes so playback restarts.
-export default function StepPlayer({ steps, render, delay = 700 }) {
+// Give it a new `key` when `steps` changes so playback restarts. `autoPlay` starts it playing.
+export default function StepPlayer({ steps, render, delay = 700, autoPlay = false }) {
   const [index, setIndex] = useState(0);
-  const [playing, setPlaying] = useState(false);
+  const [playing, setPlaying] = useState(autoPlay);
   const last = steps.length - 1;
   const isPlaying = playing && index < last;
 

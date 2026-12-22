@@ -1,7 +1,8 @@
 import React from 'react';
-import { ArrowRight, BookOpen, Cpu, Database, Terminal } from 'lucide-react';
+import { ArrowRight, BookOpen, Box, Cpu, Database, Terminal } from 'lucide-react';
 import { useDepartmentData } from '../context/DepartmentContextCore';
 import { LAB_SIMS } from '../../shared/labSims.js';
+import { MACHINES } from './machines/machines.js';
 import { SectionHeader, Card, Badge } from '../ui';
 
 export default function LabTeaser() {
@@ -22,6 +23,13 @@ export default function LabTeaser() {
       title: 'CS Simulators',
       summary: 'Operating systems, data structures and algorithms, automata, networks, computer organization, DBMS theory, cryptography, machine learning and more.',
       icon: Cpu
+    },
+    {
+      href: '/lab?tab=machines',
+      tag: `${MACHINES.length} MACHINES`,
+      title: '3D Machines',
+      summary: 'Open up a PC, CPU, hard disk, keyboard and laser printer, run them step by step and see what happens when a part fails.',
+      icon: Box
     },
     {
       href: '/lab?tab=sql',
@@ -57,10 +65,10 @@ export default function LabTeaser() {
             </a>
           }
         >
-          Compile and trace code, step through OS, DSA, automata, and networking simulators, test SQL queries, and follow starter project guides right in the browser.
+          Compile and trace code, step through OS, DSA, automata, and networking simulators, operate 3D machines, test SQL queries, and follow starter project guides right in the browser.
         </SectionHeader>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
           {tiles.map((tile) => {
             const Icon = tile.icon;
             return (

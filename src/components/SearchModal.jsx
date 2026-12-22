@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef, useMemo, useCallback } from 'react';
 import {
   Search, X, User, BookOpen, Cpu, Rocket, Calendar, ArrowRight,
-  CornerDownLeft, Bell, Terminal, Activity, Network, Layers, Database
+  CornerDownLeft, Bell, Terminal, Activity, Network, Layers, Database, Box
 } from 'lucide-react';
 import { useDepartmentData } from '../context/DepartmentContextCore';
 import { isTargetVisible } from '../settings/appearance';
@@ -82,6 +82,66 @@ const LAB_SEARCH_ITEMS = [
     badge: 'SIMULATOR',
     href: '/lab?tab=sims',
     keywords: ['simulator', 'simulators', 'networking', 'networks', 'computer networks', 'crc', 'leaky bucket', 'distance vector', 'routing', 'congestion control', 'cse lab']
+  },
+  {
+    id: 'lab-machine-pc',
+    category: 'CSE Lab',
+    type: 'lab-route',
+    title: '3D Desktop PC',
+    subtitle: 'CSE Lab · 3D Machines',
+    description: 'Take parts out, press power and see how far start-up gets.',
+    icon: Box,
+    badge: '3D MACHINE',
+    href: '/lab?tab=machines&machine=pc',
+    keywords: ['3d', 'machine', 'machines', 'model', 'pc', 'computer', 'motherboard', 'psu', 'power supply', 'ram', 'gpu', 'ssd', 'boot', 'bios', 'uefi', 'post', 'assembly', 'hardware']
+  },
+  {
+    id: 'lab-machine-cpu',
+    category: 'CSE Lab',
+    type: 'lab-route',
+    title: '3D CPU & Memory',
+    subtitle: 'CSE Lab · 3D Machines',
+    description: 'Step a small program through fetch, decode and execute.',
+    icon: Box,
+    badge: '3D MACHINE',
+    href: '/lab?tab=machines&machine=cpu',
+    keywords: ['3d', 'machine', 'machines', 'model', 'cpu', 'processor', 'fetch', 'decode', 'execute', 'instruction cycle', 'register', 'alu', 'accumulator', 'bus', 'von neumann', 'computer organization']
+  },
+  {
+    id: 'lab-machine-hdd',
+    category: 'CSE Lab',
+    type: 'lab-route',
+    title: '3D Hard Disk',
+    subtitle: 'CSE Lab · 3D Machines',
+    description: 'Pick a track and sector and watch seek, rotation and read times.',
+    icon: Box,
+    badge: '3D MACHINE',
+    href: '/lab?tab=machines&machine=hdd',
+    keywords: ['3d', 'machine', 'machines', 'model', 'hdd', 'hard disk', 'hard drive', 'seek', 'latency', 'platter', 'track', 'sector', 'rpm', 'storage']
+  },
+  {
+    id: 'lab-machine-keyboard',
+    category: 'CSE Lab',
+    type: 'lab-route',
+    title: '3D Keyboard',
+    subtitle: 'CSE Lab · 3D Machines',
+    description: 'Press a key and follow it through the scan matrix to the screen.',
+    icon: Box,
+    badge: '3D MACHINE',
+    href: '/lab?tab=machines&machine=keyboard',
+    keywords: ['3d', 'machine', 'machines', 'model', 'keyboard', 'key', 'matrix', 'scan', 'debounce', 'usb', 'hid', 'input device']
+  },
+  {
+    id: 'lab-machine-printer',
+    category: 'CSE Lab',
+    type: 'lab-route',
+    title: '3D Laser Printer',
+    subtitle: 'CSE Lab · 3D Machines',
+    description: 'Print a word, then break a part and see what the page looks like.',
+    icon: Box,
+    badge: '3D MACHINE',
+    href: '/lab?tab=machines&machine=printer',
+    keywords: ['3d', 'machine', 'machines', 'model', 'printer', 'laser printer', 'toner', 'drum', 'fuser', 'output device']
   },
   {
     id: 'cse-lab-sql',

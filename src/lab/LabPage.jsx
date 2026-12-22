@@ -48,20 +48,22 @@ export default function LabPage() {
             <ArrowLeft className="w-3.5 h-3.5" /> Portal
           </a>
         </div>
-        <nav className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-wrap gap-2 pb-3">
-          {TABS.map((t) => (
-            <button
-              key={t.id}
-              type="button"
-              onClick={() => select(t.id)}
-              aria-current={t.id === tabId ? 'page' : undefined}
-              className={`min-h-11 px-3 rounded-[2px] border-2 border-ink shadow-print-sm font-tech text-xs font-bold uppercase tracking-wider cursor-pointer ${
-                t.id === tabId ? 'bg-cobalt text-paper-50' : 'bg-paper hover:bg-saffron'
-              }`}
-            >
-              {t.label}
-            </button>
-          ))}
+        <nav className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-3" aria-label="Lab sections">
+          <div className="scroll-row flex overflow-x-auto">
+            {TABS.map((t) => (
+              <button
+                key={t.id}
+                type="button"
+                onClick={() => select(t.id)}
+                aria-current={t.id === tabId ? 'page' : undefined}
+                className={`min-h-11 shrink-0 cursor-pointer whitespace-nowrap border-2 border-ink px-4 font-tech text-xs font-bold uppercase tracking-wider -ml-[2px] first:ml-0 ${
+                  t.id === tabId ? 'bg-cobalt text-paper-50' : 'bg-paper text-ink hover:bg-saffron'
+                }`}
+              >
+                {t.label}
+              </button>
+            ))}
+          </div>
         </nav>
       </header>
       <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">

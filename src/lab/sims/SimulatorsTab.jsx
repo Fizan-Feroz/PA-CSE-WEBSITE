@@ -74,77 +74,94 @@ export default function SimulatorsTab() {
   }
 
   return (
-    <div className="space-y-4">
-      {/* Phone: one grouped menu instead of a long wall of buttons */}
-      <div className="md:hidden">
-        <label htmlFor="sim-select" className="mb-1 block font-tech text-xs font-bold uppercase tracking-wider text-cobalt">
-          Simulator
-        </label>
-        <select
-          id="sim-select"
-          value={active.id}
-          onChange={(e) => choose(e.target.value)}
-          className="min-h-11 w-full rounded-[2px] border-2 border-ink bg-paper-50 px-3 font-tech text-sm font-bold uppercase text-ink shadow-print-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cobalt"
+    <div className="lg:grid lg:grid-cols-[16rem_minmax(0,1fr)] lg:items-start lg:gap-6">
+      <aside className="mb-4 lg:mb-0">
+        {/* Phone and tablet: one grouped menu instead of a long wall of buttons */}
+        <div className="lg:hidden">
+          <label htmlFor="sim-select" className="mb-1 block font-tech text-xs font-bold uppercase tracking-wider text-cobalt">
+            Simulator
+          </label>
+          <select
+            id="sim-select"
+            value={active.id}
+            onChange={(e) => choose(e.target.value)}
+            className="min-h-11 w-full rounded-[2px] border-2 border-ink bg-paper-50 px-3 font-tech text-sm font-bold uppercase text-ink shadow-print-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cobalt"
+          >
+            {groups.map((group) => (
+              <optgroup key={group} label={group}>
+                {SIMS.filter((s) => s.group === group).map((s) => (
+                  <option key={s.id} value={s.id}>
+                    {s.label}
+                  </option>
+                ))}
+              </optgroup>
+            ))}
+          </select>
+          <a
+            href={simHref(active.id)}
+            onClick={(e) => pick(e, active.id)}
+            className="mt-2 inline-flex min-h-11 items-center font-tech text-xs font-bold uppercase tracking-wider text-cobalt underline underline-offset-2"
+          >
+            Direct link to this simulator
+          </a>
+        </div>
+        {/* Desktop: a sticky list by subject; the open simulator gets the wide area beside it */}
+        <nav
+          aria-label="Simulators"
+          className="hidden border-2 border-ink bg-paper-50 shadow-print-sm lg:sticky lg:top-4 lg:block lg:max-h-[calc(100vh-2rem)] lg:overflow-y-auto"
         >
           {groups.map((group) => (
-            <optgroup key={group} label={group}>
-              {SIMS.filter((s) => s.group === group).map((s) => (
-                <option key={s.id} value={s.id}>
-                  {s.label}
-                </option>
-              ))}
-            </optgroup>
-          ))}
-        </select>
-        <a
-          href={simHref(active.id)}
-          onClick={(e) => pick(e, active.id)}
-          className="mt-2 inline-flex min-h-11 items-center font-tech text-xs font-bold uppercase tracking-wider text-cobalt underline underline-offset-2"
-        >
-          Direct link to this simulator
-        </a>
-      </div>
-      <div className="hidden space-y-2 md:block">
-        {groups.map((group) => (
-          <div key={group} className="grid grid-cols-[11rem_1fr] items-center gap-2">
-            <span className="font-tech text-xs font-bold uppercase tracking-wider text-cobalt">{group}</span>
-            <div className="flex flex-wrap items-center gap-2">
-              {SIMS.filter((s) => s.group === group).map((s) => (
-                <a
-                  key={s.id}
-                  href={simHref(s.id)}
-                  onClick={(e) => pick(e, s.id)}
-                  aria-current={s.id === active.id ? 'true' : undefined}
-                  title={`Direct link: ${simHref(s.id)}`}
-                  className={`inline-flex min-h-9 items-center px-3 rounded-[2px] border-2 border-ink shadow-print-sm font-tech text-xs font-bold uppercase tracking-wider cursor-pointer ${
-                    s.id === active.id ? 'bg-cobalt text-paper-50' : 'bg-paper-50 hover:bg-saffron'
-                  }`}
-                >
-                  {s.label}
-                </a>
-              ))}
+            <div key={group} className="border-b-2 border-ink last:border-b-0">
+              <h3 className="border-b border-ink/30 bg-paper-200 px-3 py-1 font-tech text-[11px] font-bold uppercase tracking-widest text-cobalt">
+                {group}
+              </h3>
+              <ul>
+                {SIMS.filter((s) => s.group === group).map((s) => (
+                  <li key={s.id}>
+                    <a
+                      href={simHref(s.id)}
+                      onClick={(e) => pick(e, s.id)}
+                      aria-current={s.id === active.id ? 'true' : undefined}
+                      title={`Direct link: ${simHref(s.id)}`}
+                      className={`block cursor-pointer border-l-4 px-3 py-1.5 font-tech text-[13px] font-bold uppercase leading-tight tracking-wide ${
+                        s.id === active.id
+                          ? 'border-cobalt bg-cobalt text-paper-50'
+                          : 'border-transparent text-ink hover:border-saffron hover:bg-saffron/30'
+                      }`}
+                    >
+                      {s.label}
+                    </a>
+                  </li>
+                ))}
+              </ul>
             </div>
+          ))}
+        </nav>
+      </aside>
+      <section className="min-w-0 space-y-4" aria-label={active.label}>
+        <div className="flex flex-wrap items-end justify-between gap-3 border-b-2 border-ink pb-3">
+          <div>
+            <p className="font-tech text-[11px] font-bold uppercase tracking-widest text-cobalt">{active.group}</p>
+            <h2 className="font-heading text-2xl font-bold uppercase leading-tight tracking-wide sm:text-3xl">{active.label}</h2>
           </div>
-        ))}
-      </div>
-      <div className="flex flex-wrap items-center gap-2">
-        <button
-          type="button"
-          onClick={copyLink}
-          className="inline-flex min-h-11 items-center gap-1.5 px-3 rounded-[2px] border-2 border-ink shadow-print-sm bg-paper-50 hover:bg-saffron font-tech text-xs font-bold uppercase tracking-wider cursor-pointer"
-        >
-          {copied ? <Check className="w-3.5 h-3.5" /> : <Link2 className="w-3.5 h-3.5" />} Copy exercise link
-        </button>
-        <span className="text-xs text-ink/70">Opens this simulator with the inputs on screen.</span>
-        {copied && (
-          <p role="status" className="basis-full font-mono text-xs break-all">
-            {copied}
-          </p>
-        )}
-      </div>
-      <Suspense fallback={<p className="font-tech text-xs uppercase tracking-wider">Loading simulator…</p>}>
-        <active.View />
-      </Suspense>
+          <button
+            type="button"
+            onClick={copyLink}
+            title="Opens this simulator with the inputs on screen."
+            className="inline-flex min-h-11 cursor-pointer items-center gap-1.5 rounded-[2px] border-2 border-ink bg-paper-50 px-3 font-tech text-xs font-bold uppercase tracking-wider shadow-print-sm hover:bg-saffron"
+          >
+            {copied ? <Check className="h-3.5 w-3.5" /> : <Link2 className="h-3.5 w-3.5" />} Copy exercise link
+          </button>
+          {copied && (
+            <p role="status" className="basis-full break-all font-mono text-xs">
+              {copied}
+            </p>
+          )}
+        </div>
+        <Suspense fallback={<p className="font-tech text-xs uppercase tracking-wider">Loading simulator…</p>}>
+          <active.View />
+        </Suspense>
+      </section>
     </div>
   );
 }

@@ -30,7 +30,7 @@ function loadLocalEnv() {
 
 function printUsage() {
   console.log(`Usage:
-  node scripts/seed-allowlist.mjs --username <name> --name "<full name>" --role <faculty|hod> [--phone <phone>]
+  node scripts/seed-allowlist.mjs --username <name> --name "<full name>" --role <faculty|hod|coordinator> [--phone <phone>]
   node scripts/seed-allowlist.mjs --file <allowlist.json> [--replace]
   node scripts/seed-allowlist.mjs --remove <username>
   node scripts/seed-allowlist.mjs --list
@@ -140,7 +140,7 @@ export function normalizeUser(raw, idxLabel) {
   }
   const role = typeof raw.role === 'string' ? raw.role.trim().toLowerCase() : '';
   if (!isValidSignInRole(role)) {
-    throw new Error(`${idxLabel}: role must be "faculty" or "hod"`);
+    throw new Error(`${idxLabel}: role must be "faculty", "hod" or "coordinator"`);
   }
 
   const phoneCheck = normalizePhoneInput(raw.phone);
@@ -149,6 +149,15 @@ export function normalizeUser(raw, idxLabel) {
   }
 
   return { username, phone: phoneCheck.value, name, role, passwordHash: hashPassword(password) };
+}
+
+const hasActiveHod = (list) => list.some((u) => u?.role === 'hod' && isActive(u));
+
+// Refuses a change that would leave an allowlist that had an active HOD without one.
+export function assertActiveHodRemains(before, after) {
+  if (hasActiveHod(before) && !hasActiveHod(after)) {
+    throw new Error('Refusing: this would remove, disable or demote the last active HOD.');
+  }
 }
 
 export function upsertUsers(existing, incoming, nowIso = () => new Date().toISOString()) {
@@ -222,6 +231,7 @@ async function main() {
       if (next.length === current.length) {
         throw new Error(`No allowlist user found with username "${target}"`);
       }
+      assertActiveHodRemains(current, next);
       await tx.writeAllowlist(next);
       return next;
     });
@@ -238,8 +248,10 @@ async function main() {
     }
     const normalized = parsed.map((entry, idx) => normalizeUser(entry, `entries[${idx}]`));
     const finalList = await store.transact(async (tx) => {
-      const current = args.replace ? [] : await tx.readAllowlist();
+      const existing = await tx.readAllowlist();
+      const current = args.replace ? [] : existing;
       const next = upsertUsers(current, normalized);
+      assertActiveHodRemains(existing, next);
       await tx.writeAllowlist(next);
       return next;
     });
@@ -258,6 +270,7 @@ async function main() {
     const finalList = await store.transact(async (tx) => {
       const current = await tx.readAllowlist();
       const next = upsertUsers(current, [user]);
+      assertActiveHodRemains(current, next);
       await tx.writeAllowlist(next);
       return next;
     });

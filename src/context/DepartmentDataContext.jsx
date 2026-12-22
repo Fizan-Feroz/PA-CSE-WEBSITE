@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { DepartmentDataContext } from './DepartmentContextCore';
+import { getStudentToken, STUDENT_SESSION_EVENT } from '../student/session';
 import {
   COLLEGE_INFO,
   FACULTY_MEMBERS,
@@ -84,22 +85,35 @@ export function DepartmentDataProvider({ children }) {
   const [data, setData] = useState(DEFAULTS);
 
   useEffect(() => {
-    const controller = new AbortController();
+    let controller = null;
 
+    // The server sends class notices only to students of that class, so the sign-in goes along.
     async function loadPublished() {
+      controller?.abort();
+      const current = new AbortController();
+      controller = current;
+      const token = getStudentToken();
       try {
-        const res = await fetch('/api/content', { cache: 'no-store', signal: controller.signal });
+        const res = await fetch('/api/content', {
+          cache: 'no-store',
+          signal: current.signal,
+          headers: token ? { Authorization: `Bearer ${token}` } : {}
+        });
         // Plain vite dev answers /api/* with index.html, so check the type too.
         if (!res.ok || !res.headers.get('content-type')?.includes('application/json')) return;
         const { collections } = await res.json();
-        if (collections) setData(overlayContent(DEFAULTS, collections));
+        if (collections && !current.signal.aborted) setData(overlayContent(DEFAULTS, collections));
       } catch {
         // Offline or no API: keep the bundled defaults.
       }
     }
 
     loadPublished();
-    return () => controller.abort();
+    window.addEventListener(STUDENT_SESSION_EVENT, loadPublished);
+    return () => {
+      window.removeEventListener(STUDENT_SESSION_EVENT, loadPublished);
+      controller?.abort();
+    };
   }, []);
 
   return (

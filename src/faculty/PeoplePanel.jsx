@@ -678,6 +678,7 @@ export default function PeoplePanel({
                   className="w-full px-3 py-2 bg-[#E6DED4] border-2 border-[#111111] rounded-[2px] text-sm font-sans focus:outline-none focus:bg-[#F6F2EB]"
                 >
                   <option value="faculty">Faculty</option>
+                  <option value="coordinator">Coordinator</option>
                   <option value="hod">HOD</option>
                 </select>
               </div>
@@ -1035,9 +1036,7 @@ export default function PeoplePanel({
                         >
                           <option value="faculty">Faculty</option>
                           <option value="hod">HOD</option>
-                          {editForm.role === 'coordinator' && (
-                            <option value="coordinator">Coordinator</option>
-                          )}
+                          <option value="coordinator">Coordinator</option>
                         </select>
                       </div>
 
@@ -1169,7 +1168,9 @@ export default function PeoplePanel({
                         </span>
                       ) : extraPerms.length === 0 ? (
                         <span className="font-mono text-[11px] text-[#111111]/65">
-                          Standard faculty permissions
+                          {account.role === 'coordinator'
+                            ? 'Coordinator: submit only'
+                            : 'Standard faculty permissions'}
                         </span>
                       ) : (
                         extraPerms.map((perm) => (

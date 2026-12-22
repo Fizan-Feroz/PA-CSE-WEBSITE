@@ -201,6 +201,29 @@ OPERATION RULES:
 - Uploaded attachments: each attached file has a pre-assigned URL (/api/files/<id>). Use that /api/files/<id> URL ONLY when the faculty member wants students to download/view the attached document/image (for example as a course material URL). When an attachment is just a circular/photo to transcribe into a notice, event, or timetable, extract its details into fields without inventing a URL.
 - If the request is ambiguous, unrelated to website content, or lacks required info that cannot be reasonably inferred (like which course code a material belongs to), return ops: [] and ask a clear, concise clarifying question in "reply".`;
 
+// The collections the chat can edit (see the numbered list above). Everything else, such as
+// achievements, alumni and placements, is never sent to Gemini.
+export const CHAT_EDITABLE_COLLECTIONS = [
+  'notices',
+  'events',
+  'timetables',
+  'projects',
+  'guides',
+  'faculty',
+  'courses',
+  'collegeInfo'
+];
+
+export function chatVisibleContent(content) {
+  const shown = {};
+  if (content && typeof content === 'object') {
+    for (const key of CHAT_EDITABLE_COLLECTIONS) {
+      if (Object.hasOwn(content, key)) shown[key] = content[key];
+    }
+  }
+  return shown;
+}
+
 function extractResponseText(data) {
   const parts = data?.candidates?.[0]?.content?.parts;
   if (!Array.isArray(parts)) return '';
@@ -233,7 +256,7 @@ export function createGeminiAgent({
       const contextPayload = {
         source,
         uploadedAttachments: attachmentMeta,
-        currentContent: content
+        currentContent: chatVisibleContent(content)
       };
 
       const parts = [

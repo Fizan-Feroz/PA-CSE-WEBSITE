@@ -17,7 +17,8 @@ const NOTICES = [
   notice('scheduled', { publishAt: '2999-01-01' }),
   notice('expired', { expiresAt: '2000-01-01' })
 ];
-const PUBLIC_IDS = ['live', 'section', 'started'];
+// Notices aimed at one section or semester are withheld from visitors by the server.
+const PUBLIC_IDS = ['live', 'started'];
 
 async function setup(t, options = {}) {
   const store = createMemoryStore({

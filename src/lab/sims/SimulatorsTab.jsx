@@ -1,5 +1,5 @@
-import React, { Suspense, lazy, useEffect, useState } from 'react';
-import { Check, Link2 } from 'lucide-react';
+import React, { Suspense, lazy, useEffect, useId, useRef, useState } from 'react';
+import { Check, ChevronDown, Link2 } from 'lucide-react';
 import { LAB_SIMS } from '../../../shared/labSims.js';
 import { clearInputs, exerciseLink, setActiveSim } from './simInputs.js';
 
@@ -35,6 +35,93 @@ const initialId = () => {
   const id = new URLSearchParams(window.location.search).get('sim');
   return SIMS.some((s) => s.id === id) ? id : SIMS[0].id;
 };
+
+// A dropdown in the portal's own style (the browser's list is blue and cannot be themed). Phones use the
+// native <select> instead. Keys: arrows move, Enter or Space picks, Escape closes.
+function SimMenu({ value, options, onChange, labelledBy }) {
+  const [open, setOpen] = useState(false);
+  const [hi, setHi] = useState(0);
+  const root = useRef(null);
+  const listId = useId();
+  const selected = options.findIndex((o) => o.id === value);
+
+  useEffect(() => {
+    if (!open) return undefined;
+    const away = (e) => {
+      if (root.current && !root.current.contains(e.target)) setOpen(false);
+    };
+    document.addEventListener('pointerdown', away);
+    return () => document.removeEventListener('pointerdown', away);
+  }, [open]);
+
+  const show = () => {
+    setHi(Math.max(selected, 0));
+    setOpen(true);
+  };
+  const pickAt = (i) => {
+    setOpen(false);
+    if (options[i] && options[i].id !== value) onChange(options[i].id);
+  };
+  const onKeyDown = (e) => {
+    if (e.key === 'Escape') {
+      setOpen(false);
+    } else if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+      e.preventDefault();
+      if (!open) show();
+      else setHi((h) => (h + (e.key === 'ArrowDown' ? 1 : options.length - 1)) % options.length);
+    } else if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault();
+      if (open) pickAt(hi);
+      else show();
+    } else if (e.key === 'Tab') {
+      setOpen(false);
+    }
+  };
+
+  return (
+    <div ref={root} className="relative w-full">
+      <button
+        type="button"
+        role="combobox"
+        aria-haspopup="listbox"
+        aria-expanded={open}
+        aria-controls={listId}
+        aria-labelledby={labelledBy}
+        aria-activedescendant={open ? `${listId}-${hi}` : undefined}
+        onClick={() => (open ? setOpen(false) : show())}
+        onKeyDown={onKeyDown}
+        className="flex min-h-11 w-full cursor-pointer items-center justify-between gap-3 rounded-[2px] border-2 border-ink bg-paper px-3 text-left font-tech text-sm font-bold uppercase tracking-wide text-ink shadow-print-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cobalt"
+      >
+        <span className="truncate">{options[selected]?.label}</span>
+        <ChevronDown className={`h-4 w-4 shrink-0 transition-transform ${open ? 'rotate-180' : ''}`} aria-hidden="true" />
+      </button>
+      {open && (
+        <ul
+          id={listId}
+          role="listbox"
+          aria-labelledby={labelledBy}
+          className="absolute left-0 top-full z-30 mt-1 max-h-72 w-full min-w-max overflow-y-auto border-2 border-ink bg-paper-50 shadow-print"
+        >
+          {options.map((o, i) => (
+            <li
+              key={o.id}
+              id={`${listId}-${i}`}
+              role="option"
+              aria-selected={i === selected}
+              onPointerEnter={() => setHi(i)}
+              onClick={() => pickAt(i)}
+              className={`cursor-pointer border-l-4 px-3 py-2 font-tech text-sm font-bold uppercase tracking-wide ${
+                i === selected ? 'border-cobalt bg-cobalt text-paper-50' : i === hi ? 'border-saffron bg-saffron/40 text-ink' : 'border-transparent text-ink'
+              }`}
+            >
+              {o.label}
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  );
+}
 
 export default function SimulatorsTab() {
   const [simId, setSimId] = useState(initialId);
@@ -97,16 +184,16 @@ export default function SimulatorsTab() {
           </button>
         ))}
       </div>
-      <div className="flex flex-wrap items-end gap-x-4 gap-y-2 border-2 border-ink bg-paper-50 p-3 shadow-print-sm">
-        <div className="min-w-0 flex-1 basis-64">
-          <label htmlFor="sim-select" className="mb-1 block font-tech text-[11px] font-bold uppercase tracking-widest text-cobalt">
+      <div className="flex flex-wrap items-end gap-x-4 gap-y-2">
+        <div className="w-full sm:w-96">
+          <span id="sim-menu-label" className="mb-1 block font-tech text-[11px] font-bold uppercase tracking-widest text-cobalt">
             {active.group} · simulator
-          </label>
+          </span>
           <select
-            id="sim-select"
+            aria-labelledby="sim-menu-label"
             value={active.id}
             onChange={(e) => choose(e.target.value)}
-            className="min-h-11 w-full rounded-[2px] border-2 border-ink bg-paper px-3 font-tech text-sm font-bold uppercase text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cobalt"
+            className="min-h-11 w-full rounded-[2px] border-2 border-ink bg-paper px-3 font-tech text-sm font-bold uppercase text-ink shadow-print-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cobalt md:hidden"
           >
             {inGroup.map((s) => (
               <option key={s.id} value={s.id}>
@@ -114,6 +201,9 @@ export default function SimulatorsTab() {
               </option>
             ))}
           </select>
+          <div className="hidden md:block">
+            <SimMenu value={active.id} options={inGroup} onChange={choose} labelledBy="sim-menu-label" />
+          </div>
         </div>
         <a
           href={simHref(active.id)}
@@ -126,7 +216,7 @@ export default function SimulatorsTab() {
           type="button"
           onClick={copyLink}
           title="Opens this simulator with the inputs on screen."
-          className="inline-flex min-h-11 cursor-pointer items-center gap-1.5 rounded-[2px] border-2 border-ink bg-paper px-3 font-tech text-xs font-bold uppercase tracking-wider shadow-print-sm hover:bg-saffron"
+          className="inline-flex min-h-11 cursor-pointer items-center gap-1.5 rounded-[2px] border-2 border-ink bg-paper-50 px-3 font-tech text-xs font-bold uppercase tracking-wider shadow-print-sm hover:bg-saffron"
         >
           {copied ? <Check className="h-3.5 w-3.5" /> : <Link2 className="h-3.5 w-3.5" />} Copy exercise link
         </button>

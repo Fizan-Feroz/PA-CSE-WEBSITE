@@ -9,8 +9,17 @@ const SIMS = [
   { id: 'logic', group: 'Digital Logic', label: 'K-Map & Flip-flops', View: lazy(() => import('./LogicSim.jsx')) },
   { id: 'sorting', group: 'Algorithms', label: 'Sorting & Search', View: lazy(() => import('./SortSim.jsx')) },
   { id: 'graphs', group: 'Algorithms', label: 'Graphs', View: lazy(() => import('./GraphSim.jsx')) },
+  { id: 'algo2', group: 'Algorithms', label: 'DP, Backtracking, Huffman', View: lazy(() => import('./Algo2Sim.jsx')) },
   { id: 'automata', group: 'Theory of Computation', label: 'DFA / NFA', View: lazy(() => import('./AutomataSim.jsx')) },
-  { id: 'networks', group: 'Computer Networks', label: 'Networking', View: lazy(() => import('./NetSim.jsx')) }
+  { id: 'automata2', group: 'Theory of Computation', label: 'NFA→DFA, PDA, Turing', View: lazy(() => import('./Automata2Sim.jsx')) },
+  { id: 'networks', group: 'Computer Networks', label: 'Networking', View: lazy(() => import('./NetSim.jsx')) },
+  { id: 'net2', group: 'Computer Networks', label: 'ARQ, TCP, CIDR, Link-state', View: lazy(() => import('./Net2Sim.jsx')) },
+  { id: 'comporg', group: 'Computer Organization', label: 'Cache, Booth, Pipeline', View: lazy(() => import('./CompOrgSim.jsx')) },
+  { id: 'dbms', group: 'Database Systems', label: 'Normal Forms, B+ Tree, Serializability', View: lazy(() => import('./DbmsTheorySim.jsx')) },
+  { id: 'crypto', group: 'Cryptography', label: 'Ciphers, RSA, DH', View: lazy(() => import('./CryptoSim.jsx')) },
+  { id: 'ml', group: 'Machine Learning', label: 'k-means, KNN, ID3', View: lazy(() => import('./MlSim.jsx')) },
+  { id: 'parallel', group: 'Parallel Computing', label: 'Amdahl, OpenMP, MPI', View: lazy(() => import('./ParallelSim.jsx')) },
+  { id: 'discrete', group: 'Discrete Maths', label: 'Logic, Relations, Euler', View: lazy(() => import('./DiscreteSim.jsx')) }
 ];
 
 const initialId = () => {

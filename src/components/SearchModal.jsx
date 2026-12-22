@@ -400,27 +400,27 @@ export default function SearchModal({
   ];
 
   return (
-    <div className="fixed inset-0 z-50 flex items-start justify-center pt-12 sm:pt-20 px-4 bg-[#111111]/75 backdrop-blur-[2px] transition-opacity animate-in fade-in duration-150">
+    <div className="fixed inset-0 z-50 flex items-start justify-center pt-12 sm:pt-20 px-4 bg-ink/75 backdrop-blur-[2px] transition-opacity animate-in fade-in duration-150">
       <div className="absolute inset-0" onClick={onClose} />
 
       {/* INNOVEX-Style Brutalist Search Modal */}
-      <div className="relative w-full max-w-2xl bg-[#F6F2EB] border-2 border-[#111111] shadow-print-cobalt rounded-[2px] overflow-hidden flex flex-col z-10">
+      <div className="relative w-full max-w-2xl bg-paper-50 border-2 border-ink shadow-print-cobalt rounded-[2px] overflow-hidden flex flex-col z-10">
         
         {/* Top Technical Metadata Bar */}
-        <div className="flex items-center justify-between px-4 py-2 border-b-2 border-[#111111] bg-[#E6DED4] text-[#111111] font-tech text-xs tracking-wider">
+        <div className="flex items-center justify-between px-4 py-2 border-b-2 border-ink bg-paper text-ink font-tech text-xs tracking-wider">
           <div className="flex items-center gap-2">
-            <span className="font-bold text-[#102D69]">PACE · CSE INDEX</span>
+            <span className="font-bold text-cobalt">PACE · CSE INDEX</span>
             <span className="opacity-40">|</span>
-            <span className="font-mono text-[11px]">12.85° N · 74.96° E MANGALURU</span>
+            <span className="font-mono text-xs">12.85° N · 74.96° E MANGALURU</span>
           </div>
-          <div className="flex items-center gap-2 font-mono text-[11px]">
-            <span className="bg-[#111111] text-[#F6F2EB] px-1.5 py-0.2 uppercase font-bold">ESC TO CLOSE</span>
+          <div className="flex items-center gap-2 font-mono text-xs">
+            <span className="bg-ink text-paper-50 px-1.5 py-0.2 uppercase font-bold">ESC TO CLOSE</span>
           </div>
         </div>
 
         {/* Search Input Box */}
-        <div className="flex items-center px-4 py-3.5 border-b-2 border-[#111111] bg-[#F6F2EB] gap-3">
-          <Search className="w-5 h-5 text-[#102D69] shrink-0" />
+        <div className="flex items-center px-4 py-3.5 border-b-2 border-ink bg-paper-50 gap-3">
+          <Search className="w-5 h-5 text-cobalt shrink-0" />
           <input
             ref={inputRef}
             type="text"
@@ -430,12 +430,12 @@ export default function SearchModal({
               setSelectedIndex(0);
             }}
             placeholder="Search faculty, courses, CSE Lab, simulators, SQL, guides, events..."
-            className="flex-1 bg-transparent text-[#111111] placeholder-[#111111]/45 text-sm sm:text-base font-medium focus:outline-none"
+            className="flex-1 bg-transparent text-ink placeholder-ink/65 text-sm sm:text-base font-medium focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cobalt"
           />
           {query && (
             <button
               onClick={() => { setQuery(''); setSelectedIndex(0); }}
-              className="p-1 text-[#111111]/60 hover:text-[#111111] border border-[#111111]/20 hover:border-[#111111] rounded-[2px]"
+              className="p-1 text-ink/65 hover:text-ink border border-ink/20 hover:border-ink rounded-[2px]"
             >
               <X className="w-4 h-4" />
             </button>
@@ -443,7 +443,7 @@ export default function SearchModal({
         </div>
 
         {/* Category Pill Switcher (Signature INNOVEX Team Switcher Style) */}
-        <div className="flex items-center gap-1.5 px-4 py-2.5 border-b-2 border-[#111111] bg-[#E6DED4]/60 overflow-x-auto text-xs">
+        <div className="flex items-center gap-1.5 px-4 py-2.5 border-b-2 border-ink bg-paper/60 overflow-x-auto text-xs">
           {categories.map((cat) => {
             const isSelected = activeCategory === cat.id;
             return (
@@ -455,8 +455,8 @@ export default function SearchModal({
                 }}
                 className={`px-3 py-1 font-tech font-bold tracking-wider rounded-[2px] transition-all shrink-0 cursor-pointer text-xs uppercase ${
                   isSelected
-                    ? 'bg-[#102D69] text-[#F6F2EB] shadow-print-sm translate-x-[-1px] translate-y-[-1px]'
-                    : 'bg-[#F6F2EB] border border-[#111111] text-[#111111] hover:bg-[#E6DED4]'
+                    ? 'bg-cobalt text-paper-50 shadow-print-sm translate-x-[-1px] translate-y-[-1px]'
+                    : 'bg-paper-50 border border-ink text-ink hover:bg-paper'
                 }`}
               >
                 {cat.label}
@@ -468,12 +468,12 @@ export default function SearchModal({
         {/* Results List */}
         <div 
           ref={listRef}
-          className="max-h-[380px] overflow-y-auto p-2 space-y-1.5 divide-y divide-[#111111]/10"
+          className="max-h-[380px] overflow-y-auto p-2 space-y-1.5 divide-y divide-ink/10"
         >
           {filteredResults.length === 0 ? (
-            <div className="py-12 text-center text-[#111111]/60">
+            <div className="py-12 text-center text-ink/65">
               <p className="font-tech text-base font-bold uppercase tracking-wider">NO MATCHES FOUND FOR "{query}"</p>
-              <p className="text-xs font-sans mt-1 text-[#111111]/50">
+              <p className="text-xs font-sans mt-1 text-ink/65">
                 Try searching for "Hafeez", "Dijkstra", "SQL", "Deep Learning", or "BCS602"
               </p>
             </div>
@@ -488,12 +488,12 @@ export default function SearchModal({
                   onMouseEnter={() => setSelectedIndex(idx)}
                   className={`group flex items-start gap-3.5 p-3 rounded-[2px] cursor-pointer transition-all border-2 ${
                     isSelected
-                      ? 'bg-[#102D69] text-[#F6F2EB] border-[#111111] shadow-print-sm -translate-x-px -translate-y-px'
-                      : 'bg-[#F6F2EB] border-transparent hover:border-[#111111]/40'
+                      ? 'bg-cobalt text-paper-50 border-ink shadow-print-sm -translate-x-px -translate-y-px'
+                      : 'bg-paper-50 border-transparent hover:border-ink/40'
                   }`}
                 >
-                  <div className={`p-2 border-2 border-[#111111] rounded-[2px] shrink-0 mt-0.5 transition-colors ${
-                    isSelected ? 'bg-[#F5B700] text-[#111111]' : 'bg-[#E6DED4] text-[#102D69]'
+                  <div className={`p-2 border-2 border-ink rounded-[2px] shrink-0 mt-0.5 transition-colors ${
+                    isSelected ? 'bg-saffron text-ink' : 'bg-paper text-cobalt'
                   }`}>
                     <Icon className="w-4 h-4" />
                   </div>
@@ -501,33 +501,33 @@ export default function SearchModal({
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center gap-2 mb-0.5">
                       <span className={`font-bold font-tech text-base tracking-wide truncate ${
-                        isSelected ? 'text-[#F6F2EB]' : 'text-[#111111]'
+                        isSelected ? 'text-paper-50' : 'text-ink'
                       }`}>
                         {item.title}
                       </span>
                       {item.badge && (
-                        <span className={`text-[10px] px-1.5 py-0.2 rounded-[2px] font-tech font-bold uppercase tracking-widest border shrink-0 ${
+                        <span className={`text-xs px-1.5 py-0.2 rounded-[2px] font-tech font-bold uppercase tracking-widest border shrink-0 ${
                           isSelected 
-                            ? 'bg-[#F5B700] text-[#111111] border-[#111111]' 
-                            : 'bg-[#E6DED4] text-[#102D69] border-[#111111]'
+                            ? 'bg-saffron text-ink border-ink' 
+                            : 'bg-paper text-cobalt border-ink'
                         }`}>
                           {item.badge}
                         </span>
                       )}
                     </div>
-                    <p className={`text-xs font-sans truncate ${isSelected ? 'text-[#F6F2EB]/80' : 'text-[#111111]/70'}`}>
+                    <p className={`text-xs font-sans truncate ${isSelected ? 'text-paper-50/80' : 'text-ink/70'}`}>
                       {item.subtitle}
                     </p>
-                    <p className={`text-[11px] font-sans line-clamp-1 mt-0.5 ${isSelected ? 'text-[#F6F2EB]/65' : 'text-[#111111]/50'}`}>
+                    <p className={`text-xs font-sans line-clamp-1 mt-0.5 ${isSelected ? 'text-paper-50/65' : 'text-ink/65'}`}>
                       {item.description}
                     </p>
                   </div>
 
                   <div className="self-center shrink-0 pr-1">
                     {isSelected ? (
-                      <CornerDownLeft className="w-4 h-4 text-[#F5B700]" />
+                      <CornerDownLeft className="w-4 h-4 text-saffron" />
                     ) : (
-                      <ArrowRight className="w-4 h-4 text-[#111111]/30 group-hover:text-[#111111]" />
+                      <ArrowRight className="w-4 h-4 text-ink/65 group-hover:text-ink" />
                     )}
                   </div>
                 </div>
@@ -537,12 +537,12 @@ export default function SearchModal({
         </div>
 
         {/* Bottom Status / Mechanical Footer */}
-        <div className="flex items-center justify-between px-4 py-2 bg-[#E6DED4] border-t-2 border-[#111111] font-tech text-xs tracking-wider">
+        <div className="flex items-center justify-between px-4 py-2 bg-paper border-t-2 border-ink font-tech text-xs tracking-wider">
           <div className="flex items-center gap-3">
-            <span>PRESS <strong className="font-mono bg-[#111111] text-[#F6F2EB] px-1 py-0.2 rounded-[2px]">↑ / ↓</strong> TO NAVIGATE</span>
-            <span>PRESS <strong className="font-mono bg-[#111111] text-[#F6F2EB] px-1 py-0.2 rounded-[2px]">ENTER</strong> TO SELECT</span>
+            <span>PRESS <strong className="font-mono bg-ink text-paper-50 px-1 py-0.2 rounded-[2px]">↑ / ↓</strong> TO NAVIGATE</span>
+            <span>PRESS <strong className="font-mono bg-ink text-paper-50 px-1 py-0.2 rounded-[2px]">ENTER</strong> TO SELECT</span>
           </div>
-          <span className="font-bold text-[#102D69]">
+          <span className="font-bold text-cobalt">
             {filteredResults.length} RECORD{filteredResults.length === 1 ? '' : 'S'} FOUND
           </span>
         </div>

@@ -20,10 +20,10 @@ import {
 } from '../../../shared/nbaRecords.js';
 
 const FIELD_CLASS =
-  'w-full px-3 py-2 bg-[#E6DED4] border-2 border-[#111111] rounded-[2px] text-sm font-sans focus:outline-none focus:bg-[#F6F2EB]';
-const LABEL_CLASS = 'block font-tech text-[11px] font-bold uppercase tracking-wider';
+  'w-full px-3 py-2 bg-paper border-2 border-ink rounded-[2px] text-sm font-sans focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cobalt focus:bg-paper-50';
+const LABEL_CLASS = 'block font-tech text-xs font-bold uppercase tracking-wider';
 const BUTTON_CLASS =
-  'btn-print inline-flex items-center gap-1.5 px-3 py-2 rounded-[2px] border-2 border-[#111111] font-tech text-xs font-bold uppercase tracking-wider cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed';
+  'btn-print inline-flex items-center gap-1.5 px-3 py-2 rounded-[2px] border-2 border-ink font-tech text-xs font-bold uppercase tracking-wider cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed';
 
 const NO_FILTERS = { year: '', owner: '', category: '' };
 const BUNDLED = Array.isArray(bundledAchievements) ? bundledAchievements : [];
@@ -197,7 +197,7 @@ export default function AchievementsPanel({ token, onSessionExpired, onPasswordC
           className={FIELD_CLASS}
           placeholder={props.placeholder}
         />
-        {props.help && <p className="text-[11px] text-[#111111]/70">{props.help}</p>}
+        {props.help && <p className="text-xs text-ink/70">{props.help}</p>}
       </div>
     );
     const select = (key, label, options, withBlank) => (
@@ -224,11 +224,11 @@ export default function AchievementsPanel({ token, onSessionExpired, onPasswordC
       <form
         onSubmit={handleSave}
         aria-label={editorTitle}
-        className="border-2 border-[#111111] rounded-[2px] bg-[#E6DED4] p-3 sm:p-4 space-y-3 min-w-0"
+        className="border-2 border-ink rounded-[2px] bg-paper p-3 sm:p-4 space-y-3 min-w-0"
       >
         <div className="flex items-center justify-between gap-2">
           <h3 className="font-tech text-sm font-bold uppercase tracking-wider">{editorTitle}</h3>
-          <button type="button" onClick={() => setEditor(null)} aria-label="Close form" className="p-0.5 hover:bg-[#111111]/10 rounded-[2px] cursor-pointer">
+          <button type="button" onClick={() => setEditor(null)} aria-label="Close form" className="p-0.5 hover:bg-ink/10 rounded-[2px] cursor-pointer">
             <X className="w-4 h-4" />
           </button>
         </div>
@@ -249,10 +249,10 @@ export default function AchievementsPanel({ token, onSessionExpired, onPasswordC
           </div>
           <div className="space-y-1 min-w-0">
             <span className={LABEL_CLASS}>Academic year</span>
-            <p className="px-3 py-2 border-2 border-dashed border-[#111111]/50 rounded-[2px] font-mono text-sm min-h-[40px]" aria-live="polite">
+            <p className="px-3 py-2 border-2 border-dashed border-ink/50 rounded-[2px] font-mono text-sm min-h-[40px]" aria-live="polite">
               {formYear || '—'}
             </p>
-            <p className="text-[11px] text-[#111111]/70">Filled from the date (June to May).</p>
+            <p className="text-xs text-ink/70">Filled from the date (June to May).</p>
           </div>
           <div className="space-y-1 min-w-0 md:col-span-2">
             <label htmlFor="ach-description" className={LABEL_CLASS}>Description (optional)</label>
@@ -275,11 +275,11 @@ export default function AchievementsPanel({ token, onSessionExpired, onPasswordC
           })}
         </div>
         <div className="flex flex-wrap gap-2">
-          <button type="submit" disabled={busy} className={`${BUTTON_CLASS} bg-[#102D69] text-[#F6F2EB]`}>
+          <button type="submit" disabled={busy} className={`${BUTTON_CLASS} bg-cobalt text-paper-50`}>
             <Save className="w-3.5 h-3.5" />
             <span>{busy ? 'Submitting...' : 'Submit for approval'}</span>
           </button>
-          <button type="button" onClick={() => setEditor(null)} className={`${BUTTON_CLASS} bg-[#F6F2EB] text-[#111111]`}>
+          <button type="button" onClick={() => setEditor(null)} className={`${BUTTON_CLASS} bg-paper-50 text-ink`}>
             <span>Cancel</span>
           </button>
         </div>
@@ -292,15 +292,15 @@ export default function AchievementsPanel({ token, onSessionExpired, onPasswordC
       .filter(Boolean)
       .join(' · ');
     return (
-      <li key={record.id} className="border-2 border-[#111111] rounded-[2px] bg-[#F6F2EB] p-3 min-w-0">
+      <li key={record.id} className="border-2 border-ink rounded-[2px] bg-paper-50 p-3 min-w-0">
         <div className="flex flex-wrap items-start justify-between gap-2 min-w-0">
           <div className="min-w-0 space-y-1">
             <h3 className="font-semibold text-sm break-words">{record.title}</h3>
-            <p className="text-xs text-[#111111]/75 break-words">{meta}</p>
+            <p className="text-xs text-ink/75 break-words">{meta}</p>
             {record.people && <p className="text-xs break-words">{record.people}</p>}
             <div className="flex flex-wrap gap-2 items-center">
               {record.nbaCriterion && (
-                <span className="font-tech text-[11px] font-bold uppercase tracking-wider px-1.5 py-0.5 border border-[#111111] rounded-[2px] bg-[#E6DED4]">
+                <span className="font-tech text-xs font-bold uppercase tracking-wider px-1.5 py-0.5 border border-ink rounded-[2px] bg-paper">
                   Criterion {record.nbaCriterion}
                 </span>
               )}
@@ -309,13 +309,13 @@ export default function AchievementsPanel({ token, onSessionExpired, onPasswordC
                   href={record.evidenceUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1 font-tech text-[11px] font-bold uppercase tracking-wider text-[#102D69] underline underline-offset-2"
+                  className="inline-flex items-center gap-1 font-tech text-xs font-bold uppercase tracking-wider text-cobalt underline underline-offset-2"
                 >
                   <ExternalLink className="w-3 h-3" />
                   Evidence
                 </a>
               ) : (
-                <span className="font-tech text-[11px] font-bold uppercase tracking-wider text-[#991B1B]">No evidence link</span>
+                <span className="font-tech text-xs font-bold uppercase tracking-wider text-danger">No evidence link</span>
               )}
             </div>
           </div>
@@ -325,7 +325,7 @@ export default function AchievementsPanel({ token, onSessionExpired, onPasswordC
               onClick={() => startEdit(record)}
               disabled={busy}
               aria-label={`Edit ${record.title}`}
-              className={`${BUTTON_CLASS} bg-[#F6F2EB] text-[#111111]`}
+              className={`${BUTTON_CLASS} bg-paper-50 text-ink`}
             >
               <Pencil className="w-3.5 h-3.5" />
               <span>Edit</span>
@@ -335,7 +335,7 @@ export default function AchievementsPanel({ token, onSessionExpired, onPasswordC
               onClick={() => handleRemove(record)}
               disabled={busy}
               aria-label={`Remove ${record.title}`}
-              className={`${BUTTON_CLASS} bg-[#F6F2EB] text-[#991B1B]`}
+              className={`${BUTTON_CLASS} bg-paper-50 text-danger`}
             >
               <Trash2 className="w-3.5 h-3.5" />
               <span>Remove</span>
@@ -366,18 +366,18 @@ export default function AchievementsPanel({ token, onSessionExpired, onPasswordC
   return (
     <section
       aria-labelledby="achievements-panel-title"
-      className="border-2 border-[#111111] rounded-[2px] bg-[#F6F2EB] shadow-print p-4 sm:p-5 space-y-5 min-w-0"
+      className="border-2 border-ink rounded-[2px] bg-paper-50 shadow-print p-4 sm:p-5 space-y-5 min-w-0"
     >
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
-          <div className="inline-flex items-center gap-1.5 font-tech text-[11px] font-bold uppercase tracking-widest px-2 py-0.5 bg-[#F5B700] border border-[#111111] rounded-[2px]">
+          <div className="inline-flex items-center gap-1.5 font-tech text-xs font-bold uppercase tracking-widest px-2 py-0.5 bg-saffron border border-ink rounded-[2px]">
             <Trophy className="w-3.5 h-3.5" />
             <span>NBA RECORDS</span>
           </div>
           <h2 id="achievements-panel-title" className="font-heading text-3xl font-bold uppercase tracking-tight leading-none mt-2">
             Achievements
           </h2>
-          <p className="text-xs text-[#111111]/75 mt-1">
+          <p className="text-xs text-ink/75 mt-1">
             Papers, FDPs, competitions, certifications, awards, patents and grants, kept year by year for the SAR.
             Every change waits for approval before it is public.
           </p>
@@ -387,12 +387,12 @@ export default function AchievementsPanel({ token, onSessionExpired, onPasswordC
             type="button"
             onClick={handleExport}
             disabled={loading || visible.length === 0}
-            className={`${BUTTON_CLASS} bg-[#F6F2EB] text-[#111111]`}
+            className={`${BUTTON_CLASS} bg-paper-50 text-ink`}
           >
             <Download className="w-3.5 h-3.5" />
             <span>Export CSV</span>
           </button>
-          <button type="button" onClick={refresh} disabled={loading || busy} className={`${BUTTON_CLASS} bg-[#F6F2EB] text-[#111111]`}>
+          <button type="button" onClick={refresh} disabled={loading || busy} className={`${BUTTON_CLASS} bg-paper-50 text-ink`}>
             <RefreshCw className="w-3.5 h-3.5" />
             <span>Refresh</span>
           </button>
@@ -406,13 +406,13 @@ export default function AchievementsPanel({ token, onSessionExpired, onPasswordC
       </div>
 
       {errorMessage && (
-        <div role="alert" className="p-3 border-2 border-[#111111] rounded-[2px] bg-[#FEF2F2] text-xs text-[#991B1B] font-medium flex items-start gap-2">
+        <div role="alert" className="p-3 border-2 border-ink rounded-[2px] bg-danger-bg-soft text-xs text-danger font-medium flex items-start gap-2">
           <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" />
           <span className="break-words">{errorMessage}</span>
         </div>
       )}
       {notice && (
-        <div role="status" className="p-3 border-2 border-[#111111] rounded-[2px] bg-[#F0FDF4] text-xs text-[#166534] font-medium">
+        <div role="status" className="p-3 border-2 border-ink rounded-[2px] bg-success-bg text-xs text-success font-medium">
           {notice}
         </div>
       )}
@@ -421,20 +421,20 @@ export default function AchievementsPanel({ token, onSessionExpired, onPasswordC
 
       {editor && renderEditor()}
 
-      {loading && <p className="font-tech text-xs font-bold uppercase tracking-widest text-[#102D69]">Loading achievements...</p>}
+      {loading && <p className="font-tech text-xs font-bold uppercase tracking-widest text-cobalt">Loading achievements...</p>}
 
       {!loading && (
         <div className="space-y-3 min-w-0">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <h3 className="font-tech text-sm font-bold uppercase tracking-wider">
               Records{' '}
-              <span className="text-[#111111]/60">
+              <span className="text-ink/65">
                 ({filtered ? `${visible.length} of ${records.length}` : records.length})
               </span>
             </h3>
             <div className="flex flex-wrap gap-2">
               {filtered && (
-                <button type="button" onClick={() => setFilters(NO_FILTERS)} className={`${BUTTON_CLASS} bg-[#F6F2EB] text-[#111111]`}>
+                <button type="button" onClick={() => setFilters(NO_FILTERS)} className={`${BUTTON_CLASS} bg-paper-50 text-ink`}>
                   <X className="w-3.5 h-3.5" />
                   <span>Clear filters</span>
                 </button>
@@ -443,7 +443,7 @@ export default function AchievementsPanel({ token, onSessionExpired, onPasswordC
                 type="button"
                 onClick={startAdd}
                 disabled={busy || Boolean(editor)}
-                className={`${BUTTON_CLASS} bg-[#102D69] text-[#F6F2EB]`}
+                className={`${BUTTON_CLASS} bg-cobalt text-paper-50`}
               >
                 <Plus className="w-3.5 h-3.5" />
                 <span>Add achievement</span>
@@ -451,7 +451,7 @@ export default function AchievementsPanel({ token, onSessionExpired, onPasswordC
             </div>
           </div>
           {visible.length === 0 ? (
-            <p className="text-xs text-[#111111]/70">{records.length === 0 ? 'None yet.' : 'No records match these filters.'}</p>
+            <p className="text-xs text-ink/70">{records.length === 0 ? 'None yet.' : 'No records match these filters.'}</p>
           ) : (
             <ul className="space-y-3 min-w-0">{visible.map(renderItem)}</ul>
           )}

@@ -7,15 +7,88 @@
     --paper-200: #DCD2C6;
     --ink: #111111;
     --cobalt: #102D69;
-    --cobalt-light: #204B99;
+    --cobalt-light: #163A96;
     --saffron: #F5B700;
+    --saffron-dark: #E0A800;
+    --danger: #991B1B;
+    --danger-bg: #FEE2E2;
+    --danger-bg-soft: #FEF2F2;
+    --success: #166534;
+    --success-bg: #F0FDF4;
+    --success-bright: #15803D;
+    --success-bg-strong: #DCFCE7;
+    --warning: #B45309;
+    --warning-bg: #FEF3C7;
   }
+}
+
+/* Utilities (bg-ink, text-paper-50/70, border-cobalt ...) read the runtime variables above */
+@theme inline {
+  --color-ink: var(--ink);
+  --color-paper: var(--paper);
+  --color-paper-50: var(--paper-50);
+  --color-paper-200: var(--paper-200);
+  --color-cobalt: var(--cobalt);
+  --color-cobalt-light: var(--cobalt-light);
+  --color-saffron: var(--saffron);
+  --color-saffron-dark: var(--saffron-dark);
+  --color-danger: var(--danger);
+  --color-danger-bg: var(--danger-bg);
+  --color-danger-bg-soft: var(--danger-bg-soft);
+  --color-success: var(--success);
+  --color-success-bg: var(--success-bg);
+  --color-success-bright: var(--success-bright);
+  --color-success-bg-strong: var(--success-bg-strong);
+  --color-warning: var(--warning);
+  --color-warning-bg: var(--warning-bg);
+}
+
+html {
+  scroll-padding-top: 6rem;
+}
+
+/* Section anchors clear the sticky header */
+section[id], [id$='-section'], #timeline-observatory {
+  scroll-margin-top: 6rem;
+}
+
+/* Visible keyboard focus everywhere */
+:focus-visible {
+  outline: 3px solid var(--cobalt);
+  outline-offset: 2px;
+}
+
+.skip-link {
+  position: absolute;
+  left: 0.5rem;
+  top: -4rem;
+  z-index: 100;
+  padding: 0.5rem 1rem;
+  background: var(--saffron);
+  color: var(--ink);
+  border: 2px solid var(--ink);
+  font-family: 'Rajdhani', sans-serif;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+.skip-link:focus {
+  top: 0.5rem;
+}
+
+/* Horizontal rows scroll sideways without a thick bar */
+.scroll-row {
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.scroll-row::-webkit-scrollbar {
+  display: none;
 }
 
 body {
   margin: 0;
-  background-color: #E6DED4;
-  color: #111111;
+  background-color: var(--paper);
+  color: var(--ink);
   font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
   min-height: 100vh;
   overflow-x: clip;
@@ -31,41 +104,41 @@ body {
 
 /* Hard print-brutalist shadows */
 .shadow-print {
-  box-shadow: 4px 4px 0 0 #111111;
+  box-shadow: 4px 4px 0 0 var(--ink);
 }
 
 .shadow-print-sm {
-  box-shadow: 2px 2px 0 0 #111111;
+  box-shadow: 2px 2px 0 0 var(--ink);
 }
 
 .shadow-print-cobalt {
-  box-shadow: 4px 4px 0 0 #102D69;
+  box-shadow: 4px 4px 0 0 var(--cobalt);
 }
 
 .shadow-print-saffron {
-  box-shadow: 4px 4px 0 0 #F5B700;
+  box-shadow: 4px 4px 0 0 var(--saffron);
 }
 
 /* Tactile Button Pressing Animation */
 .btn-print {
-  border: 2px solid #111111;
-  box-shadow: 4px 4px 0 0 #111111;
+  border: 2px solid var(--ink);
+  box-shadow: 4px 4px 0 0 var(--ink);
   transition: transform 0.15s ease, box-shadow 0.15s ease;
 }
 
 .btn-print:hover {
   transform: translate(-1px, -1px);
-  box-shadow: 5px 5px 0 0 #111111;
+  box-shadow: 5px 5px 0 0 var(--ink);
 }
 
 .btn-print:active {
   transform: translate(2px, 2px);
-  box-shadow: 2px 2px 0 0 #111111;
+  box-shadow: 2px 2px 0 0 var(--ink);
 }
 
 /* Mechanical Perforated Stamp Borders */
 .stamp-border {
-  border: 2px dashed #111111;
+  border: 2px dashed var(--ink);
 }
 
 /* Five-second auto-cycle countdown */
@@ -100,7 +173,7 @@ body {
 .reg-mark::after {
   content: '';
   position: absolute;
-  background: #111111;
+  background: var(--ink);
 }
 .reg-mark::before {
   left: 6px;
@@ -150,10 +223,10 @@ body {
   width: 8px;
 }
 ::-webkit-scrollbar-track {
-  background: #E6DED4;
+  background: var(--paper);
 }
 ::-webkit-scrollbar-thumb {
-  background: #111111;
+  background: var(--ink);
   border-radius: 2px;
 }
 

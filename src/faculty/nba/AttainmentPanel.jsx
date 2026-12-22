@@ -211,18 +211,18 @@ export default function AttainmentPanel({ token, onSessionExpired, onPasswordCha
   const stepIndex = STEPS.findIndex((s) => s.id === step);
 
   return (
-    <section aria-labelledby="attainment-title" className="border-2 border-[#111111] rounded-[2px] bg-[#F6F2EB] shadow-print p-4 sm:p-5 space-y-4 min-w-0">
+    <section aria-labelledby="attainment-title" className="border-2 border-ink rounded-[2px] bg-paper-50 shadow-print p-4 sm:p-5 space-y-4 min-w-0">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
-          <div className="inline-flex items-center gap-1.5 font-tech text-[11px] font-bold uppercase tracking-widest px-2 py-0.5 bg-[#F5B700] border border-[#111111] rounded-[2px]">
+          <div className="inline-flex items-center gap-1.5 font-tech text-xs font-bold uppercase tracking-widest px-2 py-0.5 bg-saffron border border-ink rounded-[2px]">
             <Calculator className="w-3.5 h-3.5" />
             <span>NBA · CO-PO ATTAINMENT</span>
           </div>
           <h2 id="attainment-title" className="font-heading text-3xl font-bold uppercase tracking-tight leading-none mt-2">
             Course attainment
           </h2>
-          <p className="text-xs text-[#111111]/75 mt-1 flex items-start gap-1.5">
-            <ShieldCheck className="w-3.5 h-3.5 shrink-0 mt-px text-[#102D69]" />
+          <p className="text-xs text-ink/75 mt-1 flex items-start gap-1.5">
+            <ShieldCheck className="w-3.5 h-3.5 shrink-0 mt-px text-cobalt" />
             <span>CO and PO/PSO attainment from the ERP marks export, worked out in your browser. Student marks never leave this page.</span>
           </p>
         </div>
@@ -239,7 +239,7 @@ export default function AttainmentPanel({ token, onSessionExpired, onPasswordCha
               <button type="button" onClick={() => handleLoad(savedPick)} disabled={!savedPick} className={BUTTON_PLAIN}>
                 <FolderOpen className="w-3.5 h-3.5" /> <span>Load</span>
               </button>
-              <button type="button" onClick={() => handleRemove(savedPick)} disabled={!savedPick} aria-label="Remove saved setup" title="Remove saved setup" className={`${BUTTON_PLAIN} text-[#991B1B]`}>
+              <button type="button" onClick={() => handleRemove(savedPick)} disabled={!savedPick} aria-label="Remove saved setup" title="Remove saved setup" className={`${BUTTON_PLAIN} text-danger`}>
                 <Trash2 className="w-3.5 h-3.5" />
               </button>
             </>
@@ -258,7 +258,7 @@ export default function AttainmentPanel({ token, onSessionExpired, onPasswordCha
       </div>
 
       {hasSaved && dismissedKey !== storageKey && (
-        <div className="p-2.5 border-2 border-[#111111] rounded-[2px] bg-[#F5B700]/25 text-xs flex flex-wrap items-center gap-2">
+        <div className="p-2.5 border-2 border-ink rounded-[2px] bg-saffron/25 text-xs flex flex-wrap items-center gap-2">
           <span>A saved setup exists for {normalized.courseCode} · {normalized.section} · {normalized.kind}.</span>
           <button type="button" onClick={() => handleLoad(storageKey)} className={BUTTON_PLAIN}>Load it</button>
           <button type="button" onClick={() => setDismissedKey(storageKey)} className={BUTTON_PLAIN}>Keep this one</button>
@@ -266,33 +266,33 @@ export default function AttainmentPanel({ token, onSessionExpired, onPasswordCha
       )}
 
       {errorMessage && (
-        <div role="alert" className="p-3 border-2 border-[#111111] rounded-[2px] bg-[#FEF2F2] text-xs text-[#991B1B] font-medium flex items-start gap-2">
+        <div role="alert" className="p-3 border-2 border-ink rounded-[2px] bg-danger-bg-soft text-xs text-danger font-medium flex items-start gap-2">
           <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" />
           <span className="break-words">{errorMessage}</span>
         </div>
       )}
       {notice && (
-        <div role="status" className="p-3 border-2 border-[#111111] rounded-[2px] bg-[#F0FDF4] text-xs text-[#166534] font-medium">
+        <div role="status" className="p-3 border-2 border-ink rounded-[2px] bg-success-bg text-xs text-success font-medium">
           {notice}
         </div>
       )}
 
       <nav aria-label="Attainment steps">
-        <ol className="grid grid-cols-4 border-2 border-[#111111] rounded-[2px] overflow-hidden">
+        <ol className="grid grid-cols-4 border-2 border-ink rounded-[2px] overflow-hidden">
           {STEPS.map((s, i) => {
             const active = s.id === step;
             const flagged = s.id !== 'results' && table && problems.some((p) => p.level === 'error' && p.step === s.id);
             return (
-              <li key={s.id} className={i ? 'border-l-2 border-[#111111]' : ''}>
+              <li key={s.id} className={i ? 'border-l-2 border-ink' : ''}>
                 <button
                   type="button"
                   onClick={() => setStep(s.id)}
                   aria-current={active ? 'step' : undefined}
-                  className={`w-full px-2 py-2 font-tech text-xs font-bold uppercase tracking-wider cursor-pointer text-left ${active ? 'bg-[#102D69] text-[#F6F2EB]' : 'bg-[#E6DED4] text-[#111111] hover:bg-[#F6F2EB]'}`}
+                  className={`w-full px-2 py-2 font-tech text-xs font-bold uppercase tracking-wider cursor-pointer text-left ${active ? 'bg-cobalt text-paper-50' : 'bg-paper text-ink hover:bg-paper-50'}`}
                 >
                   <span className="font-heading text-lg leading-none mr-1.5">{i + 1}</span>
                   {s.label}
-                  {flagged && <span className="ml-1 text-[#F5B700]" title="Needs attention">●<span className="sr-only"> needs attention</span></span>}
+                  {flagged && <span className="ml-1 text-saffron" title="Needs attention">●<span className="sr-only"> needs attention</span></span>}
                 </button>
               </li>
             );

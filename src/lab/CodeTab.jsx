@@ -4,9 +4,9 @@ import StepPlayer from './StepPlayer.jsx';
 import { LANGUAGES } from './runners/index.js';
 import { clearDraft, readDraft } from './draft.js';
 
-const BUTTON = 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[2px] border-2 border-[#111111] shadow-print-sm font-tech text-xs font-bold uppercase tracking-wider cursor-pointer disabled:opacity-40 disabled:cursor-default';
-const LABEL = 'block font-tech text-[11px] font-bold uppercase tracking-wider text-[#102D69] mb-1';
-const BOX = 'w-full rounded-[2px] border-2 border-[#111111] font-mono text-xs leading-5 p-3';
+const BUTTON = 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[2px] border-2 border-ink shadow-print-sm font-tech text-xs font-bold uppercase tracking-wider cursor-pointer disabled:opacity-40 disabled:cursor-default';
+const LABEL = 'block font-tech text-xs font-bold uppercase tracking-wider text-cobalt mb-1';
+const BOX = 'w-full rounded-[2px] border-2 border-ink font-mono text-xs leading-5 p-3';
 
 function initialState() {
   const draft = readDraft();
@@ -23,10 +23,10 @@ function TraceView({ source, stdout, trace }) {
       steps={trace}
       render={(step) => (
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
-          <pre className={`${BOX} bg-[#F6F2EB] max-h-96 overflow-auto`}>
+          <pre className={`${BOX} bg-paper-50 max-h-96 overflow-auto`}>
             {lines.map((line, i) => (
-              <div key={i} className={i + 1 === step.line ? 'bg-[#F5B700] font-bold' : undefined}>
-                <span className="inline-block w-8 select-none text-[#111111]/50">{i + 1}</span>
+              <div key={i} className={i + 1 === step.line ? 'bg-saffron font-bold' : undefined}>
+                <span className="inline-block w-8 select-none text-ink/65">{i + 1}</span>
                 {line || ' '}
               </div>
             ))}
@@ -36,11 +36,11 @@ function TraceView({ source, stdout, trace }) {
               <span className={LABEL}>Call stack and variables</span>
               <div className="space-y-2">
                 {[...step.stack].reverse().map((frame, depth) => (
-                  <div key={depth} className={`rounded-[2px] border-2 border-[#111111] ${depth === 0 ? 'bg-[#F6F2EB]' : 'bg-[#E6DED4]'} p-2`}>
+                  <div key={depth} className={`rounded-[2px] border-2 border-ink ${depth === 0 ? 'bg-paper-50' : 'bg-paper'} p-2`}>
                     <p className="font-tech text-xs font-bold uppercase">{frame.fn}</p>
                     {Object.entries(frame.locals).map(([name, value]) => (
                       <p key={name} className="font-mono text-xs break-all">
-                        <span className="text-[#102D69] font-bold">{name}</span> = {value}
+                        <span className="text-cobalt font-bold">{name}</span> = {value}
                       </p>
                     ))}
                   </div>
@@ -49,7 +49,7 @@ function TraceView({ source, stdout, trace }) {
             </div>
             <div>
               <span className={LABEL}>Output so far</span>
-              <pre className={`${BOX} bg-[#111111] text-[#F6F2EB] max-h-40 overflow-auto whitespace-pre-wrap`}>
+              <pre className={`${BOX} bg-ink text-paper-50 max-h-40 overflow-auto whitespace-pre-wrap`}>
                 {stdout.slice(0, step.out) || ' '}
               </pre>
             </div>
@@ -119,25 +119,25 @@ export default function CodeTab() {
             type="button"
             disabled={running}
             onClick={() => { setLanguageId(l.id); setResult(null); }}
-            className={`${BUTTON} ${l.id === language.id ? 'bg-[#102D69] text-[#F6F2EB]' : 'bg-[#F6F2EB]'}`}
+            className={`${BUTTON} ${l.id === language.id ? 'bg-cobalt text-paper-50' : 'bg-paper-50'}`}
           >
             {l.label}
           </button>
         ))}
         <span className="flex-1" />
-        <button type="button" className={`${BUTTON} bg-[#F5B700]`} onClick={() => execute(false)} disabled={running}>
+        <button type="button" className={`${BUTTON} bg-saffron`} onClick={() => execute(false)} disabled={running}>
           <Play className="w-3.5 h-3.5" /> Run
         </button>
-        <button type="button" className={`${BUTTON} bg-[#F6F2EB]`} onClick={() => execute(true)} disabled={running || language.runOnly} title={language.runOnly ? `Step-through is not available for ${language.label}` : undefined}>
+        <button type="button" className={`${BUTTON} bg-paper-50`} onClick={() => execute(true)} disabled={running || language.runOnly} title={language.runOnly ? `Step-through is not available for ${language.label}` : undefined}>
           <Footprints className="w-3.5 h-3.5" /> Visualize
         </button>
-        <button type="button" className={`${BUTTON} bg-[#F6F2EB]`} onClick={stop} disabled={!running}>
+        <button type="button" className={`${BUTTON} bg-paper-50`} onClick={stop} disabled={!running}>
           <Square className="w-3.5 h-3.5" /> Stop
         </button>
       </div>
 
-      <div className="flex rounded-[2px] border-2 border-[#111111] shadow-print bg-[#F6F2EB]">
-        <pre ref={gutterRef} aria-hidden="true" className="h-96 overflow-hidden select-none text-right py-3 px-2 border-r-2 border-[#111111] bg-[#E6DED4] font-mono text-xs leading-5 text-[#111111]/50">
+      <div className="flex rounded-[2px] border-2 border-ink shadow-print bg-paper-50">
+        <pre ref={gutterRef} aria-hidden="true" className="h-96 overflow-hidden select-none text-right py-3 px-2 border-r-2 border-ink bg-paper font-mono text-xs leading-5 text-ink/65">
           {source.split('\n').map((_, i) => i + 1).join('\n')}
         </pre>
         <textarea
@@ -154,7 +154,7 @@ export default function CodeTab() {
 
       <label className="block">
         <span className={LABEL}>Input (type it before running, one value per line)</span>
-        <textarea value={stdin} onChange={(e) => setStdin(e.target.value)} rows={2} spellCheck={false} className={`${BOX} bg-[#F6F2EB]`} />
+        <textarea value={stdin} onChange={(e) => setStdin(e.target.value)} rows={2} spellCheck={false} className={`${BOX} bg-paper-50`} />
       </label>
 
       <p role="status" className="font-tech text-xs font-bold uppercase">{status}</p>
@@ -162,7 +162,7 @@ export default function CodeTab() {
       {result && !result.tracing && (
         <div>
           <span className={LABEL}>Output (exit code {result.exitCode})</span>
-          <pre className={`${BOX} bg-[#111111] text-[#F6F2EB] max-h-80 overflow-auto whitespace-pre-wrap`}>
+          <pre className={`${BOX} bg-ink text-paper-50 max-h-80 overflow-auto whitespace-pre-wrap`}>
             {result.stdout || (result.error ? '' : '(no output)')}
           </pre>
         </div>
@@ -173,7 +173,7 @@ export default function CodeTab() {
       {result?.tracing && result.trace?.length === 0 && !result.error && (
         <div>
           <span className={LABEL}>Output (exit code {result.exitCode})</span>
-          <pre className={`${BOX} bg-[#111111] text-[#F6F2EB] max-h-80 overflow-auto whitespace-pre-wrap`}>
+          <pre className={`${BOX} bg-ink text-paper-50 max-h-80 overflow-auto whitespace-pre-wrap`}>
             {result.stdout || '(no execution steps recorded)'}
           </pre>
         </div>
@@ -182,7 +182,7 @@ export default function CodeTab() {
         <p className="font-tech text-xs font-bold uppercase">The run was cut off at the step or output limit.</p>
       )}
       {result?.error && (
-        <pre className={`${BOX} bg-[#F6F2EB] text-[#991B1B] whitespace-pre-wrap`}>{result.error}</pre>
+        <pre className={`${BOX} bg-paper-50 text-danger whitespace-pre-wrap`}>{result.error}</pre>
       )}
     </div>
   );

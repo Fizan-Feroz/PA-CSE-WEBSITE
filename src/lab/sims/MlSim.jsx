@@ -4,14 +4,14 @@ import { AlertTriangle, Binary, Calculator, GitBranch, Layers, Play, RotateCcw, 
 import StepPlayer from '../StepPlayer.jsx';
 import { id3, kmeans, knn, linearRegression, perceptron } from './ml.js';
 
-const CARD = 'rounded-[2px] border-2 border-[#111111] bg-[#F6F2EB] shadow-print p-4';
-const WELL = 'rounded-[2px] border-2 border-[#111111] bg-[#E6DED4] p-3';
+const CARD = 'rounded-[2px] border-2 border-ink bg-paper-50 shadow-print p-4';
+const WELL = 'rounded-[2px] border-2 border-ink bg-paper p-3';
 const BTN =
-  'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[2px] border-2 border-[#111111] shadow-print-sm font-tech text-xs font-bold uppercase tracking-wider cursor-pointer disabled:opacity-40 disabled:cursor-default';
+  'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[2px] border-2 border-ink shadow-print-sm font-tech text-xs font-bold uppercase tracking-wider cursor-pointer disabled:opacity-40 disabled:cursor-default';
 const INPUT =
-  'w-full rounded-[2px] border-2 border-[#111111] bg-[#F6F2EB] px-2.5 py-1.5 font-mono text-xs outline-none focus:bg-white';
-const LABEL = 'block font-tech text-[11px] font-bold uppercase tracking-wider text-[#102D69] mb-1';
-const PRESET_BTN = `${BTN} bg-[#F6F2EB] hover:bg-[#F5B700] py-1 px-2.5`;
+  'w-full rounded-[2px] border-2 border-ink bg-paper-50 px-2.5 py-1.5 font-mono text-xs outline-none focus:bg-white';
+const LABEL = 'block font-tech text-xs font-bold uppercase tracking-wider text-cobalt mb-1';
+const PRESET_BTN = `${BTN} bg-paper-50 hover:bg-saffron py-1 px-2.5`;
 
 const FEATURES = [
   { id: 'kmeans', label: 'K-Means', hint: 'Clustering · Assign & Update', icon: Layers },
@@ -95,7 +95,7 @@ function ErrorBanner({ message }) {
   return (
     <div
       role="alert"
-      className="mt-3 flex items-center gap-2 rounded-[2px] border-2 border-[#111111] bg-[#FEE2E2] px-3 py-2 font-sans text-xs font-semibold text-[#991B1B]"
+      className="mt-3 flex items-center gap-2 rounded-[2px] border-2 border-ink bg-danger-bg px-3 py-2 font-sans text-xs font-semibold text-danger"
     >
       <AlertTriangle className="w-4 h-4 shrink-0" />
       <span>{message}</span>
@@ -107,8 +107,8 @@ function NoteBanner({ step, warn = false }) {
   return (
     <div
       role="status"
-      className={`rounded-[2px] border-2 border-[#111111] px-3 py-2 font-mono text-xs font-bold ${
-        warn ? 'bg-[#FEE2E2] text-[#991B1B]' : step.done ? 'bg-[#F5B700] text-[#111111]' : 'bg-[#DCD2C6] text-[#111111]'
+      className={`rounded-[2px] border-2 border-ink px-3 py-2 font-mono text-xs font-bold ${
+        warn ? 'bg-danger-bg text-danger' : step.done ? 'bg-saffron text-ink' : 'bg-paper-200 text-ink'
       }`}
     >
       {step.note}
@@ -118,8 +118,8 @@ function NoteBanner({ step, warn = false }) {
 
 function PresetBar({ presets, onPick, children }) {
   return (
-    <div className="flex flex-wrap items-center gap-2 pb-3 border-b-2 border-[#111111]">
-      <span className="font-tech text-[11px] font-bold uppercase tracking-wider text-[#102D69]">Presets:</span>
+    <div className="flex flex-wrap items-center gap-2 pb-3 border-b-2 border-ink">
+      <span className="font-tech text-xs font-bold uppercase tracking-wider text-cobalt">Presets:</span>
       {presets.map((p) => (
         <button key={p.id} type="button" onClick={() => onPick(p)} className={PRESET_BTN}>
           {p.label}
@@ -133,7 +133,7 @@ function PresetBar({ presets, onPick, children }) {
 function Stat({ k, v }) {
   return (
     <div className={`${WELL} text-center`}>
-      <div className="font-tech text-[11px] font-bold uppercase tracking-wider text-[#102D69]">{k}</div>
+      <div className="font-tech text-xs font-bold uppercase tracking-wider text-cobalt">{k}</div>
       <div className="font-heading text-xl font-bold leading-tight break-words">{v}</div>
     </div>
   );
@@ -141,10 +141,10 @@ function Stat({ k, v }) {
 
 function Legend({ items }) {
   return (
-    <div className="flex flex-wrap gap-x-3 gap-y-1 font-mono text-[11px] font-bold">
+    <div className="flex flex-wrap gap-x-3 gap-y-1 font-mono text-xs font-bold">
       {items.map(([color, text]) => (
         <span key={text} className="inline-flex items-center gap-1">
-          <span className="inline-block w-3 h-3 rounded-full border-2 border-[#111111]" style={{ background: color }} />
+          <span className="inline-block w-3 h-3 rounded-full border-2 border-ink" style={{ background: color }} />
           {text}
         </span>
       ))}
@@ -180,7 +180,7 @@ function Plot({ pts, children, xLabel = 'x', yLabel = 'y', label = 'Scatter plot
   return (
     <svg
       viewBox={`0 0 ${W} ${H}`}
-      className="w-full h-auto block rounded-[2px] border-2 border-[#111111] bg-[#F6F2EB]"
+      className="w-full h-auto block rounded-[2px] border-2 border-ink bg-paper-50"
       role="img"
       aria-label={label}
     >
@@ -196,20 +196,20 @@ function Plot({ pts, children, xLabel = 'x', yLabel = 'y', label = 'Scatter plot
           <g key={i}>
             <line x1={sx(xv)} y1={T} x2={sx(xv)} y2={H - B} stroke="#111111" strokeOpacity="0.12" />
             <line x1={L} y1={sy(yv)} x2={W - R} y2={sy(yv)} stroke="#111111" strokeOpacity="0.12" />
-            <text x={sx(xv)} y={H - B + 13} textAnchor="middle" fontSize="9" className="font-mono fill-[#111111]">
+            <text x={sx(xv)} y={H - B + 13} textAnchor="middle" fontSize="9" className="font-mono fill-ink">
               {tickLabel(xv)}
             </text>
-            <text x={L - 4} y={sy(yv) + 3} textAnchor="end" fontSize="9" className="font-mono fill-[#111111]">
+            <text x={L - 4} y={sy(yv) + 3} textAnchor="end" fontSize="9" className="font-mono fill-ink">
               {tickLabel(yv)}
             </text>
           </g>
         );
       })}
       <rect x={L} y={T} width={W - L - R} height={H - T - B} fill="none" stroke="#111111" strokeWidth="2" />
-      <text x={(L + W - R) / 2} y={H - 4} textAnchor="middle" fontSize="10" className="font-tech font-bold fill-[#102D69]">
+      <text x={(L + W - R) / 2} y={H - 4} textAnchor="middle" fontSize="10" className="font-tech font-bold fill-cobalt">
         {xLabel}
       </text>
-      <text x={10} y={(T + H - B) / 2} textAnchor="middle" fontSize="10" transform={`rotate(-90 10 ${(T + H - B) / 2})`} className="font-tech font-bold fill-[#102D69]">
+      <text x={10} y={(T + H - B) / 2} textAnchor="middle" fontSize="10" transform={`rotate(-90 10 ${(T + H - B) / 2})`} className="font-tech font-bold fill-cobalt">
         {yLabel}
       </text>
       <g clipPath="url(#ml-plot-clip)">{children({ sx, sy, bounds: { x0, x1, y0, y1 } })}</g>
@@ -302,7 +302,7 @@ function KmeansPanel() {
             <input type="text" value={cfg.init} onChange={set('init')} aria-label="Initial centroids" className={INPUT} spellCheck={false} />
           </label>
           <div className="md:col-span-6 flex gap-2">
-            <button type="button" onClick={() => run()} className={`${BTN} bg-[#F5B700] hover:bg-[#102D69] hover:text-[#F6F2EB]`}>
+            <button type="button" onClick={() => run()} className={`${BTN} bg-saffron hover:bg-cobalt hover:text-paper-50`}>
               <Play className="w-3.5 h-3.5" /> Run K-Means
             </button>
           </div>
@@ -366,9 +366,9 @@ function KmeansPanel() {
                     </div>
                     <div className={`${WELL} overflow-x-auto`}>
                       <span className={LABEL}>Centroids & members</span>
-                      <table className="w-full border-collapse text-left font-mono text-[11px]">
+                      <table className="w-full border-collapse text-left font-mono text-xs">
                         <thead>
-                          <tr className="border-b-2 border-[#111111] font-tech uppercase text-[#102D69]">
+                          <tr className="border-b-2 border-ink font-tech uppercase text-cobalt">
                             <th className="p-1">Cluster</th>
                             <th className="p-1">Centroid</th>
                             <th className="p-1">Points</th>
@@ -376,7 +376,7 @@ function KmeansPanel() {
                         </thead>
                         <tbody>
                           {step.centroids.map((c, ci) => (
-                            <tr key={ci} className="border-b border-[#111111]/20 align-top">
+                            <tr key={ci} className="border-b border-ink/20 align-top">
                               <td className="p-1 font-bold" style={{ color: ci === 1 ? '#8a6500' : PALETTE[ci % PALETTE.length] }}>
                                 C{ci + 1}
                               </td>
@@ -484,7 +484,7 @@ function KnnPanel() {
             <input type="text" value={cfg.k} onChange={set('k')} aria-label="KNN k" className={INPUT} />
           </label>
           <div className="md:col-span-12">
-            <button type="button" onClick={() => run()} className={`${BTN} bg-[#F5B700] hover:bg-[#102D69] hover:text-[#F6F2EB]`}>
+            <button type="button" onClick={() => run()} className={`${BTN} bg-saffron hover:bg-cobalt hover:text-paper-50`}>
               <Play className="w-3.5 h-3.5" /> Classify
             </button>
           </div>
@@ -550,17 +550,17 @@ function KnnPanel() {
                           {voteEntries.map(([l, c]) => (
                             <div key={l} className="flex items-center gap-2 font-mono text-xs font-bold">
                               <span className="w-14 truncate">{l}</span>
-                              <div className="h-4 border-2 border-[#111111]" style={{ width: `${(c / maxVote) * 60}%`, background: colorOf(l) }} />
+                              <div className="h-4 border-2 border-ink" style={{ width: `${(c / maxVote) * 60}%`, background: colorOf(l) }} />
                               <span>{c}</span>
                             </div>
                           ))}
                         </div>
                       </div>
                     )}
-                    <div className="max-h-52 overflow-auto rounded-[2px] border-2 border-[#111111] bg-[#F6F2EB]">
-                      <table className="w-full border-collapse text-left font-mono text-[11px]">
+                    <div className="max-h-52 overflow-auto rounded-[2px] border-2 border-ink bg-paper-50">
+                      <table className="w-full border-collapse text-left font-mono text-xs">
                         <thead>
-                          <tr className="border-b-2 border-[#111111] bg-[#DCD2C6] font-tech uppercase text-[#102D69]">
+                          <tr className="border-b-2 border-ink bg-paper-200 font-tech uppercase text-cobalt">
                             <th className="p-1.5">#</th>
                             <th className="p-1.5">Label</th>
                             <th className="p-1.5">Distance</th>
@@ -568,7 +568,7 @@ function KnnPanel() {
                         </thead>
                         <tbody>
                           {rows.map((r) => (
-                            <tr key={r.index} className={`border-b border-[#111111]/20 ${step.phase !== 'distances' && nearIdx.has(r.index) ? 'bg-[#F5B700]/50 font-bold' : ''}`}>
+                            <tr key={r.index} className={`border-b border-ink/20 ${step.phase !== 'distances' && nearIdx.has(r.index) ? 'bg-saffron/50 font-bold' : ''}`}>
                               <td className="p-1.5">S{r.index + 1}</td>
                               <td className="p-1.5">{r.label}</td>
                               <td className="p-1.5">{fmt(r.distance)}</td>
@@ -674,7 +674,7 @@ function PerceptronPanel() {
             <input type="text" value={cfg.b} onChange={set('b')} aria-label="Initial bias" className={INPUT} />
           </label>
           <div className="md:col-span-7">
-            <button type="button" onClick={() => run()} className={`${BTN} bg-[#F5B700] hover:bg-[#102D69] hover:text-[#F6F2EB]`}>
+            <button type="button" onClick={() => run()} className={`${BTN} bg-saffron hover:bg-cobalt hover:text-paper-50`}>
               <Play className="w-3.5 h-3.5" /> Train
             </button>
           </div>
@@ -730,16 +730,16 @@ function PerceptronPanel() {
                       <div className={`${WELL} font-mono text-xs font-bold space-y-0.5`}>
                         <div>x = ({step.x.join(', ')}), target = {step.target}</div>
                         <div>net = {fmt(step.net)} → output {step.output}</div>
-                        <div className={wrong ? 'text-[#991B1B]' : ''}>error = {step.error}{wrong ? ' (update applied)' : ' (no update)'}</div>
+                        <div className={wrong ? 'text-danger' : ''}>error = {step.error}{wrong ? ' (update applied)' : ' (no update)'}</div>
                       </div>
                     )}
                   </div>
                 </div>
                 {history.length > 0 && (
-                  <div className="max-h-44 overflow-auto rounded-[2px] border-2 border-[#111111] bg-[#F6F2EB]">
-                    <table className="w-full border-collapse text-left font-mono text-[11px]">
+                  <div className="max-h-44 overflow-auto rounded-[2px] border-2 border-ink bg-paper-50">
+                    <table className="w-full border-collapse text-left font-mono text-xs">
                       <thead>
-                        <tr className="border-b-2 border-[#111111] bg-[#DCD2C6] font-tech uppercase text-[#102D69]">
+                        <tr className="border-b-2 border-ink bg-paper-200 font-tech uppercase text-cobalt">
                           <th className="p-1.5">Ep</th>
                           <th className="p-1.5">x</th>
                           <th className="p-1.5">Net</th>
@@ -750,7 +750,7 @@ function PerceptronPanel() {
                       </thead>
                       <tbody>
                         {history.map((h, hi) => (
-                          <tr key={hi} className={`border-b border-[#111111]/20 ${hi === history.length - 1 ? 'bg-[#F5B700]/50 font-bold' : ''} ${h.error ? 'text-[#991B1B]' : ''}`}>
+                          <tr key={hi} className={`border-b border-ink/20 ${hi === history.length - 1 ? 'bg-saffron/50 font-bold' : ''} ${h.error ? 'text-danger' : ''}`}>
                             <td className="p-1.5">{h.epoch}</td>
                             <td className="p-1.5">({h.x.join(',')})</td>
                             <td className="p-1.5">{fmt(h.net)}</td>
@@ -804,8 +804,8 @@ function MseChart({ steps, upTo }) {
   const n = Math.max(1, steps.length - 1);
   const pts = shown.map((s) => `${12 + (s.epoch / n) * (W - 24)},${H - 14 - (s.mse / maxMse) * (H - 28)}`).join(' ');
   return (
-    <svg viewBox={`0 0 ${W} ${H}`} className="w-full h-auto block rounded-[2px] border-2 border-[#111111] bg-[#F6F2EB]" role="img" aria-label="Mean squared error per epoch">
-      <text x="14" y="11" fontSize="9" className="font-tech font-bold fill-[#102D69]">
+    <svg viewBox={`0 0 ${W} ${H}`} className="w-full h-auto block rounded-[2px] border-2 border-ink bg-paper-50" role="img" aria-label="Mean squared error per epoch">
+      <text x="14" y="11" fontSize="9" className="font-tech font-bold fill-cobalt">
         MSE per epoch (max {fmt(maxMse)})
       </text>
       <line x1="12" y1={H - 14} x2={W - 12} y2={H - 14} stroke="#111111" strokeWidth="1.5" />
@@ -858,7 +858,7 @@ function LinregPanel() {
             <input type="text" value={cfg.epochs} onChange={set('epochs')} aria-label="Epochs" className={INPUT} />
           </label>
           <div className="md:col-span-2">
-            <button type="button" onClick={() => run()} className={`${BTN} bg-[#F5B700] hover:bg-[#102D69] hover:text-[#F6F2EB] w-full justify-center`}>
+            <button type="button" onClick={() => run()} className={`${BTN} bg-saffron hover:bg-cobalt hover:text-paper-50 w-full justify-center`}>
               <Play className="w-3.5 h-3.5" /> Fit
             </button>
           </div>
@@ -907,7 +907,7 @@ function LinregPanel() {
                       <Stat k="∂L/∂w" v={fmt(step.gradW)} />
                       <Stat k="∂L/∂b" v={fmt(step.gradB)} />
                     </div>
-                    <div className={`${WELL} font-mono text-[11px] font-bold`}>
+                    <div className={`${WELL} font-mono text-xs font-bold`}>
                       Model: y = w·x + b · Loss: MSE = (1/n) Σ (w·x + b − y)²
                       <br />
                       Update: w ← w − lr·∂L/∂w, b ← b − lr·∂L/∂b
@@ -1000,15 +1000,15 @@ function TreeNode({ node, path, label, reached, activeKey }) {
   return (
     <div className="space-y-1.5">
       <div
-        className={`inline-block max-w-full break-words rounded-[2px] border-2 border-[#111111] px-2 py-1 font-mono text-xs font-bold ${
-          isActive ? 'bg-[#F5B700] text-[#111111]' : isReached ? (node.leaf !== undefined ? 'bg-[#102D69] text-[#F6F2EB]' : 'bg-[#F6F2EB]') : 'bg-[#DCD2C6] text-[#111111]/45 border-dashed'
+        className={`inline-block max-w-full break-words rounded-[2px] border-2 border-ink px-2 py-1 font-mono text-xs font-bold ${
+          isActive ? 'bg-saffron text-ink' : isReached ? (node.leaf !== undefined ? 'bg-cobalt text-paper-50' : 'bg-paper-50') : 'bg-paper-200 text-ink/65 border-dashed'
         }`}
       >
         {label ? `${label} ` : ''}
         {body}
       </div>
       {node.branches && (
-        <div className="ml-3 pl-3 border-l-2 border-[#111111] space-y-1.5">
+        <div className="ml-3 pl-3 border-l-2 border-ink space-y-1.5">
           {Object.entries(node.branches).map(([v, sub]) => (
             <TreeNode key={v} node={sub} path={[...path, `${node.attribute}=${v}`]} label={`${node.attribute} = ${v}:`} reached={reached} activeKey={activeKey} />
           ))}
@@ -1050,10 +1050,10 @@ function Id3Panel() {
             <span className={LABEL}>Table as CSV (first line = column names, last column = target)</span>
             <textarea rows={6} value={csv} onChange={(e) => setCsv(e.target.value)} aria-label="ID3 training table" className={INPUT} spellCheck={false} />
           </label>
-          <button type="button" onClick={() => run()} className={`${BTN} bg-[#F5B700] hover:bg-[#102D69] hover:text-[#F6F2EB]`}>
+          <button type="button" onClick={() => run()} className={`${BTN} bg-saffron hover:bg-cobalt hover:text-paper-50`}>
             <Play className="w-3.5 h-3.5" /> Build Tree
           </button>
-          <button type="button" onClick={() => { setCsv(''); setError('Enter a header line and at least one data row (comma-separated).'); }} className={`${BTN} bg-[#E6DED4] hover:bg-[#F5B700] ml-2`}>
+          <button type="button" onClick={() => { setCsv(''); setError('Enter a header line and at least one data row (comma-separated).'); }} className={`${BTN} bg-paper hover:bg-saffron ml-2`}>
             <RotateCcw className="w-3.5 h-3.5" /> Clear
           </button>
         </div>
@@ -1080,11 +1080,11 @@ function Id3Panel() {
                       <span className={LABEL}>Path: {step.path.length ? step.path.join(' → ') : 'root'}</span>
                       {step.gains.length > 0 ? (
                         <div className="space-y-1.5 mt-1">
-                          <div className="font-tech text-[11px] font-bold uppercase text-[#102D69]">Information gain per attribute</div>
+                          <div className="font-tech text-xs font-bold uppercase text-cobalt">Information gain per attribute</div>
                           {step.gains.map((g) => (
                             <div key={g.attribute} className="flex items-center gap-2 font-mono text-xs font-bold">
                               <span className="w-24 truncate shrink-0">{g.attribute}</span>
-                              <div className={`h-4 border-2 border-[#111111] ${g.attribute === step.chosen ? 'bg-[#F5B700]' : 'bg-[#102D69]'}`} style={{ width: `${Math.max(2, (g.gain / maxGain) * 50)}%` }} />
+                              <div className={`h-4 border-2 border-ink ${g.attribute === step.chosen ? 'bg-saffron' : 'bg-cobalt'}`} style={{ width: `${Math.max(2, (g.gain / maxGain) * 50)}%` }} />
                               <span>{fmt(g.gain)}</span>
                             </div>
                           ))}
@@ -1124,17 +1124,17 @@ export default function MlSim() {
   return (
     <section className="space-y-4">
       <div className={CARD}>
-        <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b-2 border-[#111111]">
+        <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b-2 border-ink">
           <div>
             <div className="flex flex-wrap items-center gap-2">
               <h2 className="font-heading text-2xl sm:text-3xl font-bold uppercase leading-none tracking-wide">Machine Learning Simulator</h2>
-              <span className="inline-flex items-center px-2 py-0.5 rounded-[2px] border-2 border-[#111111] bg-[#F5B700] font-mono text-xs font-bold">BCS602</span>
+              <span className="inline-flex items-center px-2 py-0.5 rounded-[2px] border-2 border-ink bg-saffron font-mono text-xs font-bold">BCS602</span>
             </div>
-            <p className="font-sans text-xs text-[#111111]/80 mt-1">
+            <p className="font-sans text-xs text-ink/80 mt-1">
               Step through clustering, classification, neural and regression algorithms on your own data.
             </p>
           </div>
-          <span className="px-2.5 py-1 rounded-[2px] border-2 border-[#111111] bg-[#E6DED4] font-tech text-xs font-bold uppercase tracking-wider text-[#102D69]">
+          <span className="px-2.5 py-1 rounded-[2px] border-2 border-ink bg-paper font-tech text-xs font-bold uppercase tracking-wider text-cobalt">
             {activeMeta.hint}
           </span>
         </div>
@@ -1148,7 +1148,7 @@ export default function MlSim() {
                 type="button"
                 aria-pressed={active}
                 onClick={() => setSection(item.id)}
-                className={`${BTN} ${active ? 'bg-[#102D69] text-[#F6F2EB]' : 'bg-[#E6DED4] hover:bg-[#F5B700]'}`}
+                className={`${BTN} ${active ? 'bg-cobalt text-paper-50' : 'bg-paper hover:bg-saffron'}`}
               >
                 <Icon className="w-3.5 h-3.5" />
                 {item.label}

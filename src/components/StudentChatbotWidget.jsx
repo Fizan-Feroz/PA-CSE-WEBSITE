@@ -107,14 +107,14 @@ export default function StudentChatbotWidget({ onExpandFull, studentProfile = nu
     <div className="fixed bottom-4 right-4 sm:bottom-6 sm:right-6 z-40 flex flex-col items-end">
       {isOpen && (
         <div
-          className="mb-3 w-[calc(100vw-2rem)] sm:w-[400px] h-[540px] max-h-[78vh] bg-[#E6DED4] border-2 border-[#111111] shadow-print rounded-[2px] flex flex-col overflow-hidden text-[#111111]"
+          className="mb-3 w-[calc(100vw-2rem)] sm:w-[400px] h-[540px] max-h-[78vh] bg-paper border-2 border-ink shadow-print rounded-[2px] flex flex-col overflow-hidden text-ink"
           role="dialog"
           aria-label="PACE CSE Chatbot"
         >
           {/* Header */}
-          <div className="bg-[#102D69] text-[#F6F2EB] px-3.5 py-2.5 border-b-2 border-[#111111] flex items-center justify-between gap-2 shrink-0">
+          <div className="bg-cobalt text-paper-50 px-3.5 py-2.5 border-b-2 border-ink flex items-center justify-between gap-2 shrink-0">
             <div className="flex items-center gap-2 min-w-0">
-              <div className="w-7 h-7 rounded-[2px] bg-[#F5B700] text-[#111111] border border-[#111111] flex items-center justify-center shrink-0">
+              <div className="w-7 h-7 rounded-[2px] bg-saffron text-ink border border-ink flex items-center justify-center shrink-0">
                 <Bot className="w-4 h-4" />
               </div>
               <div className="min-w-0">
@@ -122,9 +122,9 @@ export default function StudentChatbotWidget({ onExpandFull, studentProfile = nu
                   <span className="font-heading text-lg font-bold tracking-wider uppercase leading-none">
                     PACE CSE AI
                   </span>
-                  <span className="w-2 h-2 rounded-full bg-emerald-400 border border-[#111111]" title="Online" />
+                  <span className="w-2 h-2 rounded-full bg-emerald-400 border border-ink" title="Online" />
                 </div>
-                <p className="font-tech text-[10px] uppercase tracking-widest text-[#F6F2EB]/75 truncate">
+                <p className="font-tech text-xs uppercase tracking-widest text-paper-50/75 truncate">
                   {studentProfile?.usn
                     ? `USN ${studentProfile.usn}${studentProfile.semester ? ` · Sem ${studentProfile.semester}` : ''}`
                     : 'VTU Syllabus & Student Assistant'}
@@ -140,7 +140,7 @@ export default function StudentChatbotWidget({ onExpandFull, studentProfile = nu
                     setIsOpen(false);
                     onExpandFull('ALL');
                   }}
-                  className="p-1.5 rounded-[2px] hover:bg-[#F6F2EB]/15 text-[#F6F2EB] cursor-pointer"
+                  className="p-1.5 rounded-[2px] hover:bg-paper-50/15 text-paper-50 cursor-pointer"
                   title="Open full study assistant"
                   aria-label="Open full study assistant"
                 >
@@ -150,7 +150,7 @@ export default function StudentChatbotWidget({ onExpandFull, studentProfile = nu
               <button
                 type="button"
                 onClick={handleReset}
-                className="p-1.5 rounded-[2px] hover:bg-[#F6F2EB]/15 text-[#F6F2EB] cursor-pointer"
+                className="p-1.5 rounded-[2px] hover:bg-paper-50/15 text-paper-50 cursor-pointer"
                 title="Reset chat"
                 aria-label="Reset chat"
               >
@@ -159,7 +159,7 @@ export default function StudentChatbotWidget({ onExpandFull, studentProfile = nu
               <button
                 type="button"
                 onClick={() => setIsOpen(false)}
-                className="p-1.5 rounded-[2px] hover:bg-[#F6F2EB]/15 text-[#F6F2EB] cursor-pointer"
+                className="p-1.5 rounded-[2px] hover:bg-paper-50/15 text-paper-50 cursor-pointer"
                 title="Close chat"
                 aria-label="Close chat"
               >
@@ -169,16 +169,16 @@ export default function StudentChatbotWidget({ onExpandFull, studentProfile = nu
           </div>
 
           {/* Messages */}
-          <div className="flex-1 overflow-y-auto p-3.5 space-y-3 bg-[#E6DED4]">
+          <div className="flex-1 overflow-y-auto p-3.5 space-y-3 bg-paper">
             {messages.map((msg) => {
               const isUser = msg.sender === 'user';
               return (
                 <div key={msg.id} className={`flex flex-col ${isUser ? 'items-end' : 'items-start'}`}>
                   <div
-                    className={`max-w-[86%] px-3 py-2 rounded-[2px] border-2 border-[#111111] text-sm leading-relaxed ${
+                    className={`max-w-[86%] px-3 py-2 rounded-[2px] border-2 border-ink text-sm leading-relaxed ${
                       isUser
-                        ? 'bg-[#102D69] text-[#F6F2EB] shadow-print-sm'
-                        : 'bg-[#F6F2EB] text-[#111111] shadow-print-sm'
+                        ? 'bg-cobalt text-paper-50 shadow-print-sm'
+                        : 'bg-paper-50 text-ink shadow-print-sm'
                     }`}
                   >
                     <div className="whitespace-pre-wrap break-words font-sans text-[13px]">
@@ -186,7 +186,7 @@ export default function StudentChatbotWidget({ onExpandFull, studentProfile = nu
                     </div>
 
                     {!isUser && msg.id !== 'widget-welcome' && (
-                      <div className="mt-2 pt-1.5 border-t border-[#111111]/10 flex items-center justify-between gap-2 text-[10px] font-tech font-bold uppercase tracking-wider text-[#111111]/60">
+                      <div className="mt-2 pt-1.5 border-t border-ink/10 flex items-center justify-between gap-2 text-xs font-tech font-bold uppercase tracking-wider text-ink/65">
                         <span>
                           {msg.mode === 'local-api' ? 'College AI' : msg.mode === 'gemini-api' ? 'Gemini AI' : 'In-Site Index'}
                           {msg.time ? ` · ${msg.time}` : ''}
@@ -194,7 +194,7 @@ export default function StudentChatbotWidget({ onExpandFull, studentProfile = nu
                         <button
                           type="button"
                           onClick={() => handleCopy(msg.id, msg.text)}
-                          className="flex items-center gap-1 hover:text-[#111111] cursor-pointer"
+                          className="flex items-center gap-1 hover:text-ink cursor-pointer"
                           title="Copy reply"
                         >
                           {copiedId === msg.id ? (
@@ -223,7 +223,7 @@ export default function StudentChatbotWidget({ onExpandFull, studentProfile = nu
                     key={chip}
                     type="button"
                     onClick={() => sendQuery(chip)}
-                    className="px-2.5 py-1 text-[11px] font-tech font-bold uppercase tracking-wider bg-[#F6F2EB] hover:bg-[#F5B700] text-[#111111] border border-[#111111] rounded-[2px] transition-colors cursor-pointer"
+                    className="px-2.5 py-1 text-xs font-tech font-bold uppercase tracking-wider bg-paper-50 hover:bg-saffron text-ink border border-ink rounded-[2px] transition-colors cursor-pointer"
                   >
                     {chip}
                   </button>
@@ -233,8 +233,8 @@ export default function StudentChatbotWidget({ onExpandFull, studentProfile = nu
 
             {isLoading && (
               <div className="flex items-start">
-                <div className="px-3 py-2 rounded-[2px] border-2 border-[#111111] bg-[#F6F2EB] shadow-print-sm text-xs font-tech font-bold uppercase tracking-wider text-[#102D69] flex items-center gap-1.5">
-                  <Sparkles className="w-3.5 h-3.5 animate-pulse text-[#F5B700]" />
+                <div className="px-3 py-2 rounded-[2px] border-2 border-ink bg-paper-50 shadow-print-sm text-xs font-tech font-bold uppercase tracking-wider text-cobalt flex items-center gap-1.5">
+                  <Sparkles className="w-3.5 h-3.5 animate-pulse text-saffron" />
                   Thinking...
                 </div>
               </div>
@@ -248,7 +248,7 @@ export default function StudentChatbotWidget({ onExpandFull, studentProfile = nu
               e.preventDefault();
               sendQuery();
             }}
-            className="p-2.5 bg-[#F6F2EB] border-t-2 border-[#111111] flex items-center gap-2 shrink-0"
+            className="p-2.5 bg-paper-50 border-t-2 border-ink flex items-center gap-2 shrink-0"
           >
             <input
               ref={inputRef}
@@ -256,13 +256,13 @@ export default function StudentChatbotWidget({ onExpandFull, studentProfile = nu
               value={input}
               onChange={(e) => setInput(e.target.value)}
               placeholder="Ask about subjects, labs, faculty..."
-              className="flex-1 px-3 py-2 text-sm bg-[#E6DED4] border-2 border-[#111111] rounded-[2px] text-[#111111] placeholder:text-[#111111]/50 focus:outline-none focus:bg-[#F6F2EB]"
+              className="flex-1 px-3 py-2 text-sm bg-paper border-2 border-ink rounded-[2px] text-ink placeholder:text-ink/65 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cobalt focus:bg-paper-50"
               disabled={isLoading}
             />
             <button
               type="submit"
               disabled={isLoading || !input.trim()}
-              className="px-3 py-2 bg-[#F5B700] hover:bg-[#e5ab00] disabled:opacity-50 text-[#111111] border-2 border-[#111111] rounded-[2px] font-tech font-bold text-xs uppercase tracking-wider flex items-center gap-1 shadow-print-sm cursor-pointer disabled:cursor-not-allowed"
+              className="px-3 py-2 bg-saffron hover:bg-[#e5ab00] disabled:opacity-50 text-ink border-2 border-ink rounded-[2px] font-tech font-bold text-xs uppercase tracking-wider flex items-center gap-1 shadow-print-sm cursor-pointer disabled:cursor-not-allowed"
               aria-label="Send message"
             >
               <Send className="w-4 h-4" />
@@ -275,18 +275,18 @@ export default function StudentChatbotWidget({ onExpandFull, studentProfile = nu
       <button
         type="button"
         onClick={() => setIsOpen((prev) => !prev)}
-        className="flex items-center gap-2 px-4 py-2.5 bg-[#102D69] hover:bg-[#0c2352] text-[#F6F2EB] border-2 border-[#111111] shadow-print rounded-[2px] font-tech font-bold text-xs uppercase tracking-widest cursor-pointer transition-transform active:translate-y-0.5"
+        className="flex items-center gap-2 px-4 py-2.5 bg-cobalt hover:bg-[#0c2352] text-paper-50 border-2 border-ink shadow-print rounded-[2px] font-tech font-bold text-xs uppercase tracking-widest cursor-pointer transition-transform active:translate-y-0.5"
         aria-expanded={isOpen}
         aria-label={isOpen ? 'Close PACE CSE AI chat' : 'Open PACE CSE AI chat'}
       >
         {isOpen ? (
           <>
-            <X className="w-4 h-4 text-[#F5B700]" />
+            <X className="w-4 h-4 text-saffron" />
             <span>Close Chat</span>
           </>
         ) : (
           <>
-            <MessageSquare className="w-4 h-4 text-[#F5B700]" />
+            <MessageSquare className="w-4 h-4 text-saffron" />
             <span>Ask PACE AI</span>
           </>
         )}

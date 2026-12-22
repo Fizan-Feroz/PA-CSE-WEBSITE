@@ -217,18 +217,18 @@ export default function HeroLanding({
 
   return (
     <>
-      <section className="relative overflow-hidden border-b-2 border-[#111111] pt-8 pb-12 sm:pt-10 sm:pb-16">
+      <section className="relative overflow-hidden border-b-2 border-ink pt-8 pb-12 sm:pt-10 sm:pb-16">
         <div className="relative z-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
 
           {/* Technical coordinates strip */}
-          <div className="mb-8 flex flex-wrap items-center justify-between gap-3 border-b-2 border-[#111111]/20 pb-3 font-tech text-xs font-bold uppercase tracking-widest text-[#111111]/70">
+          <div className="mb-8 flex flex-wrap items-center justify-between gap-3 border-b-2 border-ink/20 pb-3 font-tech text-xs font-bold uppercase tracking-widest text-ink/70">
             <div className="flex items-center gap-2">
-              <span className="h-2 w-2 rounded-full bg-[#102D69] animate-ping" />
+              <span className="h-2 w-2 rounded-full bg-cobalt animate-ping" />
               <span>{collegeInfo.coordinates} · NADUPADAV, MANGALURU</span>
             </div>
             <div className="flex items-center gap-2">
               <span className="hidden sm:inline">ESTD 2000 · VTU BELAGAVI · AICTE APPROVED</span>
-              <span className="rounded-[2px] bg-[#102D69] px-2 py-0.5 font-mono text-[#F6F2EB]">NBA TIER-1</span>
+              <span className="rounded-[2px] bg-cobalt px-2 py-0.5 font-mono text-paper-50">NBA TIER-1</span>
             </div>
           </div>
 
@@ -236,19 +236,19 @@ export default function HeroLanding({
 
             {/* Left: poster type and actions */}
             <div className="lg:col-span-5">
-              <p className="font-tech text-xs font-bold uppercase tracking-[0.25em] text-[#102D69] sm:text-sm">
+              <p className="font-tech text-xs font-bold uppercase tracking-[0.25em] text-cobalt sm:text-sm">
                 Department of · P.A. College of Engineering
               </p>
-              <h1 className="mt-2 font-heading text-6xl font-bold uppercase leading-[0.86] tracking-tight text-[#111111] sm:text-8xl lg:text-[5.6rem] xl:text-[6.6rem]">
+              <h1 className="mt-2 font-heading text-6xl font-bold uppercase leading-[0.86] tracking-tight text-ink sm:text-8xl lg:text-[5.6rem] xl:text-[6.6rem]">
                 Computer
                 <br />
-                Science <span className="text-[#F5B700] [-webkit-text-stroke:2px_#111111]">&amp;</span>
+                Science <span className="text-saffron [-webkit-text-stroke:2px_#111111]">&amp;</span>
                 <br />
-                <span className="whitespace-nowrap text-[#102D69] underline decoration-[#F5B700] decoration-[6px] underline-offset-[10px]">
+                <span className="whitespace-nowrap text-cobalt underline decoration-saffron decoration-[6px] underline-offset-[10px]">
                   Engineering
                 </span>
               </h1>
-              <p className="mt-6 max-w-xl font-sans text-sm font-medium leading-relaxed text-[#111111]/80 sm:text-base">
+              <p className="mt-6 max-w-xl font-sans text-sm font-medium leading-relaxed text-ink/80 sm:text-base">
                 Autonomous VTU curriculum, a VTU-recognized research centre, an AI tutor for core subjects,
                 and the student bodies ASCII &amp; GLUG PACE.
               </p>
@@ -256,48 +256,48 @@ export default function HeroLanding({
               <div className="mt-8 grid grid-cols-1 gap-3 sm:grid-cols-2">
                 <button
                   onClick={onOpenSearch}
-                  className="flex items-center justify-center gap-2 rounded-[2px] border-2 border-[#111111] bg-[#102D69] px-5 py-3.5 font-tech text-sm font-bold uppercase tracking-wider text-[#F6F2EB] shadow-print transition-all hover:-translate-x-px hover:-translate-y-px hover:bg-[#163A96] hover:shadow-print-cobalt active:translate-x-0.5 active:translate-y-0.5 active:shadow-print-sm cursor-pointer"
+                  className="flex items-center justify-center gap-2 rounded-[2px] border-2 border-ink bg-cobalt px-5 py-3.5 font-tech text-sm font-bold uppercase tracking-wider text-paper-50 shadow-print transition-all hover:-translate-x-px hover:-translate-y-px hover:bg-cobalt-light hover:shadow-print-cobalt active:translate-x-0.5 active:translate-y-0.5 active:shadow-print-sm cursor-pointer"
                 >
-                  <Search className="h-4 w-4 text-[#F5B700]" />
+                  <Search className="h-4 w-4 text-saffron" />
                   <span>Search everything</span>
-                  <kbd className="rounded-[2px] bg-[#F6F2EB] px-1.5 font-mono text-[10px] text-[#111111]">CTRL K</kbd>
+                  <kbd className="rounded-[2px] bg-paper-50 px-1.5 font-mono text-xs text-ink">CTRL K</kbd>
                 </button>
                 <a
                   data-tour="materials"
                   href="#curriculum-section"
-                  className="flex items-center justify-center gap-2 rounded-[2px] border-2 border-[#111111] bg-[#F5B700] px-5 py-3.5 font-tech text-sm font-bold uppercase tracking-wider text-[#111111] shadow-print transition-all hover:-translate-x-px hover:-translate-y-px hover:bg-[#e0a800] active:translate-x-0.5 active:translate-y-0.5 active:shadow-print-sm"
+                  className="flex items-center justify-center gap-2 rounded-[2px] border-2 border-ink bg-saffron px-5 py-3.5 font-tech text-sm font-bold uppercase tracking-wider text-ink shadow-print transition-all hover:-translate-x-px hover:-translate-y-px hover:bg-saffron-dark active:translate-x-0.5 active:translate-y-0.5 active:shadow-print-sm"
                 >
                   <BookOpen className="h-4 w-4" />
                   <span>Course materials</span>
                 </a>
                 <a
                   href="#local-ai-section"
-                  className="flex items-center justify-center gap-2 rounded-[2px] border-2 border-[#111111] bg-[#F6F2EB] px-5 py-3 font-tech text-sm font-bold uppercase tracking-wider text-[#111111] shadow-print-sm transition-all hover:-translate-x-px hover:-translate-y-px hover:shadow-print"
+                  className="flex items-center justify-center gap-2 rounded-[2px] border-2 border-ink bg-paper-50 px-5 py-3 font-tech text-sm font-bold uppercase tracking-wider text-ink shadow-print-sm transition-all hover:-translate-x-px hover:-translate-y-px hover:shadow-print"
                 >
-                  <Cpu className="h-4 w-4 text-[#102D69]" />
+                  <Cpu className="h-4 w-4 text-cobalt" />
                   <span>Local AI setup</span>
                 </a>
                 <a
                   href="#timeline-observatory"
-                  className="flex items-center justify-center gap-2 rounded-[2px] border-2 border-[#111111] bg-[#F6F2EB] px-5 py-3 font-tech text-sm font-bold uppercase tracking-wider text-[#111111] shadow-print-sm transition-all hover:-translate-x-px hover:-translate-y-px hover:shadow-print"
+                  className="flex items-center justify-center gap-2 rounded-[2px] border-2 border-ink bg-paper-50 px-5 py-3 font-tech text-sm font-bold uppercase tracking-wider text-ink shadow-print-sm transition-all hover:-translate-x-px hover:-translate-y-px hover:shadow-print"
                 >
-                  <Compass className="h-4 w-4 text-[#102D69]" />
+                  <Compass className="h-4 w-4 text-cobalt" />
                   <span>3D observatory</span>
                 </a>
               </div>
 
               {/* Metric placards */}
-              <dl className="mt-8 grid grid-cols-4 border-2 border-[#111111] bg-[#F6F2EB] shadow-print-sm">
+              <dl className="mt-8 grid grid-cols-4 border-2 border-ink bg-paper-50 shadow-print-sm">
                 {[
-                  { k: 'NBA', v: 'Tier-1', c: 'text-[#102D69]' },
-                  { k: 'VTU', v: 'Research', c: 'text-[#111111]' },
-                  { k: '06', v: 'Labs', c: 'text-[#102D69]' },
-                  { k: '25+', v: 'Years', c: 'text-[#111111]' }
+                  { k: 'NBA', v: 'Tier-1', c: 'text-cobalt' },
+                  { k: 'VTU', v: 'Research', c: 'text-ink' },
+                  { k: '06', v: 'Labs', c: 'text-cobalt' },
+                  { k: '25+', v: 'Years', c: 'text-ink' }
                 ].map((m, i) => (
-                  <div key={m.k} className={`px-2 py-3 text-center ${i > 0 ? 'border-l-2 border-[#111111]' : ''}`}>
+                  <div key={m.k} className={`px-2 py-3 text-center ${i > 0 ? 'border-l-2 border-ink' : ''}`}>
                     <dt className="sr-only">{m.v}</dt>
                     <dd className={`font-heading text-3xl font-bold leading-none sm:text-4xl ${m.c}`}>{m.k}</dd>
-                    <p className="mt-1 font-tech text-[10px] font-bold uppercase tracking-wider text-[#111111]/70 sm:text-xs" aria-hidden="true">{m.v}</p>
+                    <p className="mt-1 font-tech text-xs font-bold uppercase tracking-wider text-ink/70 sm:text-xs" aria-hidden="true">{m.v}</p>
                   </div>
                 ))}
               </dl>
@@ -305,13 +305,13 @@ export default function HeroLanding({
 
             {/* Right: 3D print plate */}
             <figure className="lg:col-span-7">
-              <div className="relative rounded-[2px] border-2 border-[#111111] bg-[#F6F2EB] shadow-print">
+              <div className="relative rounded-[2px] border-2 border-ink bg-paper-50 shadow-print">
                 {/* Plate header */}
-                <figcaption className="flex items-center justify-between gap-3 border-b-2 border-[#111111] bg-[#111111] px-3 py-1.5 font-tech text-[11px] font-bold uppercase tracking-widest text-[#F6F2EB]">
+                <figcaption className="flex items-center justify-between gap-3 border-b-2 border-ink bg-ink px-3 py-1.5 font-tech text-xs font-bold uppercase tracking-widest text-paper-50">
                   <span>
-                    <span className="text-[#F5B700]">Fig. 01</span> · Sem {view.semester} · {schemeName}
+                    <span className="text-saffron">Fig. 01</span> · Sem {view.semester} · {schemeName}
                   </span>
-                  <span className="hidden items-center gap-1 text-[#F6F2EB]/70 sm:inline-flex">
+                  <span className="hidden items-center gap-1 text-paper-50/70 sm:inline-flex">
                     <MousePointer2 className="h-3 w-3" />
                     Drag to spin · click a course
                   </span>
@@ -345,10 +345,10 @@ export default function HeroLanding({
                 </div>
 
                 {/* Whose semester: signed-in student, or a year tab */}
-                <div className="flex flex-wrap items-center justify-between gap-2 border-t-2 border-[#111111] bg-[#E6DED4] px-3 py-2">
+                <div className="flex flex-wrap items-center justify-between gap-2 border-t-2 border-ink bg-paper px-3 py-2">
                   {studentView ? (
-                    <p className="font-tech text-xs font-bold uppercase tracking-wider text-[#111111]">
-                      <span className="font-mono text-[#102D69]">{student.usn}</span> · your courses
+                    <p className="font-tech text-xs font-bold uppercase tracking-wider text-ink">
+                      <span className="font-mono text-cobalt">{student.usn}</span> · your courses
                       {student.lateral ? ' · lateral entry' : ''}
                     </p>
                   ) : (
@@ -359,8 +359,8 @@ export default function HeroLanding({
                           type="button"
                           onClick={() => setYearTab(g.year)}
                           aria-pressed={yearTab === g.year}
-                          className={`rounded-[2px] border-2 border-[#111111] px-2 py-0.5 font-tech text-[11px] font-bold uppercase tracking-wider cursor-pointer ${
-                            yearTab === g.year ? 'bg-[#102D69] text-[#F6F2EB]' : 'bg-[#F6F2EB] text-[#111111] hover:bg-[#DCD2C6]'
+                          className={`rounded-[2px] border-2 border-ink px-2 py-0.5 font-tech text-xs font-bold uppercase tracking-wider cursor-pointer ${
+                            yearTab === g.year ? 'bg-cobalt text-paper-50' : 'bg-paper-50 text-ink hover:bg-paper-200'
                           }`}
                         >
                           {g.label}
@@ -371,22 +371,22 @@ export default function HeroLanding({
                   <button
                     type="button"
                     onClick={onOpenStudent}
-                    className="inline-flex items-center gap-1 font-tech text-[11px] font-bold uppercase tracking-wider text-[#102D69] underline-offset-2 hover:underline cursor-pointer"
+                    className="inline-flex items-center gap-1 font-tech text-xs font-bold uppercase tracking-wider text-cobalt underline-offset-2 hover:underline cursor-pointer"
                   >
                     <IdCard className="h-3.5 w-3.5" />
                     {student ? 'Change USN' : 'Sign in with USN for yours'}
                   </button>
                   {student && !studentView && STATUS_NOTES[student.status] && (
-                    <p className="w-full font-sans text-[11px] text-[#111111]/70">{STATUS_NOTES[student.status]}</p>
+                    <p className="w-full font-sans text-xs text-ink/70">{STATUS_NOTES[student.status]}</p>
                   )}
                 </div>
 
                 {/* Accessible legend: also drives the 3D highlight */}
-                <ul data-tour="courses" className={`grid grid-cols-1 border-t-2 border-[#111111] ${LEGEND_COLUMNS[Math.min(courses.length, 5)] || ''}`}>
+                <ul data-tour="courses" className={`grid grid-cols-1 border-t-2 border-ink ${LEGEND_COLUMNS[Math.min(courses.length, 5)] || ''}`}>
                   {courses.map((c, i) => {
                     const isActive = activeId === c.code;
                     return (
-                      <li key={c.code} className={i > 0 ? 'border-t-2 border-[#111111] sm:border-t-0 sm:border-l-2' : ''}>
+                      <li key={c.code} className={i > 0 ? 'border-t-2 border-ink sm:border-t-0 sm:border-l-2' : ''}>
                         <button
                           type="button"
                           onClick={() => selectCourse(c.code)}
@@ -397,13 +397,13 @@ export default function HeroLanding({
                           onFocus={() => setLegendId(c.code)}
                           onBlur={() => setLegendId(null)}
                           className={`flex h-full w-full items-center gap-2 px-3 py-2 text-left transition-colors cursor-pointer ${
-                            isActive ? 'bg-[#F5B700]' : 'bg-[#F6F2EB] hover:bg-[#DCD2C6]'
+                            isActive ? 'bg-saffron' : 'bg-paper-50 hover:bg-paper-200'
                           }`}
                         >
                           <span className="shrink-0"><KindGlyph kind={c.kind} /></span>
                           <span className="min-w-0">
-                            <span className="block font-mono text-[10px] font-bold text-[#102D69]">{c.code} · {c.type}</span>
-                            <span className="line-clamp-2 font-tech text-xs font-bold uppercase leading-tight text-[#111111]">
+                            <span className="block font-mono text-xs font-bold text-cobalt">{c.code} · {c.type}</span>
+                            <span className="line-clamp-2 font-tech text-xs font-bold uppercase leading-tight text-ink">
                               {c.title}
                             </span>
                           </span>
@@ -419,14 +419,14 @@ export default function HeroLanding({
       </section>
 
       {/* Broadside ticker */}
-      <div className="overflow-hidden border-b-2 border-[#111111] bg-[#102D69] py-2" aria-hidden="true">
+      <div className="overflow-hidden border-b-2 border-ink bg-cobalt py-2" aria-hidden="true">
         <div className="ticker-track">
           {[0, 1].map((copy) => (
             <div key={copy} className="flex shrink-0 items-center">
               {TICKER_ITEMS.map((item) => (
-                <span key={`${copy}-${item}`} className="flex items-center font-heading text-xl font-bold uppercase tracking-wide text-[#F6F2EB] sm:text-2xl">
+                <span key={`${copy}-${item}`} className="flex items-center font-heading text-xl font-bold uppercase tracking-wide text-paper-50 sm:text-2xl">
                   <span className="px-5">{item}</span>
-                  <span className="text-[#F5B700]">✦</span>
+                  <span className="text-saffron">✦</span>
                 </span>
               ))}
             </div>

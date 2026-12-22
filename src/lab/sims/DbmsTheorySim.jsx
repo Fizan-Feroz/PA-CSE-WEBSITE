@@ -14,16 +14,16 @@ import {
   projectedFds
 } from './dbms.js';
 
-const CARD = 'rounded-[2px] border-2 border-[#111111] bg-[#F6F2EB] shadow-print p-4';
-const WELL = 'rounded-[2px] border-2 border-[#111111] bg-[#E6DED4] p-3';
+const CARD = 'rounded-[2px] border-2 border-ink bg-paper-50 shadow-print p-4';
+const WELL = 'rounded-[2px] border-2 border-ink bg-paper p-3';
 const BTN =
-  'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[2px] border-2 border-[#111111] shadow-print-sm font-tech text-xs font-bold uppercase tracking-wider cursor-pointer disabled:opacity-40 disabled:cursor-default';
+  'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[2px] border-2 border-ink shadow-print-sm font-tech text-xs font-bold uppercase tracking-wider cursor-pointer disabled:opacity-40 disabled:cursor-default';
 const INPUT =
-  'w-full rounded-[2px] border-2 border-[#111111] bg-[#F6F2EB] px-2.5 py-1.5 font-mono text-xs outline-none focus:bg-white';
-const LABEL = 'block font-tech text-[11px] font-bold uppercase tracking-wider text-[#102D69] mb-1';
-const PRESET_BTN = `${BTN} bg-[#F6F2EB] hover:bg-[#F5B700] py-1 px-2.5`;
+  'w-full rounded-[2px] border-2 border-ink bg-paper-50 px-2.5 py-1.5 font-mono text-xs outline-none focus:bg-white';
+const LABEL = 'block font-tech text-xs font-bold uppercase tracking-wider text-cobalt mb-1';
+const PRESET_BTN = `${BTN} bg-paper-50 hover:bg-saffron py-1 px-2.5`;
 const CHIP =
-  'inline-block px-2 py-0.5 rounded-[2px] border-2 border-[#111111] font-mono text-xs font-bold';
+  'inline-block px-2 py-0.5 rounded-[2px] border-2 border-ink font-mono text-xs font-bold';
 
 const FEATURES = [
   { id: 'closure', label: 'Attribute Closure', hint: 'X⁺ step by step' },
@@ -67,7 +67,7 @@ function ErrorBanner({ message }) {
   return (
     <div
       role="alert"
-      className="mt-3 flex items-center gap-2 rounded-[2px] border-2 border-[#111111] bg-[#FEE2E2] px-3 py-2 font-sans text-xs font-semibold text-[#991B1B]"
+      className="mt-3 flex items-center gap-2 rounded-[2px] border-2 border-ink bg-danger-bg px-3 py-2 font-sans text-xs font-semibold text-danger"
     >
       <AlertTriangle className="w-4 h-4 shrink-0" />
       <span>{message}</span>
@@ -79,8 +79,8 @@ function NoteBanner({ step, bad = false }) {
   return (
     <div
       role="status"
-      className={`rounded-[2px] border-2 border-[#111111] px-3 py-2 font-mono text-xs font-bold break-words ${
-        bad ? 'bg-[#FEE2E2] text-[#991B1B]' : step.done ? 'bg-[#F5B700] text-[#111111]' : 'bg-[#DCD2C6] text-[#111111]'
+      className={`rounded-[2px] border-2 border-ink px-3 py-2 font-mono text-xs font-bold break-words ${
+        bad ? 'bg-danger-bg text-danger' : step.done ? 'bg-saffron text-ink' : 'bg-paper-200 text-ink'
       }`}
     >
       {step.note}
@@ -90,15 +90,15 @@ function NoteBanner({ step, bad = false }) {
 
 function PresetBar({ presets, onPick, onClear }) {
   return (
-    <div className="flex flex-wrap items-center gap-2 pb-3 border-b-2 border-[#111111]">
-      <span className="font-tech text-[11px] font-bold uppercase tracking-wider text-[#102D69]">Presets:</span>
+    <div className="flex flex-wrap items-center gap-2 pb-3 border-b-2 border-ink">
+      <span className="font-tech text-xs font-bold uppercase tracking-wider text-cobalt">Presets:</span>
       {presets.map((p) => (
         <button key={p.id} type="button" onClick={() => onPick(p)} className={PRESET_BTN}>
           {p.label}
         </button>
       ))}
       {onClear && (
-        <button type="button" onClick={onClear} className={`${BTN} bg-[#E6DED4] hover:bg-[#F5B700] py-1 px-2.5`}>
+        <button type="button" onClick={onClear} className={`${BTN} bg-paper hover:bg-saffron py-1 px-2.5`}>
           <RotateCcw className="w-3 h-3" /> Reset
         </button>
       )}
@@ -107,8 +107,8 @@ function PresetBar({ presets, onPick, onClear }) {
 }
 
 function AttrChips({ items, tone = 'ink' }) {
-  const cls = tone === 'gold' ? 'bg-[#F5B700] text-[#111111]' : 'bg-[#102D69] text-[#F6F2EB]';
-  if (!items || items.length === 0) return <span className="font-mono text-xs text-[#111111]/60">∅</span>;
+  const cls = tone === 'gold' ? 'bg-saffron text-ink' : 'bg-cobalt text-paper-50';
+  if (!items || items.length === 0) return <span className="font-mono text-xs text-ink/65">∅</span>;
   return (
     <span className="inline-flex flex-wrap gap-1">
       {items.map((a) => (
@@ -122,10 +122,10 @@ function AttrChips({ items, tone = 'ink' }) {
 
 function RelationCard({ rel, extra }) {
   return (
-    <div className="rounded-[2px] border-2 border-[#111111] bg-[#F6F2EB] p-2 shadow-print-sm">
+    <div className="rounded-[2px] border-2 border-ink bg-paper-50 p-2 shadow-print-sm">
       <div className="font-mono text-xs font-bold">R({rel.join(', ')})</div>
       {extra && extra.length > 0 && (
-        <div className="mt-1 font-mono text-[11px] text-[#102D69] break-words">{extra.join(' · ')}</div>
+        <div className="mt-1 font-mono text-xs text-cobalt break-words">{extra.join(' · ')}</div>
       )}
     </div>
   );
@@ -165,7 +165,7 @@ function FdForm({ attrs, setAttrs, fds, setFds, children, onRun }) {
       </label>
       <div className="md:col-span-3 space-y-2">
         {children}
-        <button type="submit" className={`${BTN} bg-[#F5B700] hover:bg-[#102D69] hover:text-[#F6F2EB] w-full justify-center`}>
+        <button type="submit" className={`${BTN} bg-saffron hover:bg-cobalt hover:text-paper-50 w-full justify-center`}>
           <Play className="w-3.5 h-3.5" /> Run
         </button>
       </div>
@@ -233,7 +233,7 @@ function ClosurePanel() {
                 <AttrChips items={step.closure} tone={step.done ? 'gold' : 'ink'} />
                 {step.fired && (
                   <div className="mt-2 font-mono text-xs font-bold">
-                    FD applied: <span className={`${CHIP} bg-[#F5B700]`}>{step.fired}</span>
+                    FD applied: <span className={`${CHIP} bg-saffron`}>{step.fired}</span>
                   </div>
                 )}
               </div>
@@ -286,7 +286,7 @@ function KeysPanel() {
           <span className={LABEL}>Candidate keys</span>
           <div className="flex flex-wrap gap-2">
             {res.candidateKeys?.map((k) => (
-              <span key={k.join(',')} className={`${CHIP} bg-[#F5B700] text-sm`}>
+              <span key={k.join(',')} className={`${CHIP} bg-saffron text-sm`}>
                 {'{'}
                 {k.join(', ')}
                 {'}'}
@@ -356,9 +356,9 @@ function CoverPanel() {
               <div className={WELL}>
                 <span className={LABEL}>FD set after: {PHASE_LABEL[step.phase] ?? step.phase}</span>
                 <div className="flex flex-wrap gap-1.5">
-                  {step.fds.length === 0 && <span className="font-mono text-xs text-[#111111]/60">(empty)</span>}
+                  {step.fds.length === 0 && <span className="font-mono text-xs text-ink/65">(empty)</span>}
                   {step.fds.map((fd) => (
-                    <span key={fd} className={`${CHIP} ${step.done ? 'bg-[#F5B700]' : 'bg-[#F6F2EB]'}`}>
+                    <span key={fd} className={`${CHIP} ${step.done ? 'bg-saffron' : 'bg-paper-50'}`}>
                       {fd}
                     </span>
                   ))}
@@ -415,7 +415,7 @@ function NormalFormPanel() {
       <div className={`${CARD} space-y-3`}>
         <div className="flex flex-wrap items-center gap-3">
           <span className={LABEL + ' mb-0'}>Highest normal form</span>
-          <span className="px-3 py-1 rounded-[2px] border-2 border-[#111111] bg-[#F5B700] font-heading text-2xl font-bold leading-none">
+          <span className="px-3 py-1 rounded-[2px] border-2 border-ink bg-saffron font-heading text-2xl font-bold leading-none">
             {res.form}
           </span>
         </div>
@@ -423,15 +423,15 @@ function NormalFormPanel() {
           {levels.map((lv) => {
             const pass = res.violations[lv].length === 0 && order[res.form] >= order[lv];
             return (
-              <div key={lv} className={`${WELL} ${pass ? '' : 'bg-[#FEE2E2]'}`}>
+              <div key={lv} className={`${WELL} ${pass ? '' : 'bg-danger-bg'}`}>
                 <div className="flex items-center justify-between">
-                  <span className="font-tech text-sm font-bold uppercase text-[#102D69]">{lv}</span>
-                  <span className={`${CHIP} ${pass ? 'bg-[#102D69] text-[#F6F2EB]' : 'bg-[#991B1B] text-[#F6F2EB]'}`}>
+                  <span className="font-tech text-sm font-bold uppercase text-cobalt">{lv}</span>
+                  <span className={`${CHIP} ${pass ? 'bg-cobalt text-paper-50' : 'bg-danger text-paper-50'}`}>
                     {pass ? 'PASS' : 'FAIL'}
                   </span>
                 </div>
-                <ul className="mt-2 space-y-1.5 font-mono text-[11px] break-words">
-                  {res.violations[lv].length === 0 && <li className="text-[#111111]/60">No violations.</li>}
+                <ul className="mt-2 space-y-1.5 font-mono text-xs break-words">
+                  {res.violations[lv].length === 0 && <li className="text-ink/65">No violations.</li>}
                   {res.violations[lv].map((v, i) => (
                     <li key={i}>
                       <b>{v.fd}</b>
@@ -449,7 +449,7 @@ function NormalFormPanel() {
             <span className={LABEL}>Candidate keys</span>
             <div className="flex flex-wrap gap-1.5">
               {res.candidateKeys.map((k) => (
-                <span key={k.join(',')} className={`${CHIP} bg-[#F6F2EB]`}>
+                <span key={k.join(',')} className={`${CHIP} bg-paper-50`}>
                   {'{'}
                   {k.join(', ')}
                   {'}'}
@@ -468,7 +468,7 @@ function NormalFormPanel() {
         </div>
         <ul className="space-y-1 font-mono text-xs font-bold">
           {res.notes.map((n, i) => (
-            <li key={i} className="rounded-[2px] border-2 border-[#111111] bg-[#DCD2C6] px-3 py-1.5 break-words">
+            <li key={i} className="rounded-[2px] border-2 border-ink bg-paper-200 px-3 py-1.5 break-words">
               {n}
             </li>
           ))}
@@ -533,7 +533,7 @@ function DecompPanel() {
                 type="button"
                 aria-pressed={mode === id}
                 onClick={() => switchMode(id)}
-                className={`${BTN} flex-1 justify-center ${mode === id ? 'bg-[#102D69] text-[#F6F2EB]' : 'bg-[#E6DED4] hover:bg-[#F5B700]'}`}
+                className={`${BTN} flex-1 justify-center ${mode === id ? 'bg-cobalt text-paper-50' : 'bg-paper hover:bg-saffron'}`}
               >
                 {label}
               </button>
@@ -552,7 +552,7 @@ function DecompPanel() {
               <div className="space-y-3">
                 {step.violating && (
                   <div className="font-mono text-xs font-bold">
-                    Violating FD: <span className={`${CHIP} bg-[#FEE2E2] text-[#991B1B]`}>{step.violating}</span>
+                    Violating FD: <span className={`${CHIP} bg-danger-bg text-danger`}>{step.violating}</span>
                   </div>
                 )}
                 <div className={WELL}>
@@ -643,7 +643,7 @@ function BplusSvg({ tree }) {
   const lay = useMemo(() => layoutBplus(tree), [tree]);
   const KEY_W = 26;
   return (
-    <div className="rounded-[2px] border-2 border-[#111111] bg-[#E6DED4] p-2 overflow-x-auto">
+    <div className="rounded-[2px] border-2 border-ink bg-paper p-2 overflow-x-auto">
       <svg
         viewBox={`0 0 ${lay.width} ${lay.height}`}
         style={{ minWidth: Math.min(lay.width, 900), width: '100%' }}
@@ -676,7 +676,7 @@ function BplusSvg({ tree }) {
               strokeWidth="2"
             />
             {b.keys.length === 0 && (
-              <text x={b.cx} y={b.y + 17} textAnchor="middle" className="font-mono text-[11px] fill-[#111111]/50">
+              <text x={b.cx} y={b.y + 17} textAnchor="middle" className="font-mono text-xs fill-ink/50">
                 empty
               </text>
             )}
@@ -757,7 +757,7 @@ function BplusPanel() {
               spellCheck={false}
             />
           </label>
-          <button type="submit" className={`${BTN} sm:col-span-2 bg-[#F5B700] justify-center`}>
+          <button type="submit" className={`${BTN} sm:col-span-2 bg-saffron justify-center`}>
             <Play className="w-3.5 h-3.5" /> Run
           </button>
         </form>
@@ -770,13 +770,13 @@ function BplusPanel() {
           render={(step) => (
             <div className="space-y-3">
               <div className="flex flex-wrap gap-2 font-mono text-xs font-bold">
-                <span className={`${CHIP} bg-[#E6DED4]`}>Height: {step.height}</span>
+                <span className={`${CHIP} bg-paper`}>Height: {step.height}</span>
                 {step.op && (
-                  <span className={`${CHIP} ${step.op.type === 'insert' ? 'bg-[#F5B700]' : 'bg-[#102D69] text-[#F6F2EB]'}`}>
+                  <span className={`${CHIP} ${step.op.type === 'insert' ? 'bg-saffron' : 'bg-cobalt text-paper-50'}`}>
                     {step.op.type === 'insert' ? 'Insert' : 'Delete'} {step.op.key}
                   </span>
                 )}
-                <span className="text-[#111111]/70 self-center">Navy = internal · cream = leaf · dashed = leaf chain</span>
+                <span className="text-ink/70 self-center">Navy = internal · cream = leaf · dashed = leaf chain</span>
               </div>
               <BplusSvg tree={step.tree} />
               <NoteBanner step={step} />
@@ -816,7 +816,7 @@ function PrecedenceSvg({ step }) {
   return (
     <svg
       viewBox={`0 0 ${size} ${size}`}
-      className="w-full max-w-[300px] mx-auto block rounded-[2px] border-2 border-[#111111] bg-[#F6F2EB]"
+      className="w-full max-w-[300px] mx-auto block rounded-[2px] border-2 border-ink bg-paper-50"
       role="img"
       aria-label="Precedence graph"
     >
@@ -853,7 +853,7 @@ function PrecedenceSvg({ step }) {
         return (
           <g key={key}>
             <path d={`M${sx},${sy} Q${mx},${my} ${ex},${ey}`} fill="none" stroke={color} strokeWidth={hot || bad ? 3.5 : 2.5} markerEnd={`url(#${marker})`} />
-            <text x={mx} y={my - 3} textAnchor="middle" className="font-mono text-[10px] font-bold fill-[#102D69]">
+            <text x={mx} y={my - 3} textAnchor="middle" className="font-mono text-xs font-bold fill-cobalt">
               {e.item}
             </text>
           </g>
@@ -922,7 +922,7 @@ function SerialPanel() {
               spellCheck={false}
             />
           </label>
-          <button type="submit" className={`${BTN} bg-[#F5B700]`}>
+          <button type="submit" className={`${BTN} bg-saffron`}>
             <Play className="w-3.5 h-3.5" /> Check
           </button>
         </form>
@@ -945,12 +945,12 @@ function SerialPanel() {
                       .map((o, i) => (
                         <span
                           key={i}
-                          className={`${CHIP} ${i === step.index ? 'bg-[#F5B700]' : i < step.index ? 'bg-[#DCD2C6] text-[#111111]/60' : 'bg-[#F6F2EB]'}`}
+                          className={`${CHIP} ${i === step.index ? 'bg-saffron' : i < step.index ? 'bg-paper-200 text-ink/65' : 'bg-paper-50'}`}
                         >
                           {o}
                         </span>
                       ))}
-                    {ops.length === 0 && <span className="font-mono text-xs text-[#111111]/60">—</span>}
+                    {ops.length === 0 && <span className="font-mono text-xs text-ink/65">—</span>}
                   </div>
                 </div>
                 <div className="grid grid-cols-1 md:grid-cols-12 gap-3 items-center">
@@ -961,9 +961,9 @@ function SerialPanel() {
                     <div className={WELL}>
                       <span className={LABEL}>Edges so far (Ti → Tj)</span>
                       {step.edges.length === 0 ? (
-                        <span className="font-mono text-xs text-[#111111]/60">none</span>
+                        <span className="font-mono text-xs text-ink/65">none</span>
                       ) : (
-                        <ul className="space-y-1 font-mono text-[11px] break-words">
+                        <ul className="space-y-1 font-mono text-xs break-words">
                           {step.edges.map((e) => (
                             <li key={`${e.from}>${e.to}`}>
                               <b>
@@ -977,8 +977,8 @@ function SerialPanel() {
                     </div>
                     {verdict !== null && (
                       <div
-                        className={`rounded-[2px] border-2 border-[#111111] px-3 py-2 font-heading text-xl font-bold uppercase ${
-                          verdict ? 'bg-[#F5B700]' : 'bg-[#FEE2E2] text-[#991B1B]'
+                        className={`rounded-[2px] border-2 border-ink px-3 py-2 font-heading text-xl font-bold uppercase ${
+                          verdict ? 'bg-saffron' : 'bg-danger-bg text-danger'
                         }`}
                       >
                         {verdict
@@ -1007,21 +1007,21 @@ export default function DbmsTheorySim() {
   return (
     <section className="space-y-4">
       <div className={CARD}>
-        <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b-2 border-[#111111]">
+        <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b-2 border-ink">
           <div>
             <div className="flex flex-wrap items-center gap-2">
               <h2 className="font-heading text-2xl sm:text-3xl font-bold uppercase leading-none tracking-wide">
                 DBMS Theory Simulator
               </h2>
-              <span className="inline-flex items-center px-2 py-0.5 rounded-[2px] border-2 border-[#111111] bg-[#F5B700] font-mono text-xs font-bold">
+              <span className="inline-flex items-center px-2 py-0.5 rounded-[2px] border-2 border-ink bg-saffron font-mono text-xs font-bold">
                 BCS403
               </span>
             </div>
-            <p className="font-sans text-xs text-[#111111]/80 mt-1">
+            <p className="font-sans text-xs text-ink/80 mt-1">
               Functional dependencies, normalisation, B+ trees and transaction serializability, one step at a time.
             </p>
           </div>
-          <span className="px-2.5 py-1 rounded-[2px] border-2 border-[#111111] bg-[#E6DED4] font-tech text-xs font-bold uppercase tracking-wider text-[#102D69]">
+          <span className="px-2.5 py-1 rounded-[2px] border-2 border-ink bg-paper font-tech text-xs font-bold uppercase tracking-wider text-cobalt">
             {active.hint}
           </span>
         </div>
@@ -1032,7 +1032,7 @@ export default function DbmsTheorySim() {
               type="button"
               aria-pressed={section === f.id}
               onClick={() => setSection(f.id)}
-              className={`${BTN} ${section === f.id ? 'bg-[#102D69] text-[#F6F2EB]' : 'bg-[#E6DED4] hover:bg-[#F5B700]'}`}
+              className={`${BTN} ${section === f.id ? 'bg-cobalt text-paper-50' : 'bg-paper hover:bg-saffron'}`}
             >
               {f.label}
             </button>

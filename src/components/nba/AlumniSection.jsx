@@ -15,8 +15,8 @@ const THIS_YEAR = new Date().getFullYear();
 const EMPTY_FORM = { name: '', batch: '', company: '', role: '', city: '', profileUrl: '', consent: false, website: '' };
 
 const FIELD_CLASS =
-  'w-full px-3 py-2 bg-[#E6DED4] border-2 border-[#111111] rounded-[2px] text-sm font-sans focus:outline-none focus:bg-[#F6F2EB]';
-const LABEL_CLASS = 'block font-tech text-[11px] font-bold uppercase tracking-wider';
+  'w-full px-3 py-2 bg-paper border-2 border-ink rounded-[2px] text-sm font-sans focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cobalt focus:bg-paper-50';
+const LABEL_CLASS = 'block font-tech text-xs font-bold uppercase tracking-wider';
 
 function SignupForm({ hodEmail }) {
   const [form, setForm] = useState(EMPTY_FORM);
@@ -61,7 +61,7 @@ function SignupForm({ hodEmail }) {
 
   if (status === 'sent') {
     return (
-      <div role="status" className="p-3 border-2 border-[#111111] rounded-[2px] bg-[#F0FDF4] text-xs text-[#166534] font-medium flex items-start gap-2">
+      <div role="status" className="p-3 border-2 border-ink rounded-[2px] bg-success-bg text-xs text-success font-medium flex items-start gap-2">
         <CheckCircle2 className="w-4 h-4 shrink-0 mt-0.5" />
         <span>{message}</span>
       </div>
@@ -69,11 +69,11 @@ function SignupForm({ hodEmail }) {
   }
   if (status === 'unavailable') {
     return (
-      <div role="status" className="p-3 border-2 border-[#111111] rounded-[2px] bg-[#E6DED4] text-xs font-medium flex items-start gap-2">
-        <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5 text-[#102D69]" />
+      <div role="status" className="p-3 border-2 border-ink rounded-[2px] bg-paper text-xs font-medium flex items-start gap-2">
+        <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5 text-cobalt" />
         <span>
           The form is unavailable right now. Please try again later
-          {hodEmail ? <>, or write to <a className="underline text-[#102D69]" href={`mailto:${hodEmail}`}>{hodEmail}</a></> : null}.
+          {hodEmail ? <>, or write to <a className="underline text-cobalt" href={`mailto:${hodEmail}`}>{hodEmail}</a></> : null}.
         </span>
       </div>
     );
@@ -117,7 +117,7 @@ function SignupForm({ hodEmail }) {
           type="checkbox"
           checked={form.consent}
           onChange={(event) => update('consent', event.target.checked)}
-          className="mt-0.5 w-4 h-4 shrink-0 accent-[#102D69]"
+          className="mt-0.5 w-4 h-4 shrink-0 accent-cobalt"
         />
         <span>
           I agree that my name, graduation batch, and the role, company, city and profile link I filled in above will be
@@ -127,7 +127,7 @@ function SignupForm({ hodEmail }) {
         </span>
       </label>
       {problem && (
-        <p role="alert" className="text-xs text-[#991B1B] font-medium flex items-start gap-1.5">
+        <p role="alert" className="text-xs text-danger font-medium flex items-start gap-1.5">
           <AlertTriangle className="w-3.5 h-3.5 shrink-0 mt-0.5" />
           <span>{problem}</span>
         </p>
@@ -135,7 +135,7 @@ function SignupForm({ hodEmail }) {
       <button
         type="submit"
         disabled={status === 'sending'}
-        className="btn-print inline-flex items-center gap-1.5 px-4 py-2 rounded-[2px] border-2 border-[#111111] bg-[#102D69] text-[#F6F2EB] font-tech text-xs font-bold uppercase tracking-wider cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+        className="btn-print inline-flex items-center gap-1.5 px-4 py-2 rounded-[2px] border-2 border-ink bg-cobalt text-paper-50 font-tech text-xs font-bold uppercase tracking-wider cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
       >
         <Send className="w-3.5 h-3.5" />
         <span>{status === 'sending' ? 'Sending...' : 'Ask to be listed'}</span>
@@ -154,15 +154,15 @@ export default function AlumniSection() {
 
   if (!listed) {
     return (
-      <section id="alumni-section" className="py-8 border-t-2 border-[#111111] bg-[#F6F2EB]">
+      <section id="alumni-section" className="py-8 border-t-2 border-ink bg-paper-50">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="bg-[#E6DED4] border-2 border-[#111111] shadow-print-sm rounded-[2px] p-4 sm:p-5 space-y-3">
+          <div className="bg-paper border-2 border-ink shadow-print-sm rounded-[2px] p-4 sm:p-5 space-y-3">
             <div>
-              <span className="font-tech text-xs font-bold tracking-widest text-[#102D69] uppercase flex items-center gap-1.5">
+              <span className="font-tech text-xs font-bold tracking-widest text-cobalt uppercase flex items-center gap-1.5">
                 <Users className="w-4 h-4" />
                 ALUMNI
               </span>
-              <h2 className="font-heading text-2xl sm:text-3xl font-bold text-[#111111] tracking-wide uppercase mt-1 leading-none">
+              <h2 className="font-heading text-2xl sm:text-3xl font-bold text-ink tracking-wide uppercase mt-1 leading-none">
                 Studied CSE at PACE? Ask to be listed
               </h2>
             </div>
@@ -174,17 +174,17 @@ export default function AlumniSection() {
   }
 
   return (
-    <section id="alumni-section" className="py-12 sm:py-16 border-t-2 border-[#111111] bg-[#F6F2EB]">
+    <section id="alumni-section" className="py-12 sm:py-16 border-t-2 border-ink bg-paper-50">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="mb-8">
-          <span className="font-tech text-xs font-bold tracking-widest text-[#102D69] uppercase flex items-center gap-1.5">
+          <span className="font-tech text-xs font-bold tracking-widest text-cobalt uppercase flex items-center gap-1.5">
             <Users className="w-4 h-4" />
             ALUMNI DIRECTORY
           </span>
-          <h2 className="font-heading text-3xl sm:text-5xl font-bold text-[#111111] tracking-wide uppercase mt-1 leading-none">
+          <h2 className="font-heading text-3xl sm:text-5xl font-bold text-ink tracking-wide uppercase mt-1 leading-none">
             WHERE OUR GRADUATES ARE
           </h2>
-          <p className="font-sans text-xs sm:text-sm text-[#111111]/70 max-w-xl mt-2 font-medium">
+          <p className="font-sans text-xs sm:text-sm text-ink/70 max-w-xl mt-2 font-medium">
             Former students who asked to be listed. Each entry is shown with the person&apos;s consent.
           </p>
         </div>
@@ -192,20 +192,20 @@ export default function AlumniSection() {
         <div className="space-y-6">
           {groups.map(([batch, people]) => (
             <div key={batch}>
-              <h3 className="font-heading text-3xl font-bold text-[#102D69] leading-none mb-3">BATCH {batch}</h3>
+              <h3 className="font-heading text-3xl font-bold text-cobalt leading-none mb-3">BATCH {batch}</h3>
               <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
                 {people.map((entry) => {
                   const url = safeProfileUrl(entry.profileUrl);
                   return (
-                    <li key={entry.id} className="bg-[#E6DED4] border-2 border-[#111111] shadow-print-sm rounded-[2px] p-4 min-w-0">
-                      <p className="font-tech text-base font-bold uppercase text-[#111111] leading-snug break-words">{entry.name}</p>
-                      {alumniLine(entry) && <p className="font-sans text-xs text-[#111111]/80 mt-1 break-words">{alumniLine(entry)}</p>}
+                    <li key={entry.id} className="bg-paper border-2 border-ink shadow-print-sm rounded-[2px] p-4 min-w-0">
+                      <p className="font-tech text-base font-bold uppercase text-ink leading-snug break-words">{entry.name}</p>
+                      {alumniLine(entry) && <p className="font-sans text-xs text-ink/80 mt-1 break-words">{alumniLine(entry)}</p>}
                       {url && (
                         <a
                           href={url}
                           target="_blank"
                           rel="noopener noreferrer nofollow"
-                          className="inline-flex items-center gap-1 mt-2 font-tech text-xs font-bold uppercase tracking-wider text-[#102D69] underline"
+                          className="inline-flex items-center gap-1 mt-2 font-tech text-xs font-bold uppercase tracking-wider text-cobalt underline"
                         >
                           <ExternalLink className="w-3.5 h-3.5" />
                           Profile
@@ -219,7 +219,7 @@ export default function AlumniSection() {
           ))}
         </div>
 
-        <div className="mt-10 bg-[#E6DED4] border-2 border-[#111111] shadow-print-sm rounded-[2px] p-4 sm:p-5 space-y-3">
+        <div className="mt-10 bg-paper border-2 border-ink shadow-print-sm rounded-[2px] p-4 sm:p-5 space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <h3 className="font-tech text-sm font-bold uppercase tracking-wider">Studied CSE at PACE? Ask to be listed</h3>
             {!formOpen && (
@@ -227,7 +227,7 @@ export default function AlumniSection() {
                 type="button"
                 onClick={() => setFormOpen(true)}
                 aria-expanded={formOpen}
-                className="btn-print px-3 py-1.5 rounded-[2px] border-2 border-[#111111] bg-[#F6F2EB] font-tech text-xs font-bold uppercase tracking-wider cursor-pointer"
+                className="btn-print px-3 py-1.5 rounded-[2px] border-2 border-ink bg-paper-50 font-tech text-xs font-bold uppercase tracking-wider cursor-pointer"
               >
                 Open the form
               </button>

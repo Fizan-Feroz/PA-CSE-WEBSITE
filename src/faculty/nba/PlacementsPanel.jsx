@@ -22,10 +22,10 @@ import {
 } from './placementsUtils';
 
 const FIELD_CLASS =
-  'w-full px-3 py-2 bg-[#E6DED4] border-2 border-[#111111] rounded-[2px] text-sm font-sans focus:outline-none focus:bg-[#F6F2EB]';
-const LABEL_CLASS = 'block font-tech text-[11px] font-bold uppercase tracking-wider';
+  'w-full px-3 py-2 bg-paper border-2 border-ink rounded-[2px] text-sm font-sans focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cobalt focus:bg-paper-50';
+const LABEL_CLASS = 'block font-tech text-xs font-bold uppercase tracking-wider';
 const BUTTON_CLASS =
-  'btn-print inline-flex items-center gap-1.5 px-3 py-2 rounded-[2px] border-2 border-[#111111] font-tech text-xs font-bold uppercase tracking-wider cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed';
+  'btn-print inline-flex items-center gap-1.5 px-3 py-2 rounded-[2px] border-2 border-ink font-tech text-xs font-bold uppercase tracking-wider cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed';
 
 const RECENT_YEARS = recentAcademicYears(new Date());
 
@@ -43,9 +43,9 @@ function downloadCsv(rows, name) {
 
 function Total({ label, value }) {
   return (
-    <div className="border-2 border-[#111111] rounded-[2px] bg-[#E6DED4] px-3 py-2 min-w-0">
-      <div className="font-heading text-4xl font-bold leading-none text-[#102D69]">{value}</div>
-      <div className="font-tech text-[11px] font-bold uppercase tracking-wider text-[#111111]/75 mt-1">{label}</div>
+    <div className="border-2 border-ink rounded-[2px] bg-paper px-3 py-2 min-w-0">
+      <div className="font-heading text-4xl font-bold leading-none text-cobalt">{value}</div>
+      <div className="font-tech text-xs font-bold uppercase tracking-wider text-ink/75 mt-1">{label}</div>
     </div>
   );
 }
@@ -207,29 +207,29 @@ export default function PlacementsPanel({ token, onSessionExpired, onPasswordCha
   return (
     <section
       aria-labelledby="placements-title"
-      className="border-2 border-[#111111] rounded-[2px] bg-[#F6F2EB] shadow-print p-4 sm:p-5 space-y-5 min-w-0"
+      className="border-2 border-ink rounded-[2px] bg-paper-50 shadow-print p-4 sm:p-5 space-y-5 min-w-0"
     >
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
-          <div className="inline-flex items-center gap-1.5 font-tech text-[11px] font-bold uppercase tracking-widest px-2 py-0.5 bg-[#F5B700] border border-[#111111] rounded-[2px]">
+          <div className="inline-flex items-center gap-1.5 font-tech text-xs font-bold uppercase tracking-widest px-2 py-0.5 bg-saffron border border-ink rounded-[2px]">
             <Briefcase className="w-3.5 h-3.5" />
             <span>NBA · PLACEMENTS</span>
           </div>
           <h2 id="placements-title" className="font-heading text-3xl font-bold uppercase tracking-tight leading-none mt-2">
             Placements &amp; higher studies
           </h2>
-          <p className="text-xs text-[#111111]/75 mt-1">
+          <p className="text-xs text-ink/75 mt-1">
             Offers, internships and higher-studies admissions per academic year. Every change waits for HOD approval.
           </p>
         </div>
-        <button type="button" onClick={refresh} disabled={loading || busy} className={`${BUTTON_CLASS} bg-[#F6F2EB] text-[#111111]`}>
+        <button type="button" onClick={refresh} disabled={loading || busy} className={`${BUTTON_CLASS} bg-paper-50 text-ink`}>
           <RefreshCw className="w-3.5 h-3.5" />
           <span>Refresh</span>
         </button>
       </div>
 
-      <div className="p-3 border-2 border-[#111111] rounded-[2px] bg-[#E6DED4] text-xs flex items-start gap-2">
-        <ShieldCheck className="w-4 h-4 shrink-0 mt-0.5 text-[#102D69]" />
+      <div className="p-3 border-2 border-ink rounded-[2px] bg-paper text-xs flex items-start gap-2">
+        <ShieldCheck className="w-4 h-4 shrink-0 mt-0.5 text-cobalt" />
         <span>
           Records hold <strong>counts only</strong>, never student names or other student details. Names stay off the site
           until the college gives written approval for publishing student data.
@@ -252,11 +252,11 @@ export default function PlacementsPanel({ token, onSessionExpired, onPasswordCha
           </select>
         </div>
         <div className="flex flex-wrap gap-2">
-          <button type="button" onClick={() => exportCsv(false)} disabled={rows.length === 0} className={`${BUTTON_CLASS} bg-[#F6F2EB] text-[#111111]`}>
+          <button type="button" onClick={() => exportCsv(false)} disabled={rows.length === 0} className={`${BUTTON_CLASS} bg-paper-50 text-ink`}>
             <Download className="w-3.5 h-3.5" />
             <span>CSV · {year}</span>
           </button>
-          <button type="button" onClick={() => exportCsv(true)} disabled={records.length === 0} className={`${BUTTON_CLASS} bg-[#F6F2EB] text-[#111111]`}>
+          <button type="button" onClick={() => exportCsv(true)} disabled={records.length === 0} className={`${BUTTON_CLASS} bg-paper-50 text-ink`}>
             <Download className="w-3.5 h-3.5" />
             <span>CSV · all years</span>
           </button>
@@ -271,13 +271,13 @@ export default function PlacementsPanel({ token, onSessionExpired, onPasswordCha
       </div>
 
       {errorMessage && (
-        <div role="alert" className="p-3 border-2 border-[#111111] rounded-[2px] bg-[#FEF2F2] text-xs text-[#991B1B] font-medium flex items-start gap-2">
+        <div role="alert" className="p-3 border-2 border-ink rounded-[2px] bg-danger-bg-soft text-xs text-danger font-medium flex items-start gap-2">
           <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" />
           <span className="break-words">{errorMessage}</span>
         </div>
       )}
       {notice && (
-        <div role="status" className="p-3 border-2 border-[#111111] rounded-[2px] bg-[#F0FDF4] text-xs text-[#166534] font-medium">
+        <div role="status" className="p-3 border-2 border-ink rounded-[2px] bg-success-bg text-xs text-success font-medium">
           {notice}
         </div>
       )}
@@ -288,11 +288,11 @@ export default function PlacementsPanel({ token, onSessionExpired, onPasswordCha
         <form
           onSubmit={handleSave}
           aria-label={editorTitle}
-          className="border-2 border-[#111111] rounded-[2px] bg-[#E6DED4] p-3 sm:p-4 space-y-3 min-w-0"
+          className="border-2 border-ink rounded-[2px] bg-paper p-3 sm:p-4 space-y-3 min-w-0"
         >
           <div className="flex items-center justify-between gap-2">
             <h3 className="font-tech text-sm font-bold uppercase tracking-wider">{editorTitle}</h3>
-            <button type="button" onClick={() => setEditor(null)} aria-label="Close form" className="p-0.5 hover:bg-[#111111]/10 rounded-[2px] cursor-pointer">
+            <button type="button" onClick={() => setEditor(null)} aria-label="Close form" className="p-0.5 hover:bg-ink/10 rounded-[2px] cursor-pointer">
               <X className="w-4 h-4" />
             </button>
           </div>
@@ -358,36 +358,36 @@ export default function PlacementsPanel({ token, onSessionExpired, onPasswordCha
             </div>
           </div>
           <div className="flex flex-wrap gap-2">
-            <button type="submit" disabled={busy} className={`${BUTTON_CLASS} bg-[#102D69] text-[#F6F2EB]`}>
+            <button type="submit" disabled={busy} className={`${BUTTON_CLASS} bg-cobalt text-paper-50`}>
               <Save className="w-3.5 h-3.5" />
               <span>{busy ? 'Submitting...' : 'Submit for approval'}</span>
             </button>
-            <button type="button" onClick={() => setEditor(null)} className={`${BUTTON_CLASS} bg-[#F6F2EB] text-[#111111]`}>
+            <button type="button" onClick={() => setEditor(null)} className={`${BUTTON_CLASS} bg-paper-50 text-ink`}>
               <span>Cancel</span>
             </button>
           </div>
         </form>
       )}
 
-      {loading && <p className="font-tech text-xs font-bold uppercase tracking-widest text-[#102D69]">Loading records...</p>}
+      {loading && <p className="font-tech text-xs font-bold uppercase tracking-widest text-cobalt">Loading records...</p>}
 
       {!loading && (
         <div className="space-y-3 min-w-0">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <h3 className="font-tech text-sm font-bold uppercase tracking-wider">
-              {year} records <span className="text-[#111111]/60">({rows.length})</span>
+              {year} records <span className="text-ink/65">({rows.length})</span>
             </h3>
-            <button type="button" onClick={startAdd} disabled={busy || Boolean(editor)} className={`${BUTTON_CLASS} bg-[#102D69] text-[#F6F2EB]`}>
+            <button type="button" onClick={startAdd} disabled={busy || Boolean(editor)} className={`${BUTTON_CLASS} bg-cobalt text-paper-50`}>
               <Plus className="w-3.5 h-3.5" />
               <span>Add record</span>
             </button>
           </div>
           {rows.length === 0 ? (
-            <p className="text-xs text-[#111111]/70">No records for {year} yet.</p>
+            <p className="text-xs text-ink/70">No records for {year} yet.</p>
           ) : (
-            <div className="overflow-x-auto border-2 border-[#111111] rounded-[2px]">
+            <div className="overflow-x-auto border-2 border-ink rounded-[2px]">
               <table className="w-full text-xs min-w-[640px]">
-                <thead className="bg-[#111111] text-[#F6F2EB] font-tech uppercase tracking-wider text-[11px]">
+                <thead className="bg-ink text-paper-50 font-tech uppercase tracking-wider text-xs">
                   <tr>
                     <th scope="col" className="text-left px-3 py-2">Company / university</th>
                     <th scope="col" className="text-left px-3 py-2">Kind</th>
@@ -399,12 +399,12 @@ export default function PlacementsPanel({ token, onSessionExpired, onPasswordCha
                 </thead>
                 <tbody>
                   {rows.map((record) => (
-                    <tr key={record.id} className="border-t-2 border-[#111111] bg-[#F6F2EB] align-top">
+                    <tr key={record.id} className="border-t-2 border-ink bg-paper-50 align-top">
                       <td className="px-3 py-2 font-semibold break-words">{record.company}</td>
-                      <td className="px-3 py-2 font-tech font-bold uppercase tracking-wider text-[11px]">{PLACEMENT_KINDS[record.kind]}</td>
+                      <td className="px-3 py-2 font-tech font-bold uppercase tracking-wider text-xs">{PLACEMENT_KINDS[record.kind]}</td>
                       <td className="px-3 py-2 text-right font-mono">{record.offers}</td>
                       <td className="px-3 py-2 text-right font-mono whitespace-nowrap">{formatLpa(record.ctcLpa) || '—'}</td>
-                      <td className="px-3 py-2 text-[#111111]/75 break-words">{record.notes || ''}</td>
+                      <td className="px-3 py-2 text-ink/75 break-words">{record.notes || ''}</td>
                       <td className="px-3 py-2">
                         <div className="flex gap-2 justify-end">
                           <button
@@ -412,7 +412,7 @@ export default function PlacementsPanel({ token, onSessionExpired, onPasswordCha
                             onClick={() => startEdit(record)}
                             disabled={busy}
                             aria-label={`Edit ${record.company}`}
-                            className={`${BUTTON_CLASS} px-2 py-1 bg-[#F6F2EB] text-[#111111]`}
+                            className={`${BUTTON_CLASS} px-2 py-1 bg-paper-50 text-ink`}
                           >
                             <Pencil className="w-3.5 h-3.5" />
                           </button>
@@ -421,7 +421,7 @@ export default function PlacementsPanel({ token, onSessionExpired, onPasswordCha
                             onClick={() => handleRemove(record)}
                             disabled={busy}
                             aria-label={`Remove ${record.company}`}
-                            className={`${BUTTON_CLASS} px-2 py-1 bg-[#F6F2EB] text-[#991B1B]`}
+                            className={`${BUTTON_CLASS} px-2 py-1 bg-paper-50 text-danger`}
                           >
                             <Trash2 className="w-3.5 h-3.5" />
                           </button>
@@ -434,7 +434,7 @@ export default function PlacementsPanel({ token, onSessionExpired, onPasswordCha
             </div>
           )}
           {totals.highestCtc > 0 && (
-            <p className="text-xs text-[#111111]/75">Highest CTC recorded for {year}: <span className="font-mono font-bold">{formatLpa(totals.highestCtc)}</span></p>
+            <p className="text-xs text-ink/75">Highest CTC recorded for {year}: <span className="font-mono font-bold">{formatLpa(totals.highestCtc)}</span></p>
           )}
         </div>
       )}

@@ -12,7 +12,7 @@ import {
 } from '../../../shared/nbaRecords.js';
 
 const PILL_CLASS =
-  'font-tech text-xs font-bold uppercase tracking-wider px-3 py-1.5 rounded-[2px] border-2 border-[#111111] cursor-pointer transition-transform hover:-translate-x-px hover:-translate-y-px';
+  'font-tech text-xs font-bold uppercase tracking-wider px-3 py-1.5 rounded-[2px] border-2 border-ink cursor-pointer transition-transform hover:-translate-x-px hover:-translate-y-px';
 
 function formatDay(iso) {
   const date = new Date(`${iso}T00:00:00Z`);
@@ -23,20 +23,20 @@ function formatDay(iso) {
 function AchievementCard({ record }) {
   const people = publicPeople(record, STUDENT_NAMES_APPROVED);
   return (
-    <li className="bg-[#E6DED4] border-2 border-[#111111] shadow-print-sm rounded-[2px] p-4 flex flex-col min-w-0">
-      <div className="flex items-center justify-between gap-2 mb-2 pb-2 border-b-2 border-[#111111]">
-        <span className="font-tech text-xs font-bold uppercase px-2 py-0.5 rounded-[2px] bg-[#F5B700] text-[#111111] border border-[#111111] truncate">
+    <li className="bg-paper border-2 border-ink shadow-print-sm rounded-[2px] p-4 flex flex-col min-w-0">
+      <div className="flex items-center justify-between gap-2 mb-2 pb-2 border-b-2 border-ink">
+        <span className="font-tech text-xs font-bold uppercase px-2 py-0.5 rounded-[2px] bg-saffron text-ink border border-ink truncate">
           {categoryLabel(record.category)}
         </span>
-        <span className="font-mono text-xs font-bold text-[#102D69] shrink-0">{formatDay(record.date)}</span>
+        <span className="font-mono text-xs font-bold text-cobalt shrink-0">{formatDay(record.date)}</span>
       </div>
-      <h4 className="font-tech text-base font-bold uppercase text-[#111111] leading-snug break-words">{record.title}</h4>
+      <h4 className="font-tech text-base font-bold uppercase text-ink leading-snug break-words">{record.title}</h4>
       {record.description && (
-        <p className="font-sans text-xs text-[#111111]/80 leading-relaxed mt-1.5 font-medium break-words">{record.description}</p>
+        <p className="font-sans text-xs text-ink/80 leading-relaxed mt-1.5 font-medium break-words">{record.description}</p>
       )}
       <div className="mt-auto pt-3 flex items-center justify-between gap-2 font-tech text-xs font-bold uppercase">
-        <span className="text-[#102D69] break-words min-w-0">{people}</span>
-        <span className="font-mono text-[10px] px-2 py-0.5 rounded-[2px] bg-[#F6F2EB] text-[#111111] border border-[#111111] shrink-0">
+        <span className="text-cobalt break-words min-w-0">{people}</span>
+        <span className="font-mono text-xs px-2 py-0.5 rounded-[2px] bg-paper-50 text-ink border border-ink shrink-0">
           {ownerLabel(record.owner)}
         </span>
       </div>
@@ -66,22 +66,22 @@ export default function AchievementsSection() {
         type="button"
         aria-pressed={selected}
         onClick={() => setCategory(value)}
-        className={`${PILL_CLASS} ${selected ? 'bg-[#102D69] text-[#F6F2EB] shadow-print-sm' : 'bg-[#F6F2EB] text-[#111111]'}`}
+        className={`${PILL_CLASS} ${selected ? 'bg-cobalt text-paper-50 shadow-print-sm' : 'bg-paper-50 text-ink'}`}
       >
-        {label} <span className={selected ? 'text-[#F5B700]' : 'text-[#111111]/60'}>{count}</span>
+        {label} <span className={selected ? 'text-saffron' : 'text-ink/65'}>{count}</span>
       </button>
     );
   };
 
   return (
-    <section id="achievements-section" aria-labelledby="achievements-heading" className="scroll-mt-16 py-12 sm:py-16 border-t-2 border-[#111111] bg-[#E6DED4]">
+    <section id="achievements-section" aria-labelledby="achievements-heading" className="scroll-mt-16 py-12 sm:py-16 border-t-2 border-ink bg-paper">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="mb-6">
-          <span className="font-tech text-xs font-bold tracking-widest text-[#102D69] uppercase flex items-center gap-1.5">
-            <Trophy className="w-4 h-4 text-[#102D69]" />
+          <span className="font-tech text-xs font-bold tracking-widest text-cobalt uppercase flex items-center gap-1.5">
+            <Trophy className="w-4 h-4 text-cobalt" />
             FACULTY &amp; STUDENT RECORD · YEAR BY YEAR
           </span>
-          <h2 id="achievements-heading" className="font-heading text-3xl sm:text-5xl font-bold text-[#111111] tracking-wide uppercase mt-1 leading-none">
+          <h2 id="achievements-heading" className="font-heading text-3xl sm:text-5xl font-bold text-ink tracking-wide uppercase mt-1 leading-none">
             DEPARTMENT ACHIEVEMENTS
           </h2>
         </div>
@@ -94,9 +94,9 @@ export default function AchievementsSection() {
         <div className="space-y-10">
           {groups.map(({ year, items }) => (
             <div key={year}>
-              <div className="flex items-baseline gap-3 mb-4 pb-2 border-b-2 border-[#111111]">
-                <h3 className="font-heading text-3xl font-bold text-[#111111] leading-none">{year}</h3>
-                <span className="font-tech text-xs font-bold uppercase tracking-widest text-[#111111]/70">
+              <div className="flex items-baseline gap-3 mb-4 pb-2 border-b-2 border-ink">
+                <h3 className="font-heading text-3xl font-bold text-ink leading-none">{year}</h3>
+                <span className="font-tech text-xs font-bold uppercase tracking-widest text-ink/70">
                   {items.length} record{items.length === 1 ? '' : 's'}
                 </span>
               </div>

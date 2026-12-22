@@ -10,9 +10,9 @@ import StudentPasswordForm from '../student/StudentPasswordForm';
 const StudentProfile = lazy(() => import('../student/StudentProfile'));
 
 const BUTTON_PRIMARY =
-  'inline-flex items-center gap-1.5 rounded-[2px] border-2 border-[#111111] bg-[#102D69] px-4 py-1.5 font-tech text-xs font-bold uppercase tracking-wider text-[#F6F2EB] shadow-print-sm transition-all hover:-translate-x-px hover:-translate-y-px disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer';
+  'inline-flex items-center gap-1.5 rounded-[2px] border-2 border-ink bg-cobalt px-4 py-1.5 font-tech text-xs font-bold uppercase tracking-wider text-paper-50 shadow-print-sm transition-all hover:-translate-x-px hover:-translate-y-px disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer';
 const BUTTON_SECONDARY =
-  'inline-flex items-center gap-1.5 rounded-[2px] border-2 border-[#111111] bg-[#F6F2EB] px-3 py-1.5 font-tech text-xs font-bold uppercase tracking-wider text-[#111111] hover:bg-[#DCD2C6] cursor-pointer disabled:opacity-50';
+  'inline-flex items-center gap-1.5 rounded-[2px] border-2 border-ink bg-paper-50 px-3 py-1.5 font-tech text-xs font-bold uppercase tracking-wider text-ink hover:bg-paper-200 cursor-pointer disabled:opacity-50';
 
 // "Sign in with USN". Two ways in:
 //  - USN + password: checked by the college server; the session lasts this tab only.
@@ -183,19 +183,19 @@ function StudentLoginPanel({ onClose, profile, onSave }) {
   const signedIn = Boolean(token) && !forced;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#111111]/80 p-4 backdrop-blur-[2px]">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-ink/80 p-4 backdrop-blur-[2px]">
       <div className="absolute inset-0" onClick={onClose} />
 
       <div
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
-        className={`relative z-10 max-h-[90vh] w-full ${view === 'profile' ? 'max-w-lg' : 'max-w-md'} overflow-y-auto rounded-[2px] border-2 border-[#111111] bg-[#F6F2EB] shadow-print-cobalt`}
+        className={`relative z-10 max-h-[90vh] w-full ${view === 'profile' ? 'max-w-lg' : 'max-w-md'} overflow-y-auto rounded-[2px] border-2 border-ink bg-paper-50 shadow-print-cobalt`}
       >
-        <div className="sticky top-0 z-10 flex items-center justify-between border-b-2 border-[#111111] bg-[#E6DED4] px-4 py-3">
+        <div className="sticky top-0 z-10 flex items-center justify-between border-b-2 border-ink bg-paper px-4 py-3">
           <div className="flex items-center gap-2">
-            <IdCard className="h-4 w-4 text-[#102D69]" />
-            <span id={titleId} className="font-tech text-sm font-bold uppercase tracking-wider text-[#111111]">
+            <IdCard className="h-4 w-4 text-cobalt" />
+            <span id={titleId} className="font-tech text-sm font-bold uppercase tracking-wider text-ink">
               {view === 'profile' ? 'My profile' : 'Sign in with USN'}
             </span>
           </div>
@@ -203,7 +203,7 @@ function StudentLoginPanel({ onClose, profile, onSave }) {
             type="button"
             onClick={onClose}
             aria-label="Close"
-            className="inline-flex items-center rounded-[2px] bg-[#111111] px-2 py-1 text-[#F6F2EB] hover:bg-[#102D69] cursor-pointer"
+            className="inline-flex items-center rounded-[2px] bg-ink px-2 py-1 text-paper-50 hover:bg-cobalt cursor-pointer"
           >
             <X className="h-3.5 w-3.5" />
           </button>
@@ -211,7 +211,7 @@ function StudentLoginPanel({ onClose, profile, onSave }) {
 
         {view === 'profile' && token ? (
           <div className="p-5">
-            <Suspense fallback={<p className="font-tech text-xs font-bold uppercase tracking-wider text-[#102D69]">Loading your profile...</p>}>
+            <Suspense fallback={<p className="font-tech text-xs font-bold uppercase tracking-wider text-cobalt">Loading your profile...</p>}>
               <StudentProfile
                 token={token}
                 onClose={() => setView('form')}
@@ -233,8 +233,8 @@ function StudentLoginPanel({ onClose, profile, onSave }) {
             </Suspense>
           </div>
         ) : forced ? (
-          <div className="space-y-4 bg-[#E6DED4] p-5">
-            <p className="rounded-[2px] border-2 border-[#111111] bg-[#F5B700]/20 px-3 py-2 font-sans text-xs leading-relaxed text-[#111111]/85">
+          <div className="space-y-4 bg-paper p-5">
+            <p className="rounded-[2px] border-2 border-ink bg-saffron/20 px-3 py-2 font-sans text-xs leading-relaxed text-ink/85">
               You signed in with a temporary password. Choose a new one to continue. Your USN is saved in this browser to show your courses.
             </p>
             <StudentPasswordForm
@@ -257,12 +257,12 @@ function StudentLoginPanel({ onClose, profile, onSave }) {
             </button>
           </div>
         ) : (
-          <form onSubmit={mode === 'signin' ? handleSignIn : handleBrowserOnly} className="space-y-4 bg-[#E6DED4] p-5">
+          <form onSubmit={mode === 'signin' ? handleSignIn : handleBrowserOnly} className="space-y-4 bg-paper p-5">
             {notice && (
               <p
                 role={notice.tone === 'error' ? 'alert' : 'status'}
-                className={`flex items-start gap-2 rounded-[2px] border-2 border-[#111111] px-3 py-2 font-sans text-xs leading-relaxed ${
-                  notice.tone === 'error' ? 'bg-[#FEF2F2] text-[#991B1B]' : notice.tone === 'warn' ? 'bg-[#F5B700]/25 text-[#111111]' : 'bg-[#F0FDF4] text-[#166534]'
+                className={`flex items-start gap-2 rounded-[2px] border-2 border-ink px-3 py-2 font-sans text-xs leading-relaxed ${
+                  notice.tone === 'error' ? 'bg-danger-bg-soft text-danger' : notice.tone === 'warn' ? 'bg-saffron/25 text-ink' : 'bg-success-bg text-success'
                 }`}
               >
                 {notice.tone !== 'info' && <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0" />}
@@ -272,7 +272,7 @@ function StudentLoginPanel({ onClose, profile, onSave }) {
 
             {signedIn ? (
               <div className="space-y-3">
-                <p className="rounded-[2px] border-2 border-[#111111] bg-[#F6F2EB] px-3 py-2 font-sans text-sm text-[#111111]">
+                <p className="rounded-[2px] border-2 border-ink bg-paper-50 px-3 py-2 font-sans text-sm text-ink">
                   Signed in to the college account as <strong>{account?.name || 'student'}</strong>
                   {(account?.usn || profile?.usn) && <span className="font-mono"> · {account?.usn || profile?.usn}</span>}.
                   Your session lasts only this tab.
@@ -289,7 +289,7 @@ function StudentLoginPanel({ onClose, profile, onSave }) {
               </div>
             ) : (
               <>
-                <p className="rounded-[2px] border-2 border-[#111111] bg-[#F5B700]/20 px-3 py-2 font-sans text-[11px] leading-relaxed text-[#111111]/85">
+                <p className="rounded-[2px] border-2 border-ink bg-saffron/20 px-3 py-2 font-sans text-xs leading-relaxed text-ink/85">
                   {mode === 'signin' ? (
                     <>
                       &ldquo;Just show my courses&rdquo; skips sign-in and sends nothing. To sign in, your USN and password are
@@ -308,7 +308,7 @@ function StudentLoginPanel({ onClose, profile, onSave }) {
 
             {!signedIn && (
               <div>
-                <label htmlFor={`${ids}-usn`} className="mb-1 block font-tech text-xs font-bold uppercase tracking-wider text-[#111111]">
+                <label htmlFor={`${ids}-usn`} className="mb-1 block font-tech text-xs font-bold uppercase tracking-wider text-ink">
                   University Seat Number
                 </label>
                 <input
@@ -320,41 +320,41 @@ function StudentLoginPanel({ onClose, profile, onSave }) {
                   autoComplete="username"
                   spellCheck="false"
                   maxLength={14}
-                  className="w-full rounded-[2px] border-2 border-[#111111] bg-[#F6F2EB] px-3 py-2 font-mono text-lg font-bold uppercase tracking-widest text-[#111111] shadow-print-sm outline-none focus:border-[#102D69]"
+                  className="w-full rounded-[2px] border-2 border-ink bg-paper-50 px-3 py-2 font-mono text-lg font-bold uppercase tracking-widest text-ink shadow-print-sm outline-none focus:border-cobalt"
                 />
-                {usnInput && !parsed.ok && <p className="mt-1 font-sans text-xs text-[#111111]/70">{parsed.error}</p>}
+                {usnInput && !parsed.ok && <p className="mt-1 font-sans text-xs text-ink/70">{parsed.error}</p>}
               </div>
             )}
 
             {!signedIn && parsed.ok && (
               <div className="space-y-3">
-                <dl className="grid grid-cols-3 border-2 border-[#111111] bg-[#F6F2EB] text-center">
+                <dl className="grid grid-cols-3 border-2 border-ink bg-paper-50 text-center">
                   {[
                     { k: 'Admitted', v: String(parsed.admissionYear) },
                     { k: 'Entry', v: parsed.lateral ? 'Lateral' : 'Regular' },
                     { k: 'Branch', v: parsed.branch }
                   ].map((cell, i) => (
-                    <div key={cell.k} className={`px-2 py-2 ${i > 0 ? 'border-l-2 border-[#111111]' : ''}`}>
-                      <dt className="font-tech text-[10px] font-bold uppercase tracking-wider text-[#111111]/60">{cell.k}</dt>
-                      <dd className="font-heading text-2xl font-bold leading-none text-[#102D69]">{cell.v}</dd>
+                    <div key={cell.k} className={`px-2 py-2 ${i > 0 ? 'border-l-2 border-ink' : ''}`}>
+                      <dt className="font-tech text-xs font-bold uppercase tracking-wider text-ink/65">{cell.k}</dt>
+                      <dd className="font-heading text-2xl font-bold leading-none text-cobalt">{cell.v}</dd>
                     </div>
                   ))}
                 </dl>
 
                 {notCse && (
-                  <p className="font-sans text-xs text-[#111111]">
+                  <p className="font-sans text-xs text-ink">
                     This USN is for branch {parsed.branch}. This site lists Computer Science &amp; Engineering (CS) courses only.
                   </p>
                 )}
                 {otherCollege && !notCse && (
-                  <p className="font-sans text-xs text-[#111111]/70">
+                  <p className="font-sans text-xs text-ink/70">
                     College code {parsed.college} is not PACE ({PACE_COLLEGE_CODE}); the VTU courses still apply.
                   </p>
                 )}
 
                 {mode === 'signin' && !notCse && (
                   <div className="space-y-1">
-                    <label htmlFor={`${ids}-password`} className="block font-tech text-xs font-bold uppercase tracking-wider text-[#111111]">
+                    <label htmlFor={`${ids}-password`} className="block font-tech text-xs font-bold uppercase tracking-wider text-ink">
                       Password
                     </label>
                     <input
@@ -364,23 +364,23 @@ function StudentLoginPanel({ onClose, profile, onSave }) {
                       value={password}
                       onChange={(event) => setPassword(event.target.value)}
                       placeholder="Your college password"
-                      className="w-full rounded-[2px] border-2 border-[#111111] bg-[#F6F2EB] px-3 py-2 font-sans text-sm text-[#111111] outline-none focus:border-[#102D69]"
+                      className="w-full rounded-[2px] border-2 border-ink bg-paper-50 px-3 py-2 font-sans text-sm text-ink outline-none focus:border-cobalt"
                     />
-                    <p className="font-sans text-[11px] text-[#111111]/70">Trouble signing in? Ask the department office.</p>
+                    <p className="font-sans text-xs text-ink/70">Trouble signing in? Ask the department office.</p>
                   </div>
                 )}
 
                 {!notCse && mode === 'browser' && (
                   <div className="grid grid-cols-2 gap-3">
                     <div>
-                      <label htmlFor={`${ids}-scheme`} className="mb-1 block font-tech text-[11px] font-bold uppercase tracking-wider text-[#111111]">
+                      <label htmlFor={`${ids}-scheme`} className="mb-1 block font-tech text-xs font-bold uppercase tracking-wider text-ink">
                         Scheme
                       </label>
                       <select
                         id={`${ids}-scheme`}
                         value={schemeChoice}
                         onChange={(event) => setSchemeChoice(event.target.value)}
-                        className="w-full rounded-[2px] border-2 border-[#111111] bg-[#F6F2EB] px-2 py-1.5 font-tech text-sm font-bold text-[#111111] cursor-pointer"
+                        className="w-full rounded-[2px] border-2 border-ink bg-paper-50 px-2 py-1.5 font-tech text-sm font-bold text-ink cursor-pointer"
                       >
                         <option value="">
                           Auto{detected?.scheme ? ` (${VTU_SCHEMES[detected.scheme].name})` : ''}
@@ -391,14 +391,14 @@ function StudentLoginPanel({ onClose, profile, onSave }) {
                       </select>
                     </div>
                     <div>
-                      <label htmlFor={`${ids}-sem`} className="mb-1 block font-tech text-[11px] font-bold uppercase tracking-wider text-[#111111]">
+                      <label htmlFor={`${ids}-sem`} className="mb-1 block font-tech text-xs font-bold uppercase tracking-wider text-ink">
                         Semester
                       </label>
                       <select
                         id={`${ids}-sem`}
                         value={semesterChoice}
                         onChange={(event) => setSemesterChoice(event.target.value)}
-                        className="w-full rounded-[2px] border-2 border-[#111111] bg-[#F6F2EB] px-2 py-1.5 font-tech text-sm font-bold text-[#111111] cursor-pointer"
+                        className="w-full rounded-[2px] border-2 border-ink bg-paper-50 px-2 py-1.5 font-tech text-sm font-bold text-ink cursor-pointer"
                       >
                         <option value="">
                           Auto{detected && detected.semester >= 3 && detected.semester <= 8 ? ` (Sem ${detected.semester})` : ''}
@@ -412,15 +412,15 @@ function StudentLoginPanel({ onClose, profile, onSave }) {
                 )}
 
                 {!notCse && semesterNote && !semesterChoice && mode === 'browser' && (
-                  <p className="font-sans text-xs text-[#111111]/70">{semesterNote}</p>
+                  <p className="font-sans text-xs text-ink/70">{semesterNote}</p>
                 )}
                 {!notCse && !scheme && mode === 'browser' && (
-                  <p className="font-sans text-xs text-[#111111]/70">
+                  <p className="font-sans text-xs text-ink/70">
                     Batches before 2022 follow an older scheme that this site does not list. Pick a scheme to see its courses.
                   </p>
                 )}
                 {!notCse && scheme && semester >= 3 && semester <= 8 && (
-                  <p className="font-tech text-xs font-bold uppercase tracking-wider text-[#102D69]">
+                  <p className="font-tech text-xs font-bold uppercase tracking-wider text-cobalt">
                     Showing: Sem {semester} · {VTU_SCHEMES[scheme].name}
                   </p>
                 )}
@@ -462,7 +462,7 @@ function StudentLoginPanel({ onClose, profile, onSave }) {
         )}
 
         {profile && view === 'form' && (
-          <div className="flex items-center justify-between gap-2 border-t-2 border-[#111111] bg-[#F6F2EB] px-4 py-3">
+          <div className="flex items-center justify-between gap-2 border-t-2 border-ink bg-paper-50 px-4 py-3">
             <button type="button" onClick={handleSignOutEverything} className={BUTTON_SECONDARY}>
               <LogOut className="h-3.5 w-3.5" />
               Sign out

@@ -108,7 +108,7 @@ export default function OnboardingTour({ onClose }) {
       {box ? (
         <div
           aria-hidden="true"
-          className="absolute rounded-[2px] border-4 border-[#F5B700] shadow-[0_0_0_9999px_rgba(17,17,17,0.72)]"
+          className="absolute rounded-[2px] border-4 border-saffron shadow-[0_0_0_9999px_rgba(17,17,17,0.72)]"
           style={{
             top: box.top - PADDING,
             left: box.left - PADDING,
@@ -117,7 +117,7 @@ export default function OnboardingTour({ onClose }) {
           }}
         />
       ) : (
-        <div aria-hidden="true" className="absolute inset-0 bg-[#111111]/75" />
+        <div aria-hidden="true" className="absolute inset-0 bg-ink/75" />
       )}
 
       <div
@@ -125,22 +125,22 @@ export default function OnboardingTour({ onClose }) {
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
-        className={`absolute left-1/2 w-[calc(100%-2rem)] max-w-sm -translate-x-1/2 rounded-[2px] border-2 border-[#111111] bg-[#F6F2EB] p-4 shadow-print ${
+        className={`absolute left-1/2 w-[calc(100%-2rem)] max-w-sm -translate-x-1/2 rounded-[2px] border-2 border-ink bg-paper-50 p-4 shadow-print ${
           cardAtTop ? 'top-4' : 'bottom-4'
         }`}
       >
-        <p className="font-tech text-[11px] font-bold uppercase tracking-widest text-[#102D69]">
+        <p className="font-tech text-xs font-bold uppercase tracking-widest text-cobalt">
           Quick tour · {index + 1} of {STEPS.length}
         </p>
         <div aria-live="polite">
-          <h2 id={titleId} className="mt-1 font-heading text-3xl font-bold uppercase leading-none text-[#111111]">
+          <h2 id={titleId} className="mt-1 font-heading text-3xl font-bold uppercase leading-none text-ink">
             {step.title}
           </h2>
-          <p className="mt-2 font-sans text-sm leading-relaxed text-[#111111]/85">{step.body}</p>
+          <p className="mt-2 font-sans text-sm leading-relaxed text-ink/85">{step.body}</p>
         </div>
 
         <div className="mt-4 flex items-center justify-between gap-2 font-tech text-xs font-bold uppercase tracking-wider">
-          <button type="button" onClick={onClose} className="text-[#111111]/70 underline underline-offset-2 cursor-pointer">
+          <button type="button" onClick={onClose} className="text-ink/70 underline underline-offset-2 cursor-pointer">
             Skip tour
           </button>
           <div className="flex items-center gap-2">
@@ -148,7 +148,7 @@ export default function OnboardingTour({ onClose }) {
               <button
                 type="button"
                 onClick={() => setIndex(index - 1)}
-                className="rounded-[2px] border-2 border-[#111111] bg-[#F6F2EB] px-3 py-1.5 text-[#111111] hover:bg-[#DCD2C6] cursor-pointer"
+                className="rounded-[2px] border-2 border-ink bg-paper-50 px-3 py-1.5 text-ink hover:bg-paper-200 cursor-pointer"
               >
                 Back
               </button>
@@ -157,7 +157,7 @@ export default function OnboardingTour({ onClose }) {
               ref={nextRef}
               type="button"
               onClick={() => (isLast ? onClose() : setIndex(index + 1))}
-              className="rounded-[2px] border-2 border-[#111111] bg-[#102D69] px-4 py-1.5 text-[#F6F2EB] shadow-print-sm hover:bg-[#163A96] cursor-pointer"
+              className="rounded-[2px] border-2 border-ink bg-cobalt px-4 py-1.5 text-paper-50 shadow-print-sm hover:bg-cobalt-light cursor-pointer"
             >
               {isLast ? 'Done' : 'Next'}
             </button>

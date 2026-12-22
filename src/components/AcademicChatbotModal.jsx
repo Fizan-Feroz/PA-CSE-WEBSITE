@@ -304,24 +304,24 @@ Ready for new queries across **${selectedCourse === 'ALL' ? 'All CSE Subjects' :
 
   return (
     <div
-      className="fixed inset-0 z-50 bg-[#E6DED4] flex flex-col text-[#111111] animate-in fade-in duration-150"
+      className="fixed inset-0 z-50 bg-paper flex flex-col text-ink animate-in fade-in duration-150"
       role="dialog"
       aria-modal="true"
       aria-label="PACE CSE AI Tutor Workspace"
     >
       {/* Full-Page Top Header Strip */}
-      <div className="bg-[#102D69] text-[#F6F2EB] px-4 py-2.5 border-b-2 border-[#111111] flex items-center justify-between gap-3 shrink-0">
+      <div className="bg-cobalt text-paper-50 px-4 py-2.5 border-b-2 border-ink flex items-center justify-between gap-3 shrink-0">
         <div className="flex items-center gap-2.5 min-w-0">
           <button
             type="button"
             onClick={() => setIsSidebarOpen((prev) => !prev)}
-            className="p-1.5 rounded-[2px] bg-[#F6F2EB] text-[#111111] hover:bg-[#E6DED4] border border-[#111111] cursor-pointer shrink-0"
+            className="p-1.5 rounded-[2px] bg-paper-50 text-ink hover:bg-paper border border-ink cursor-pointer shrink-0"
             title={isSidebarOpen ? 'Hide chat history' : 'Show chat history'}
             aria-label={isSidebarOpen ? 'Hide chat history' : 'Show chat history'}
           >
-            <PanelLeft className="w-4 h-4 text-[#102D69]" />
+            <PanelLeft className="w-4 h-4 text-cobalt" />
           </button>
-          <div className="h-8 px-2 rounded-[2px] bg-[#F5B700] text-[#111111] border border-[#111111] flex items-center justify-center font-heading text-lg font-bold tracking-wider shrink-0">
+          <div className="h-8 px-2 rounded-[2px] bg-saffron text-ink border border-ink flex items-center justify-center font-heading text-lg font-bold tracking-wider shrink-0">
             PACE AI
           </div>
           <div className="min-w-0">
@@ -329,11 +329,11 @@ Ready for new queries across **${selectedCourse === 'ALL' ? 'All CSE Subjects' :
               <h2 className="font-heading text-xl sm:text-2xl font-bold tracking-wider uppercase leading-none truncate">
                 SYLLABUS &amp; ACADEMIC ASSISTANT
               </h2>
-              <span className="hidden sm:inline-block font-tech text-[10px] font-bold uppercase px-1.5 py-0.2 rounded-[2px] bg-[#E6DED4] text-[#111111] border border-[#111111] shrink-0">
+              <span className="hidden sm:inline-block font-tech text-xs font-bold uppercase px-1.5 py-0.2 rounded-[2px] bg-paper text-ink border border-ink shrink-0">
                 {activeUsn ? `USN ${activeUsn}${studentProfile?.semester ? ` · SEM ${studentProfile.semester}` : ''}` : 'VTU SCHEME'}
               </span>
             </div>
-            <p className="font-tech text-xs uppercase tracking-widest text-[#F6F2EB]/80 font-semibold truncate hidden sm:block">
+            <p className="font-tech text-xs uppercase tracking-widest text-paper-50/80 font-semibold truncate hidden sm:block">
               Department of Computer Science &amp; Engineering · VTU 2022 &amp; 2025 Schemes
             </p>
           </div>
@@ -342,15 +342,15 @@ Ready for new queries across **${selectedCourse === 'ALL' ? 'All CSE Subjects' :
         <div className="flex items-center gap-2 shrink-0">
           <button
             onClick={() => setShowConfig(prev => !prev)}
-            className="p-1.5 rounded-[2px] bg-[#F6F2EB] text-[#111111] hover:bg-[#E6DED4] border border-[#111111] font-tech text-xs font-bold uppercase tracking-wider flex items-center gap-1 cursor-pointer"
+            className="p-1.5 rounded-[2px] bg-paper-50 text-ink hover:bg-paper border border-ink font-tech text-xs font-bold uppercase tracking-wider flex items-center gap-1 cursor-pointer"
             title="Configure local model or connection"
           >
-            <Server className="w-3.5 h-3.5 text-[#102D69]" />
+            <Server className="w-3.5 h-3.5 text-cobalt" />
             <span className="hidden md:inline">SERVER</span>
           </button>
           <button
             onClick={handleReset}
-            className="p-1.5 rounded-[2px] bg-[#F6F2EB] text-[#111111] hover:bg-[#E6DED4] border border-[#111111] font-tech text-xs font-bold uppercase tracking-wider flex items-center gap-1 cursor-pointer"
+            className="p-1.5 rounded-[2px] bg-paper-50 text-ink hover:bg-paper border border-ink font-tech text-xs font-bold uppercase tracking-wider flex items-center gap-1 cursor-pointer"
             title="Clear current conversation"
           >
             <RotateCcw className="w-3.5 h-3.5" />
@@ -358,7 +358,7 @@ Ready for new queries across **${selectedCourse === 'ALL' ? 'All CSE Subjects' :
           </button>
           <button
             onClick={onClose}
-            className="px-2.5 py-1.5 rounded-[2px] bg-[#F5B700] hover:bg-[#d9a200] text-[#111111] border border-[#111111] font-tech text-xs font-bold uppercase tracking-wider flex items-center gap-1 cursor-pointer"
+            className="px-2.5 py-1.5 rounded-[2px] bg-saffron hover:bg-[#d9a200] text-ink border border-ink font-tech text-xs font-bold uppercase tracking-wider flex items-center gap-1 cursor-pointer"
             aria-label="Exit AI Tutor"
           >
             <X className="w-4 h-4" />
@@ -372,21 +372,21 @@ Ready for new queries across **${selectedCourse === 'ALL' ? 'All CSE Subjects' :
         {/* ChatGPT-style Conversation Storage Sidebar */}
         {isSidebarOpen && (
           <aside
-            className="w-72 shrink-0 bg-[#F6F2EB] border-r-2 border-[#111111] flex flex-col min-h-0 z-20 absolute inset-y-0 left-0 md:static shadow-print md:shadow-none"
+            className="w-72 shrink-0 bg-paper-50 border-r-2 border-ink flex flex-col min-h-0 z-20 absolute inset-y-0 left-0 md:static shadow-print md:shadow-none"
             aria-label="Saved conversations"
           >
-            <div className="p-3 border-b-2 border-[#111111] bg-[#DCD2C6] shrink-0">
+            <div className="p-3 border-b-2 border-ink bg-paper-200 shrink-0">
               <button
                 type="button"
                 onClick={handleNewChat}
-                className="w-full py-2 px-3 rounded-[2px] bg-[#F5B700] hover:bg-[#e5ab00] text-[#111111] border-2 border-[#111111] shadow-print-sm font-tech text-xs font-bold uppercase tracking-widest flex items-center justify-center gap-1.5 cursor-pointer"
+                className="w-full py-2 px-3 rounded-[2px] bg-saffron hover:bg-[#e5ab00] text-ink border-2 border-ink shadow-print-sm font-tech text-xs font-bold uppercase tracking-widest flex items-center justify-center gap-1.5 cursor-pointer"
               >
                 <Plus className="w-4 h-4" />
                 NEW CHAT
               </button>
             </div>
 
-            <div className="px-3 py-2 border-b border-[#111111]/15 font-tech text-[10px] font-bold uppercase tracking-widest text-[#111111]/60 flex items-center justify-between shrink-0">
+            <div className="px-3 py-2 border-b border-ink/15 font-tech text-xs font-bold uppercase tracking-widest text-ink/65 flex items-center justify-between shrink-0">
               <span>SAVED CHATS ({conversations.length})</span>
               <span>LOCAL STORAGE</span>
             </div>
@@ -408,19 +408,19 @@ Ready for new queries across **${selectedCourse === 'ALL' ? 'All CSE Subjects' :
                     }}
                     className={`group flex items-start justify-between gap-2 p-2.5 rounded-[2px] border cursor-pointer transition-all ${
                       isActive
-                        ? 'bg-[#102D69] text-[#F6F2EB] border-[#111111] shadow-print-sm'
-                        : 'bg-[#E6DED4]/60 hover:bg-[#E6DED4] text-[#111111] border-[#111111]/30'
+                        ? 'bg-cobalt text-paper-50 border-ink shadow-print-sm'
+                        : 'bg-paper/60 hover:bg-paper text-ink border-ink/30'
                     }`}
                   >
                     <div className="min-w-0 flex-1">
                       <div className="flex items-center gap-1.5">
-                        <MessageSquare className={`w-3.5 h-3.5 shrink-0 ${isActive ? 'text-[#F5B700]' : 'text-[#102D69]'}`} />
+                        <MessageSquare className={`w-3.5 h-3.5 shrink-0 ${isActive ? 'text-saffron' : 'text-cobalt'}`} />
                         <p className="font-sans text-xs font-semibold truncate">
                           {conv.title || 'New Chat'}
                         </p>
                       </div>
-                      <div className={`mt-1 flex items-center gap-2 font-tech text-[10px] uppercase tracking-wider ${
-                        isActive ? 'text-[#F6F2EB]/75' : 'text-[#111111]/60'
+                      <div className={`mt-1 flex items-center gap-2 font-tech text-xs uppercase tracking-wider ${
+                        isActive ? 'text-paper-50/75' : 'text-ink/65'
                       }`}>
                         <span>{conv.usn || conv.course || 'ALL'}</span>
                         <span>·</span>
@@ -432,8 +432,8 @@ Ready for new queries across **${selectedCourse === 'ALL' ? 'All CSE Subjects' :
                       onClick={(e) => handleDeleteConversation(e, conv.id)}
                       className={`p-1 rounded-[2px] shrink-0 cursor-pointer transition-opacity ${
                         isActive
-                          ? 'text-[#F6F2EB]/70 hover:text-[#F5B700]'
-                          : 'text-[#111111]/40 opacity-0 group-hover:opacity-100 hover:text-red-700'
+                          ? 'text-paper-50/70 hover:text-saffron'
+                          : 'text-ink/65 opacity-0 group-hover:opacity-100 hover:text-red-700'
                       }`}
                       title="Delete conversation"
                       aria-label={`Delete ${conv.title}`}
@@ -452,13 +452,13 @@ Ready for new queries across **${selectedCourse === 'ALL' ? 'All CSE Subjects' :
 
         {/* Optional self-hosted model configuration */}
         {showConfig && (
-          <div className="bg-[#F6F2EB] border-b-2 border-[#111111] p-3 px-4 font-tech text-xs animate-in slide-in-from-top duration-150 shrink-0">
+          <div className="bg-paper-50 border-b-2 border-ink p-3 px-4 font-tech text-xs animate-in slide-in-from-top duration-150 shrink-0">
             <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
               <div>
-                <span className="font-bold uppercase tracking-wider text-[#102D69] block">
+                <span className="font-bold uppercase tracking-wider text-cobalt block">
                   OPTIONAL SELF-HOSTED MODEL
                 </span>
-                <p className="text-[#111111]/70 font-sans text-xs">
+                <p className="text-ink/70 font-sans text-xs">
                   By default answers come from the in-site index. You can optionally connect an Ollama-compatible endpoint you run yourself.
                 </p>
               </div>
@@ -468,7 +468,7 @@ Ready for new queries across **${selectedCourse === 'ALL' ? 'All CSE Subjects' :
                     type="checkbox"
                     checked={useLocalLLM}
                     onChange={(e) => setUseLocalLLM(e.target.checked)}
-                    className="accent-[#102D69]"
+                    className="accent-cobalt"
                   />
                   <span>Use my endpoint</span>
                 </label>
@@ -480,7 +480,7 @@ Ready for new queries across **${selectedCourse === 'ALL' ? 'All CSE Subjects' :
                       onChange={(e) => setLocalLLMUrl(e.target.value)}
                       placeholder="http://localhost:11434/api/generate"
                       aria-label="Endpoint URL"
-                      className="px-2 py-1 bg-[#E6DED4] border border-[#111111] rounded-[2px] font-mono text-xs w-48"
+                      className="px-2 py-1 bg-paper border border-ink rounded-[2px] font-mono text-xs w-48"
                     />
                     <input
                       type="text"
@@ -488,7 +488,7 @@ Ready for new queries across **${selectedCourse === 'ALL' ? 'All CSE Subjects' :
                       onChange={(e) => setLocalLLMModel(e.target.value)}
                       placeholder="qwen2.5:14b"
                       aria-label="Model name"
-                      className="px-2 py-1 bg-[#E6DED4] border border-[#111111] rounded-[2px] font-mono text-xs w-28"
+                      className="px-2 py-1 bg-paper border border-ink rounded-[2px] font-mono text-xs w-28"
                     />
                   </>
                 )}
@@ -498,20 +498,20 @@ Ready for new queries across **${selectedCourse === 'ALL' ? 'All CSE Subjects' :
         )}
 
         {/* Control Toolbar: Course Selector & Intent Modes */}
-        <div className="bg-[#DCD2C6] border-b-2 border-[#111111] p-2.5 px-4 flex flex-col md:flex-row items-stretch md:items-center justify-between gap-2 shrink-0">
+        <div className="bg-paper-200 border-b-2 border-ink p-2.5 px-4 flex flex-col md:flex-row items-stretch md:items-center justify-between gap-2 shrink-0">
           
           {/* Course Selector Tabs */}
           <div className="flex items-center gap-1.5 overflow-x-auto pb-1 md:pb-0 scrollbar-none">
-            <span className="font-tech text-xs font-bold uppercase tracking-wider text-[#111111]/70 shrink-0 mr-1 flex items-center gap-1">
-              <BookOpen className="w-3.5 h-3.5 text-[#102D69]" />
+            <span className="font-tech text-xs font-bold uppercase tracking-wider text-ink/70 shrink-0 mr-1 flex items-center gap-1">
+              <BookOpen className="w-3.5 h-3.5 text-cobalt" />
               COURSE:
             </span>
             <button
               onClick={() => setSelectedCourse('ALL')}
-              className={`px-2 py-1 rounded-[2px] font-tech text-xs font-bold uppercase tracking-wider border border-[#111111] transition-all cursor-pointer shrink-0 ${
+              className={`px-2 py-1 rounded-[2px] font-tech text-xs font-bold uppercase tracking-wider border border-ink transition-all cursor-pointer shrink-0 ${
                 selectedCourse === 'ALL'
-                  ? 'bg-[#102D69] text-[#F6F2EB] shadow-print-sm'
-                  : 'bg-[#F6F2EB] text-[#111111] hover:bg-[#E6DED4]'
+                  ? 'bg-cobalt text-paper-50 shadow-print-sm'
+                  : 'bg-paper-50 text-ink hover:bg-paper'
               }`}
             >
               ALL COURSES
@@ -520,10 +520,10 @@ Ready for new queries across **${selectedCourse === 'ALL' ? 'All CSE Subjects' :
               <button
                 key={c.code}
                 onClick={() => setSelectedCourse(c.code)}
-                className={`px-2 py-1 rounded-[2px] font-tech text-xs font-bold uppercase tracking-wider border border-[#111111] transition-all cursor-pointer shrink-0 ${
+                className={`px-2 py-1 rounded-[2px] font-tech text-xs font-bold uppercase tracking-wider border border-ink transition-all cursor-pointer shrink-0 ${
                   selectedCourse === c.code
-                    ? 'bg-[#102D69] text-[#F6F2EB] shadow-print-sm'
-                    : 'bg-[#F6F2EB] text-[#111111] hover:bg-[#E6DED4]'
+                    ? 'bg-cobalt text-paper-50 shadow-print-sm'
+                    : 'bg-paper-50 text-ink hover:bg-paper'
                 }`}
                 title={c.title}
               >
@@ -538,17 +538,17 @@ Ready for new queries across **${selectedCourse === 'ALL' ? 'All CSE Subjects' :
               <button
                 key={m.id}
                 onClick={() => setActiveMode(m.id)}
-                className={`px-2 py-1 rounded-[2px] font-tech text-xs font-bold uppercase tracking-wider border border-[#111111] transition-all cursor-pointer flex items-center gap-1 shrink-0 ${
+                className={`px-2 py-1 rounded-[2px] font-tech text-xs font-bold uppercase tracking-wider border border-ink transition-all cursor-pointer flex items-center gap-1 shrink-0 ${
                   activeMode === m.id
-                    ? 'bg-[#F5B700] text-[#111111] shadow-print-sm'
-                    : 'bg-[#F6F2EB] text-[#111111] hover:bg-[#E6DED4]'
+                    ? 'bg-saffron text-ink shadow-print-sm'
+                    : 'bg-paper-50 text-ink hover:bg-paper'
                 }`}
                 title={m.desc}
               >
-                {m.id === 'all' && <Sparkles className="w-3 h-3 text-[#102D69]" />}
-                {m.id === 'exam' && <FileText className="w-3 h-3 text-[#102D69]" />}
-                {m.id === 'code' && <Code className="w-3 h-3 text-[#102D69]" />}
-                {m.id === 'viva' && <HelpCircle className="w-3 h-3 text-[#102D69]" />}
+                {m.id === 'all' && <Sparkles className="w-3 h-3 text-cobalt" />}
+                {m.id === 'exam' && <FileText className="w-3 h-3 text-cobalt" />}
+                {m.id === 'code' && <Code className="w-3 h-3 text-cobalt" />}
+                {m.id === 'viva' && <HelpCircle className="w-3 h-3 text-cobalt" />}
                 <span>{m.label}</span>
               </button>
             ))}
@@ -557,7 +557,7 @@ Ready for new queries across **${selectedCourse === 'ALL' ? 'All CSE Subjects' :
         </div>
 
         {/* Message Thread Scroll Area */}
-        <div className="flex-1 overflow-y-auto p-4 sm:p-6 space-y-4 bg-[#E6DED4]">
+        <div className="flex-1 overflow-y-auto p-4 sm:p-6 space-y-4 bg-paper">
           {messages.map((msg, index) => {
             const isBot = msg.sender === 'bot';
 
@@ -567,7 +567,7 @@ Ready for new queries across **${selectedCourse === 'ALL' ? 'All CSE Subjects' :
                 className={`flex gap-3 max-w-4xl ${isBot ? 'mr-auto' : 'ml-auto justify-end'}`}
               >
                 {isBot && (
-                  <div className="w-8 h-8 rounded-[2px] bg-[#102D69] border border-[#111111] flex items-center justify-center text-[#F5B700] shrink-0 font-bold font-heading text-sm shadow-print-sm">
+                  <div className="w-8 h-8 rounded-[2px] bg-cobalt border border-ink flex items-center justify-center text-saffron shrink-0 font-bold font-heading text-sm shadow-print-sm">
                     <Bot className="w-4 h-4" />
                   </div>
                 )}
@@ -576,13 +576,13 @@ Ready for new queries across **${selectedCourse === 'ALL' ? 'All CSE Subjects' :
                   
                   {/* Message Bubble Card */}
                   <div 
-                    className={`p-4 rounded-[2px] border-2 border-[#111111] shadow-print ${
-                      isBot ? 'bg-[#F6F2EB] text-[#111111]' : 'bg-[#102D69] text-[#F6F2EB]'
+                    className={`p-4 rounded-[2px] border-2 border-ink shadow-print ${
+                      isBot ? 'bg-paper-50 text-ink' : 'bg-cobalt text-paper-50'
                     }`}
                   >
                     
                     {/* Header line for message */}
-                    <div className="flex items-center justify-between pb-2 mb-2 border-b border-[#111111]/15 text-[11px] font-tech font-bold uppercase tracking-wider opacity-80">
+                    <div className="flex items-center justify-between pb-2 mb-2 border-b border-ink/15 text-xs font-tech font-bold uppercase tracking-wider opacity-80">
                       <span>
                         {isBot
                           ? 'PACE CSE Academic Knowledge Engine'
@@ -592,7 +592,7 @@ Ready for new queries across **${selectedCourse === 'ALL' ? 'All CSE Subjects' :
                       </span>
                       <div className="flex items-center gap-2">
                         {isBot && msg.confidence && (
-                          <span className="font-mono text-[10px] bg-[#E6DED4] text-[#102D69] px-1 rounded-[2px] border border-[#111111]/30">
+                          <span className="font-mono text-xs bg-paper text-cobalt px-1 rounded-[2px] border border-ink/30">
                             RELEVANCE {Math.round(msg.confidence * 100)}
                           </span>
                         )}
@@ -607,8 +607,8 @@ Ready for new queries across **${selectedCourse === 'ALL' ? 'All CSE Subjects' :
 
                     {/* Bot Citations Plaque */}
                     {isBot && msg.citations && msg.citations.length > 0 && (
-                      <div className="mt-4 pt-3 border-t border-[#111111]/15">
-                        <span className="font-tech text-xs font-bold uppercase tracking-wider text-[#102D69] flex items-center gap-1 mb-1.5">
+                      <div className="mt-4 pt-3 border-t border-ink/15">
+                        <span className="font-tech text-xs font-bold uppercase tracking-wider text-cobalt flex items-center gap-1 mb-1.5">
                           <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
                           SYLLABUS SOURCES &amp; REFERENCES
                         </span>
@@ -616,14 +616,14 @@ Ready for new queries across **${selectedCourse === 'ALL' ? 'All CSE Subjects' :
                           {msg.citations.map((cite, cIdx) => (
                             <div 
                               key={cIdx}
-                              className="px-2 py-1 rounded-[2px] bg-[#E6DED4] border border-[#111111] text-[11px] font-tech font-bold uppercase tracking-wide text-[#111111] flex items-center gap-1"
+                              className="px-2 py-1 rounded-[2px] bg-paper border border-ink text-xs font-tech font-bold uppercase tracking-wide text-ink flex items-center gap-1"
                             >
-                              <span className="bg-[#102D69] text-[#F6F2EB] px-1 py-0.2 rounded-[2px] text-[10px] font-mono">
+                              <span className="bg-cobalt text-paper-50 px-1 py-0.2 rounded-[2px] text-xs font-mono">
                                 {cite.courseCode || 'VTU'}
                               </span>
                               <span className="truncate max-w-xs">{cite.title}</span>
                               {cite.source && (
-                                <span className="text-[#111111]/60 font-sans italic lowercase text-[10px] truncate max-w-[120px]">
+                                <span className="text-ink/65 font-sans italic lowercase text-xs truncate max-w-[120px]">
                                   ({cite.source})
                                 </span>
                               )}
@@ -635,8 +635,8 @@ Ready for new queries across **${selectedCourse === 'ALL' ? 'All CSE Subjects' :
 
                     {/* Message Actions */}
                     {isBot && (
-                      <div className="mt-3 pt-2 border-t border-[#111111]/10 flex items-center justify-between text-xs font-tech font-bold">
-                        <span className="text-[#111111]/60 uppercase tracking-widest text-[10px]">
+                      <div className="mt-3 pt-2 border-t border-ink/10 flex items-center justify-between text-xs font-tech font-bold">
+                        <span className="text-ink/65 uppercase tracking-widest text-xs">
                           {msg.mode === 'local-api'
                             ? 'COLLEGE AI · VTU CONTEXT'
                             : msg.mode === 'gemini-api'
@@ -647,7 +647,7 @@ Ready for new queries across **${selectedCourse === 'ALL' ? 'All CSE Subjects' :
                         </span>
                         <button
                           onClick={() => handleCopy(msg.text, index)}
-                          className="flex items-center gap-1 px-2 py-0.5 rounded-[2px] bg-[#E6DED4] hover:bg-[#DCD2C6] border border-[#111111] text-[#111111] cursor-pointer"
+                          className="flex items-center gap-1 px-2 py-0.5 rounded-[2px] bg-paper hover:bg-paper-200 border border-ink text-ink cursor-pointer"
                         >
                           {copiedIndex === index ? (
                             <>
@@ -669,7 +669,7 @@ Ready for new queries across **${selectedCourse === 'ALL' ? 'All CSE Subjects' :
                 </div>
 
                 {!isBot && (
-                  <div className="w-8 h-8 rounded-[2px] bg-[#F5B700] border border-[#111111] flex items-center justify-center text-[#111111] shrink-0 font-bold font-heading text-sm shadow-print-sm">
+                  <div className="w-8 h-8 rounded-[2px] bg-saffron border border-ink flex items-center justify-center text-ink shrink-0 font-bold font-heading text-sm shadow-print-sm">
                     <User className="w-4 h-4" />
                   </div>
                 )}
@@ -680,11 +680,11 @@ Ready for new queries across **${selectedCourse === 'ALL' ? 'All CSE Subjects' :
           {/* Loading Indicator */}
           {isLoading && (
             <div className="flex gap-3 max-w-md">
-              <div className="w-8 h-8 rounded-[2px] bg-[#102D69] border border-[#111111] flex items-center justify-center text-[#F5B700] shrink-0 font-heading text-sm shadow-print-sm">
+              <div className="w-8 h-8 rounded-[2px] bg-cobalt border border-ink flex items-center justify-center text-saffron shrink-0 font-heading text-sm shadow-print-sm">
                 <Bot className="w-4 h-4" />
               </div>
-              <div className="p-3 bg-[#F6F2EB] border-2 border-[#111111] rounded-[2px] shadow-print text-xs font-tech font-bold uppercase tracking-wider flex items-center gap-2">
-                <span className="w-2 h-2 rounded-full bg-[#102D69] animate-ping" />
+              <div className="p-3 bg-paper-50 border-2 border-ink rounded-[2px] shadow-print text-xs font-tech font-bold uppercase tracking-wider flex items-center gap-2">
+                <span className="w-2 h-2 rounded-full bg-cobalt animate-ping" />
                 <span>Searching indexed syllabus material...</span>
               </div>
             </div>
@@ -694,16 +694,16 @@ Ready for new queries across **${selectedCourse === 'ALL' ? 'All CSE Subjects' :
         </div>
 
         {/* Fast Prompt Suggestions Carousel / Strip */}
-        <div className="bg-[#DCD2C6] border-t-2 border-[#111111] p-2 px-4 flex items-center gap-2 overflow-x-auto scrollbar-none shrink-0">
-          <span className="font-tech text-xs font-bold uppercase tracking-wider text-[#102D69] shrink-0 flex items-center gap-1">
-            <Sparkles className="w-3 h-3 text-[#F5B700]" />
+        <div className="bg-paper-200 border-t-2 border-ink p-2 px-4 flex items-center gap-2 overflow-x-auto scrollbar-none shrink-0">
+          <span className="font-tech text-xs font-bold uppercase tracking-wider text-cobalt shrink-0 flex items-center gap-1">
+            <Sparkles className="w-3 h-3 text-saffron" />
             EXAM PRESETS:
           </span>
           {SAMPLE_PROMPTS.map((prompt, pIdx) => (
             <button
               key={pIdx}
               onClick={() => handleSendMessage(prompt.query)}
-              className="px-2.5 py-1 rounded-[2px] bg-[#F6F2EB] hover:bg-[#102D69] hover:text-[#F6F2EB] text-[#111111] font-tech text-xs font-bold uppercase tracking-wide border border-[#111111] shadow-print-sm hover:shadow-print transition-all shrink-0 cursor-pointer text-left"
+              className="px-2.5 py-1 rounded-[2px] bg-paper-50 hover:bg-cobalt hover:text-paper-50 text-ink font-tech text-xs font-bold uppercase tracking-wide border border-ink shadow-print-sm hover:shadow-print transition-all shrink-0 cursor-pointer text-left"
             >
               {prompt.label}
             </button>
@@ -711,7 +711,7 @@ Ready for new queries across **${selectedCourse === 'ALL' ? 'All CSE Subjects' :
         </div>
 
         {/* Input Textarea Bar */}
-        <div className="bg-[#F6F2EB] border-t-2 border-[#111111] p-3 sm:p-4 shrink-0">
+        <div className="bg-paper-50 border-t-2 border-ink p-3 sm:p-4 shrink-0">
           <form 
             onSubmit={(e) => {
               e.preventDefault();
@@ -730,24 +730,24 @@ Ready for new queries across **${selectedCourse === 'ALL' ? 'All CSE Subjects' :
                     ? "Ask any question e.g. 'Explain Dijkstra for 8 marks' or 'POSIX fork C lab code'..."
                     : `Ask about ${selectedCourse} syllabus, algorithms, lab code, or exam questions...`
                 }
-                className="w-full px-3 sm:px-4 py-2.5 bg-[#E6DED4] border-2 border-[#111111] rounded-[2px] text-xs sm:text-sm font-sans focus:outline-none focus:bg-[#F6F2EB] focus:ring-1 focus:ring-[#102D69] placeholder:text-[#111111]/50 text-[#111111] font-medium"
+                className="w-full px-3 sm:px-4 py-2.5 bg-paper border-2 border-ink rounded-[2px] text-xs sm:text-sm font-sans focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cobalt focus:bg-paper-50 focus:ring-1 focus:ring-cobalt placeholder:text-ink/65 text-ink font-medium"
               />
             </div>
 
             <button
               type="submit"
               disabled={isLoading || !inputValue.trim()}
-              className="px-4 sm:px-6 py-2.5 rounded-[2px] bg-[#102D69] hover:bg-[#163A96] disabled:opacity-50 disabled:cursor-not-allowed text-[#F6F2EB] font-tech text-xs sm:text-sm font-bold uppercase tracking-wider border-2 border-[#111111] shadow-print flex items-center gap-1.5 cursor-pointer shrink-0"
+              className="px-4 sm:px-6 py-2.5 rounded-[2px] bg-cobalt hover:bg-cobalt-light disabled:opacity-50 disabled:cursor-not-allowed text-paper-50 font-tech text-xs sm:text-sm font-bold uppercase tracking-wider border-2 border-ink shadow-print flex items-center gap-1.5 cursor-pointer shrink-0"
             >
-              <Send className="w-3.5 h-3.5 text-[#F5B700]" />
+              <Send className="w-3.5 h-3.5 text-saffron" />
               <span className="hidden sm:inline">QUERY</span>
               <CornerDownLeft className="w-3 h-3 opacity-60 hidden md:inline" />
             </button>
           </form>
 
-          <div className="flex items-center justify-between mt-2 font-tech text-[11px] text-[#111111]/60 uppercase tracking-widest font-semibold">
+          <div className="flex items-center justify-between mt-2 font-tech text-xs text-ink/65 uppercase tracking-widest font-semibold">
             <span>PACE CSE SYLLABUS ASSISTANT · VTU 2022 &amp; 2025 SCHEMES</span>
-            <span className="font-mono text-[10px]">ESC to close · ENTER to query</span>
+            <span className="font-mono text-xs">ESC to close · ENTER to query</span>
           </div>
         </div>
 
@@ -806,11 +806,11 @@ function MessageTextRenderer({ content }) {
       {blocks.map((block, idx) => {
         if (block.type === 'code') {
           return (
-            <div key={idx} className="my-2 rounded-[2px] border-2 border-[#111111] bg-[#111111] text-[#F6F2EB] overflow-hidden shadow-print-sm">
-              <div className="bg-[#1A1A1A] px-3 py-1 text-[10px] font-mono uppercase tracking-wider text-[#F5B700] border-b border-[#333333]">
+            <div key={idx} className="my-2 rounded-[2px] border-2 border-ink bg-ink text-paper-50 overflow-hidden shadow-print-sm">
+              <div className="bg-[#1A1A1A] px-3 py-1 text-xs font-mono uppercase tracking-wider text-saffron border-b border-[#333333]">
                 {block.lang}
               </div>
-              <pre className="p-3 text-xs font-mono overflow-x-auto leading-relaxed text-[#E6DED4]">
+              <pre className="p-3 text-xs font-mono overflow-x-auto leading-relaxed text-paper">
                 <code>{block.code}</code>
               </pre>
             </div>
@@ -820,9 +820,9 @@ function MessageTextRenderer({ content }) {
         if (block.type === 'table' && block.rows.length > 0) {
           const [header, ...body] = block.rows;
           return (
-            <div key={idx} className="overflow-x-auto border-2 border-[#111111] rounded-[2px] my-2">
+            <div key={idx} className="overflow-x-auto border-2 border-ink rounded-[2px] my-2">
               <table className="w-full text-left border-collapse text-xs">
-                <thead className="bg-[#102D69] text-[#F6F2EB] font-tech uppercase">
+                <thead className="bg-cobalt text-paper-50 font-tech uppercase">
                   <tr>
                     {header.map((cell, cIdx) => (
                       <th key={cIdx} className="px-3 py-1.5 font-bold">{renderInlineMarkdown(cell)}</th>
@@ -831,9 +831,9 @@ function MessageTextRenderer({ content }) {
                 </thead>
                 <tbody>
                   {body.map((row, rIdx) => (
-                    <tr key={rIdx} className={rIdx % 2 === 0 ? 'bg-[#F6F2EB]' : 'bg-[#E6DED4]'}>
+                    <tr key={rIdx} className={rIdx % 2 === 0 ? 'bg-paper-50' : 'bg-paper'}>
                       {row.map((cell, cIdx) => (
-                        <td key={cIdx} className="px-3 py-1.5 border-t border-[#111111]/30">{renderInlineMarkdown(cell)}</td>
+                        <td key={cIdx} className="px-3 py-1.5 border-t border-ink/30">{renderInlineMarkdown(cell)}</td>
                       ))}
                     </tr>
                   ))}
@@ -848,21 +848,21 @@ function MessageTextRenderer({ content }) {
 
         if (line.startsWith('## ')) {
           return (
-            <h2 key={idx} className="font-heading text-xl sm:text-2xl font-bold uppercase tracking-wide text-[#102D69] pt-2 border-b border-[#111111]/15 pb-1">
+            <h2 key={idx} className="font-heading text-xl sm:text-2xl font-bold uppercase tracking-wide text-cobalt pt-2 border-b border-ink/15 pb-1">
               {renderInlineMarkdown(line.slice(3))}
             </h2>
           );
         }
         if (line.startsWith('### ')) {
           return (
-            <h3 key={idx} className="font-heading text-lg sm:text-xl font-bold uppercase tracking-wide text-[#111111] pt-1.5">
+            <h3 key={idx} className="font-heading text-lg sm:text-xl font-bold uppercase tracking-wide text-ink pt-1.5">
               {renderInlineMarkdown(line.slice(4))}
             </h3>
           );
         }
         if (line.startsWith('#### ')) {
           return (
-            <h4 key={idx} className="font-tech text-xs sm:text-sm font-bold uppercase tracking-wider text-[#102D69] pt-1">
+            <h4 key={idx} className="font-tech text-xs sm:text-sm font-bold uppercase tracking-wider text-cobalt pt-1">
               {renderInlineMarkdown(line.slice(5))}
             </h4>
           );
@@ -871,7 +871,7 @@ function MessageTextRenderer({ content }) {
           const quote = trimmed.replace(/^>\s?/, '').replace(/^\[!\w+\]\s*/, '');
           if (!quote) return null;
           return (
-            <blockquote key={idx} className="pl-3 border-l-2 border-[#102D69] text-xs font-sans text-[#111111]/80 my-1 bg-[#E6DED4]/50 py-1 pr-2">
+            <blockquote key={idx} className="pl-3 border-l-2 border-cobalt text-xs font-sans text-ink/80 my-1 bg-paper/50 py-1 pr-2">
               {renderInlineMarkdown(quote)}
             </blockquote>
           );
@@ -880,13 +880,13 @@ function MessageTextRenderer({ content }) {
           const indent = line.length - line.trimStart().length;
           return (
             <div key={idx} className="flex items-start gap-2 text-xs sm:text-sm" style={{ paddingLeft: `${0.5 + Math.min(indent, 6) * 0.25}rem` }}>
-              <span className="text-[#102D69] font-bold">•</span>
+              <span className="text-cobalt font-bold">•</span>
               <span>{renderInlineMarkdown(trimmed.replace(/^[-*]\s+/, ''))}</span>
             </div>
           );
         }
         if (trimmed === '---') {
-          return <hr key={idx} className="border-t border-[#111111]/20 my-2" />;
+          return <hr key={idx} className="border-t border-ink/20 my-2" />;
         }
         if (!trimmed) {
           return <div key={idx} className="h-1" />;

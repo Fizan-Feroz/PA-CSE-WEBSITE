@@ -468,11 +468,11 @@ export default function FacultyConsole({
       {/* Access Denied (403) or Loading / Workspace Error states */}
       {workspaceStatus === 'loading' && (
         <div className="flex-1 flex items-center justify-center p-4">
-          <div className="border-2 border-[#111111] rounded-[2px] bg-[#F6F2EB] shadow-print px-6 py-5 text-center space-y-2">
-            <p className="font-tech text-sm font-bold uppercase tracking-widest text-[#102D69]">
+          <div className="border-2 border-ink rounded-[2px] bg-paper-50 shadow-print px-6 py-5 text-center space-y-2">
+            <p className="font-tech text-sm font-bold uppercase tracking-widest text-cobalt">
               LOADING UPDATES WORKSPACE...
             </p>
-            <p className="font-mono text-xs text-[#111111]/70">
+            <p className="font-mono text-xs text-ink/70">
               Checking credentials and loading proposals
             </p>
           </div>
@@ -481,17 +481,17 @@ export default function FacultyConsole({
 
       {workspaceStatus === 'denied' && (
         <div className="flex-1 flex items-center justify-center p-4">
-          <section className="w-full max-w-lg border-2 border-[#111111] rounded-[2px] bg-[#F6F2EB] shadow-print p-5 sm:p-7 space-y-4">
-            <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-[2px] bg-[#991B1B] text-[#F6F2EB] border-2 border-[#111111] font-tech text-xs font-bold uppercase tracking-wider">
+          <section className="w-full max-w-lg border-2 border-ink rounded-[2px] bg-paper-50 shadow-print p-5 sm:p-7 space-y-4">
+            <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-[2px] bg-danger text-paper-50 border-2 border-ink font-tech text-xs font-bold uppercase tracking-wider">
               <AlertTriangle className="w-4 h-4" />
               <span>ACCESS DENIED (403)</span>
             </div>
             <h2 className="font-heading text-3xl font-bold uppercase tracking-tight leading-none">
               UPDATES WORKSPACE UNAVAILABLE
             </h2>
-            <p className="text-sm text-[#111111] break-words">{workspaceError}</p>
+            <p className="text-sm text-ink break-words">{workspaceError}</p>
             {signedInUserFallback && (
-              <p className="font-mono text-xs px-2.5 py-2 bg-[#E6DED4] border border-[#111111] rounded-[2px] break-all">
+              <p className="font-mono text-xs px-2.5 py-2 bg-paper border border-ink rounded-[2px] break-all">
                 Signed in as: {signedInUserFallback}
               </p>
             )}
@@ -501,15 +501,15 @@ export default function FacultyConsole({
 
       {workspaceStatus === 'error' && (
         <div className="flex-1 flex items-center justify-center p-4">
-          <section className="w-full max-w-lg border-2 border-[#111111] rounded-[2px] bg-[#F6F2EB] shadow-print p-5 sm:p-7 space-y-4">
-            <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-[2px] bg-[#F5B700] border-2 border-[#111111] font-tech text-xs font-bold uppercase tracking-wider">
+          <section className="w-full max-w-lg border-2 border-ink rounded-[2px] bg-paper-50 shadow-print p-5 sm:p-7 space-y-4">
+            <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-[2px] bg-saffron border-2 border-ink font-tech text-xs font-bold uppercase tracking-wider">
               <AlertTriangle className="w-4 h-4" />
               <span>CONNECTION ERROR</span>
             </div>
             <h2 className="font-heading text-3xl font-bold uppercase tracking-tight leading-none">
               COULD NOT LOAD FACULTY WORKSPACE
             </h2>
-            <p className="text-sm text-[#991B1B] break-words">{workspaceError}</p>
+            <p className="text-sm text-danger break-words">{workspaceError}</p>
             <div className="flex flex-wrap gap-2">
               <button
                 type="button"
@@ -517,7 +517,7 @@ export default function FacultyConsole({
                   setWorkspaceStatus('loading');
                   loadWorkspace(token);
                 }}
-                className="btn-print inline-flex items-center gap-1.5 px-4 py-2 rounded-[2px] bg-[#102D69] text-[#F6F2EB] font-tech text-xs font-bold uppercase tracking-wider cursor-pointer"
+                className="btn-print inline-flex items-center gap-1.5 px-4 py-2 rounded-[2px] bg-cobalt text-paper-50 font-tech text-xs font-bold uppercase tracking-wider cursor-pointer"
               >
                 <RefreshCw className="w-4 h-4" />
                 <span>RETRY</span>
@@ -533,10 +533,10 @@ export default function FacultyConsole({
           {actionBanner && (
             <div
               role="status"
-              className={`border-2 border-[#111111] rounded-[2px] shadow-print-sm px-3 py-2 flex items-start justify-between gap-2 text-xs sm:text-sm ${
+              className={`border-2 border-ink rounded-[2px] shadow-print-sm px-3 py-2 flex items-start justify-between gap-2 text-xs sm:text-sm ${
                 actionBanner.type === 'error'
-                  ? 'bg-[#FEF2F2] text-[#991B1B]'
-                  : 'bg-[#F0FDF4] text-[#166534]'
+                  ? 'bg-danger-bg-soft text-danger'
+                  : 'bg-success-bg text-success'
               }`}
             >
               <div className="flex items-start gap-2 min-w-0">
@@ -551,7 +551,7 @@ export default function FacultyConsole({
                 type="button"
                 onClick={() => setActionBanner(null)}
                 aria-label="Dismiss notification"
-                className="p-0.5 hover:bg-[#111111]/10 rounded-[2px] cursor-pointer shrink-0"
+                className="p-0.5 hover:bg-ink/10 rounded-[2px] cursor-pointer shrink-0"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -563,10 +563,10 @@ export default function FacultyConsole({
             <button
               type="button"
               onClick={() => setActiveTab('chat')}
-              className={`flex items-center justify-center gap-1.5 py-2 px-2 rounded-[2px] border-2 border-[#111111] font-tech text-xs font-bold uppercase tracking-wider cursor-pointer ${
+              className={`flex items-center justify-center gap-1.5 py-2 px-2 rounded-[2px] border-2 border-ink font-tech text-xs font-bold uppercase tracking-wider cursor-pointer ${
                 activeTab === 'chat'
-                  ? 'bg-[#102D69] text-[#F6F2EB] shadow-print-sm'
-                  : 'bg-[#F6F2EB] text-[#111111]'
+                  ? 'bg-cobalt text-paper-50 shadow-print-sm'
+                  : 'bg-paper-50 text-ink'
               }`}
             >
               <MessageSquare className="w-3.5 h-3.5 shrink-0" />
@@ -575,10 +575,10 @@ export default function FacultyConsole({
             <button
               type="button"
               onClick={() => setActiveTab('queue')}
-              className={`flex items-center justify-center gap-1.5 py-2 px-2 rounded-[2px] border-2 border-[#111111] font-tech text-xs font-bold uppercase tracking-wider cursor-pointer ${
+              className={`flex items-center justify-center gap-1.5 py-2 px-2 rounded-[2px] border-2 border-ink font-tech text-xs font-bold uppercase tracking-wider cursor-pointer ${
                 activeTab === 'queue'
-                  ? 'bg-[#102D69] text-[#F6F2EB] shadow-print-sm'
-                  : 'bg-[#F6F2EB] text-[#111111]'
+                  ? 'bg-cobalt text-paper-50 shadow-print-sm'
+                  : 'bg-paper-50 text-ink'
               }`}
             >
               <ListChecks className="w-3.5 h-3.5 shrink-0" />
@@ -587,10 +587,10 @@ export default function FacultyConsole({
             <button
               type="button"
               onClick={() => setActiveTab('history')}
-              className={`flex items-center justify-center gap-1.5 py-2 px-2 rounded-[2px] border-2 border-[#111111] font-tech text-xs font-bold uppercase tracking-wider cursor-pointer ${
+              className={`flex items-center justify-center gap-1.5 py-2 px-2 rounded-[2px] border-2 border-ink font-tech text-xs font-bold uppercase tracking-wider cursor-pointer ${
                 activeTab === 'history'
-                  ? 'bg-[#102D69] text-[#F6F2EB] shadow-print-sm'
-                  : 'bg-[#F6F2EB] text-[#111111]'
+                  ? 'bg-cobalt text-paper-50 shadow-print-sm'
+                  : 'bg-paper-50 text-ink'
               }`}
             >
               <HistoryIcon className="w-3.5 h-3.5 shrink-0" />
@@ -601,24 +601,24 @@ export default function FacultyConsole({
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start flex-1">
             {/* LEFT: Chat Thread + Composer */}
             <section
-              className={`lg:col-span-7 border-2 border-[#111111] rounded-[2px] bg-[#F6F2EB] shadow-print flex-col min-w-0 ${
+              className={`lg:col-span-7 border-2 border-ink rounded-[2px] bg-paper-50 shadow-print flex-col min-w-0 ${
                 activeTab === 'chat' ? 'flex' : 'hidden lg:flex'
               }`}
             >
-              <div className="px-3 sm:px-4 py-2.5 bg-[#DCD2C6] border-b-2 border-[#111111] flex items-center justify-between gap-2">
+              <div className="px-3 sm:px-4 py-2.5 bg-paper-200 border-b-2 border-ink flex items-center justify-between gap-2">
                 <div className="flex items-center gap-2 min-w-0">
-                  <MessageSquare className="w-4 h-4 text-[#102D69] shrink-0" />
+                  <MessageSquare className="w-4 h-4 text-cobalt shrink-0" />
                   <h2 className="font-tech text-xs sm:text-sm font-bold uppercase tracking-wider truncate">
                     CONTENT UPDATE ASSISTANT
                   </h2>
                 </div>
-                <span className="font-mono text-[11px] text-[#111111]/75 shrink-0">
+                <span className="font-mono text-xs text-ink/75 shrink-0">
                   IMG / PDF ≤ 4 MB
                 </span>
               </div>
 
               {/* Chat Thread */}
-              <div className="p-3 sm:p-4 space-y-3.5 max-h-[58vh] lg:max-h-[60vh] overflow-y-auto min-w-0 bg-[#E6DED4]/50">
+              <div className="p-3 sm:p-4 space-y-3.5 max-h-[58vh] lg:max-h-[60vh] overflow-y-auto min-w-0 bg-paper/50">
                 {messages.map((msg) => {
                   const syncedProposal = msg.proposal?.id
                     ? proposalsById.get(msg.proposal.id) || msg.proposal
@@ -627,22 +627,22 @@ export default function FacultyConsole({
                   if (msg.role === 'user') {
                     return (
                       <div key={msg.id} className="flex justify-end">
-                        <div className="max-w-[92%] sm:max-w-[85%] border-2 border-[#111111] rounded-[2px] bg-[#102D69] text-[#F6F2EB] shadow-print-sm p-3 space-y-2 min-w-0">
+                        <div className="max-w-[92%] sm:max-w-[85%] border-2 border-ink rounded-[2px] bg-cobalt text-paper-50 shadow-print-sm p-3 space-y-2 min-w-0">
                           <p className="text-sm whitespace-pre-wrap break-words">{msg.text}</p>
                           {Array.isArray(msg.attachments) && msg.attachments.length > 0 && (
                             <div className="flex flex-wrap gap-1.5">
                               {msg.attachments.map((att) => (
                                 <span
                                   key={att.localId || att.name}
-                                  className="inline-flex items-center gap-1 px-2 py-0.5 rounded-[2px] bg-[#F6F2EB] text-[#111111] border border-[#111111] font-mono text-[11px] max-w-full"
+                                  className="inline-flex items-center gap-1 px-2 py-0.5 rounded-[2px] bg-paper-50 text-ink border border-ink font-mono text-xs max-w-full"
                                 >
                                   {att.mimeType === 'application/pdf' ? (
-                                    <FileText className="w-3 h-3 text-[#991B1B] shrink-0" />
+                                    <FileText className="w-3 h-3 text-danger shrink-0" />
                                   ) : (
-                                    <ImageIcon className="w-3 h-3 text-[#102D69] shrink-0" />
+                                    <ImageIcon className="w-3 h-3 text-cobalt shrink-0" />
                                   )}
                                   <span className="truncate max-w-[160px]">{att.name}</span>
-                                  <span className="text-[#111111]/65 shrink-0">
+                                  <span className="text-ink/65 shrink-0">
                                     ({formatBytes(att.size)})
                                   </span>
                                 </span>
@@ -657,7 +657,7 @@ export default function FacultyConsole({
                   if (msg.role === 'error') {
                     return (
                       <div key={msg.id} className="flex justify-start">
-                        <div className="max-w-full sm:max-w-[92%] border-2 border-[#111111] rounded-[2px] bg-[#FEF2F2] text-[#991B1B] shadow-print-sm p-3 flex items-start gap-2 min-w-0">
+                        <div className="max-w-full sm:max-w-[92%] border-2 border-ink rounded-[2px] bg-danger-bg-soft text-danger shadow-print-sm p-3 flex items-start gap-2 min-w-0">
                           <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" />
                           <p className="text-sm whitespace-pre-wrap break-words">{msg.text}</p>
                         </div>
@@ -667,18 +667,18 @@ export default function FacultyConsole({
 
                   return (
                     <div key={msg.id} className="flex justify-start">
-                      <div className="w-full max-w-full sm:max-w-[95%] border-2 border-[#111111] rounded-[2px] bg-[#F6F2EB] shadow-print-sm p-3 sm:p-3.5 space-y-3 min-w-0">
+                      <div className="w-full max-w-full sm:max-w-[95%] border-2 border-ink rounded-[2px] bg-paper-50 shadow-print-sm p-3 sm:p-3.5 space-y-3 min-w-0">
                         <div className="flex items-center justify-between gap-2">
-                          <span className="font-tech text-[11px] font-bold uppercase tracking-widest text-[#102D69]">
+                          <span className="font-tech text-xs font-bold uppercase tracking-widest text-cobalt">
                             PA-CSE AGENT
                           </span>
                           {msg.createdAt && (
-                            <span className="font-mono text-[10px] text-[#111111]/60">
+                            <span className="font-mono text-xs text-ink/65">
                               {formatDateTime(msg.createdAt)}
                             </span>
                           )}
                         </div>
-                        <p className="text-sm text-[#111111] whitespace-pre-wrap break-words leading-relaxed">
+                        <p className="text-sm text-ink whitespace-pre-wrap break-words leading-relaxed">
                           {msg.text}
                         </p>
                         {syncedProposal && (
@@ -699,9 +699,9 @@ export default function FacultyConsole({
 
                 {isSending && (
                   <div className="flex justify-start">
-                    <div className="border-2 border-[#111111] rounded-[2px] bg-[#F6F2EB] shadow-print-sm px-3.5 py-2.5 flex items-center gap-2">
-                      <RefreshCw className="w-4 h-4 text-[#102D69] animate-spin shrink-0" />
-                      <span className="font-tech text-xs font-bold uppercase tracking-wider text-[#102D69]">
+                    <div className="border-2 border-ink rounded-[2px] bg-paper-50 shadow-print-sm px-3.5 py-2.5 flex items-center gap-2">
+                      <RefreshCw className="w-4 h-4 text-cobalt animate-spin shrink-0" />
+                      <span className="font-tech text-xs font-bold uppercase tracking-wider text-cobalt">
                         DRAFTING PROPOSAL &amp; DIFF...
                       </span>
                     </div>
@@ -713,8 +713,8 @@ export default function FacultyConsole({
 
               {/* Starter Prompts */}
               {messages.length <= 1 && (
-                <div className="px-3 sm:px-4 py-2 border-t-2 border-[#111111] bg-[#E6DED4]">
-                  <p className="font-tech text-[10px] font-bold uppercase tracking-widest text-[#111111]/70 mb-1.5">
+                <div className="px-3 sm:px-4 py-2 border-t-2 border-ink bg-paper">
+                  <p className="font-tech text-xs font-bold uppercase tracking-widest text-ink/70 mb-1.5">
                     SAMPLE REQUESTS (CLICK TO FILL)
                   </p>
                   <div className="flex flex-wrap gap-1.5">
@@ -723,7 +723,7 @@ export default function FacultyConsole({
                         key={sample}
                         type="button"
                         onClick={() => setDraftText(sample)}
-                        className="text-left px-2 py-1 rounded-[2px] bg-[#F6F2EB] hover:bg-[#F5B700] border border-[#111111] text-[11px] font-medium text-[#111111] transition-colors cursor-pointer max-w-full truncate"
+                        className="text-left px-2 py-1 rounded-[2px] bg-paper-50 hover:bg-saffron border border-ink text-xs font-medium text-ink transition-colors cursor-pointer max-w-full truncate"
                       >
                         {sample}
                       </button>
@@ -735,10 +735,10 @@ export default function FacultyConsole({
               {/* Composer */}
               <form
                 onSubmit={handleSend}
-                className="p-3 sm:p-4 border-t-2 border-[#111111] bg-[#F6F2EB] space-y-2.5"
+                className="p-3 sm:p-4 border-t-2 border-ink bg-paper-50 space-y-2.5"
               >
                 {attachError && (
-                  <div className="px-2.5 py-2 border-2 border-[#111111] rounded-[2px] bg-[#FEF2F2] text-xs text-[#991B1B] font-medium flex items-start justify-between gap-2">
+                  <div className="px-2.5 py-2 border-2 border-ink rounded-[2px] bg-danger-bg-soft text-xs text-danger font-medium flex items-start justify-between gap-2">
                     <span className="break-words">{attachError}</span>
                     <button
                       type="button"
@@ -757,31 +757,31 @@ export default function FacultyConsole({
                       {attachments.map((att) => (
                         <div
                           key={att.localId}
-                          className="inline-flex items-center gap-1.5 px-2 py-1 rounded-[2px] bg-[#E6DED4] border border-[#111111] text-xs font-mono max-w-full"
+                          className="inline-flex items-center gap-1.5 px-2 py-1 rounded-[2px] bg-paper border border-ink text-xs font-mono max-w-full"
                         >
                           {att.mimeType === 'application/pdf' ? (
-                            <FileText className="w-3.5 h-3.5 text-[#991B1B] shrink-0" />
+                            <FileText className="w-3.5 h-3.5 text-danger shrink-0" />
                           ) : (
-                            <ImageIcon className="w-3.5 h-3.5 text-[#102D69] shrink-0" />
+                            <ImageIcon className="w-3.5 h-3.5 text-cobalt shrink-0" />
                           )}
                           <span className="truncate max-w-[150px] sm:max-w-[200px]">
                             {att.name}
                           </span>
-                          <span className="text-[11px] text-[#111111]/70 shrink-0">
+                          <span className="text-xs text-ink/70 shrink-0">
                             {formatBytes(att.size)}
                           </span>
                           <button
                             type="button"
                             onClick={() => handleRemoveAttachment(att.localId)}
                             aria-label={`Remove ${att.name}`}
-                            className="p-0.5 hover:bg-[#111111]/10 rounded-[2px] cursor-pointer shrink-0"
+                            className="p-0.5 hover:bg-ink/10 rounded-[2px] cursor-pointer shrink-0"
                           >
                             <X className="w-3.5 h-3.5" />
                           </button>
                         </div>
                       ))}
                     </div>
-                    <p className="font-mono text-[11px] text-[#111111]/75">
+                    <p className="font-mono text-xs text-ink/75">
                       Attached total: {formatBytes(totalAttachmentBytes)} /{' '}
                       {formatBytes(MAX_ATTACHMENT_BYTES)}
                     </p>
@@ -800,7 +800,7 @@ export default function FacultyConsole({
                   onPaste={handleComposerPaste}
                   disabled={isSending}
                   placeholder="Describe the update to post (e.g., new notice, event, timetable change, or attach a circular image/PDF)..."
-                  className="w-full px-3 py-2 border-2 border-[#111111] rounded-[2px] bg-[#F6F2EB] text-sm text-[#111111] placeholder:text-[#111111]/45 focus:outline-none focus:ring-2 focus:ring-[#102D69] resize-y min-h-[76px]"
+                  className="w-full px-3 py-2 border-2 border-ink rounded-[2px] bg-paper-50 text-sm text-ink placeholder:text-ink/65 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cobalt focus:ring-2 focus:ring-cobalt resize-y min-h-[76px]"
                 />
 
                 <div className="flex flex-wrap items-center justify-between gap-2">
@@ -817,9 +817,9 @@ export default function FacultyConsole({
                       type="button"
                       disabled={isSending}
                       onClick={() => fileInputRef.current?.click()}
-                      className="btn-print inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[2px] bg-[#E6DED4] hover:bg-[#DCD2C6] disabled:opacity-60 font-tech text-xs font-bold uppercase tracking-wider text-[#111111] cursor-pointer"
+                      className="btn-print inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[2px] bg-paper hover:bg-paper-200 disabled:opacity-60 font-tech text-xs font-bold uppercase tracking-wider text-ink cursor-pointer"
                     >
-                      <Paperclip className="w-3.5 h-3.5 text-[#102D69]" />
+                      <Paperclip className="w-3.5 h-3.5 text-cobalt" />
                       <span>ATTACH IMAGE / PDF</span>
                     </button>
                   </div>
@@ -827,7 +827,7 @@ export default function FacultyConsole({
                   <button
                     type="submit"
                     disabled={isSending || (!draftText.trim() && attachments.length === 0)}
-                    className="btn-print inline-flex items-center gap-1.5 px-4 py-1.5 rounded-[2px] bg-[#102D69] hover:bg-[#163A96] disabled:opacity-50 disabled:cursor-not-allowed font-tech text-xs font-bold uppercase tracking-wider text-[#F6F2EB] cursor-pointer"
+                    className="btn-print inline-flex items-center gap-1.5 px-4 py-1.5 rounded-[2px] bg-cobalt hover:bg-cobalt-light disabled:opacity-50 disabled:cursor-not-allowed font-tech text-xs font-bold uppercase tracking-wider text-paper-50 cursor-pointer"
                   >
                     <Send className="w-3.5 h-3.5" />
                     <span>{isSending ? 'SENDING...' : 'PROPOSE UPDATE'}</span>
@@ -843,15 +843,15 @@ export default function FacultyConsole({
               }`}
             >
               {/* Desktop right-rail tab bar + refresh */}
-              <div className="border-2 border-[#111111] rounded-[2px] bg-[#F6F2EB] shadow-print p-2 flex items-center justify-between gap-2">
+              <div className="border-2 border-ink rounded-[2px] bg-paper-50 shadow-print p-2 flex items-center justify-between gap-2">
                 <div className="hidden lg:flex items-center gap-1.5 flex-1">
                   <button
                     type="button"
                     onClick={() => setActiveTab('queue')}
-                    className={`flex-1 inline-flex items-center justify-center gap-1.5 px-2.5 py-1.5 rounded-[2px] border-2 border-[#111111] font-tech text-xs font-bold uppercase tracking-wider cursor-pointer ${
+                    className={`flex-1 inline-flex items-center justify-center gap-1.5 px-2.5 py-1.5 rounded-[2px] border-2 border-ink font-tech text-xs font-bold uppercase tracking-wider cursor-pointer ${
                       activeTab !== 'history'
-                        ? 'bg-[#102D69] text-[#F6F2EB]'
-                        : 'bg-[#E6DED4] text-[#111111] hover:bg-[#DCD2C6]'
+                        ? 'bg-cobalt text-paper-50'
+                        : 'bg-paper text-ink hover:bg-paper-200'
                     }`}
                   >
                     <ListChecks className="w-3.5 h-3.5 shrink-0" />
@@ -862,10 +862,10 @@ export default function FacultyConsole({
                   <button
                     type="button"
                     onClick={() => setActiveTab('history')}
-                    className={`flex-1 inline-flex items-center justify-center gap-1.5 px-2.5 py-1.5 rounded-[2px] border-2 border-[#111111] font-tech text-xs font-bold uppercase tracking-wider cursor-pointer ${
+                    className={`flex-1 inline-flex items-center justify-center gap-1.5 px-2.5 py-1.5 rounded-[2px] border-2 border-ink font-tech text-xs font-bold uppercase tracking-wider cursor-pointer ${
                       activeTab === 'history'
-                        ? 'bg-[#102D69] text-[#F6F2EB]'
-                        : 'bg-[#E6DED4] text-[#111111] hover:bg-[#DCD2C6]'
+                        ? 'bg-cobalt text-paper-50'
+                        : 'bg-paper text-ink hover:bg-paper-200'
                     }`}
                   >
                     <HistoryIcon className="w-3.5 h-3.5 shrink-0" />
@@ -888,7 +888,7 @@ export default function FacultyConsole({
                   type="button"
                   onClick={() => loadWorkspace(token)}
                   title="Refresh proposals and history"
-                  className="btn-print inline-flex items-center gap-1 px-2.5 py-1.5 rounded-[2px] bg-[#E6DED4] hover:bg-[#DCD2C6] font-tech text-xs font-bold uppercase tracking-wider cursor-pointer shrink-0"
+                  className="btn-print inline-flex items-center gap-1 px-2.5 py-1.5 rounded-[2px] bg-paper hover:bg-paper-200 font-tech text-xs font-bold uppercase tracking-wider cursor-pointer shrink-0"
                 >
                   <RefreshCw className="w-3.5 h-3.5" />
                   <span className="hidden sm:inline">REFRESH</span>
@@ -898,23 +898,23 @@ export default function FacultyConsole({
               {/* QUEUE VIEW */}
               {activeTab !== 'history' && (
                 <div className="space-y-3 min-w-0">
-                  <div className="border-2 border-[#111111] rounded-[2px] bg-[#F6F2EB] shadow-print p-3 sm:p-4 space-y-3">
-                    <div className="flex items-center justify-between gap-2 pb-2 border-b-2 border-[#111111]">
+                  <div className="border-2 border-ink rounded-[2px] bg-paper-50 shadow-print p-3 sm:p-4 space-y-3">
+                    <div className="flex items-center justify-between gap-2 pb-2 border-b-2 border-ink">
                       <div className="flex items-center gap-2 min-w-0">
-                        <ShieldCheck className="w-4 h-4 text-[#102D69] shrink-0" />
+                        <ShieldCheck className="w-4 h-4 text-cobalt shrink-0" />
                         <h2 className="font-tech text-xs sm:text-sm font-bold uppercase tracking-wider truncate">
                           {effectiveMe?.role === 'hod'
                             ? 'HOD PENDING APPROVAL QUEUE'
                             : 'MY PENDING PROPOSALS'}
                         </h2>
                       </div>
-                      <span className="font-mono text-xs font-bold px-1.5 py-0.5 bg-[#F5B700] border border-[#111111] rounded-[2px]">
+                      <span className="font-mono text-xs font-bold px-1.5 py-0.5 bg-saffron border border-ink rounded-[2px]">
                         {pendingQueue.length}
                       </span>
                     </div>
 
                     {pendingQueue.length === 0 ? (
-                      <div className="p-3 border border-dashed border-[#111111] rounded-[2px] bg-[#E6DED4]/60 text-xs text-[#111111]/75">
+                      <div className="p-3 border border-dashed border-ink rounded-[2px] bg-paper/60 text-xs text-ink/75">
                         No pending proposals waiting right now. Send a request in chat to draft a
                         change.
                       </div>
@@ -936,12 +936,12 @@ export default function FacultyConsole({
                   </div>
 
                   {pastMine.length > 0 && (
-                    <div className="border-2 border-[#111111] rounded-[2px] bg-[#F6F2EB] shadow-print p-3 sm:p-4 space-y-2.5">
-                      <div className="flex items-center justify-between gap-2 pb-2 border-b border-[#111111]/30">
-                        <h3 className="font-tech text-xs font-bold uppercase tracking-wider text-[#111111]">
+                    <div className="border-2 border-ink rounded-[2px] bg-paper-50 shadow-print p-3 sm:p-4 space-y-2.5">
+                      <div className="flex items-center justify-between gap-2 pb-2 border-b border-ink/30">
+                        <h3 className="font-tech text-xs font-bold uppercase tracking-wider text-ink">
                           MY RECENT SUBMISSIONS
                         </h3>
-                        <span className="font-mono text-[11px] text-[#111111]/70">
+                        <span className="font-mono text-xs text-ink/70">
                           {pastMine.length}
                         </span>
                       </div>
@@ -952,32 +952,32 @@ export default function FacultyConsole({
                           return (
                             <div
                               key={item.id}
-                              className="border border-[#111111] rounded-[2px] bg-[#E6DED4] p-2.5 space-y-2"
+                              className="border border-ink rounded-[2px] bg-paper p-2.5 space-y-2"
                             >
                               <div className="flex items-start justify-between gap-2">
                                 <div className="min-w-0">
                                   <div className="flex flex-wrap items-center gap-1.5 mb-1">
                                     <span
-                                      className={`font-tech text-[10px] font-bold uppercase tracking-wider px-1.5 py-0.5 border border-[#111111] rounded-[2px] ${
+                                      className={`font-tech text-xs font-bold uppercase tracking-wider px-1.5 py-0.5 border border-ink rounded-[2px] ${
                                         item.status === 'published'
-                                          ? 'bg-[#166534] text-[#F6F2EB]'
-                                          : 'bg-[#991B1B] text-[#F6F2EB]'
+                                          ? 'bg-success text-paper-50'
+                                          : 'bg-danger text-paper-50'
                                       }`}
                                     >
                                       {item.status}
                                     </span>
-                                    <span className="font-mono text-[10px] text-[#111111]/70">
+                                    <span className="font-mono text-xs text-ink/70">
                                       {formatDateTime(item.createdAt)}
                                     </span>
                                   </div>
-                                  <p className="text-xs font-semibold text-[#111111] break-words">
+                                  <p className="text-xs font-semibold text-ink break-words">
                                     {item.summary || item.message}
                                   </p>
                                 </div>
                                 <button
                                   type="button"
                                   onClick={() => toggleMineExpanded(item.id)}
-                                  className="inline-flex items-center gap-1 px-2 py-1 rounded-[2px] bg-[#F6F2EB] border border-[#111111] font-tech text-[10px] font-bold uppercase tracking-wider shrink-0 cursor-pointer"
+                                  className="inline-flex items-center gap-1 px-2 py-1 rounded-[2px] bg-paper-50 border border-ink font-tech text-xs font-bold uppercase tracking-wider shrink-0 cursor-pointer"
                                 >
                                   {isExpanded ? (
                                     <>
@@ -1011,21 +1011,21 @@ export default function FacultyConsole({
 
               {/* HISTORY VIEW */}
               {activeTab === 'history' && (
-                <div className="border-2 border-[#111111] rounded-[2px] bg-[#F6F2EB] shadow-print p-3 sm:p-4 space-y-3 min-w-0">
-                  <div className="flex items-center justify-between gap-2 pb-2 border-b-2 border-[#111111]">
+                <div className="border-2 border-ink rounded-[2px] bg-paper-50 shadow-print p-3 sm:p-4 space-y-3 min-w-0">
+                  <div className="flex items-center justify-between gap-2 pb-2 border-b-2 border-ink">
                     <div className="flex items-center gap-2 min-w-0">
-                      <HistoryIcon className="w-4 h-4 text-[#102D69] shrink-0" />
+                      <HistoryIcon className="w-4 h-4 text-cobalt shrink-0" />
                       <h2 className="font-tech text-xs sm:text-sm font-bold uppercase tracking-wider truncate">
                         PUBLISHED VERSION LOG
                       </h2>
                     </div>
-                    <span className="font-mono text-xs font-bold px-1.5 py-0.5 bg-[#DCD2C6] border border-[#111111] rounded-[2px]">
+                    <span className="font-mono text-xs font-bold px-1.5 py-0.5 bg-paper-200 border border-ink rounded-[2px]">
                       {sortedHistory.length}
                     </span>
                   </div>
 
                   {sortedHistory.length === 0 ? (
-                    <div className="p-3 border border-dashed border-[#111111] rounded-[2px] bg-[#E6DED4]/60 text-xs text-[#111111]/75">
+                    <div className="p-3 border border-dashed border-ink rounded-[2px] bg-paper/60 text-xs text-ink/75">
                       No published versions yet. Approved updates will appear here with versioned
                       undo.
                     </div>
@@ -1039,32 +1039,32 @@ export default function FacultyConsole({
                         return (
                           <li
                             key={`${entry.version}-${entry.proposalId || idx}`}
-                            className="border-2 border-[#111111] rounded-[2px] bg-[#E6DED4] p-3 space-y-2 min-w-0"
+                            className="border-2 border-ink rounded-[2px] bg-paper p-3 space-y-2 min-w-0"
                           >
                             <div className="flex flex-wrap items-center justify-between gap-2">
                               <div className="flex flex-wrap items-center gap-1.5">
-                                <span className="font-mono text-xs font-bold px-1.5 py-0.5 bg-[#102D69] text-[#F6F2EB] border border-[#111111] rounded-[2px]">
+                                <span className="font-mono text-xs font-bold px-1.5 py-0.5 bg-cobalt text-paper-50 border border-ink rounded-[2px]">
                                   v{entry.version}
                                 </span>
                                 {isLatest && (
-                                  <span className="font-tech text-[10px] font-bold uppercase tracking-wider px-1.5 py-0.5 bg-[#F5B700] text-[#111111] border border-[#111111] rounded-[2px]">
+                                  <span className="font-tech text-xs font-bold uppercase tracking-wider px-1.5 py-0.5 bg-saffron text-ink border border-ink rounded-[2px]">
                                     LIVE
                                   </span>
                                 )}
                               </div>
                               {entry.at && (
-                                <span className="inline-flex items-center gap-1 font-mono text-[11px] text-[#111111]/70">
+                                <span className="inline-flex items-center gap-1 font-mono text-xs text-ink/70">
                                   <Clock className="w-3 h-3" />
                                   <span>{formatDateTime(entry.at)}</span>
                                 </span>
                               )}
                             </div>
 
-                            <p className="text-sm font-semibold text-[#111111] break-words">
+                            <p className="text-sm font-semibold text-ink break-words">
                               {entry.summary || 'Published content update'}
                             </p>
 
-                            <div className="font-mono text-[11px] text-[#111111]/75 space-y-0.5 break-all">
+                            <div className="font-mono text-xs text-ink/75 space-y-0.5 break-all">
                               <div>
                                 Proposed by: {entry.by?.name || entry.by?.username || 'Unknown'}
                               </div>
@@ -1075,12 +1075,12 @@ export default function FacultyConsole({
                             </div>
 
                             {allowUndo && (
-                              <div className="pt-1.5 border-t border-[#111111]/25">
+                              <div className="pt-1.5 border-t border-ink/25">
                                 <button
                                   type="button"
                                   disabled={isUndoing || Boolean(busyProposalId)}
                                   onClick={handleUndo}
-                                  className="btn-print inline-flex items-center gap-1.5 px-3 py-1 rounded-[2px] bg-[#F6F2EB] hover:bg-[#FEE2E2] disabled:opacity-60 text-[#991B1B] font-tech text-xs font-bold uppercase tracking-wider cursor-pointer"
+                                  className="btn-print inline-flex items-center gap-1.5 px-3 py-1 rounded-[2px] bg-paper-50 hover:bg-danger-bg disabled:opacity-60 text-danger font-tech text-xs font-bold uppercase tracking-wider cursor-pointer"
                                 >
                                   <RotateCcw className="w-3.5 h-3.5" />
                                   <span>{isUndoing ? 'UNDOING...' : 'UNDO'}</span>

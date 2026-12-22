@@ -11,7 +11,7 @@ import {
 const CertificatePrint = lazy(() => import('../certificates/CertificatePrint'));
 
 const BTN =
-  'inline-flex items-center gap-1 rounded-[2px] border-2 border-[#111111] px-2 py-1 font-tech text-[11px] font-bold uppercase tracking-wider disabled:opacity-50 cursor-pointer';
+  'inline-flex items-center gap-1 rounded-[2px] border-2 border-ink px-2 py-1 font-tech text-xs font-bold uppercase tracking-wider disabled:opacity-50 cursor-pointer';
 
 const dateOf = (item) => formatEventRange(item.startDate, item.endDate) || item.date;
 
@@ -98,9 +98,9 @@ export default function EventRegistrations({ token, onSessionExpired }) {
   const mine = data?.mine || [];
 
   return (
-    <section aria-labelledby="student-events-title" className="space-y-3 border-t-2 border-[#111111] pt-4">
+    <section aria-labelledby="student-events-title" className="space-y-3 border-t-2 border-ink pt-4">
       <div className="flex items-center justify-between gap-2">
-        <h3 id="student-events-title" className="inline-flex items-center gap-1.5 font-tech text-xs font-bold uppercase tracking-wider text-[#111111]">
+        <h3 id="student-events-title" className="inline-flex items-center gap-1.5 font-tech text-xs font-bold uppercase tracking-wider text-ink">
           <CalendarCheck className="h-3.5 w-3.5" /> Event registration
         </h3>
         <button
@@ -111,47 +111,47 @@ export default function EventRegistrations({ token, onSessionExpired }) {
             load();
           }}
           disabled={Boolean(busy)}
-          className={`${BTN} bg-[#F6F2EB]`}
+          className={`${BTN} bg-paper-50`}
         >
           <RefreshCw className="h-3 w-3" /> Refresh
         </button>
       </div>
-      <p className="font-sans text-xs text-[#111111]/70">
+      <p className="font-sans text-xs text-ink/70">
         Register on your own for department events that are open for registration.
       </p>
 
       {error && (
-        <p role="alert" className="rounded-[2px] border-2 border-[#111111] bg-[#FEF2F2] px-3 py-2 font-sans text-xs text-[#991B1B] break-words">{error}</p>
+        <p role="alert" className="rounded-[2px] border-2 border-ink bg-danger-bg-soft px-3 py-2 font-sans text-xs text-danger break-words">{error}</p>
       )}
       {notice && (
-        <p role="status" className="rounded-[2px] border-2 border-[#111111] bg-[#F0FDF4] px-3 py-2 font-sans text-xs text-[#166534]">{notice}</p>
+        <p role="status" className="rounded-[2px] border-2 border-ink bg-success-bg px-3 py-2 font-sans text-xs text-success">{notice}</p>
       )}
 
       {!data ? (
-        <p className="font-sans text-xs text-[#111111]/70">Loading...</p>
+        <p className="font-sans text-xs text-ink/70">Loading...</p>
       ) : (
         <>
           {events.length === 0 ? (
-            <p className="font-sans text-xs text-[#111111]/70">No events are open for registration right now.</p>
+            <p className="font-sans text-xs text-ink/70">No events are open for registration right now.</p>
           ) : (
             <ul className="space-y-2">
               {events.map((item) => {
                 const full = item.spotsLeft === 0 && !item.registered;
                 return (
-                  <li key={item.eventId} className="rounded-[2px] border-2 border-[#111111] bg-[#F6F2EB] px-3 py-2 font-sans text-xs">
+                  <li key={item.eventId} className="rounded-[2px] border-2 border-ink bg-paper-50 px-3 py-2 font-sans text-xs">
                     <p className="font-semibold text-sm break-words">{item.title}</p>
-                    <p className="text-[#111111]/75">
+                    <p className="text-ink/75">
                       {dateOf(item)}
                       {item.venue ? ` · ${item.venue}` : ''}
                     </p>
                     {item.capacity !== null && (
-                      <p className="font-tech text-[11px] font-bold uppercase tracking-wider text-[#102D69]">
+                      <p className="font-tech text-xs font-bold uppercase tracking-wider text-cobalt">
                         {item.spotsLeft} of {item.capacity} places left
                       </p>
                     )}
                     <div className="mt-2">
                       {item.registered ? (
-                        <span className="inline-block rounded-[2px] border-2 border-[#111111] bg-[#15803D] px-2 py-0.5 font-tech text-[11px] font-bold uppercase tracking-wider text-[#F6F2EB]">
+                        <span className="inline-block rounded-[2px] border-2 border-ink bg-success-bright px-2 py-0.5 font-tech text-xs font-bold uppercase tracking-wider text-paper-50">
                           Registered
                         </span>
                       ) : (
@@ -159,7 +159,7 @@ export default function EventRegistrations({ token, onSessionExpired }) {
                           type="button"
                           onClick={() => act(item.eventId, 'register')}
                           disabled={Boolean(busy) || full}
-                          className={`${BTN} bg-[#102D69] text-[#F6F2EB]`}
+                          className={`${BTN} bg-cobalt text-paper-50`}
                         >
                           {full ? 'Full' : busy === item.eventId ? 'Registering...' : 'Register'}
                         </button>
@@ -173,13 +173,13 @@ export default function EventRegistrations({ token, onSessionExpired }) {
 
           {mine.length > 0 && (
             <div className="space-y-2">
-              <h4 className="font-tech text-[11px] font-bold uppercase tracking-wider text-[#111111]/70">My registrations</h4>
-              <ul className="divide-y divide-[#111111]/20 border-2 border-[#111111] bg-[#F6F2EB] font-sans text-xs">
+              <h4 className="font-tech text-xs font-bold uppercase tracking-wider text-ink/70">My registrations</h4>
+              <ul className="divide-y divide-ink/20 border-2 border-ink bg-paper-50 font-sans text-xs">
                 {mine.map((item) => (
                   <li key={item.eventId} className="px-3 py-2 flex flex-wrap items-center justify-between gap-2">
                     <div className="min-w-0">
                       <p className="font-semibold break-words">{item.title || 'Event no longer listed'}</p>
-                      <p className="text-[#111111]/70">
+                      <p className="text-ink/70">
                         {dateOf(item)}
                         {item.attended ? ' · Attended' : ' · Registered'}
                       </p>
@@ -190,7 +190,7 @@ export default function EventRegistrations({ token, onSessionExpired }) {
                           type="button"
                           onClick={() => openCertificate(item.eventId)}
                           disabled={Boolean(busy)}
-                          className={`${BTN} bg-[#F5B700]`}
+                          className={`${BTN} bg-saffron`}
                         >
                           <Award className="h-3 w-3" /> Certificate
                         </button>
@@ -200,7 +200,7 @@ export default function EventRegistrations({ token, onSessionExpired }) {
                           type="button"
                           onClick={() => act(item.eventId, 'cancel')}
                           disabled={Boolean(busy)}
-                          className={`${BTN} bg-[#F6F2EB] text-[#991B1B]`}
+                          className={`${BTN} bg-paper-50 text-danger`}
                         >
                           Cancel
                         </button>

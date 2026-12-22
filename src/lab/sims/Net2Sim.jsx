@@ -4,14 +4,14 @@ import { AlertTriangle, Calculator, Network, Play, Route, Send, TrendingUp } fro
 import StepPlayer from '../StepPlayer.jsx';
 import { arqSimulate, linkState, splitSubnets, subnetInfo, tcpCongestion } from './net2.js';
 
-const CARD = 'rounded-[2px] border-2 border-[#111111] bg-[#F6F2EB] shadow-print p-4';
-const WELL = 'rounded-[2px] border-2 border-[#111111] bg-[#E6DED4] p-3';
+const CARD = 'rounded-[2px] border-2 border-ink bg-paper-50 shadow-print p-4';
+const WELL = 'rounded-[2px] border-2 border-ink bg-paper p-3';
 const BTN =
-  'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[2px] border-2 border-[#111111] shadow-print-sm font-tech text-xs font-bold uppercase tracking-wider cursor-pointer disabled:opacity-40 disabled:cursor-default';
+  'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[2px] border-2 border-ink shadow-print-sm font-tech text-xs font-bold uppercase tracking-wider cursor-pointer disabled:opacity-40 disabled:cursor-default';
 const INPUT =
-  'w-full rounded-[2px] border-2 border-[#111111] bg-[#F6F2EB] px-2.5 py-1.5 font-mono text-xs outline-none focus:bg-white';
-const LABEL = 'block font-tech text-[11px] font-bold uppercase tracking-wider text-[#102D69] mb-1';
-const PRESET_BTN = `${BTN} bg-[#F6F2EB] hover:bg-[#F5B700] py-1 px-2.5`;
+  'w-full rounded-[2px] border-2 border-ink bg-paper-50 px-2.5 py-1.5 font-mono text-xs outline-none focus:bg-white';
+const LABEL = 'block font-tech text-xs font-bold uppercase tracking-wider text-cobalt mb-1';
+const PRESET_BTN = `${BTN} bg-paper-50 hover:bg-saffron py-1 px-2.5`;
 
 const FEATURES = [
   { id: 'arq', label: 'ARQ Protocols', hint: 'Stop-and-Wait · Go-Back-N · Selective Repeat', icon: Send },
@@ -47,7 +47,7 @@ function ErrorBanner({ message }) {
   return (
     <div
       role="alert"
-      className="mt-3 flex items-center gap-2 rounded-[2px] border-2 border-[#111111] bg-[#FEE2E2] px-3 py-2 font-sans text-xs font-semibold text-[#991B1B]"
+      className="mt-3 flex items-center gap-2 rounded-[2px] border-2 border-ink bg-danger-bg px-3 py-2 font-sans text-xs font-semibold text-danger"
     >
       <AlertTriangle className="w-4 h-4 shrink-0" />
       <span>{message}</span>
@@ -60,8 +60,8 @@ function NoteBanner({ step }) {
   return (
     <div
       role="status"
-      className={`rounded-[2px] border-2 border-[#111111] px-3 py-2 font-mono text-xs font-bold break-words ${
-        warn ? 'bg-[#FEE2E2] text-[#991B1B]' : step.done ? 'bg-[#F5B700] text-[#111111]' : 'bg-[#DCD2C6] text-[#111111]'
+      className={`rounded-[2px] border-2 border-ink px-3 py-2 font-mono text-xs font-bold break-words ${
+        warn ? 'bg-danger-bg text-danger' : step.done ? 'bg-saffron text-ink' : 'bg-paper-200 text-ink'
       }`}
     >
       {step.note}
@@ -71,8 +71,8 @@ function NoteBanner({ step }) {
 
 function PresetRow({ presets, onPick }) {
   return (
-    <div className="flex flex-wrap items-center gap-2 pb-3 border-b-2 border-[#111111]">
-      <span className="font-tech text-[11px] font-bold uppercase tracking-wider text-[#102D69]">Presets:</span>
+    <div className="flex flex-wrap items-center gap-2 pb-3 border-b-2 border-ink">
+      <span className="font-tech text-xs font-bold uppercase tracking-wider text-cobalt">Presets:</span>
       {presets.map((p) => (
         <button key={p.id} type="button" onClick={() => onPick(p)} className={PRESET_BTN}>
           {p.label}
@@ -85,7 +85,7 @@ function PresetRow({ presets, onPick }) {
 function Stat({ k, v }) {
   return (
     <div className={`${WELL} text-center`}>
-      <div className="font-tech text-[11px] font-bold uppercase tracking-wider text-[#102D69]">{k}</div>
+      <div className="font-tech text-xs font-bold uppercase tracking-wider text-cobalt">{k}</div>
       <div className="font-heading text-2xl font-bold leading-tight break-words">{v}</div>
     </div>
   );
@@ -109,11 +109,11 @@ const ARQ_PRESETS = [
 ];
 
 const ARQ_STATUS_STYLE = {
-  delivered: 'bg-[#102D69] text-[#F6F2EB]',
-  buffered: 'bg-[#F5B700] text-[#111111]',
-  lost: 'bg-[#FEE2E2] text-[#991B1B]',
-  discarded: 'bg-[#FEE2E2] text-[#991B1B]',
-  duplicate: 'bg-[#DCD2C6] text-[#111111]'
+  delivered: 'bg-cobalt text-paper-50',
+  buffered: 'bg-saffron text-ink',
+  lost: 'bg-danger-bg text-danger',
+  discarded: 'bg-danger-bg text-danger',
+  duplicate: 'bg-paper-200 text-ink'
 };
 
 function ArqView({ step, frames }) {
@@ -129,24 +129,24 @@ function ArqView({ step, frames }) {
             const cls = f
               ? ARQ_STATUS_STYLE[f.status]
               : done
-                ? 'bg-[#102D69]/25 text-[#111111]/60'
-                : 'bg-[#F6F2EB] text-[#111111]/70';
+                ? 'bg-cobalt/25 text-ink/65'
+                : 'bg-paper-50 text-ink/70';
             return (
               <div
                 key={i}
                 className={`w-12 rounded-[2px] border-2 p-1 text-center font-mono ${
-                  i === step.base ? 'border-[#F5B700] ring-2 ring-[#111111]' : 'border-[#111111]'
+                  i === step.base ? 'border-saffron ring-2 ring-ink' : 'border-ink'
                 } ${cls}`}
               >
                 <div className="text-xs font-bold">F{i}</div>
-                <div className="text-[9px] leading-tight h-3">{f ? f.status : done ? 'acked' : ''}</div>
+                <div className="text-xs leading-tight h-3">{f ? f.status : done ? 'acked' : ''}</div>
               </div>
             );
           })}
         </div>
-        <div className="mt-2 flex flex-wrap gap-2 font-tech text-[10px] font-bold uppercase">
+        <div className="mt-2 flex flex-wrap gap-2 font-tech text-xs font-bold uppercase">
           {Object.keys(ARQ_STATUS_STYLE).map((k) => (
-            <span key={k} className={`px-1.5 py-0.5 rounded-[2px] border border-[#111111] ${ARQ_STATUS_STYLE[k]}`}>
+            <span key={k} className={`px-1.5 py-0.5 rounded-[2px] border border-ink ${ARQ_STATUS_STYLE[k]}`}>
               {k}
             </span>
           ))}
@@ -162,9 +162,9 @@ function ArqView({ step, frames }) {
 
       <div className={`${WELL} overflow-x-auto`}>
         <span className={LABEL}>This round</span>
-        <table className="w-full border-collapse text-left font-mono text-[11px]">
+        <table className="w-full border-collapse text-left font-mono text-xs">
           <thead>
-            <tr className="border-b-2 border-[#111111] font-tech uppercase text-[#102D69]">
+            <tr className="border-b-2 border-ink font-tech uppercase text-cobalt">
               <th className="p-1.5">Frame</th>
               <th className="p-1.5">Result</th>
             </tr>
@@ -172,7 +172,7 @@ function ArqView({ step, frames }) {
           <tbody>
             {step.sent.map((f) => {
               return (
-                <tr key={f.seq} className="border-b border-[#111111]/20">
+                <tr key={f.seq} className="border-b border-ink/20">
                   <td className="p-1.5 font-bold">
                     F{f.seq}
                     {f.retx ? ' (resend)' : ''}
@@ -183,7 +183,7 @@ function ArqView({ step, frames }) {
             })}
           </tbody>
         </table>
-        <div className="mt-2 font-mono text-[11px] font-bold">
+        <div className="mt-2 font-mono text-xs font-bold">
           ACKs back: {step.acks.length ? step.acks.map((a) => (a.lost ? `ACK ${a.ack} (lost)` : `ACK ${a.ack}`)).join(', ') : 'none'}
         </div>
       </div>
@@ -241,7 +241,7 @@ function ArqPanel() {
               type="button"
               aria-pressed={protocol === id}
               onClick={() => setProtocol(id)}
-              className={`${BTN} ${protocol === id ? 'bg-[#102D69] text-[#F6F2EB]' : 'bg-[#E6DED4] hover:bg-[#F5B700]'}`}
+              className={`${BTN} ${protocol === id ? 'bg-cobalt text-paper-50' : 'bg-paper hover:bg-saffron'}`}
             >
               {label}
             </button>
@@ -275,7 +275,7 @@ function ArqPanel() {
             <button
               type="button"
               onClick={() => run(protocol, framesText, windowText, lfText, laText)}
-              className={`${BTN} bg-[#F5B700] hover:bg-[#102D69] hover:text-[#F6F2EB] w-full justify-center`}
+              className={`${BTN} bg-saffron hover:bg-cobalt hover:text-paper-50 w-full justify-center`}
             >
               <Play className="w-3.5 h-3.5" /> Simulate
             </button>
@@ -331,12 +331,12 @@ function CwndChart({ steps, upto }) {
   for (let v = 0; v <= maxY; v += tickStep) ticks.push(v);
   const cur = steps[upto];
   return (
-    <div className="rounded-[2px] border-2 border-[#111111] bg-[#E6DED4] p-2">
+    <div className="rounded-[2px] border-2 border-ink bg-paper p-2">
       <svg viewBox={`0 0 ${W} ${H}`} className="w-full h-auto block" role="img" aria-label="cwnd versus RTT round chart">
         {ticks.map((v) => (
           <g key={v}>
             <line x1={L} x2={W - R} y1={y(v)} y2={y(v)} stroke="#111111" strokeOpacity="0.15" />
-            <text x={L - 6} y={y(v) + 3} textAnchor="end" className="font-mono text-[10px] fill-[#111111]">
+            <text x={L - 6} y={y(v) + 3} textAnchor="end" className="font-mono text-xs fill-ink">
               {v}
             </text>
           </g>
@@ -344,14 +344,14 @@ function CwndChart({ steps, upto }) {
         <line x1={L} x2={L} y1={T} y2={H - B} stroke="#111111" strokeWidth="2" />
         <line x1={L} x2={W - R} y1={H - B} y2={H - B} stroke="#111111" strokeWidth="2" />
         {steps.map((s) => (
-          <text key={s.round} x={x(s.round)} y={H - B + 14} textAnchor="middle" className="font-mono text-[9px] fill-[#111111]">
+          <text key={s.round} x={x(s.round)} y={H - B + 14} textAnchor="middle" className="font-mono text-xs fill-ink">
             {n > 30 && s.round % 2 === 0 ? '' : s.round}
           </text>
         ))}
-        <text x={(L + W) / 2} y={H - 4} textAnchor="middle" className="font-tech text-[10px] font-bold uppercase fill-[#102D69]">
+        <text x={(L + W) / 2} y={H - 4} textAnchor="middle" className="font-tech text-xs font-bold uppercase fill-cobalt">
           RTT round
         </text>
-        <text x={12} y={(T + H - B) / 2} textAnchor="middle" transform={`rotate(-90 12 ${(T + H - B) / 2})`} className="font-tech text-[10px] font-bold uppercase fill-[#102D69]">
+        <text x={12} y={(T + H - B) / 2} textAnchor="middle" transform={`rotate(-90 12 ${(T + H - B) / 2})`} className="font-tech text-xs font-bold uppercase fill-cobalt">
           cwnd (MSS)
         </text>
         <path d={ssPath} fill="none" stroke="#F5B700" strokeWidth="3" strokeDasharray="6 4" />
@@ -369,10 +369,10 @@ function CwndChart({ steps, upto }) {
           </g>
         ))}
       </svg>
-      <div className="flex flex-wrap gap-3 px-1 pt-1 font-tech text-[10px] font-bold uppercase">
-        <span className="text-[#102D69]">━ cwnd</span>
-        <span className="text-[#111111]">╌ ssthresh (saffron)</span>
-        <span className="text-[#991B1B]">● loss event</span>
+      <div className="flex flex-wrap gap-3 px-1 pt-1 font-tech text-xs font-bold uppercase">
+        <span className="text-cobalt">━ cwnd</span>
+        <span className="text-ink">╌ ssthresh (saffron)</span>
+        <span className="text-danger">● loss event</span>
       </div>
     </div>
   );
@@ -429,7 +429,7 @@ function TcpPanel() {
               type="button"
               aria-pressed={variant === id}
               onClick={() => setVariant(id)}
-              className={`${BTN} ${variant === id ? 'bg-[#102D69] text-[#F6F2EB]' : 'bg-[#E6DED4] hover:bg-[#F5B700]'}`}
+              className={`${BTN} ${variant === id ? 'bg-cobalt text-paper-50' : 'bg-paper hover:bg-saffron'}`}
             >
               {label}
             </button>
@@ -456,7 +456,7 @@ function TcpPanel() {
             <button
               type="button"
               onClick={() => run(variant, roundsText, ssText, cwndText, lossText)}
-              className={`${BTN} bg-[#F5B700] hover:bg-[#102D69] hover:text-[#F6F2EB] w-full justify-center`}
+              className={`${BTN} bg-saffron hover:bg-cobalt hover:text-paper-50 w-full justify-center`}
             >
               <Play className="w-3.5 h-3.5" /> Simulate
             </button>
@@ -478,11 +478,11 @@ function TcpPanel() {
                 <Stat k="Next cwnd" v={step.nextCwnd} />
               </div>
               <div className="flex flex-wrap gap-2">
-                <span className="px-2 py-0.5 rounded-[2px] border-2 border-[#111111] bg-[#F5B700] font-tech text-xs font-bold uppercase">
+                <span className="px-2 py-0.5 rounded-[2px] border-2 border-ink bg-saffron font-tech text-xs font-bold uppercase">
                   Phase: {step.phase}
                 </span>
                 {step.event !== 'ack' && (
-                  <span className="px-2 py-0.5 rounded-[2px] border-2 border-[#111111] bg-[#FEE2E2] text-[#991B1B] font-tech text-xs font-bold uppercase">
+                  <span className="px-2 py-0.5 rounded-[2px] border-2 border-ink bg-danger-bg text-danger font-tech text-xs font-bold uppercase">
                     Loss: {step.event === 'dupack' ? '3 duplicate ACKs' : 'timeout'} → ssthresh {step.nextSsthresh}
                   </span>
                 )}
@@ -528,7 +528,7 @@ function BitStrip({ ip, prefix, label }) {
             {g.split('').map((bit, bi) => {
               const idx = gi * 8 + bi;
               return (
-                <span key={bi} className={idx < prefix ? 'text-[#102D69]' : 'text-[#B45309]'}>
+                <span key={bi} className={idx < prefix ? 'text-cobalt' : 'text-warning'}>
                   {bit}
                 </span>
               );
@@ -599,7 +599,7 @@ function SubnetPanel() {
             <input type="text" value={countText} onChange={(e) => setCountText(e.target.value)} aria-label="Number of subnets" className={INPUT} />
           </label>
           <div className="sm:col-span-4">
-            <button type="submit" className={`${BTN} bg-[#F5B700] hover:bg-[#102D69] hover:text-[#F6F2EB] w-full justify-center`}>
+            <button type="submit" className={`${BTN} bg-saffron hover:bg-cobalt hover:text-paper-50 w-full justify-center`}>
               <Calculator className="w-3.5 h-3.5" /> Calculate
             </button>
           </div>
@@ -612,7 +612,7 @@ function SubnetPanel() {
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
             {rows.map(([k, v]) => (
               <div key={k} className={`${WELL} text-center`}>
-                <div className="font-tech text-[11px] font-bold uppercase tracking-wider text-[#102D69]">{k}</div>
+                <div className="font-tech text-xs font-bold uppercase tracking-wider text-cobalt">{k}</div>
                 <div className="font-mono text-sm font-bold break-all">{v}</div>
               </div>
             ))}
@@ -632,13 +632,13 @@ function SubnetPanel() {
             <ErrorBanner message={result.split.error} />
           ) : (
             <>
-              <div role="status" className="mb-3 rounded-[2px] border-2 border-[#111111] bg-[#DCD2C6] px-3 py-2 font-mono text-xs font-bold break-words">
+              <div role="status" className="mb-3 rounded-[2px] border-2 border-ink bg-paper-200 px-3 py-2 font-mono text-xs font-bold break-words">
                 {result.split.note}
               </div>
-              <div className="overflow-x-auto rounded-[2px] border-2 border-[#111111]">
-                <table className="w-full min-w-[480px] border-collapse text-left font-mono text-[11px]">
+              <div className="overflow-x-auto rounded-[2px] border-2 border-ink">
+                <table className="w-full min-w-[480px] border-collapse text-left font-mono text-xs">
                   <thead>
-                    <tr className="border-b-2 border-[#111111] bg-[#DCD2C6] font-tech uppercase text-[#102D69]">
+                    <tr className="border-b-2 border-ink bg-paper-200 font-tech uppercase text-cobalt">
                       <th className="p-1.5">#</th>
                       <th className="p-1.5">Subnet</th>
                       <th className="p-1.5">Host range</th>
@@ -648,7 +648,7 @@ function SubnetPanel() {
                   </thead>
                   <tbody>
                     {result.split.subnets.slice(0, 64).map((s, i) => (
-                      <tr key={s.cidr} className="border-b border-[#111111]/20">
+                      <tr key={s.cidr} className="border-b border-ink/20">
                         <td className="p-1.5">{i + 1}</td>
                         <td className="p-1.5 font-bold">{s.cidr}</td>
                         <td className="p-1.5">
@@ -662,7 +662,7 @@ function SubnetPanel() {
                 </table>
               </div>
               {result.split.subnets.length > 64 && (
-                <p className="mt-2 font-mono text-[11px] text-[#111111]/70">
+                <p className="mt-2 font-mono text-xs text-ink/70">
                   Showing the first 64 of {result.split.subnets.length} subnets.
                 </p>
               )}
@@ -737,7 +737,7 @@ function LsGraph({ nodes, links, step, source }) {
     }
   }
   return (
-    <div className="rounded-[2px] border-2 border-[#111111] bg-[#E6DED4] p-2">
+    <div className="rounded-[2px] border-2 border-ink bg-paper p-2">
       <svg viewBox={`0 0 ${W} ${H}`} className="w-full h-auto block" role="img" aria-label="Router network graph">
         {uniq.map((l) => {
           const a = pos[l.from];
@@ -748,7 +748,7 @@ function LsGraph({ nodes, links, step, source }) {
             <g key={l.key}>
               <line x1={a.x} y1={a.y} x2={b.x} y2={b.y} stroke={hot ? '#102D69' : '#111111'} strokeWidth={hot ? 4 : 2} />
               <rect x={(a.x + b.x) / 2 - 11} y={(a.y + b.y) / 2 - 8} width={22} height={16} rx={2} fill="#F6F2EB" stroke="#111111" strokeWidth="1.5" />
-              <text x={(a.x + b.x) / 2} y={(a.y + b.y) / 2 + 4} textAnchor="middle" className="font-mono text-[10px] font-bold fill-[#111111]">
+              <text x={(a.x + b.x) / 2} y={(a.y + b.y) / 2 + 4} textAnchor="middle" className="font-mono text-xs font-bold fill-ink">
                 {l.cost}
               </text>
             </g>
@@ -774,12 +774,12 @@ function LsGraph({ nodes, links, step, source }) {
                 {n}
               </text>
               {isDij && (
-                <text x={p.x} y={p.y - 27} textAnchor="middle" className="font-mono text-[10px] font-bold fill-[#102D69]">
+                <text x={p.x} y={p.y - 27} textAnchor="middle" className="font-mono text-xs font-bold fill-cobalt">
                   {step.dist[n] === Infinity || step.dist[n] === null ? '∞' : step.dist[n]}
                 </text>
               )}
               {n === source && (
-                <text x={p.x} y={p.y + 36} textAnchor="middle" className="font-tech text-[9px] font-bold uppercase fill-[#991B1B]">
+                <text x={p.x} y={p.y + 36} textAnchor="middle" className="font-tech text-xs font-bold uppercase fill-danger">
                   source
                 </text>
               )}
@@ -799,16 +799,16 @@ function LsView({ step, graph, source }) {
           <LsGraph nodes={graph.nodes} links={graph.links} step={step} source={source} />
         </div>
         <div className="lg:col-span-6 space-y-3">
-          <span className="inline-block px-2 py-0.5 rounded-[2px] border-2 border-[#111111] bg-[#F5B700] font-tech text-xs font-bold uppercase">
+          <span className="inline-block px-2 py-0.5 rounded-[2px] border-2 border-ink bg-saffron font-tech text-xs font-bold uppercase">
             {step.phase === 'flood' ? `LSA flooding · round ${step.round}` : `Dijkstra at ${source} · settle ${step.node}`}
           </span>
           {step.phase === 'flood' ? (
             <div className={`${WELL} overflow-x-auto`}>
               <span className={LABEL}>Link-state database (LSAs known)</span>
-              <table className="w-full border-collapse text-left font-mono text-[11px]">
+              <table className="w-full border-collapse text-left font-mono text-xs">
                 <tbody>
                   {Object.entries(step.lsdb).map(([r, known]) => (
-                    <tr key={r} className="border-b border-[#111111]/20">
+                    <tr key={r} className="border-b border-ink/20">
                       <td className="p-1.5 font-bold">{r}</td>
                       <td className="p-1.5">{known.join(', ')}</td>
                       <td className="p-1.5 text-right">
@@ -822,9 +822,9 @@ function LsView({ step, graph, source }) {
           ) : (
             <div className={`${WELL} overflow-x-auto`}>
               <span className={LABEL}>Distances from {source}</span>
-              <table className="w-full min-w-[260px] border-collapse text-left font-mono text-[11px]">
+              <table className="w-full min-w-[260px] border-collapse text-left font-mono text-xs">
                 <thead>
-                  <tr className="border-b-2 border-[#111111] font-tech uppercase text-[#102D69]">
+                  <tr className="border-b-2 border-ink font-tech uppercase text-cobalt">
                     <th className="p-1.5">Router</th>
                     <th className="p-1.5">Dist</th>
                     <th className="p-1.5">Via</th>
@@ -833,7 +833,7 @@ function LsView({ step, graph, source }) {
                 </thead>
                 <tbody>
                   {graph.nodes.map((n) => (
-                    <tr key={n} className={`border-b border-[#111111]/20 ${n === step.node ? 'bg-[#F5B700]/45 font-bold' : ''}`}>
+                    <tr key={n} className={`border-b border-ink/20 ${n === step.node ? 'bg-saffron/45 font-bold' : ''}`}>
                       <td className="p-1.5">{n}</td>
                       <td className="p-1.5">{step.dist[n] === Infinity || step.dist[n] === null ? '∞' : step.dist[n]}</td>
                       <td className="p-1.5">{step.prev[n] ?? '—'}</td>
@@ -849,9 +849,9 @@ function LsView({ step, graph, source }) {
       {step.table && (
         <div className={`${WELL} overflow-x-auto`}>
           <span className={LABEL}>Routing table at {source}</span>
-          <table className="w-full min-w-[320px] border-collapse text-left font-mono text-[11px]">
+          <table className="w-full min-w-[320px] border-collapse text-left font-mono text-xs">
             <thead>
-              <tr className="border-b-2 border-[#111111] font-tech uppercase text-[#102D69]">
+              <tr className="border-b-2 border-ink font-tech uppercase text-cobalt">
                 <th className="p-1.5">Destination</th>
                 <th className="p-1.5">Cost</th>
                 <th className="p-1.5">Next hop</th>
@@ -860,7 +860,7 @@ function LsView({ step, graph, source }) {
             </thead>
             <tbody>
               {step.table.map((r) => (
-                <tr key={r.dest} className="border-b border-[#111111]/20">
+                <tr key={r.dest} className="border-b border-ink/20">
                   <td className="p-1.5 font-bold">{r.dest}</td>
                   <td className="p-1.5">{r.cost === null ? '∞' : r.cost}</td>
                   <td className="p-1.5">{r.nextHop ?? '—'}</td>
@@ -926,7 +926,7 @@ function LinkStatePanel() {
             <button
               type="button"
               onClick={() => run(nodesText, linksText, source)}
-              className={`${BTN} bg-[#F5B700] hover:bg-[#102D69] hover:text-[#F6F2EB] w-full justify-center`}
+              className={`${BTN} bg-saffron hover:bg-cobalt hover:text-paper-50 w-full justify-center`}
             >
               <Play className="w-3.5 h-3.5" /> Run
             </button>
@@ -956,21 +956,21 @@ export default function Net2Sim() {
   return (
     <section className="space-y-4">
       <div className={CARD}>
-        <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b-2 border-[#111111]">
+        <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b-2 border-ink">
           <div>
             <div className="flex flex-wrap items-center gap-2">
               <h2 className="font-heading text-2xl sm:text-3xl font-bold uppercase leading-none tracking-wide">
                 Computer Networks II
               </h2>
-              <span className="inline-flex items-center px-2 py-0.5 rounded-[2px] border-2 border-[#111111] bg-[#F5B700] font-mono text-xs font-bold">
+              <span className="inline-flex items-center px-2 py-0.5 rounded-[2px] border-2 border-ink bg-saffron font-mono text-xs font-bold">
                 BCS502
               </span>
             </div>
-            <p className="font-sans text-xs text-[#111111]/80 mt-1">
+            <p className="font-sans text-xs text-ink/80 mt-1">
               ARQ sliding windows, TCP congestion control, subnetting and link-state routing, step by step.
             </p>
           </div>
-          <span className="px-2.5 py-1 rounded-[2px] border-2 border-[#111111] bg-[#E6DED4] font-tech text-xs font-bold uppercase tracking-wider text-[#102D69]">
+          <span className="px-2.5 py-1 rounded-[2px] border-2 border-ink bg-paper font-tech text-xs font-bold uppercase tracking-wider text-cobalt">
             {meta.hint}
           </span>
         </div>
@@ -984,7 +984,7 @@ export default function Net2Sim() {
                 type="button"
                 aria-pressed={active}
                 onClick={() => setSection(f.id)}
-                className={`${BTN} ${active ? 'bg-[#102D69] text-[#F6F2EB]' : 'bg-[#E6DED4] hover:bg-[#F5B700]'}`}
+                className={`${BTN} ${active ? 'bg-cobalt text-paper-50' : 'bg-paper hover:bg-saffron'}`}
               >
                 <Icon className="w-3.5 h-3.5" />
                 {f.label}

@@ -432,11 +432,11 @@ export default function PeoplePanel({
         <section
           role="status"
           aria-live="polite"
-          className="border-2 border-[#111111] rounded-[2px] bg-[#FEF3C7] shadow-print p-3.5 sm:p-4 space-y-3"
+          className="border-2 border-ink rounded-[2px] bg-warning-bg shadow-print p-3.5 sm:p-4 space-y-3"
         >
           <div className="flex items-start justify-between gap-2">
             <div className="space-y-1 min-w-0">
-              <span className="inline-block font-tech text-[11px] font-bold uppercase tracking-widest px-2 py-0.5 bg-[#F5B700] border border-[#111111] rounded-[2px]">
+              <span className="inline-block font-tech text-xs font-bold uppercase tracking-widest px-2 py-0.5 bg-saffron border border-ink rounded-[2px]">
                 TEMPORARY PASSWORD — SHOWN ONCE
               </span>
               <h2 className="font-heading text-2xl font-bold uppercase tracking-tight leading-none break-words">
@@ -451,25 +451,25 @@ export default function PeoplePanel({
                 setCopiedSecret(false);
               }}
               aria-label="Dismiss temporary password"
-              className="p-1 hover:bg-[#111111]/10 rounded-[2px] cursor-pointer shrink-0"
+              className="p-1 hover:bg-ink/10 rounded-[2px] cursor-pointer shrink-0"
             >
               <X className="w-4 h-4" />
             </button>
           </div>
 
-          <p className="text-xs text-[#111111]/85 leading-relaxed">
+          <p className="text-xs text-ink/85 leading-relaxed">
             Share this temporary password securely. It is never stored in plain text and cannot be
             viewed again once dismissed. The user must change it on their next sign-in.
           </p>
 
           <div className="flex flex-col sm:flex-row sm:items-center gap-2">
-            <div className="flex-1 px-3 py-2 bg-[#F6F2EB] border-2 border-[#111111] rounded-[2px] font-mono text-sm sm:text-base font-bold tracking-wide text-[#102D69] break-all select-all">
+            <div className="flex-1 px-3 py-2 bg-paper-50 border-2 border-ink rounded-[2px] font-mono text-sm sm:text-base font-bold tracking-wide text-cobalt break-all select-all">
               {revealedSecret.temporaryPassword}
             </div>
             <button
               type="button"
               onClick={handleCopySecret}
-              className="btn-print inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-[2px] bg-[#102D69] hover:bg-[#163A96] text-[#F6F2EB] font-tech text-xs font-bold uppercase tracking-widest cursor-pointer shrink-0"
+              className="btn-print inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-[2px] bg-cobalt hover:bg-cobalt-light text-paper-50 font-tech text-xs font-bold uppercase tracking-widest cursor-pointer shrink-0"
             >
               {copiedSecret ? (
                 <>
@@ -491,10 +491,10 @@ export default function PeoplePanel({
       {banner && (
         <div
           role={banner.type === 'error' ? 'alert' : 'status'}
-          className={`border-2 border-[#111111] rounded-[2px] shadow-print-sm px-3 py-2 flex items-start justify-between gap-2 text-xs sm:text-sm ${
+          className={`border-2 border-ink rounded-[2px] shadow-print-sm px-3 py-2 flex items-start justify-between gap-2 text-xs sm:text-sm ${
             banner.type === 'error'
-              ? 'bg-[#FEF2F2] text-[#991B1B]'
-              : 'bg-[#F0FDF4] text-[#166534]'
+              ? 'bg-danger-bg-soft text-danger'
+              : 'bg-success-bg text-success'
           }`}
         >
           <div className="flex items-start gap-2 min-w-0">
@@ -509,7 +509,7 @@ export default function PeoplePanel({
             type="button"
             onClick={() => setBanner(null)}
             aria-label="Dismiss notification"
-            className="p-0.5 hover:bg-[#111111]/10 rounded-[2px] cursor-pointer shrink-0"
+            className="p-0.5 hover:bg-ink/10 rounded-[2px] cursor-pointer shrink-0"
           >
             <X className="w-4 h-4" />
           </button>
@@ -517,10 +517,10 @@ export default function PeoplePanel({
       )}
 
       {/* Toolbar & Summary */}
-      <section className="border-2 border-[#111111] rounded-[2px] bg-[#F6F2EB] shadow-print p-3 sm:p-4 space-y-3">
-        <div className="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b-2 border-[#111111]">
+      <section className="border-2 border-ink rounded-[2px] bg-paper-50 shadow-print p-3 sm:p-4 space-y-3">
+        <div className="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b-2 border-ink">
           <div className="flex items-center gap-2 min-w-0">
-            <Users className="w-4 h-4 text-[#102D69] shrink-0" />
+            <Users className="w-4 h-4 text-cobalt shrink-0" />
             <h2 className="font-tech text-xs sm:text-sm font-bold uppercase tracking-wider truncate">
               FACULTY ACCOUNTS &amp; PERMISSIONS
             </h2>
@@ -531,7 +531,7 @@ export default function PeoplePanel({
               type="button"
               onClick={handleRefresh}
               disabled={loading}
-              className="btn-print inline-flex items-center gap-1 px-2.5 py-1.5 rounded-[2px] bg-[#E6DED4] hover:bg-[#DCD2C6] disabled:opacity-50 font-tech text-xs font-bold uppercase tracking-wider cursor-pointer"
+              className="btn-print inline-flex items-center gap-1 px-2.5 py-1.5 rounded-[2px] bg-paper hover:bg-paper-200 disabled:opacity-50 font-tech text-xs font-bold uppercase tracking-wider cursor-pointer"
             >
               <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />
               <span>REFRESH</span>
@@ -542,7 +542,7 @@ export default function PeoplePanel({
                 setAddError('');
                 setShowAddForm((prev) => !prev);
               }}
-              className="btn-print inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[2px] bg-[#102D69] hover:bg-[#163A96] text-[#F6F2EB] font-tech text-xs font-bold uppercase tracking-wider cursor-pointer"
+              className="btn-print inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[2px] bg-cobalt hover:bg-cobalt-light text-paper-50 font-tech text-xs font-bold uppercase tracking-wider cursor-pointer"
             >
               {showAddForm ? (
                 <>
@@ -560,18 +560,18 @@ export default function PeoplePanel({
         </div>
 
         <div className="flex flex-wrap items-center justify-between gap-2.5">
-          <div className="flex flex-wrap gap-1.5 font-mono text-[11px]">
-            <span className="px-2 py-0.5 bg-[#E6DED4] border border-[#111111] rounded-[2px]">
+          <div className="flex flex-wrap gap-1.5 font-mono text-xs">
+            <span className="px-2 py-0.5 bg-paper border border-ink rounded-[2px]">
               Total: <strong>{counts.total}</strong>
             </span>
-            <span className="px-2 py-0.5 bg-[#F0FDF4] border border-[#111111] rounded-[2px] text-[#166534]">
+            <span className="px-2 py-0.5 bg-success-bg border border-ink rounded-[2px] text-success">
               Active: <strong>{counts.active}</strong>
             </span>
-            <span className="px-2 py-0.5 bg-[#FEF3C7] border border-[#111111] rounded-[2px]">
+            <span className="px-2 py-0.5 bg-warning-bg border border-ink rounded-[2px]">
               Active HODs: <strong>{counts.hod}</strong>
             </span>
             {counts.disabled > 0 && (
-              <span className="px-2 py-0.5 bg-[#FEF2F2] border border-[#111111] rounded-[2px] text-[#991B1B]">
+              <span className="px-2 py-0.5 bg-danger-bg-soft border border-ink rounded-[2px] text-danger">
                 Disabled: <strong>{counts.disabled}</strong>
               </span>
             )}
@@ -581,14 +581,14 @@ export default function PeoplePanel({
             <label htmlFor="people-search" className="sr-only">
               Filter accounts
             </label>
-            <Search className="w-3.5 h-3.5 text-[#111111]/60 absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+            <Search className="w-3.5 h-3.5 text-ink/65 absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
             <input
               id="people-search"
               type="search"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Search name, username, phone..."
-              className="w-full pl-8 pr-2.5 py-1.5 bg-[#E6DED4] border-2 border-[#111111] rounded-[2px] text-xs font-sans focus:outline-none focus:bg-[#F6F2EB]"
+              className="w-full pl-8 pr-2.5 py-1.5 bg-paper border-2 border-ink rounded-[2px] text-xs font-sans focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cobalt focus:bg-paper-50"
             />
           </div>
         </div>
@@ -596,16 +596,16 @@ export default function PeoplePanel({
 
       {/* Add Account Form */}
       {showAddForm && (
-        <section className="border-2 border-[#111111] rounded-[2px] bg-[#F6F2EB] shadow-print p-3.5 sm:p-4 space-y-3">
-          <div className="flex items-center justify-between gap-2 pb-2 border-b-2 border-[#111111]">
-            <h3 className="font-tech text-xs sm:text-sm font-bold uppercase tracking-wider text-[#102D69]">
+        <section className="border-2 border-ink rounded-[2px] bg-paper-50 shadow-print p-3.5 sm:p-4 space-y-3">
+          <div className="flex items-center justify-between gap-2 pb-2 border-b-2 border-ink">
+            <h3 className="font-tech text-xs sm:text-sm font-bold uppercase tracking-wider text-cobalt">
               ADD NEW FACULTY / HOD ACCOUNT
             </h3>
             <button
               type="button"
               onClick={() => setShowAddForm(false)}
               aria-label="Close add account form"
-              className="p-1 hover:bg-[#111111]/10 rounded-[2px] cursor-pointer"
+              className="p-1 hover:bg-ink/10 rounded-[2px] cursor-pointer"
             >
               <X className="w-4 h-4" />
             </button>
@@ -614,7 +614,7 @@ export default function PeoplePanel({
           {addError && (
             <div
               role="alert"
-              className="p-3 border-2 border-[#111111] rounded-[2px] bg-[#FEF2F2] text-xs text-[#991B1B] font-medium flex items-start gap-2"
+              className="p-3 border-2 border-ink rounded-[2px] bg-danger-bg-soft text-xs text-danger font-medium flex items-start gap-2"
             >
               <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" />
               <span className="break-words">{addError}</span>
@@ -640,7 +640,7 @@ export default function PeoplePanel({
                   onChange={(e) => setAddForm((prev) => ({ ...prev, username: e.target.value }))}
                   placeholder="e.g. prof.anushree"
                   disabled={isCreating}
-                  className="w-full px-3 py-2 bg-[#E6DED4] border-2 border-[#111111] rounded-[2px] text-sm font-mono focus:outline-none focus:bg-[#F6F2EB]"
+                  className="w-full px-3 py-2 bg-paper border-2 border-ink rounded-[2px] text-sm font-mono focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cobalt focus:bg-paper-50"
                 />
               </div>
 
@@ -659,7 +659,7 @@ export default function PeoplePanel({
                   onChange={(e) => setAddForm((prev) => ({ ...prev, name: e.target.value }))}
                   placeholder="e.g. Prof. Anushree Raj"
                   disabled={isCreating}
-                  className="w-full px-3 py-2 bg-[#E6DED4] border-2 border-[#111111] rounded-[2px] text-sm font-sans focus:outline-none focus:bg-[#F6F2EB]"
+                  className="w-full px-3 py-2 bg-paper border-2 border-ink rounded-[2px] text-sm font-sans focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cobalt focus:bg-paper-50"
                 />
               </div>
 
@@ -675,7 +675,7 @@ export default function PeoplePanel({
                   value={addForm.role}
                   onChange={(e) => setAddForm((prev) => ({ ...prev, role: e.target.value }))}
                   disabled={isCreating}
-                  className="w-full px-3 py-2 bg-[#E6DED4] border-2 border-[#111111] rounded-[2px] text-sm font-sans focus:outline-none focus:bg-[#F6F2EB]"
+                  className="w-full px-3 py-2 bg-paper border-2 border-ink rounded-[2px] text-sm font-sans focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cobalt focus:bg-paper-50"
                 >
                   <option value="faculty">Faculty</option>
                   <option value="hod">HOD</option>
@@ -696,7 +696,7 @@ export default function PeoplePanel({
                   onChange={(e) => setAddForm((prev) => ({ ...prev, phone: e.target.value }))}
                   placeholder="+919876543210"
                   disabled={isCreating}
-                  className="w-full px-3 py-2 bg-[#E6DED4] border-2 border-[#111111] rounded-[2px] text-sm font-mono focus:outline-none focus:bg-[#F6F2EB]"
+                  className="w-full px-3 py-2 bg-paper border-2 border-ink rounded-[2px] text-sm font-mono focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cobalt focus:bg-paper-50"
                 />
               </div>
             </div>
@@ -713,7 +713,7 @@ export default function PeoplePanel({
                 value={addForm.directoryId}
                 onChange={(e) => setAddForm((prev) => ({ ...prev, directoryId: e.target.value }))}
                 disabled={isCreating}
-                className="w-full px-3 py-2 bg-[#E6DED4] border-2 border-[#111111] rounded-[2px] text-sm font-sans focus:outline-none focus:bg-[#F6F2EB]"
+                className="w-full px-3 py-2 bg-paper border-2 border-ink rounded-[2px] text-sm font-sans focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cobalt focus:bg-paper-50"
               >
                 <option value="">— Not linked —</option>
                 {directoryEntries.map((entry) => (
@@ -724,12 +724,12 @@ export default function PeoplePanel({
               </select>
             </div>
 
-            <fieldset className="p-3 bg-[#E6DED4] border border-[#111111] rounded-[2px] space-y-2">
-              <legend className="font-tech text-xs font-bold uppercase tracking-wider px-1 bg-[#F6F2EB] border border-[#111111] rounded-[2px]">
+            <fieldset className="p-3 bg-paper border border-ink rounded-[2px] space-y-2">
+              <legend className="font-tech text-xs font-bold uppercase tracking-wider px-1 bg-paper-50 border border-ink rounded-[2px]">
                 Extra permissions
               </legend>
               {addForm.role === 'hod' ? (
-                <p className="text-xs text-[#111111]/75">
+                <p className="text-xs text-ink/75">
                   HOD accounts automatically hold all permissions.
                 </p>
               ) : (
@@ -746,7 +746,7 @@ export default function PeoplePanel({
                         checked={addForm.permissions.includes(perm)}
                         onChange={() => toggleAddPermission(perm)}
                         disabled={isCreating}
-                        className="mt-0.5 w-4 h-4 accent-[#102D69] cursor-pointer shrink-0"
+                        className="mt-0.5 w-4 h-4 accent-cobalt cursor-pointer shrink-0"
                       />
                       <span>
                         <strong className="font-mono">{perm}</strong> — {PERMISSION_LABELS[perm]}
@@ -761,7 +761,7 @@ export default function PeoplePanel({
               <button
                 type="submit"
                 disabled={isCreating || !addForm.username.trim() || !addForm.name.trim()}
-                className="btn-print inline-flex items-center gap-1.5 px-4 py-2 rounded-[2px] bg-[#102D69] hover:bg-[#163A96] disabled:opacity-50 text-[#F6F2EB] font-tech text-xs font-bold uppercase tracking-widest cursor-pointer"
+                className="btn-print inline-flex items-center gap-1.5 px-4 py-2 rounded-[2px] bg-cobalt hover:bg-cobalt-light disabled:opacity-50 text-paper-50 font-tech text-xs font-bold uppercase tracking-widest cursor-pointer"
               >
                 <UserPlus className="w-3.5 h-3.5" />
                 <span>{isCreating ? 'CREATING...' : 'CREATE ACCOUNT'}</span>
@@ -773,7 +773,7 @@ export default function PeoplePanel({
                   setShowAddForm(false);
                   setAddError('');
                 }}
-                className="btn-print inline-flex items-center gap-1.5 px-3 py-2 rounded-[2px] bg-[#E6DED4] font-tech text-xs font-bold uppercase tracking-wider cursor-pointer"
+                className="btn-print inline-flex items-center gap-1.5 px-3 py-2 rounded-[2px] bg-paper font-tech text-xs font-bold uppercase tracking-wider cursor-pointer"
               >
                 CANCEL
               </button>
@@ -786,17 +786,17 @@ export default function PeoplePanel({
       {loadError ? (
         <div
           role="alert"
-          className="border-2 border-[#111111] rounded-[2px] bg-[#FEF2F2] shadow-print p-4 flex items-start gap-2 text-sm text-[#991B1B]"
+          className="border-2 border-ink rounded-[2px] bg-danger-bg-soft shadow-print p-4 flex items-start gap-2 text-sm text-danger"
         >
           <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" />
           <span className="break-words">{loadError}</span>
         </div>
       ) : loading && accounts.length === 0 ? (
-        <div className="border-2 border-[#111111] rounded-[2px] bg-[#F6F2EB] shadow-print p-6 text-center font-mono text-xs text-[#111111]/75">
+        <div className="border-2 border-ink rounded-[2px] bg-paper-50 shadow-print p-6 text-center font-mono text-xs text-ink/75">
           Loading accounts...
         </div>
       ) : filteredAccounts.length === 0 ? (
-        <div className="border-2 border-[#111111] rounded-[2px] bg-[#F6F2EB] shadow-print p-5 text-xs text-[#111111]/75">
+        <div className="border-2 border-ink rounded-[2px] bg-paper-50 shadow-print p-5 text-xs text-ink/75">
           {accounts.length === 0
             ? 'No accounts found.'
             : 'No accounts match your search filter.'}
@@ -821,36 +821,36 @@ export default function PeoplePanel({
             return (
               <article
                 key={account.username}
-                className={`border-2 border-[#111111] rounded-[2px] shadow-print p-3.5 sm:p-4 space-y-3 min-w-0 ${
-                  active ? 'bg-[#F6F2EB]' : 'bg-[#DCD2C6]'
+                className={`border-2 border-ink rounded-[2px] shadow-print p-3.5 sm:p-4 space-y-3 min-w-0 ${
+                  active ? 'bg-paper-50' : 'bg-paper-200'
                 }`}
               >
                 <div className="flex flex-wrap items-start justify-between gap-2">
                   <div className="min-w-0">
                     <div className="flex flex-wrap items-center gap-1.5 mb-1">
                       <span
-                        className={`font-tech text-[11px] font-bold uppercase tracking-wider px-1.5 py-0.5 border border-[#111111] rounded-[2px] ${
+                        className={`font-tech text-xs font-bold uppercase tracking-wider px-1.5 py-0.5 border border-ink rounded-[2px] ${
                           account.role === 'hod'
-                            ? 'bg-[#F5B700] text-[#111111]'
-                            : 'bg-[#102D69] text-[#F6F2EB]'
+                            ? 'bg-saffron text-ink'
+                            : 'bg-cobalt text-paper-50'
                         }`}
                       >
                         {roleLabel}
                       </span>
                       <span
-                        className={`font-tech text-[11px] font-bold uppercase tracking-wider px-1.5 py-0.5 border border-[#111111] rounded-[2px] ${
-                          active ? 'bg-[#166534] text-[#F6F2EB]' : 'bg-[#991B1B] text-[#F6F2EB]'
+                        className={`font-tech text-xs font-bold uppercase tracking-wider px-1.5 py-0.5 border border-ink rounded-[2px] ${
+                          active ? 'bg-success text-paper-50' : 'bg-danger text-paper-50'
                         }`}
                       >
                         {active ? 'ACTIVE' : 'DISABLED'}
                       </span>
                       {account.mustChangePassword && (
-                        <span className="font-tech text-[11px] font-bold uppercase tracking-wider px-1.5 py-0.5 bg-[#FEF3C7] border border-[#111111] rounded-[2px] text-[#111111]">
+                        <span className="font-tech text-xs font-bold uppercase tracking-wider px-1.5 py-0.5 bg-warning-bg border border-ink rounded-[2px] text-ink">
                           TEMP PASSWORD
                         </span>
                       )}
                       {isSelf && (
-                        <span className="font-tech text-[11px] font-bold uppercase tracking-wider px-1.5 py-0.5 bg-[#E6DED4] border border-[#111111] rounded-[2px]">
+                        <span className="font-tech text-xs font-bold uppercase tracking-wider px-1.5 py-0.5 bg-paper border border-ink rounded-[2px]">
                           YOU
                         </span>
                       )}
@@ -858,7 +858,7 @@ export default function PeoplePanel({
                     <h3 className="font-heading text-2xl font-bold uppercase tracking-tight leading-none break-words">
                       {account.name || account.username}
                     </h3>
-                    <p className="font-mono text-xs text-[#111111]/75 mt-0.5 break-all">
+                    <p className="font-mono text-xs text-ink/75 mt-0.5 break-all">
                       @{account.username}
                       {account.createdAt ? ` · Created ${formatDateTime(account.createdAt)}` : ''}
                     </p>
@@ -870,7 +870,7 @@ export default function PeoplePanel({
                         type="button"
                         disabled={isBusy}
                         onClick={() => startEdit(account)}
-                        className="btn-print inline-flex items-center gap-1 px-2.5 py-1.5 rounded-[2px] bg-[#E6DED4] hover:bg-[#F5B700] disabled:opacity-50 font-tech text-xs font-bold uppercase tracking-wider cursor-pointer"
+                        className="btn-print inline-flex items-center gap-1 px-2.5 py-1.5 rounded-[2px] bg-paper hover:bg-saffron disabled:opacity-50 font-tech text-xs font-bold uppercase tracking-wider cursor-pointer"
                       >
                         <Edit3 className="w-3.5 h-3.5" />
                         <span>EDIT</span>
@@ -886,7 +886,7 @@ export default function PeoplePanel({
                               : { username: account.username, type: 'reset' }
                           )
                         }
-                        className="btn-print inline-flex items-center gap-1 px-2.5 py-1.5 rounded-[2px] bg-[#E6DED4] hover:bg-[#F5B700] disabled:opacity-50 font-tech text-xs font-bold uppercase tracking-wider cursor-pointer"
+                        className="btn-print inline-flex items-center gap-1 px-2.5 py-1.5 rounded-[2px] bg-paper hover:bg-saffron disabled:opacity-50 font-tech text-xs font-bold uppercase tracking-wider cursor-pointer"
                       >
                         <KeyRound className="w-3.5 h-3.5" />
                         <span>RESET PASSWORD</span>
@@ -903,7 +903,7 @@ export default function PeoplePanel({
                                 : { username: account.username, type: 'disable' }
                             )
                           }
-                          className="btn-print inline-flex items-center gap-1 px-2.5 py-1.5 rounded-[2px] bg-[#F6F2EB] hover:bg-[#FEE2E2] text-[#991B1B] disabled:opacity-50 font-tech text-xs font-bold uppercase tracking-wider cursor-pointer"
+                          className="btn-print inline-flex items-center gap-1 px-2.5 py-1.5 rounded-[2px] bg-paper-50 hover:bg-danger-bg text-danger disabled:opacity-50 font-tech text-xs font-bold uppercase tracking-wider cursor-pointer"
                         >
                           <UserX className="w-3.5 h-3.5" />
                           <span>DISABLE</span>
@@ -913,7 +913,7 @@ export default function PeoplePanel({
                           type="button"
                           disabled={isBusy}
                           onClick={() => handleToggleActive(account, true)}
-                          className="btn-print inline-flex items-center gap-1 px-2.5 py-1.5 rounded-[2px] bg-[#F0FDF4] hover:bg-[#DCFCE7] text-[#166534] disabled:opacity-50 font-tech text-xs font-bold uppercase tracking-wider cursor-pointer"
+                          className="btn-print inline-flex items-center gap-1 px-2.5 py-1.5 rounded-[2px] bg-success-bg hover:bg-success-bg-strong text-success disabled:opacity-50 font-tech text-xs font-bold uppercase tracking-wider cursor-pointer"
                         >
                           <UserCheck className="w-3.5 h-3.5" />
                           <span>{isBusy ? 'ENABLING...' : 'ENABLE'}</span>
@@ -925,7 +925,7 @@ export default function PeoplePanel({
 
                 {/* Inline confirmations */}
                 {isConfirmingReset && (
-                  <div className="p-3 border-2 border-[#111111] rounded-[2px] bg-[#FEF3C7] flex flex-wrap items-center justify-between gap-2 text-xs">
+                  <div className="p-3 border-2 border-ink rounded-[2px] bg-warning-bg flex flex-wrap items-center justify-between gap-2 text-xs">
                     <span className="font-medium">
                       Reset password for <strong>@{account.username}</strong>? Existing sessions
                       will stop working and a new one-time temporary password will be issued.
@@ -935,14 +935,14 @@ export default function PeoplePanel({
                         type="button"
                         disabled={isBusy}
                         onClick={() => handleResetPassword(account)}
-                        className="btn-print px-3 py-1 rounded-[2px] bg-[#102D69] text-[#F6F2EB] font-tech text-xs font-bold uppercase tracking-wider cursor-pointer"
+                        className="btn-print px-3 py-1 rounded-[2px] bg-cobalt text-paper-50 font-tech text-xs font-bold uppercase tracking-wider cursor-pointer"
                       >
                         {isBusy ? 'RESETTING...' : 'CONFIRM RESET'}
                       </button>
                       <button
                         type="button"
                         onClick={() => setConfirmAction(null)}
-                        className="btn-print px-3 py-1 rounded-[2px] bg-[#F6F2EB] font-tech text-xs font-bold uppercase tracking-wider cursor-pointer"
+                        className="btn-print px-3 py-1 rounded-[2px] bg-paper-50 font-tech text-xs font-bold uppercase tracking-wider cursor-pointer"
                       >
                         CANCEL
                       </button>
@@ -951,7 +951,7 @@ export default function PeoplePanel({
                 )}
 
                 {isConfirmingDisable && (
-                  <div className="p-3 border-2 border-[#111111] rounded-[2px] bg-[#FEF2F2] flex flex-wrap items-center justify-between gap-2 text-xs text-[#991B1B]">
+                  <div className="p-3 border-2 border-ink rounded-[2px] bg-danger-bg-soft flex flex-wrap items-center justify-between gap-2 text-xs text-danger">
                     <span className="font-medium">
                       Disable <strong>@{account.username}</strong>? They will lose portal and
                       WhatsApp access immediately.
@@ -961,14 +961,14 @@ export default function PeoplePanel({
                         type="button"
                         disabled={isBusy}
                         onClick={() => handleToggleActive(account, false)}
-                        className="btn-print px-3 py-1 rounded-[2px] bg-[#991B1B] text-[#F6F2EB] font-tech text-xs font-bold uppercase tracking-wider cursor-pointer"
+                        className="btn-print px-3 py-1 rounded-[2px] bg-danger text-paper-50 font-tech text-xs font-bold uppercase tracking-wider cursor-pointer"
                       >
                         {isBusy ? 'DISABLING...' : 'CONFIRM DISABLE'}
                       </button>
                       <button
                         type="button"
                         onClick={() => setConfirmAction(null)}
-                        className="btn-print px-3 py-1 rounded-[2px] bg-[#F6F2EB] text-[#111111] font-tech text-xs font-bold uppercase tracking-wider cursor-pointer"
+                        className="btn-print px-3 py-1 rounded-[2px] bg-paper-50 text-ink font-tech text-xs font-bold uppercase tracking-wider cursor-pointer"
                       >
                         CANCEL
                       </button>
@@ -980,16 +980,16 @@ export default function PeoplePanel({
                 {isEditing && editForm ? (
                   <form
                     onSubmit={handleEditSubmit}
-                    className="p-3 border-2 border-[#111111] rounded-[2px] bg-[#E6DED4] space-y-3"
+                    className="p-3 border-2 border-ink rounded-[2px] bg-paper space-y-3"
                   >
-                    <div className="font-tech text-xs font-bold uppercase tracking-wider text-[#102D69]">
+                    <div className="font-tech text-xs font-bold uppercase tracking-wider text-cobalt">
                       EDIT @{account.username}
                     </div>
 
                     {editError && (
                       <div
                         role="alert"
-                        className="p-2.5 border-2 border-[#111111] rounded-[2px] bg-[#FEF2F2] text-xs text-[#991B1B] font-medium flex items-start gap-2"
+                        className="p-2.5 border-2 border-ink rounded-[2px] bg-danger-bg-soft text-xs text-danger font-medium flex items-start gap-2"
                       >
                         <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" />
                         <span className="break-words">{editError}</span>
@@ -1013,7 +1013,7 @@ export default function PeoplePanel({
                             setEditForm((prev) => ({ ...prev, name: e.target.value }))
                           }
                           disabled={isSavingEdit}
-                          className="w-full px-3 py-1.5 bg-[#F6F2EB] border-2 border-[#111111] rounded-[2px] text-sm font-sans focus:outline-none"
+                          className="w-full px-3 py-1.5 bg-paper-50 border-2 border-ink rounded-[2px] text-sm font-sans focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cobalt"
                         />
                       </div>
 
@@ -1031,7 +1031,7 @@ export default function PeoplePanel({
                             setEditForm((prev) => ({ ...prev, role: e.target.value }))
                           }
                           disabled={isSavingEdit}
-                          className="w-full px-3 py-1.5 bg-[#F6F2EB] border-2 border-[#111111] rounded-[2px] text-sm font-sans focus:outline-none"
+                          className="w-full px-3 py-1.5 bg-paper-50 border-2 border-ink rounded-[2px] text-sm font-sans focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cobalt"
                         >
                           <option value="faculty">Faculty</option>
                           <option value="hod">HOD</option>
@@ -1057,7 +1057,7 @@ export default function PeoplePanel({
                           }
                           placeholder="+919876543210"
                           disabled={isSavingEdit}
-                          className="w-full px-3 py-1.5 bg-[#F6F2EB] border-2 border-[#111111] rounded-[2px] text-sm font-mono focus:outline-none"
+                          className="w-full px-3 py-1.5 bg-paper-50 border-2 border-ink rounded-[2px] text-sm font-mono focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cobalt"
                         />
                       </div>
 
@@ -1075,7 +1075,7 @@ export default function PeoplePanel({
                             setEditForm((prev) => ({ ...prev, directoryId: e.target.value }))
                           }
                           disabled={isSavingEdit}
-                          className="w-full px-3 py-1.5 bg-[#F6F2EB] border-2 border-[#111111] rounded-[2px] text-sm font-sans focus:outline-none"
+                          className="w-full px-3 py-1.5 bg-paper-50 border-2 border-ink rounded-[2px] text-sm font-sans focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cobalt"
                         >
                           <option value="">— Not linked —</option>
                           {editForm.directoryId && !directoryById.has(editForm.directoryId) && (
@@ -1092,12 +1092,12 @@ export default function PeoplePanel({
                       </div>
                     </div>
 
-                    <fieldset className="p-2.5 bg-[#F6F2EB] border border-[#111111] rounded-[2px] space-y-1.5">
-                      <legend className="font-tech text-[11px] font-bold uppercase tracking-wider px-1 bg-[#E6DED4] border border-[#111111] rounded-[2px]">
+                    <fieldset className="p-2.5 bg-paper-50 border border-ink rounded-[2px] space-y-1.5">
+                      <legend className="font-tech text-xs font-bold uppercase tracking-wider px-1 bg-paper border border-ink rounded-[2px]">
                         Extra permissions
                       </legend>
                       {editForm.role === 'hod' ? (
-                        <p className="text-xs text-[#111111]/75">
+                        <p className="text-xs text-ink/75">
                           HOD accounts automatically hold all permissions.
                         </p>
                       ) : (
@@ -1114,7 +1114,7 @@ export default function PeoplePanel({
                                 checked={editForm.permissions.includes(perm)}
                                 onChange={() => toggleEditPermission(perm)}
                                 disabled={isSavingEdit}
-                                className="mt-0.5 w-4 h-4 accent-[#102D69] cursor-pointer shrink-0"
+                                className="mt-0.5 w-4 h-4 accent-cobalt cursor-pointer shrink-0"
                               />
                               <span>
                                 <strong className="font-mono">{perm}</strong> —{' '}
@@ -1130,7 +1130,7 @@ export default function PeoplePanel({
                       <button
                         type="submit"
                         disabled={isSavingEdit || !editForm.name.trim()}
-                        className="btn-print px-3.5 py-1.5 rounded-[2px] bg-[#102D69] text-[#F6F2EB] disabled:opacity-50 font-tech text-xs font-bold uppercase tracking-wider cursor-pointer"
+                        className="btn-print px-3.5 py-1.5 rounded-[2px] bg-cobalt text-paper-50 disabled:opacity-50 font-tech text-xs font-bold uppercase tracking-wider cursor-pointer"
                       >
                         {isSavingEdit ? 'SAVING...' : 'SAVE CHANGES'}
                       </button>
@@ -1138,21 +1138,21 @@ export default function PeoplePanel({
                         type="button"
                         disabled={isSavingEdit}
                         onClick={cancelEdit}
-                        className="btn-print px-3 py-1.5 rounded-[2px] bg-[#F6F2EB] font-tech text-xs font-bold uppercase tracking-wider cursor-pointer"
+                        className="btn-print px-3 py-1.5 rounded-[2px] bg-paper-50 font-tech text-xs font-bold uppercase tracking-wider cursor-pointer"
                       >
                         CANCEL
                       </button>
                     </div>
                   </form>
                 ) : (
-                  <div className="grid grid-cols-1 md:grid-cols-3 gap-2 text-xs pt-1 border-t border-[#111111]/20">
+                  <div className="grid grid-cols-1 md:grid-cols-3 gap-2 text-xs pt-1 border-t border-ink/20">
                     <div className="flex items-center gap-1.5 min-w-0 break-all">
-                      <Phone className="w-3.5 h-3.5 text-[#102D69] shrink-0" />
+                      <Phone className="w-3.5 h-3.5 text-cobalt shrink-0" />
                       <span className="font-mono">{account.phone || 'No phone'}</span>
                     </div>
 
                     <div className="flex items-center gap-1.5 min-w-0">
-                      <BookOpen className="w-3.5 h-3.5 text-[#102D69] shrink-0" />
+                      <BookOpen className="w-3.5 h-3.5 text-cobalt shrink-0" />
                       <span className="truncate">
                         {dirEntry
                           ? `${dirEntry.name} (${dirEntry.id})`
@@ -1164,11 +1164,11 @@ export default function PeoplePanel({
 
                     <div className="flex flex-wrap items-center gap-1 min-w-0">
                       {account.role === 'hod' ? (
-                        <span className="font-mono text-[11px] text-[#111111]/75">
+                        <span className="font-mono text-xs text-ink/75">
                           All permissions (HOD)
                         </span>
                       ) : extraPerms.length === 0 ? (
-                        <span className="font-mono text-[11px] text-[#111111]/65">
+                        <span className="font-mono text-xs text-ink/65">
                           Standard faculty permissions
                         </span>
                       ) : (
@@ -1176,7 +1176,7 @@ export default function PeoplePanel({
                           <span
                             key={perm}
                             title={PERMISSION_LABELS[perm] || perm}
-                            className="font-mono text-[10px] font-bold px-1.5 py-0.5 bg-[#E6DED4] border border-[#111111] rounded-[2px] text-[#102D69]"
+                            className="font-mono text-xs font-bold px-1.5 py-0.5 bg-paper border border-ink rounded-[2px] text-cobalt"
                           >
                             +{perm}
                           </span>

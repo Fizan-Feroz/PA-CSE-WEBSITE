@@ -341,25 +341,25 @@ export default function FacultyPortal() {
   // 1. Unauthenticated Username & Password Sign-In screen
   if (!token || shellStatus === 'unauthenticated') {
     return (
-      <div className="min-h-screen bg-[#E6DED4] text-[#111111] flex flex-col overflow-x-clip">
-        <header className="border-b-2 border-[#111111] bg-[#E6DED4] px-4 py-3">
+      <div className="min-h-screen bg-paper text-ink flex flex-col overflow-x-clip">
+        <header className="border-b-2 border-ink bg-paper px-4 py-3">
           <div className="max-w-5xl mx-auto flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-center gap-2 min-w-0">
-              <span className="px-2 py-0.5 rounded-[2px] bg-[#102D69] border-2 border-[#111111] shadow-print-sm text-[#F6F2EB] font-heading text-xl font-bold tracking-wider shrink-0">
+              <span className="px-2 py-0.5 rounded-[2px] bg-cobalt border-2 border-ink shadow-print-sm text-paper-50 font-heading text-xl font-bold tracking-wider shrink-0">
                 PACE
               </span>
               <div className="min-w-0">
                 <div className="font-heading text-xl sm:text-2xl font-bold uppercase tracking-wider leading-none truncate">
                   DEPT OF CSE · FACULTY DESK
                 </div>
-                <div className="font-tech text-[11px] font-bold uppercase tracking-widest text-[#111111]/70 truncate">
+                <div className="font-tech text-xs font-bold uppercase tracking-widest text-ink/70 truncate">
                   P.A. College of Engineering · Mangaluru
                 </div>
               </div>
             </div>
             <a
               href="/"
-              className="btn-print inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[2px] bg-[#F6F2EB] font-tech text-xs font-bold uppercase tracking-wider text-[#111111] shrink-0"
+              className="btn-print inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[2px] bg-paper-50 font-tech text-xs font-bold uppercase tracking-wider text-ink shrink-0"
             >
               <ArrowLeft className="w-3.5 h-3.5" />
               <span>BACK TO PORTAL</span>
@@ -368,15 +368,15 @@ export default function FacultyPortal() {
         </header>
 
         <main className="flex-1 flex items-center justify-center p-4">
-          <section className="w-full max-w-md border-2 border-[#111111] rounded-[2px] bg-[#F6F2EB] shadow-print p-5 sm:p-7 space-y-5">
+          <section className="w-full max-w-md border-2 border-ink rounded-[2px] bg-paper-50 shadow-print p-5 sm:p-7 space-y-5">
             <div className="space-y-2">
-              <span className="inline-block font-tech text-[11px] font-bold uppercase tracking-widest px-2 py-0.5 bg-[#F5B700] border border-[#111111] rounded-[2px]">
+              <span className="inline-block font-tech text-xs font-bold uppercase tracking-widest px-2 py-0.5 bg-saffron border border-ink rounded-[2px]">
                 AUTHORIZED FACULTY ONLY
               </span>
               <h1 className="font-heading text-3xl sm:text-4xl font-bold uppercase tracking-tight leading-none">
                 SIGN IN TO UPDATE PORTAL
               </h1>
-              <p className="text-sm text-[#111111]/80 leading-relaxed">
+              <p className="text-sm text-ink/80 leading-relaxed">
                 Sign in with your faculty username and password to post notices, events, timetables,
                 projects, or course material links.
               </p>
@@ -385,7 +385,7 @@ export default function FacultyPortal() {
             {authNotice && (
               <div
                 role="alert"
-                className="p-3 border-2 border-[#111111] rounded-[2px] bg-[#FEF2F2] text-xs text-[#991B1B] font-medium flex items-start gap-2"
+                className="p-3 border-2 border-ink rounded-[2px] bg-danger-bg-soft text-xs text-danger font-medium flex items-start gap-2"
               >
                 <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" />
                 <span className="break-words">{authNotice}</span>
@@ -396,7 +396,7 @@ export default function FacultyPortal() {
               <div className="space-y-1">
                 <label
                   htmlFor="faculty-username"
-                  className="block font-tech text-xs font-bold uppercase tracking-wider text-[#111111]"
+                  className="block font-tech text-xs font-bold uppercase tracking-wider text-ink"
                 >
                   Username
                 </label>
@@ -410,14 +410,14 @@ export default function FacultyPortal() {
                   value={loginName}
                   onChange={(e) => setLoginName(e.target.value)}
                   placeholder="Your username"
-                  className="w-full px-3 py-2 bg-[#E6DED4] border-2 border-[#111111] rounded-[2px] text-sm font-sans focus:outline-none focus:bg-[#F6F2EB]"
+                  className="w-full px-3 py-2 bg-paper border-2 border-ink rounded-[2px] text-sm font-sans focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cobalt focus:bg-paper-50"
                 />
               </div>
 
               <div className="space-y-1">
                 <label
                   htmlFor="faculty-password"
-                  className="block font-tech text-xs font-bold uppercase tracking-wider text-[#111111]"
+                  className="block font-tech text-xs font-bold uppercase tracking-wider text-ink"
                 >
                   Password
                 </label>
@@ -429,20 +429,20 @@ export default function FacultyPortal() {
                   value={loginPassword}
                   onChange={(e) => setLoginPassword(e.target.value)}
                   placeholder="Enter your password"
-                  className="w-full px-3 py-2 bg-[#E6DED4] border-2 border-[#111111] rounded-[2px] text-sm font-sans focus:outline-none focus:bg-[#F6F2EB]"
+                  className="w-full px-3 py-2 bg-paper border-2 border-ink rounded-[2px] text-sm font-sans focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cobalt focus:bg-paper-50"
                 />
               </div>
 
               <button
                 type="submit"
                 disabled={isLoggingIn || !loginName.trim() || !loginPassword}
-                className="btn-print w-full py-2.5 px-4 rounded-[2px] bg-[#102D69] hover:bg-[#163A96] disabled:opacity-50 text-[#F6F2EB] font-tech text-xs font-bold uppercase tracking-widest cursor-pointer disabled:cursor-not-allowed"
+                className="btn-print w-full py-2.5 px-4 rounded-[2px] bg-cobalt hover:bg-cobalt-light disabled:opacity-50 text-paper-50 font-tech text-xs font-bold uppercase tracking-widest cursor-pointer disabled:cursor-not-allowed"
               >
                 {isLoggingIn ? 'SIGNING IN...' : 'SIGN IN TO FACULTY DESK'}
               </button>
             </form>
 
-            <p className="font-mono text-[11px] text-[#111111]/70 leading-relaxed">
+            <p className="font-mono text-xs text-ink/70 leading-relaxed">
               Your session token stays in browser session memory only and is cleared on sign out
               or tab close.
             </p>
@@ -453,28 +453,28 @@ export default function FacultyPortal() {
   }
 
   return (
-    <div className="min-h-screen bg-[#E6DED4] text-[#111111] flex flex-col overflow-x-clip">
+    <div className="min-h-screen bg-paper text-ink flex flex-col overflow-x-clip">
       {/* Shared Authenticated Header */}
-      <header className="sticky top-0 z-30 border-b-2 border-[#111111] bg-[#E6DED4]">
+      <header className="sticky top-0 z-30 border-b-2 border-ink bg-paper">
         <div className="max-w-7xl mx-auto px-3 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2 sm:gap-3 min-w-0">
             <a
               href="/"
-              className="btn-print inline-flex items-center gap-1 px-2.5 py-1 rounded-[2px] bg-[#F6F2EB] font-tech text-xs font-bold uppercase tracking-wider text-[#111111] shrink-0"
+              className="btn-print inline-flex items-center gap-1 px-2.5 py-1 rounded-[2px] bg-paper-50 font-tech text-xs font-bold uppercase tracking-wider text-ink shrink-0"
               title="Return to public PA-CSE portal"
             >
               <ArrowLeft className="w-3.5 h-3.5" />
               <span className="hidden sm:inline">PORTAL</span>
             </a>
             <div className="flex items-center gap-2 min-w-0">
-              <span className="px-2 py-0.5 rounded-[2px] bg-[#102D69] border-2 border-[#111111] shadow-print-sm text-[#F6F2EB] font-heading text-lg sm:text-xl font-bold tracking-wider shrink-0">
+              <span className="px-2 py-0.5 rounded-[2px] bg-cobalt border-2 border-ink shadow-print-sm text-paper-50 font-heading text-lg sm:text-xl font-bold tracking-wider shrink-0">
                 PACE
               </span>
               <div className="min-w-0">
                 <h1 className="font-heading text-xl sm:text-2xl font-bold uppercase tracking-wider leading-none truncate">
                   FACULTY DESK
                 </h1>
-                <p className="font-tech text-[10px] sm:text-[11px] font-bold uppercase tracking-widest text-[#111111]/70 hidden sm:block truncate">
+                <p className="font-tech text-xs sm:text-xs font-bold uppercase tracking-widest text-ink/70 hidden sm:block truncate">
                   PA-CSE Department Portal · Accounts, Logs &amp; Updates
                 </p>
               </div>
@@ -483,14 +483,14 @@ export default function FacultyPortal() {
 
           <div className="flex items-center gap-2 flex-wrap justify-end">
             {me?.username && (
-              <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-[2px] bg-[#F6F2EB] border-2 border-[#111111] max-w-[180px] sm:max-w-xs">
+              <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-[2px] bg-paper-50 border-2 border-ink max-w-[180px] sm:max-w-xs">
                 <span className="text-xs font-semibold truncate">{me.name || me.username}</span>
                 {roleLabel && (
                   <span
-                    className={`font-tech text-[10px] font-bold uppercase tracking-wider px-1.5 py-0.5 border border-[#111111] rounded-[2px] shrink-0 ${
+                    className={`font-tech text-xs font-bold uppercase tracking-wider px-1.5 py-0.5 border border-ink rounded-[2px] shrink-0 ${
                       me.role === 'hod'
-                        ? 'bg-[#F5B700] text-[#111111]'
-                        : 'bg-[#102D69] text-[#F6F2EB]'
+                        ? 'bg-saffron text-ink'
+                        : 'bg-cobalt text-paper-50'
                     }`}
                   >
                     {roleLabel}
@@ -502,7 +502,7 @@ export default function FacultyPortal() {
             <button
               type="button"
               onClick={handleSignOut}
-              className="btn-print inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-[2px] bg-[#F6F2EB] hover:bg-[#FEE2E2] font-tech text-xs font-bold uppercase tracking-wider text-[#111111] cursor-pointer shrink-0"
+              className="btn-print inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-[2px] bg-paper-50 hover:bg-danger-bg font-tech text-xs font-bold uppercase tracking-wider text-ink cursor-pointer shrink-0"
             >
               <LogOut className="w-3.5 h-3.5" />
               <span>SIGN OUT</span>
@@ -514,11 +514,11 @@ export default function FacultyPortal() {
       {/* 2. Loading / Denied / Connection Error states from /api/me */}
       {shellStatus === 'loading' && (
         <main className="flex-1 flex items-center justify-center p-4">
-          <div className="border-2 border-[#111111] rounded-[2px] bg-[#F6F2EB] shadow-print px-6 py-5 text-center space-y-2">
-            <p className="font-tech text-sm font-bold uppercase tracking-widest text-[#102D69]">
+          <div className="border-2 border-ink rounded-[2px] bg-paper-50 shadow-print px-6 py-5 text-center space-y-2">
+            <p className="font-tech text-sm font-bold uppercase tracking-widest text-cobalt">
               LOADING FACULTY PROFILE...
             </p>
-            <p className="font-mono text-xs text-[#111111]/70">
+            <p className="font-mono text-xs text-ink/70">
               Checking account status and permissions via /api/me
             </p>
           </div>
@@ -527,21 +527,21 @@ export default function FacultyPortal() {
 
       {shellStatus === 'denied' && (
         <main className="flex-1 flex items-center justify-center p-4">
-          <section className="w-full max-w-lg border-2 border-[#111111] rounded-[2px] bg-[#F6F2EB] shadow-print p-5 sm:p-7 space-y-4">
-            <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-[2px] bg-[#991B1B] text-[#F6F2EB] border-2 border-[#111111] font-tech text-xs font-bold uppercase tracking-wider">
+          <section className="w-full max-w-lg border-2 border-ink rounded-[2px] bg-paper-50 shadow-print p-5 sm:p-7 space-y-4">
+            <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-[2px] bg-danger text-paper-50 border-2 border-ink font-tech text-xs font-bold uppercase tracking-wider">
               <AlertTriangle className="w-4 h-4" />
               <span>ACCESS DENIED (403)</span>
             </div>
             <h2 className="font-heading text-3xl font-bold uppercase tracking-tight leading-none">
               PORTAL ACCESS UNAVAILABLE
             </h2>
-            <p className="text-sm text-[#111111] break-words">{shellError}</p>
+            <p className="text-sm text-ink break-words">{shellError}</p>
             {me?.username && (
-              <p className="font-mono text-xs px-2.5 py-2 bg-[#E6DED4] border border-[#111111] rounded-[2px] break-all">
+              <p className="font-mono text-xs px-2.5 py-2 bg-paper border border-ink rounded-[2px] break-all">
                 Signed in as: {me.username}
               </p>
             )}
-            <p className="text-xs text-[#111111]/75 leading-relaxed">
+            <p className="text-xs text-ink/75 leading-relaxed">
               Ask the CSE HOD (hod_cs@pace.edu.in) to check your portal account status, or sign
               out and use a different account.
             </p>
@@ -549,14 +549,14 @@ export default function FacultyPortal() {
               <button
                 type="button"
                 onClick={handleSignOut}
-                className="btn-print inline-flex items-center gap-1.5 px-4 py-2 rounded-[2px] bg-[#102D69] text-[#F6F2EB] font-tech text-xs font-bold uppercase tracking-wider cursor-pointer"
+                className="btn-print inline-flex items-center gap-1.5 px-4 py-2 rounded-[2px] bg-cobalt text-paper-50 font-tech text-xs font-bold uppercase tracking-wider cursor-pointer"
               >
                 <LogOut className="w-4 h-4" />
                 <span>SIGN OUT &amp; SWITCH ACCOUNT</span>
               </button>
               <a
                 href="/"
-                className="btn-print inline-flex items-center gap-1.5 px-4 py-2 rounded-[2px] bg-[#F6F2EB] text-[#111111] font-tech text-xs font-bold uppercase tracking-wider"
+                className="btn-print inline-flex items-center gap-1.5 px-4 py-2 rounded-[2px] bg-paper-50 text-ink font-tech text-xs font-bold uppercase tracking-wider"
               >
                 <ArrowLeft className="w-4 h-4" />
                 <span>PORTAL</span>
@@ -568,15 +568,15 @@ export default function FacultyPortal() {
 
       {shellStatus === 'error' && (
         <main className="flex-1 flex items-center justify-center p-4">
-          <section className="w-full max-w-lg border-2 border-[#111111] rounded-[2px] bg-[#F6F2EB] shadow-print p-5 sm:p-7 space-y-4">
-            <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-[2px] bg-[#F5B700] border-2 border-[#111111] font-tech text-xs font-bold uppercase tracking-wider">
+          <section className="w-full max-w-lg border-2 border-ink rounded-[2px] bg-paper-50 shadow-print p-5 sm:p-7 space-y-4">
+            <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-[2px] bg-saffron border-2 border-ink font-tech text-xs font-bold uppercase tracking-wider">
               <AlertTriangle className="w-4 h-4" />
               <span>CONNECTION ERROR</span>
             </div>
             <h2 className="font-heading text-3xl font-bold uppercase tracking-tight leading-none">
               COULD NOT LOAD FACULTY PROFILE
             </h2>
-            <p className="text-sm text-[#991B1B] break-words">{shellError}</p>
+            <p className="text-sm text-danger break-words">{shellError}</p>
             <div className="flex flex-wrap gap-2">
               <button
                 type="button"
@@ -584,7 +584,7 @@ export default function FacultyPortal() {
                   setShellStatus('loading');
                   loadMe(token);
                 }}
-                className="btn-print inline-flex items-center gap-1.5 px-4 py-2 rounded-[2px] bg-[#102D69] text-[#F6F2EB] font-tech text-xs font-bold uppercase tracking-wider cursor-pointer"
+                className="btn-print inline-flex items-center gap-1.5 px-4 py-2 rounded-[2px] bg-cobalt text-paper-50 font-tech text-xs font-bold uppercase tracking-wider cursor-pointer"
               >
                 <RefreshCw className="w-4 h-4" />
                 <span>RETRY</span>
@@ -592,7 +592,7 @@ export default function FacultyPortal() {
               <button
                 type="button"
                 onClick={handleSignOut}
-                className="btn-print inline-flex items-center gap-1.5 px-4 py-2 rounded-[2px] bg-[#F6F2EB] text-[#111111] font-tech text-xs font-bold uppercase tracking-wider cursor-pointer"
+                className="btn-print inline-flex items-center gap-1.5 px-4 py-2 rounded-[2px] bg-paper-50 text-ink font-tech text-xs font-bold uppercase tracking-wider cursor-pointer"
               >
                 <LogOut className="w-4 h-4" />
                 <span>SIGN OUT</span>
@@ -605,16 +605,16 @@ export default function FacultyPortal() {
       {/* 3. Mandatory Change-Password Gate (mustChangePassword or 403 PASSWORD_CHANGE_REQUIRED) */}
       {shellStatus === 'ready' && mustChangePassword && (
         <main className="flex-1 flex items-center justify-center p-4">
-          <section className="w-full max-w-lg border-2 border-[#111111] rounded-[2px] bg-[#F6F2EB] shadow-print p-5 sm:p-7 space-y-4">
+          <section className="w-full max-w-lg border-2 border-ink rounded-[2px] bg-paper-50 shadow-print p-5 sm:p-7 space-y-4">
             <div className="space-y-2">
-              <span className="inline-flex items-center gap-1.5 font-tech text-[11px] font-bold uppercase tracking-widest px-2 py-0.5 bg-[#F5B700] border border-[#111111] rounded-[2px]">
+              <span className="inline-flex items-center gap-1.5 font-tech text-xs font-bold uppercase tracking-widest px-2 py-0.5 bg-saffron border border-ink rounded-[2px]">
                 <KeyRound className="w-3.5 h-3.5" />
                 <span>PASSWORD CHANGE REQUIRED</span>
               </span>
               <h2 className="font-heading text-3xl font-bold uppercase tracking-tight leading-none">
                 SET A NEW PASSWORD TO CONTINUE
               </h2>
-              <p className="text-sm text-[#111111]/80 leading-relaxed">
+              <p className="text-sm text-ink/80 leading-relaxed">
                 {me?.name ? `${me.name}, you` : 'You'} signed in with a temporary or reset password.
                 Update your password before accessing Updates, People, Profile, or Activity Log.
               </p>
@@ -650,10 +650,10 @@ export default function FacultyPortal() {
                   type="button"
                   aria-current={isSelected ? 'page' : undefined}
                   onClick={() => setActiveSection(item.id)}
-                  className={`flex items-center justify-center gap-1.5 px-2.5 py-2 rounded-[2px] border-2 border-[#111111] font-tech text-xs font-bold uppercase tracking-wider cursor-pointer min-w-0 ${
+                  className={`flex items-center justify-center gap-1.5 px-2.5 py-2 rounded-[2px] border-2 border-ink font-tech text-xs font-bold uppercase tracking-wider cursor-pointer min-w-0 ${
                     isSelected
-                      ? 'bg-[#102D69] text-[#F6F2EB] shadow-print-sm'
-                      : 'bg-[#F6F2EB] text-[#111111] hover:bg-[#F5B700]'
+                      ? 'bg-cobalt text-paper-50 shadow-print-sm'
+                      : 'bg-paper-50 text-ink hover:bg-saffron'
                   }`}
                 >
                   <Icon className="w-3.5 h-3.5 shrink-0" />
@@ -667,9 +667,9 @@ export default function FacultyPortal() {
           <aside className="hidden lg:flex lg:flex-col lg:w-56 xl:w-60 shrink-0 lg:sticky lg:top-[76px] gap-3">
             <nav
               aria-label="Faculty portal navigation"
-              className="border-2 border-[#111111] rounded-[2px] bg-[#F6F2EB] shadow-print p-3 space-y-2"
+              className="border-2 border-ink rounded-[2px] bg-paper-50 shadow-print p-3 space-y-2"
             >
-              <div className="font-tech text-[11px] font-bold uppercase tracking-widest text-[#111111]/70 pb-2 border-b-2 border-[#111111]">
+              <div className="font-tech text-xs font-bold uppercase tracking-widest text-ink/70 pb-2 border-b-2 border-ink">
                 PORTAL SECTIONS
               </div>
               <div className="space-y-1.5">
@@ -682,10 +682,10 @@ export default function FacultyPortal() {
                       type="button"
                       aria-current={isSelected ? 'page' : undefined}
                       onClick={() => setActiveSection(item.id)}
-                      className={`w-full text-left flex items-start gap-2.5 px-3 py-2 rounded-[2px] border-2 border-[#111111] cursor-pointer transition-colors ${
+                      className={`w-full text-left flex items-start gap-2.5 px-3 py-2 rounded-[2px] border-2 border-ink cursor-pointer transition-colors ${
                         isSelected
-                          ? 'bg-[#102D69] text-[#F6F2EB] shadow-print-sm'
-                          : 'bg-[#E6DED4] text-[#111111] hover:bg-[#F5B700]'
+                          ? 'bg-cobalt text-paper-50 shadow-print-sm'
+                          : 'bg-paper text-ink hover:bg-saffron'
                       }`}
                     >
                       <Icon className="w-4 h-4 shrink-0 mt-0.5" />
@@ -694,8 +694,8 @@ export default function FacultyPortal() {
                           {item.label}
                         </span>
                         <span
-                          className={`block text-[11px] leading-tight mt-0.5 ${
-                            isSelected ? 'text-[#F6F2EB]/80' : 'text-[#111111]/70'
+                          className={`block text-xs leading-tight mt-0.5 ${
+                            isSelected ? 'text-paper-50/80' : 'text-ink/70'
                           }`}
                         >
                           {item.desc}
@@ -708,12 +708,12 @@ export default function FacultyPortal() {
             </nav>
             <VersionBadge />
 
-            <div className="border-2 border-[#111111] rounded-[2px] bg-[#F6F2EB] shadow-print-sm p-3 space-y-1 text-xs">
-              <div className="font-tech text-[10px] font-bold uppercase tracking-widest text-[#111111]/65">
+            <div className="border-2 border-ink rounded-[2px] bg-paper-50 shadow-print-sm p-3 space-y-1 text-xs">
+              <div className="font-tech text-xs font-bold uppercase tracking-widest text-ink/65">
                 SIGNED IN AS
               </div>
               <div className="font-semibold truncate">{me.name || me.username}</div>
-              <div className="font-mono text-[11px] text-[#111111]/75 break-all">
+              <div className="font-mono text-xs text-ink/75 break-all">
                 @{me.username}
               </div>
             </div>
@@ -724,10 +724,10 @@ export default function FacultyPortal() {
             {shellBanner && (
               <div
                 role={shellBanner.type === 'error' ? 'alert' : 'status'}
-                className={`border-2 border-[#111111] rounded-[2px] shadow-print-sm px-3 py-2 flex items-start justify-between gap-2 text-xs sm:text-sm ${
+                className={`border-2 border-ink rounded-[2px] shadow-print-sm px-3 py-2 flex items-start justify-between gap-2 text-xs sm:text-sm ${
                   shellBanner.type === 'error'
-                    ? 'bg-[#FEF2F2] text-[#991B1B]'
-                    : 'bg-[#F0FDF4] text-[#166534]'
+                    ? 'bg-danger-bg-soft text-danger'
+                    : 'bg-success-bg text-success'
                 }`}
               >
                 <div className="flex items-start gap-2 min-w-0">
@@ -742,7 +742,7 @@ export default function FacultyPortal() {
                   type="button"
                   onClick={() => setShellBanner(null)}
                   aria-label="Dismiss notification"
-                  className="p-0.5 hover:bg-[#111111]/10 rounded-[2px] cursor-pointer shrink-0"
+                  className="p-0.5 hover:bg-ink/10 rounded-[2px] cursor-pointer shrink-0"
                 >
                   <X className="w-4 h-4" />
                 </button>
@@ -792,7 +792,7 @@ export default function FacultyPortal() {
             )}
 
             {effectiveSection === 'gallery' && (
-              <Suspense fallback={<p className="font-tech text-xs font-bold uppercase tracking-widest text-[#102D69]">Loading gallery...</p>}>
+              <Suspense fallback={<p className="font-tech text-xs font-bold uppercase tracking-widest text-cobalt">Loading gallery...</p>}>
                 <GalleryPanel
                   token={token}
                   me={me}

@@ -5,10 +5,10 @@ import { bfs, dfs, dijkstra, kruskal, prim } from './graph.js';
 import { readSimInput, useLinkRun, useShareSimInput, useSimInput } from './simInputs.js';
 
 const BUTTON =
-  'inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-[2px] border-2 border-[#111111] shadow-print-sm font-tech text-xs font-bold uppercase tracking-wider cursor-pointer transition-transform active:translate-x-0.5 active:translate-y-0.5';
-const LABEL = 'block font-tech text-[11px] font-bold uppercase tracking-wider text-[#102D69] mb-1';
+  'inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-[2px] border-2 border-ink shadow-print-sm font-tech text-xs font-bold uppercase tracking-wider cursor-pointer transition-transform active:translate-x-0.5 active:translate-y-0.5';
+const LABEL = 'block font-tech text-xs font-bold uppercase tracking-wider text-cobalt mb-1';
 const CELL_INPUT =
-  'w-full rounded-[2px] border-2 border-[#111111] bg-[#F6F2EB] px-2 py-1 font-mono text-xs outline-none focus:bg-white';
+  'w-full rounded-[2px] border-2 border-ink bg-paper-50 px-2 py-1 font-mono text-xs outline-none focus:bg-white';
 
 const ALGORITHMS = [
   { id: 'bfs', label: 'BFS', needsStart: true, supportsDirected: true, desc: 'Breadth-First Traversal (Queue)' },
@@ -244,16 +244,16 @@ export default function GraphSim() {
 
   return (
     <section className="space-y-4">
-      <header className="rounded-[2px] border-2 border-[#111111] bg-[#F6F2EB] shadow-print p-4 flex flex-wrap items-center justify-between gap-3">
+      <header className="rounded-[2px] border-2 border-ink bg-paper-50 shadow-print p-4 flex flex-wrap items-center justify-between gap-3">
         <div>
           <div className="flex flex-wrap items-center gap-2 mb-1">
-            <span className="px-2 py-0.5 rounded-[2px] border-2 border-[#111111] bg-[#102D69] text-[#F6F2EB] font-mono text-[11px] font-bold">
+            <span className="px-2 py-0.5 rounded-[2px] border-2 border-ink bg-cobalt text-paper-50 font-mono text-xs font-bold">
               BCS304
             </span>
-            <span className="px-2 py-0.5 rounded-[2px] border-2 border-[#111111] bg-[#F5B700] text-[#111111] font-mono text-[11px] font-bold">
+            <span className="px-2 py-0.5 rounded-[2px] border-2 border-ink bg-saffron text-ink font-mono text-xs font-bold">
               BCS401
             </span>
-            <span className="font-tech text-xs font-bold uppercase tracking-wider text-[#111111]/75">
+            <span className="font-tech text-xs font-bold uppercase tracking-wider text-ink/75">
               Graphs, Shortest Paths &amp; Spanning Trees
             </span>
           </div>
@@ -261,12 +261,12 @@ export default function GraphSim() {
             Graph Algorithms Simulator
           </h2>
         </div>
-        <div className="font-mono text-xs px-2.5 py-1.5 rounded-[2px] border-2 border-[#111111] bg-[#E6DED4]">
+        <div className="font-mono text-xs px-2.5 py-1.5 rounded-[2px] border-2 border-ink bg-paper">
           {algo.desc}
         </div>
       </header>
 
-      <div className="rounded-[2px] border-2 border-[#111111] bg-[#F6F2EB] shadow-print p-4 space-y-4">
+      <div className="rounded-[2px] border-2 border-ink bg-paper-50 shadow-print p-4 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex flex-wrap gap-2" role="group" aria-label="Graph algorithm selector">
             {ALGORITHMS.map((item) => (
@@ -275,7 +275,7 @@ export default function GraphSim() {
                 type="button"
                 onClick={() => runWith(item.id, rows, effectiveStart, directed)}
                 className={`${BUTTON} ${
-                  item.id === algoId ? 'bg-[#102D69] text-[#F6F2EB]' : 'bg-[#E6DED4] hover:bg-[#F5B700]'
+                  item.id === algoId ? 'bg-cobalt text-paper-50' : 'bg-paper hover:bg-saffron'
                 }`}
               >
                 {item.label}
@@ -284,7 +284,7 @@ export default function GraphSim() {
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
-            <span className="font-tech text-[11px] font-bold uppercase tracking-wider text-[#102D69]">
+            <span className="font-tech text-xs font-bold uppercase tracking-wider text-cobalt">
               Presets:
             </span>
             {PRESETS.map((p) => (
@@ -292,7 +292,7 @@ export default function GraphSim() {
                 key={p.id}
                 type="button"
                 onClick={() => applyPreset(p)}
-                className={`${BUTTON} bg-[#DCD2C6] text-[11px] py-1`}
+                className={`${BUTTON} bg-paper-200 text-xs py-1`}
               >
                 {p.label}
               </button>
@@ -306,7 +306,7 @@ export default function GraphSim() {
               e.preventDefault();
               runWith();
             }}
-            className="lg:col-span-5 space-y-3 rounded-[2px] border-2 border-[#111111] bg-[#E6DED4] p-3"
+            className="lg:col-span-5 space-y-3 rounded-[2px] border-2 border-ink bg-paper p-3"
           >
             <div className="flex flex-wrap items-end justify-between gap-2">
               {algo.needsStart ? (
@@ -325,7 +325,7 @@ export default function GraphSim() {
                   </select>
                 </label>
               ) : (
-                <div className="font-tech text-[11px] font-bold uppercase text-[#102D69]">
+                <div className="font-tech text-xs font-bold uppercase text-cobalt">
                   Global Edge Sort (No Start Node)
                 </div>
               )}
@@ -336,12 +336,12 @@ export default function GraphSim() {
                   checked={algo.supportsDirected ? directed : false}
                   disabled={!algo.supportsDirected}
                   onChange={(e) => runWith(algoId, rows, effectiveStart, e.target.checked)}
-                  className="w-4 h-4 accent-[#102D69]"
+                  className="w-4 h-4 accent-cobalt"
                 />
                 <span>{algo.supportsDirected ? 'Directed' : 'Undirected (MST)'}</span>
               </label>
 
-              <button type="submit" className={`${BUTTON} bg-[#F5B700]`}>
+              <button type="submit" className={`${BUTTON} bg-saffron`}>
                 <Play className="w-3.5 h-3.5" /> Simulate
               </button>
             </div>
@@ -349,7 +349,7 @@ export default function GraphSim() {
             <div>
               <div className="flex items-center justify-between mb-1">
                 <span className={LABEL}>Editable Edge List (From · To · Weight)</span>
-                <button type="button" onClick={addRow} className={`${BUTTON} bg-[#F6F2EB] py-1 text-[11px]`}>
+                <button type="button" onClick={addRow} className={`${BUTTON} bg-paper-50 py-1 text-xs`}>
                   <Plus className="w-3 h-3" /> Add Edge
                 </button>
               </div>
@@ -387,7 +387,7 @@ export default function GraphSim() {
                       type="button"
                       onClick={() => removeRow(idx)}
                       aria-label={`Delete edge ${idx + 1}`}
-                      className="col-span-1 h-7 flex items-center justify-center rounded-[2px] border-2 border-[#111111] bg-[#F6F2EB] hover:bg-[#991B1B] hover:text-white cursor-pointer"
+                      className="col-span-1 h-7 flex items-center justify-center rounded-[2px] border-2 border-ink bg-paper-50 hover:bg-danger hover:text-white cursor-pointer"
                     >
                       <Trash2 className="w-3.5 h-3.5" />
                     </button>
@@ -397,7 +397,7 @@ export default function GraphSim() {
             </div>
 
             {error && (
-              <p role="alert" className="rounded-[2px] border-2 border-[#991B1B] bg-[#F6F2EB] px-2.5 py-1.5 font-mono text-xs text-[#991B1B]">
+              <p role="alert" className="rounded-[2px] border-2 border-danger bg-paper-50 px-2.5 py-1.5 font-mono text-xs text-danger">
                 {error}
               </p>
             )}
@@ -424,7 +424,7 @@ export default function GraphSim() {
 
                 return (
                   <div className="space-y-3">
-                    <div className="rounded-[2px] border-2 border-[#111111] bg-[#E6DED4] p-2">
+                    <div className="rounded-[2px] border-2 border-ink bg-paper p-2">
                       <svg viewBox="0 0 560 340" className="w-full h-auto block" role="img" aria-label="Graph diagram">
                         <defs>
                           <marker id="graph-arrow-ink" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
@@ -484,7 +484,7 @@ export default function GraphSim() {
                                   markerEnd={marker}
                                 />
                                 <rect x={lx - 11} y={ly - 9} width={22} height={16} rx={2} fill="#F6F2EB" stroke="#111111" strokeWidth="1.5" />
-                                <text x={lx} y={ly + 3} textAnchor="middle" className="font-mono text-[10px] font-bold fill-[#111111]">
+                                <text x={lx} y={ly + 3} textAnchor="middle" className="font-mono text-xs font-bold fill-ink">
                                   {e.w}
                                 </text>
                               </g>
@@ -531,7 +531,7 @@ export default function GraphSim() {
                                 stroke="#111111"
                                 strokeWidth="1.5"
                               />
-                              <text x={labelX} y={labelY + 3.5} textAnchor="middle" className="font-mono text-[10px] font-bold fill-[#111111]">
+                              <text x={labelX} y={labelY + 3.5} textAnchor="middle" className="font-mono text-xs font-bold fill-ink">
                                 {e.w}
                               </text>
                             </g>
@@ -577,7 +577,7 @@ export default function GraphSim() {
                               {showDist && (
                                 <g transform={`translate(${p.x}, ${p.y + 32})`}>
                                   <rect x={-16} y={-8} width={32} height={15} rx={2} fill="#F6F2EB" stroke="#111111" strokeWidth="1.5" />
-                                  <text x={0} y={3} textAnchor="middle" className="font-mono text-[10px] font-bold fill-[#102D69]">
+                                  <text x={0} y={3} textAnchor="middle" className="font-mono text-xs font-bold fill-cobalt">
                                     {distVal === Infinity ? '∞' : distVal}
                                   </text>
                                 </g>
@@ -589,7 +589,7 @@ export default function GraphSim() {
                     </div>
 
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
-                      <div className="rounded-[2px] border-2 border-[#111111] bg-[#E6DED4] p-2.5">
+                      <div className="rounded-[2px] border-2 border-ink bg-paper p-2.5">
                         <span className={LABEL}>
                           {algoId === 'bfs' && 'Queue'}
                           {algoId === 'dfs' && 'Stack'}
@@ -615,7 +615,7 @@ export default function GraphSim() {
                         )}
                       </div>
 
-                      <div className="rounded-[2px] border-2 border-[#111111] bg-[#E6DED4] p-2.5">
+                      <div className="rounded-[2px] border-2 border-ink bg-paper p-2.5">
                         <span className={LABEL}>
                           {algoId === 'prim' || algoId === 'kruskal' ? 'Total MST Weight' : 'Visited Order'}
                         </span>
@@ -631,8 +631,8 @@ export default function GraphSim() {
 
                     <div
                       role="status"
-                      className={`rounded-[2px] border-2 border-[#111111] px-3 py-2 font-mono text-xs font-bold ${
-                        step.done ? 'bg-[#F5B700] text-[#111111]' : 'bg-[#DCD2C6] text-[#111111]'
+                      className={`rounded-[2px] border-2 border-ink px-3 py-2 font-mono text-xs font-bold ${
+                        step.done ? 'bg-saffron text-ink' : 'bg-paper-200 text-ink'
                       }`}
                     >
                       {step.note}

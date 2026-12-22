@@ -16,11 +16,11 @@ import {
 } from '../../../shared/nbaRecords.js';
 
 const FIELD_CLASS =
-  'w-full px-3 py-2 bg-[#E6DED4] border-2 border-[#111111] rounded-[2px] text-sm font-sans focus:outline-none focus:bg-[#F6F2EB]';
+  'w-full px-3 py-2 bg-paper border-2 border-ink rounded-[2px] text-sm font-sans focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cobalt focus:bg-paper-50';
 const BUTTON_CLASS =
-  'btn-print inline-flex items-center gap-1.5 px-3 py-2 rounded-[2px] border-2 border-[#111111] font-tech text-xs font-bold uppercase tracking-wider cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed';
+  'btn-print inline-flex items-center gap-1.5 px-3 py-2 rounded-[2px] border-2 border-ink font-tech text-xs font-bold uppercase tracking-wider cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed';
 const ICON_BUTTON_CLASS =
-  'inline-flex items-center justify-center w-8 h-8 rounded-[2px] border-2 border-[#111111] bg-[#F6F2EB] cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed hover:bg-[#E6DED4]';
+  'inline-flex items-center justify-center w-8 h-8 rounded-[2px] border-2 border-ink bg-paper-50 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed hover:bg-paper';
 
 const BUNDLED = normalizeOutcomes(bundledOutcomes);
 
@@ -181,19 +181,19 @@ export default function OutcomesPanel({ token, onSessionExpired, onPasswordChang
   function renderList({ key, prefix, label, short }) {
     const list = rows[key];
     return (
-      <fieldset key={key} className="border-2 border-[#111111] rounded-[2px] bg-[#E6DED4] p-3 sm:p-4 space-y-3 min-w-0">
-        <legend className="px-1.5 font-tech text-sm font-bold uppercase tracking-wider bg-[#F6F2EB] border-2 border-[#111111] rounded-[2px]">
-          {label} <span className="text-[#111111]/60">({list.length})</span>
+      <fieldset key={key} className="border-2 border-ink rounded-[2px] bg-paper p-3 sm:p-4 space-y-3 min-w-0">
+        <legend className="px-1.5 font-tech text-sm font-bold uppercase tracking-wider bg-paper-50 border-2 border-ink rounded-[2px]">
+          {label} <span className="text-ink/65">({list.length})</span>
         </legend>
 
         {key === 'pos' && (
           <div className="space-y-2">
-            <button type="button" onClick={addPoHeadings} disabled={busy} className={`${BUTTON_CLASS} bg-[#F6F2EB] text-[#111111]`}>
+            <button type="button" onClick={addPoHeadings} disabled={busy} className={`${BUTTON_CLASS} bg-paper-50 text-ink`}>
               <ListPlus className="w-3.5 h-3.5" />
               <span>Add PO1-PO12 headings</span>
             </button>
             {(showPoNote || rows.pos.length === 0) && (
-              <p className="flex items-start gap-2 p-2.5 border-2 border-[#111111] rounded-[2px] bg-[#FEF9C3] text-xs text-[#111111] font-medium">
+              <p className="flex items-start gap-2 p-2.5 border-2 border-ink rounded-[2px] bg-[#FEF9C3] text-xs text-ink font-medium">
                 <Info className="w-4 h-4 shrink-0 mt-0.5" />
                 <span>
                   The button fills in only the twelve short PO titles from NBA&apos;s earlier SAR format. Paste the official
@@ -205,7 +205,7 @@ export default function OutcomesPanel({ token, onSessionExpired, onPasswordChang
         )}
 
         {list.length === 0 ? (
-          <p className="text-xs text-[#111111]/70">No {short} yet.</p>
+          <p className="text-xs text-ink/70">No {short} yet.</p>
         ) : (
           <ol className="space-y-2 min-w-0">
             {list.map((row, index) => {
@@ -213,7 +213,7 @@ export default function OutcomesPanel({ token, onSessionExpired, onPasswordChang
               const length = row.text.trim().length;
               return (
                 <li key={row.key} className="flex gap-2 items-start min-w-0">
-                  <span className="font-mono text-xs font-bold px-1.5 py-1 rounded-[2px] bg-[#102D69] text-[#F6F2EB] shrink-0 min-w-[3.25rem] text-center">
+                  <span className="font-mono text-xs font-bold px-1.5 py-1 rounded-[2px] bg-cobalt text-paper-50 shrink-0 min-w-[3.25rem] text-center">
                     {id}
                   </span>
                   <div className="flex-1 min-w-0 space-y-1">
@@ -225,7 +225,7 @@ export default function OutcomesPanel({ token, onSessionExpired, onPasswordChang
                       onChange={(event) => setText(key, index, event.target.value)}
                       className={FIELD_CLASS}
                     />
-                    <p className={`text-[11px] font-mono ${length > OUTCOME_TEXT_MAX ? 'text-[#991B1B] font-bold' : 'text-[#111111]/60'}`}>
+                    <p className={`text-xs font-mono ${length > OUTCOME_TEXT_MAX ? 'text-danger font-bold' : 'text-ink/65'}`}>
                       {length}/{OUTCOME_TEXT_MAX}
                     </p>
                   </div>
@@ -253,7 +253,7 @@ export default function OutcomesPanel({ token, onSessionExpired, onPasswordChang
                       onClick={() => removeRow(key, index)}
                       disabled={busy}
                       aria-label={`Remove ${id}`}
-                      className={`${ICON_BUTTON_CLASS} text-[#991B1B]`}
+                      className={`${ICON_BUTTON_CLASS} text-danger`}
                     >
                       <Trash2 className="w-3.5 h-3.5" />
                     </button>
@@ -264,7 +264,7 @@ export default function OutcomesPanel({ token, onSessionExpired, onPasswordChang
           </ol>
         )}
 
-        <button type="button" onClick={() => addRow(key)} disabled={busy} className={`${BUTTON_CLASS} bg-[#F6F2EB] text-[#111111]`}>
+        <button type="button" onClick={() => addRow(key)} disabled={busy} className={`${BUTTON_CLASS} bg-paper-50 text-ink`}>
           <Plus className="w-3.5 h-3.5" />
           <span>Add {prefix}</span>
         </button>
@@ -275,36 +275,36 @@ export default function OutcomesPanel({ token, onSessionExpired, onPasswordChang
   return (
     <section
       aria-labelledby="outcomes-panel-title"
-      className="border-2 border-[#111111] rounded-[2px] bg-[#F6F2EB] shadow-print p-4 sm:p-5 space-y-5 min-w-0"
+      className="border-2 border-ink rounded-[2px] bg-paper-50 shadow-print p-4 sm:p-5 space-y-5 min-w-0"
     >
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
-          <div className="inline-flex items-center gap-1.5 font-tech text-[11px] font-bold uppercase tracking-widest px-2 py-0.5 bg-[#F5B700] border border-[#111111] rounded-[2px]">
+          <div className="inline-flex items-center gap-1.5 font-tech text-xs font-bold uppercase tracking-widest px-2 py-0.5 bg-saffron border border-ink rounded-[2px]">
             <Target className="w-3.5 h-3.5" />
             <span>NBA RECORDS</span>
           </div>
           <h2 id="outcomes-panel-title" className="font-heading text-3xl font-bold uppercase tracking-tight leading-none mt-2">
             Outcomes
           </h2>
-          <p className="text-xs text-[#111111]/75 mt-1">
+          <p className="text-xs text-ink/75 mt-1">
             The department&apos;s PEOs, POs and PSOs, shown on the public site under the Vision &amp; Mission. Numbers follow
             the order on this form. Every change waits for HOD approval.
           </p>
         </div>
-        <button type="button" onClick={refresh} disabled={loading || busy} className={`${BUTTON_CLASS} bg-[#F6F2EB] text-[#111111]`}>
+        <button type="button" onClick={refresh} disabled={loading || busy} className={`${BUTTON_CLASS} bg-paper-50 text-ink`}>
           <RefreshCw className="w-3.5 h-3.5" />
           <span>Refresh</span>
         </button>
       </div>
 
       {errorMessage && (
-        <div role="alert" className="p-3 border-2 border-[#111111] rounded-[2px] bg-[#FEF2F2] text-xs text-[#991B1B] font-medium flex items-start gap-2">
+        <div role="alert" className="p-3 border-2 border-ink rounded-[2px] bg-danger-bg-soft text-xs text-danger font-medium flex items-start gap-2">
           <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" />
           <span className="break-words">{errorMessage}</span>
         </div>
       )}
       {notice && (
-        <div role="status" className="p-3 border-2 border-[#111111] rounded-[2px] bg-[#F0FDF4] text-xs text-[#166534] font-medium">
+        <div role="status" className="p-3 border-2 border-ink rounded-[2px] bg-success-bg text-xs text-success font-medium">
           {notice}
         </div>
       )}
@@ -312,20 +312,20 @@ export default function OutcomesPanel({ token, onSessionExpired, onPasswordChang
       <ContentReviewCard review={review} busy={busy} onPublish={handlePublish} onDismiss={() => setReview(null)} />
 
       {loading ? (
-        <p className="font-tech text-xs font-bold uppercase tracking-widest text-[#102D69]">Loading outcomes...</p>
+        <p className="font-tech text-xs font-bold uppercase tracking-widest text-cobalt">Loading outcomes...</p>
       ) : (
         <form onSubmit={handleSubmit} aria-label="Edit outcomes" className="space-y-4 min-w-0">
           {OUTCOME_LISTS.map(renderList)}
           <div className="flex flex-wrap items-center gap-2">
-            <button type="submit" disabled={busy || !dirty} className={`${BUTTON_CLASS} bg-[#102D69] text-[#F6F2EB]`}>
+            <button type="submit" disabled={busy || !dirty} className={`${BUTTON_CLASS} bg-cobalt text-paper-50`}>
               <Save className="w-3.5 h-3.5" />
               <span>{busy ? 'Submitting...' : 'Submit for approval'}</span>
             </button>
-            <button type="button" onClick={discard} disabled={busy || !dirty} className={`${BUTTON_CLASS} bg-[#F6F2EB] text-[#111111]`}>
+            <button type="button" onClick={discard} disabled={busy || !dirty} className={`${BUTTON_CLASS} bg-paper-50 text-ink`}>
               <Undo2 className="w-3.5 h-3.5" />
               <span>Discard edits</span>
             </button>
-            <span className="font-tech text-[11px] font-bold uppercase tracking-wider text-[#111111]/70">
+            <span className="font-tech text-xs font-bold uppercase tracking-wider text-ink/70">
               {dirty ? `${changes.length} change${changes.length === 1 ? '' : 's'} not submitted` : 'Matches the published outcomes'}
             </span>
           </div>

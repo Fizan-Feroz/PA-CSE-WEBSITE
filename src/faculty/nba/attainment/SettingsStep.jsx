@@ -71,9 +71,9 @@ function SurveyBox({ token, setup, indirect, onIndirect, onApiError }) {
 
   return (
     <div className="space-y-2 text-xs">
-      {forms === null && <p className="font-tech text-[11px] font-bold uppercase tracking-wider text-[#102D69]">Looking for course exit surveys...</p>}
+      {forms === null && <p className="font-tech text-xs font-bold uppercase tracking-wider text-cobalt">Looking for course exit surveys...</p>}
       {forms !== null && matches.length === 0 && !status && (
-        <p className="text-[#111111]/70">No course exit survey found for {setup.courseCode || 'this course'}{setup.section ? ` · ${setup.section}` : ''}.</p>
+        <p className="text-ink/70">No course exit survey found for {setup.courseCode || 'this course'}{setup.section ? ` · ${setup.section}` : ''}.</p>
       )}
       {matches.length > 0 && (
         <div className="flex flex-wrap items-center gap-2">
@@ -154,7 +154,7 @@ export default function SettingsStep({ setup, onChange, indirect, onIndirect, to
         <NumberField id="att-see-w" label="SEE weight" value={setup.seeWeight} onChange={(v) => onChange({ seeWeight: v })} />
         <NumberField id="att-dir-w" label="Direct weight" value={setup.directWeight} onChange={(v) => onChange({ directWeight: v })} />
         <NumberField id="att-ind-w" label="Indirect weight" value={setup.indirectWeight} onChange={(v) => onChange({ indirectWeight: v })} />
-        <p className="sm:col-span-5 text-[11px] text-[#111111]/70">
+        <p className="sm:col-span-5 text-xs text-ink/70">
           A student meets the target when their marks for a CO reach the target % of that CO's max marks. Defaults: CIE 50 : SEE 50
           (VTU 2022 scheme) and direct 80 : indirect 20.
         </p>
@@ -178,13 +178,13 @@ export default function SettingsStep({ setup, onChange, indirect, onIndirect, to
               <span>if &ge;</span>
               <input type="number" min="0" max="100" step="any" aria-label={`Level ${l.level} minimum percent of students`} value={l.minPercent} onChange={(e) => setLevel(i, { minPercent: numberOr(e.target.value, l.minPercent) })} className={`${FIELD_SM} w-16`} />
               <span>% of students</span>
-              <button type="button" onClick={() => onChange({ levels: levels.filter((_, j) => j !== i) })} aria-label={`Remove level ${l.level}`} className="p-1 border-2 border-[#111111] rounded-[2px] bg-[#F6F2EB] text-[#991B1B] cursor-pointer">
+              <button type="button" onClick={() => onChange({ levels: levels.filter((_, j) => j !== i) })} aria-label={`Remove level ${l.level}`} className="p-1 border-2 border-ink rounded-[2px] bg-paper-50 text-danger cursor-pointer">
                 <Trash2 className="w-3 h-3" />
               </button>
             </li>
           ))}
         </ul>
-        <p className="text-[11px] text-[#111111]/70 mt-2">Below the lowest threshold the level is 0.</p>
+        <p className="text-xs text-ink/70 mt-2">Below the lowest threshold the level is 0.</p>
       </div>
 
       <div className={WELL}>
@@ -197,22 +197,22 @@ export default function SettingsStep({ setup, onChange, indirect, onIndirect, to
             <button type="button" onClick={() => onChange({ outcomes: [...DEFAULT_OUTCOMES] })} className={BUTTON_PLAIN}>Reset list</button>
           </form>
         </div>
-        <div className="overflow-x-auto border-2 border-[#111111] rounded-[2px] bg-[#F6F2EB]">
+        <div className="overflow-x-auto border-2 border-ink rounded-[2px] bg-paper-50">
           <table className="text-xs">
-            <thead className="bg-[#E6DED4]">
+            <thead className="bg-paper">
               <tr>
                 <th scope="col" className={TH}>CO</th>
                 {setup.outcomes.map((po) => (
                   <th key={po} scope="col" className={`${TH} text-center`}>
                     <span className="font-mono">{po}</span>
-                    <button type="button" onClick={() => removeOutcome(po)} aria-label={`Remove ${po}`} className="ml-0.5 text-[#991B1B] cursor-pointer align-middle">×</button>
+                    <button type="button" onClick={() => removeOutcome(po)} aria-label={`Remove ${po}`} className="ml-0.5 text-danger cursor-pointer align-middle">×</button>
                   </th>
                 ))}
               </tr>
             </thead>
             <tbody>
               {setup.cos.map((co) => (
-                <tr key={co.id} className="border-t border-[#111111]/30">
+                <tr key={co.id} className="border-t border-ink/30">
                   <th scope="row" className={`${TD} font-mono text-left`}>{co.id}</th>
                   {setup.outcomes.map((po) => {
                     const v = setup.poMap[co.id]?.[po] || 0;
@@ -222,7 +222,7 @@ export default function SettingsStep({ setup, onChange, indirect, onIndirect, to
                           aria-label={`${co.id} to ${po}`}
                           value={v}
                           onChange={(e) => setMap(co.id, po, Number(e.target.value))}
-                          className={`px-0.5 py-0.5 border border-[#111111] rounded-[2px] font-mono text-xs cursor-pointer ${v ? 'bg-[#F5B700]/40 font-bold' : 'bg-[#E6DED4]'}`}
+                          className={`px-0.5 py-0.5 border border-ink rounded-[2px] font-mono text-xs cursor-pointer ${v ? 'bg-saffron/40 font-bold' : 'bg-paper'}`}
                         >
                           <option value={0}>-</option>
                           <option value={1}>1</option>
@@ -237,12 +237,12 @@ export default function SettingsStep({ setup, onChange, indirect, onIndirect, to
             </tbody>
           </table>
         </div>
-        <p className="text-[11px] text-[#111111]/70 mt-2">3 = strong, 2 = moderate, 1 = slight, - = not mapped.</p>
+        <p className="text-xs text-ink/70 mt-2">3 = strong, 2 = moderate, 1 = slight, - = not mapped.</p>
       </div>
 
       <div className={`${WELL} space-y-3`}>
         <h3 className={H3}>Indirect attainment (course exit survey)</h3>
-        <p className="text-xs text-[#111111]/75">
+        <p className="text-xs text-ink/75">
           Optional. Enter each CO's survey average on a 1-3 scale; it is used directly as that CO's indirect level. Leave blank to
           use direct attainment alone.
         </p>

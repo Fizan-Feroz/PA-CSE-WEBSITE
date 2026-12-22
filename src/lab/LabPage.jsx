@@ -29,16 +29,16 @@ export default function LabPage() {
   }
 
   return (
-    <div className="min-h-screen bg-[#E6DED4] text-[#111111]">
-      <header className="border-b-2 border-[#111111] bg-[#F6F2EB]">
+    <div className="min-h-screen bg-paper text-ink">
+      <header className="border-b-2 border-ink bg-paper-50">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex flex-wrap items-center justify-between gap-3">
           <div>
             <h1 className="font-heading text-3xl sm:text-4xl font-bold uppercase leading-none tracking-wide">CSE Lab</h1>
-            <p className="font-tech text-[11px] font-semibold uppercase tracking-widest text-[#111111]/70">
+            <p className="font-tech text-xs font-semibold uppercase tracking-widest text-ink/70">
               Run, step through and simulate · P.A. College of Engineering
             </p>
           </div>
-          <a href="/" className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-[2px] border-2 border-[#111111] bg-[#E6DED4] shadow-print-sm font-tech text-xs font-bold uppercase tracking-wider">
+          <a href="/" className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-[2px] border-2 border-ink bg-paper shadow-print-sm font-tech text-xs font-bold uppercase tracking-wider">
             <ArrowLeft className="w-3.5 h-3.5" /> Portal
           </a>
         </div>
@@ -49,8 +49,8 @@ export default function LabPage() {
               type="button"
               onClick={() => select(t.id)}
               aria-current={t.id === tabId ? 'page' : undefined}
-              className={`px-3 py-1.5 rounded-[2px] border-2 border-[#111111] shadow-print-sm font-tech text-xs font-bold uppercase tracking-wider cursor-pointer ${
-                t.id === tabId ? 'bg-[#102D69] text-[#F6F2EB]' : 'bg-[#E6DED4] hover:bg-[#F5B700]'
+              className={`px-3 py-1.5 rounded-[2px] border-2 border-ink shadow-print-sm font-tech text-xs font-bold uppercase tracking-wider cursor-pointer ${
+                t.id === tabId ? 'bg-cobalt text-paper-50' : 'bg-paper hover:bg-saffron'
               }`}
             >
               {t.label}

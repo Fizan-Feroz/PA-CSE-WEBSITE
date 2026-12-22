@@ -13,14 +13,14 @@ import {
   speedupCurves
 } from './parallel.js';
 
-const CARD = 'rounded-[2px] border-2 border-[#111111] bg-[#F6F2EB] shadow-print p-4';
-const WELL = 'rounded-[2px] border-2 border-[#111111] bg-[#E6DED4] p-3';
+const CARD = 'rounded-[2px] border-2 border-ink bg-paper-50 shadow-print p-4';
+const WELL = 'rounded-[2px] border-2 border-ink bg-paper p-3';
 const BTN =
-  'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[2px] border-2 border-[#111111] shadow-print-sm font-tech text-xs font-bold uppercase tracking-wider cursor-pointer disabled:opacity-40 disabled:cursor-default';
+  'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[2px] border-2 border-ink shadow-print-sm font-tech text-xs font-bold uppercase tracking-wider cursor-pointer disabled:opacity-40 disabled:cursor-default';
 const INPUT =
-  'w-full rounded-[2px] border-2 border-[#111111] bg-[#F6F2EB] px-2.5 py-1.5 font-mono text-xs outline-none focus:bg-white';
-const LABEL = 'block font-tech text-[11px] font-bold uppercase tracking-wider text-[#102D69] mb-1';
-const PRESET_BTN = `${BTN} bg-[#F6F2EB] hover:bg-[#F5B700] py-1 px-2.5`;
+  'w-full rounded-[2px] border-2 border-ink bg-paper-50 px-2.5 py-1.5 font-mono text-xs outline-none focus:bg-white';
+const LABEL = 'block font-tech text-xs font-bold uppercase tracking-wider text-cobalt mb-1';
+const PRESET_BTN = `${BTN} bg-paper-50 hover:bg-saffron py-1 px-2.5`;
 
 const FEATURES = [
   { id: 'laws', label: 'Speedup Laws', hint: 'Amdahl · Gustafson', icon: LineChart },
@@ -54,7 +54,7 @@ function ErrorBanner({ message }) {
   return (
     <div
       role="alert"
-      className="mt-3 flex items-center gap-2 rounded-[2px] border-2 border-[#111111] bg-[#FEE2E2] px-3 py-2 font-sans text-xs font-semibold text-[#991B1B]"
+      className="mt-3 flex items-center gap-2 rounded-[2px] border-2 border-ink bg-danger-bg px-3 py-2 font-sans text-xs font-semibold text-danger"
     >
       <AlertTriangle className="w-4 h-4 shrink-0" />
       <span>{message}</span>
@@ -66,8 +66,8 @@ function NoteBanner({ step }) {
   return (
     <div
       role="status"
-      className={`rounded-[2px] border-2 border-[#111111] px-3 py-2 font-mono text-xs font-bold ${
-        step.done ? 'bg-[#F5B700] text-[#111111]' : 'bg-[#DCD2C6] text-[#111111]'
+      className={`rounded-[2px] border-2 border-ink px-3 py-2 font-mono text-xs font-bold ${
+        step.done ? 'bg-saffron text-ink' : 'bg-paper-200 text-ink'
       }`}
     >
       {step.note}
@@ -77,8 +77,8 @@ function NoteBanner({ step }) {
 
 function PresetRow({ presets, onPick }) {
   return (
-    <div className="flex flex-wrap items-center gap-2 pb-3 border-b-2 border-[#111111]">
-      <span className="font-tech text-[11px] font-bold uppercase tracking-wider text-[#102D69]">Presets:</span>
+    <div className="flex flex-wrap items-center gap-2 pb-3 border-b-2 border-ink">
+      <span className="font-tech text-xs font-bold uppercase tracking-wider text-cobalt">Presets:</span>
       {presets.map((p) => (
         <button key={p.id} type="button" onClick={() => onPick(p)} className={PRESET_BTN}>
           {p.label}
@@ -91,7 +91,7 @@ function PresetRow({ presets, onPick }) {
 function Stat({ k, v }) {
   return (
     <div className={`${WELL} text-center`}>
-      <div className="font-tech text-[11px] font-bold uppercase tracking-wider text-[#102D69]">{k}</div>
+      <div className="font-tech text-xs font-bold uppercase tracking-wider text-cobalt">{k}</div>
       <div className="font-heading text-2xl font-bold leading-tight break-words">{v}</div>
     </div>
   );
@@ -143,30 +143,30 @@ function CurveChart({ curves, n }) {
   return (
     <svg
       viewBox={`0 0 ${W} ${H}`}
-      className="w-full h-auto block rounded-[2px] border-2 border-[#111111] bg-[#F6F2EB]"
+      className="w-full h-auto block rounded-[2px] border-2 border-ink bg-paper-50"
       role="img"
       aria-label="Amdahl and Gustafson speedup curves"
     >
       {yTicks.map((t) => (
         <g key={t}>
           <line x1={padL} x2={W - padR} y1={sy(t)} y2={sy(t)} stroke="#111111" strokeOpacity="0.15" />
-          <text x={padL - 4} y={sy(t) + 3} textAnchor="end" className="font-mono text-[9px] fill-[#111111]">
+          <text x={padL - 4} y={sy(t) + 3} textAnchor="end" className="font-mono text-xs fill-ink">
             {Number(t.toFixed(1))}
           </text>
         </g>
       ))}
       <line x1={padL} x2={padL} y1={padT} y2={H - padB} stroke="#111111" strokeWidth="2" />
       <line x1={padL} x2={W - padR} y1={H - padB} y2={H - padB} stroke="#111111" strokeWidth="2" />
-      <text x={padL} y={H - padB + 12} textAnchor="middle" className="font-mono text-[9px] fill-[#111111]">1</text>
-      <text x={W - padR} y={H - padB + 12} textAnchor="end" className="font-mono text-[9px] fill-[#111111]">{maxN}</text>
-      <text x={(padL + W - padR) / 2} y={H - 6} textAnchor="middle" className="font-tech text-[10px] font-bold uppercase fill-[#102D69]">
+      <text x={padL} y={H - padB + 12} textAnchor="middle" className="font-mono text-xs fill-ink">1</text>
+      <text x={W - padR} y={H - padB + 12} textAnchor="end" className="font-mono text-xs fill-ink">{maxN}</text>
+      <text x={(padL + W - padR) / 2} y={H - 6} textAnchor="middle" className="font-tech text-xs font-bold uppercase fill-cobalt">
         processors n
       </text>
-      <text x={10} y={padT + 4} className="font-tech text-[10px] font-bold uppercase fill-[#102D69]">S</text>
+      <text x={10} y={padT + 4} className="font-tech text-xs font-bold uppercase fill-cobalt">S</text>
       {limit !== null && limit <= maxY && (
         <g>
           <line x1={padL} x2={W - padR} y1={sy(limit)} y2={sy(limit)} stroke="#991B1B" strokeWidth="1.5" strokeDasharray="5 3" />
-          <text x={W - padR - 2} y={sy(limit) - 3} textAnchor="end" className="font-mono text-[9px] font-bold fill-[#991B1B]">
+          <text x={W - padR - 2} y={sy(limit) - 3} textAnchor="end" className="font-mono text-xs font-bold fill-danger">
             limit 1/(1-p) = {limit}
           </text>
         </g>
@@ -174,7 +174,7 @@ function CurveChart({ curves, n }) {
       <path d={path('gustafson')} fill="none" stroke="#F5B700" strokeWidth="3" />
       <path d={path('amdahl')} fill="none" stroke="#102D69" strokeWidth="3" />
       <line x1={sx(markN)} x2={sx(markN)} y1={padT} y2={H - padB} stroke="#111111" strokeWidth="1.5" strokeDasharray="2 3" />
-      <text x={sx(markN)} y={padT + 8} textAnchor={markN > maxN / 2 ? 'end' : 'start'} className="font-mono text-[9px] font-bold fill-[#111111]">
+      <text x={sx(markN)} y={padT + 8} textAnchor={markN > maxN / 2 ? 'end' : 'start'} className="font-mono text-xs font-bold fill-ink">
         {markN > maxN / 2 ? '' : ' '}n={markN}
       </text>
     </svg>
@@ -224,18 +224,18 @@ function LawsPanel() {
             <Stat k="Gustafson Eff." v={result.g.efficiency} />
           </div>
           <CurveChart curves={result.c} n={result.n} />
-          <div className="flex flex-wrap gap-3 font-tech text-[11px] font-bold uppercase tracking-wider">
+          <div className="flex flex-wrap gap-3 font-tech text-xs font-bold uppercase tracking-wider">
             <span className="inline-flex items-center gap-1.5">
-              <span className="inline-block w-5 h-1.5 bg-[#102D69] border border-[#111111]" /> Amdahl (fixed size)
+              <span className="inline-block w-5 h-1.5 bg-cobalt border border-ink" /> Amdahl (fixed size)
             </span>
             <span className="inline-flex items-center gap-1.5">
-              <span className="inline-block w-5 h-1.5 bg-[#F5B700] border border-[#111111]" /> Gustafson (scaled)
+              <span className="inline-block w-5 h-1.5 bg-saffron border border-ink" /> Gustafson (scaled)
             </span>
           </div>
-          <div className="rounded-[2px] border-2 border-[#111111] bg-[#DCD2C6] px-3 py-2 font-mono text-xs font-bold space-y-1.5">
+          <div className="rounded-[2px] border-2 border-ink bg-paper-200 px-3 py-2 font-mono text-xs font-bold space-y-1.5">
             <div>{result.a.note}</div>
             <div>{result.g.note}</div>
-            <div className="text-[#102D69]">{result.c.note}</div>
+            <div className="text-cobalt">{result.c.note}</div>
           </div>
         </div>
       )}
@@ -294,14 +294,14 @@ function OmpGantt({ step, threads }) {
   return (
     <svg
       viewBox={`0 0 ${W} ${H}`}
-      className="w-full h-auto block rounded-[2px] border-2 border-[#111111] bg-[#F6F2EB]"
+      className="w-full h-auto block rounded-[2px] border-2 border-ink bg-paper-50"
       style={{ minWidth: 300 }}
       role="img"
       aria-label="Thread timeline"
     >
       {Array.from({ length: threads }, (_, t) => (
         <g key={t}>
-          <text x={labelW - 4} y={t * rowH + 17} textAnchor="end" className="font-mono text-[10px] font-bold fill-[#102D69]">
+          <text x={labelW - 4} y={t * rowH + 17} textAnchor="end" className="font-mono text-xs font-bold fill-cobalt">
             T{t}
           </text>
           <line x1={labelW} x2={W - 8} y1={t * rowH + rowH} y2={t * rowH + rowH} stroke="#111111" strokeOpacity="0.15" />
@@ -328,7 +328,7 @@ function OmpGantt({ step, threads }) {
                 y={c.thread * rowH + 16}
                 textAnchor="middle"
                 fill={threadText(c.thread)}
-                className="font-mono text-[9px] font-bold"
+                className="font-mono text-xs font-bold"
               >
                 {c.from === c.to ? c.from : `${c.from}-${c.to}`}
               </text>
@@ -338,7 +338,7 @@ function OmpGantt({ step, threads }) {
       })}
       <line x1={labelW} x2={W - 8} y1={threads * rowH} y2={threads * rowH} stroke="#111111" strokeWidth="2" />
       {ticks.map((t, i) => (
-        <text key={i} x={sx(t)} y={threads * rowH + 14} textAnchor={i === 0 ? 'start' : i === ticks.length - 1 ? 'end' : 'middle'} className="font-mono text-[9px] fill-[#111111]">
+        <text key={i} x={sx(t)} y={threads * rowH + 14} textAnchor={i === 0 ? 'start' : i === ticks.length - 1 ? 'end' : 'middle'} className="font-mono text-xs fill-ink">
           {t}
         </text>
       ))}
@@ -390,7 +390,7 @@ function OmpPanel() {
           <input type="text" value={form.costs} onChange={(e) => set('costs', e.target.value)} aria-label="Iteration costs" className={INPUT} placeholder="e.g. 1 1 2 2 4 4" spellCheck={false} />
         </label>
         <div className="mt-3">
-          <button type="button" onClick={() => run()} className={`${BTN} bg-[#F5B700] hover:bg-[#102D69] hover:text-[#F6F2EB]`}>
+          <button type="button" onClick={() => run()} className={`${BTN} bg-saffron hover:bg-cobalt hover:text-paper-50`}>
             <Play className="w-3.5 h-3.5" /> Run Schedule
           </button>
         </div>
@@ -421,8 +421,8 @@ function OmpPanel() {
                           <span
                             key={i}
                             title={`iteration ${i}: ${o === null ? 'unassigned' : `thread ${o}`}`}
-                            className={`min-w-8 px-1 py-0.5 rounded-[2px] border-2 text-center font-mono text-[10px] font-bold ${
-                              inLatest ? 'border-[#F5B700] outline outline-2 outline-[#111111]' : 'border-[#111111]'
+                            className={`min-w-8 px-1 py-0.5 rounded-[2px] border-2 text-center font-mono text-xs font-bold ${
+                              inLatest ? 'border-saffron outline outline-2 outline-ink' : 'border-ink'
                             }`}
                             style={
                               o === null
@@ -526,7 +526,7 @@ function MpiDiagram({ step, ranks, root, op }) {
   return (
     <svg
       viewBox="0 0 320 300"
-      className="w-full max-w-[360px] mx-auto block rounded-[2px] border-2 border-[#111111] bg-[#F6F2EB]"
+      className="w-full max-w-[360px] mx-auto block rounded-[2px] border-2 border-ink bg-paper-50"
       role="img"
       aria-label="MPI ranks and messages"
     >
@@ -564,10 +564,10 @@ function MpiDiagram({ step, ranks, root, op }) {
         return (
           <g key={i}>
             <rect x={p.x - boxW / 2} y={p.y - 16} width={boxW} height={32} rx={2} fill={fill} stroke="#111111" strokeWidth={i === root ? 3.5 : 2} />
-            <text x={p.x} y={p.y - 4} textAnchor="middle" fill={textFill} className="font-mono text-[8px] font-bold" opacity="0.8">
+            <text x={p.x} y={p.y - 4} textAnchor="middle" fill={textFill} className="font-mono text-xs font-bold" opacity="0.8">
               {i === root ? `P${i}★` : `P${i}`}
             </text>
-            <text x={p.x} y={p.y + 9} textAnchor="middle" fill={textFill} className="font-mono text-[10px] font-bold">
+            <text x={p.x} y={p.y + 9} textAnchor="middle" fill={textFill} className="font-mono text-xs font-bold">
               {text.length > 7 ? `${text.slice(0, 6)}…` : text}
             </text>
           </g>
@@ -601,7 +601,7 @@ function MpiPanel() {
               type="button"
               aria-pressed={form.op === o.id}
               onClick={() => set('op', o.id)}
-              className={`${BTN} ${form.op === o.id ? 'bg-[#102D69] text-[#F6F2EB]' : 'bg-[#E6DED4] hover:bg-[#F5B700]'}`}
+              className={`${BTN} ${form.op === o.id ? 'bg-cobalt text-paper-50' : 'bg-paper hover:bg-saffron'}`}
             >
               MPI_{o.label}
             </button>
@@ -633,7 +633,7 @@ function MpiPanel() {
           <input type="text" value={form.data} onChange={(e) => set('data', e.target.value)} aria-label="MPI data" className={INPUT} spellCheck={false} />
         </label>
         <div className="mt-3">
-          <button type="button" onClick={() => run()} className={`${BTN} bg-[#F5B700] hover:bg-[#102D69] hover:text-[#F6F2EB]`}>
+          <button type="button" onClick={() => run()} className={`${BTN} bg-saffron hover:bg-cobalt hover:text-paper-50`}>
             <Play className="w-3.5 h-3.5" /> Run MPI_{MPI_OPS.find((o) => o.id === form.op).label}
           </button>
         </div>
@@ -652,23 +652,23 @@ function MpiPanel() {
                   <div className="grid grid-cols-1 md:grid-cols-12 gap-4 items-start">
                     <div className={`${WELL} md:col-span-6`}>
                       <MpiDiagram step={step} ranks={sim.ranks} root={sim.root} op={sim.op} />
-                      <p className="mt-2 font-mono text-[10px] text-[#111111]/70 text-center">
+                      <p className="mt-2 font-mono text-xs text-ink/70 text-center">
                         ★ = root · gold box = receiving this step · arrows = messages
                       </p>
                     </div>
                     <div className="md:col-span-6 space-y-3">
                       <div className={`${WELL} overflow-x-auto`}>
                         <span className={LABEL}>Per-Rank Memory</span>
-                        <table className="w-full border-collapse text-left font-mono text-[11px]">
+                        <table className="w-full border-collapse text-left font-mono text-xs">
                           <thead>
-                            <tr className="border-b-2 border-[#111111] font-tech uppercase text-[#102D69]">
+                            <tr className="border-b-2 border-ink font-tech uppercase text-cobalt">
                               <th className="p-1">Rank</th>
                               <th className="p-1">{sim.op === 'reduce' ? 'Partial' : 'Holds'}</th>
                             </tr>
                           </thead>
                           <tbody>
                             {cells.map((c, i) => (
-                              <tr key={i} className={`border-b border-[#111111]/20 ${step.messages.some((m) => m.to === i) ? 'bg-[#F5B700]/45 font-bold' : ''}`}>
+                              <tr key={i} className={`border-b border-ink/20 ${step.messages.some((m) => m.to === i) ? 'bg-saffron/45 font-bold' : ''}`}>
                                 <td className="p-1">{i === sim.root ? `${i} (root)` : i}</td>
                                 <td className="p-1 break-all">{c === null ? '—' : Array.isArray(c) ? `[${c.join(', ')}]` : String(c)}</td>
                               </tr>
@@ -683,8 +683,8 @@ function MpiPanel() {
                             {step.collected.map((v, i) => (
                               <span
                                 key={i}
-                                className={`min-w-10 px-2 py-0.5 rounded-[2px] border-2 border-[#111111] text-center font-mono text-xs font-bold ${
-                                  v === null ? 'bg-[#F6F2EB] text-[#111111]/45' : 'bg-[#102D69] text-[#F6F2EB]'
+                                className={`min-w-10 px-2 py-0.5 rounded-[2px] border-2 border-ink text-center font-mono text-xs font-bold ${
+                                  v === null ? 'bg-paper-50 text-ink/65' : 'bg-cobalt text-paper-50'
                                 }`}
                               >
                                 {v === null ? '—' : String(v)}
@@ -720,21 +720,21 @@ export default function ParallelSim() {
   return (
     <section className="space-y-4">
       <div className={CARD}>
-        <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b-2 border-[#111111]">
+        <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b-2 border-ink">
           <div>
             <div className="flex flex-wrap items-center gap-2">
               <h2 className="font-heading text-2xl sm:text-3xl font-bold uppercase leading-none tracking-wide">
                 Parallel Computing Simulator
               </h2>
-              <span className="inline-flex items-center px-2 py-0.5 rounded-[2px] border-2 border-[#111111] bg-[#F5B700] font-mono text-xs font-bold">
+              <span className="inline-flex items-center px-2 py-0.5 rounded-[2px] border-2 border-ink bg-saffron font-mono text-xs font-bold">
                 BCS702
               </span>
             </div>
-            <p className="font-sans text-xs text-[#111111]/80 mt-1">
+            <p className="font-sans text-xs text-ink/80 mt-1">
               Speedup laws, OpenMP loop scheduling and MPI collective communication, step by step.
             </p>
           </div>
-          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-[2px] border-2 border-[#111111] bg-[#E6DED4] font-tech text-xs font-bold uppercase tracking-wider text-[#102D69]">
+          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-[2px] border-2 border-ink bg-paper font-tech text-xs font-bold uppercase tracking-wider text-cobalt">
             <Cpu className="w-3.5 h-3.5" /> {meta.hint}
           </span>
         </div>
@@ -748,7 +748,7 @@ export default function ParallelSim() {
                 type="button"
                 aria-pressed={active}
                 onClick={() => setSection(item.id)}
-                className={`${BTN} ${active ? 'bg-[#102D69] text-[#F6F2EB]' : 'bg-[#E6DED4] hover:bg-[#F5B700]'}`}
+                className={`${BTN} ${active ? 'bg-cobalt text-paper-50' : 'bg-paper hover:bg-saffron'}`}
               >
                 <Icon className="w-3.5 h-3.5" />
                 {item.label}

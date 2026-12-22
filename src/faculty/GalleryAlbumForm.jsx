@@ -16,12 +16,12 @@ import {
 } from './galleryUtils';
 
 const FIELD_CLASS =
-  'w-full px-3 py-2 bg-[#E6DED4] border-2 border-[#111111] rounded-[2px] text-sm font-sans focus:outline-none focus:bg-[#F6F2EB]';
-const LABEL_CLASS = 'block font-tech text-[11px] font-bold uppercase tracking-wider';
+  'w-full px-3 py-2 bg-paper border-2 border-ink rounded-[2px] text-sm font-sans focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cobalt focus:bg-paper-50';
+const LABEL_CLASS = 'block font-tech text-xs font-bold uppercase tracking-wider';
 const BUTTON_CLASS =
-  'btn-print inline-flex items-center gap-1.5 px-3 py-2 rounded-[2px] border-2 border-[#111111] font-tech text-xs font-bold uppercase tracking-wider cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed';
+  'btn-print inline-flex items-center gap-1.5 px-3 py-2 rounded-[2px] border-2 border-ink font-tech text-xs font-bold uppercase tracking-wider cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed';
 const FILE_INPUT_CLASS =
-  'block w-full text-xs file:mr-3 file:px-3 file:py-2 file:border-2 file:border-[#111111] file:rounded-[2px] file:bg-[#F6F2EB] file:font-tech file:text-xs file:font-bold file:uppercase file:cursor-pointer disabled:opacity-50';
+  'block w-full text-xs file:mr-3 file:px-3 file:py-2 file:border-2 file:border-ink file:rounded-[2px] file:bg-paper-50 file:font-tech file:text-xs file:font-bold file:uppercase file:cursor-pointer disabled:opacity-50';
 
 const FULL_QUALITIES = [0.82, 0.7, 0.6];
 const THUMB_QUALITIES = [0.8, 0.65, 0.5];
@@ -183,13 +183,13 @@ export default function GalleryAlbumForm({
     <form
       onSubmit={handleSubmit}
       aria-label={mode === 'add' ? 'New album' : 'Edit album'}
-      className="border-2 border-[#111111] rounded-[2px] bg-[#E6DED4] p-3 sm:p-4 space-y-4 min-w-0"
+      className="border-2 border-ink rounded-[2px] bg-paper p-3 sm:p-4 space-y-4 min-w-0"
     >
       <div className="flex items-center justify-between gap-2">
         <h3 className="font-tech text-sm font-bold uppercase tracking-wider">
           {mode === 'add' ? 'New album' : 'Edit album'}
         </h3>
-        <button type="button" onClick={onCancel} aria-label="Close album form" className="p-0.5 hover:bg-[#111111]/10 rounded-[2px] cursor-pointer">
+        <button type="button" onClick={onCancel} aria-label="Close album form" className="p-0.5 hover:bg-ink/10 rounded-[2px] cursor-pointer">
           <X className="w-4 h-4" />
         </button>
       </div>
@@ -218,7 +218,7 @@ export default function GalleryAlbumForm({
         </div>
       </div>
 
-      <fieldset className="border-2 border-[#111111] rounded-[2px] bg-[#F6F2EB] p-3 space-y-3 min-w-0">
+      <fieldset className="border-2 border-ink rounded-[2px] bg-paper-50 p-3 space-y-3 min-w-0">
         <legend className="font-tech text-xs font-bold uppercase tracking-wider px-1">Photos</legend>
 
         <div className="flex items-start gap-2">
@@ -227,7 +227,7 @@ export default function GalleryAlbumForm({
             type="checkbox"
             checked={consent}
             onChange={(e) => setConsent(e.target.checked)}
-            className="mt-0.5 w-4 h-4 shrink-0 accent-[#102D69]"
+            className="mt-0.5 w-4 h-4 shrink-0 accent-cobalt"
           />
           <label htmlFor={ids.consent} className="text-xs font-semibold leading-snug">
             People in these photos agreed to them being published
@@ -245,7 +245,7 @@ export default function GalleryAlbumForm({
             onChange={handleFiles}
             className={FILE_INPUT_CLASS}
           />
-          <p className="text-[11px] text-[#111111]/70">
+          <p className="text-xs text-ink/70">
             Each photo is resized in your browser (1600 px, with a 400 px thumbnail) and uploaded one at a time.
             Photos you add but do not submit are removed after 24 hours.
           </p>
@@ -262,15 +262,15 @@ export default function GalleryAlbumForm({
               aria-valuemin={0}
               aria-valuemax={progress.total}
               aria-valuenow={progress.done}
-              className="h-3 border-2 border-[#111111] rounded-[2px] bg-[#E6DED4] overflow-hidden"
+              className="h-3 border-2 border-ink rounded-[2px] bg-paper overflow-hidden"
             >
-              <div className="h-full bg-[#102D69]" style={{ width: `${(progress.done / progress.total) * 100}%` }} />
+              <div className="h-full bg-cobalt" style={{ width: `${(progress.done / progress.total) * 100}%` }} />
             </div>
           </div>
         )}
 
         {photoErrors.length > 0 && (
-          <ul role="alert" className="space-y-1 text-xs text-[#991B1B] font-medium">
+          <ul role="alert" className="space-y-1 text-xs text-danger font-medium">
             {photoErrors.map((item, index) => (
               <li key={`${item.name}-${index}`} className="flex items-start gap-2 min-w-0">
                 <AlertTriangle className="w-3.5 h-3.5 shrink-0 mt-0.5" />
@@ -287,22 +287,22 @@ export default function GalleryAlbumForm({
         </p>
 
         {photoCount === 0 ? (
-          <p className="text-xs text-[#111111]/70">No photos yet. An album needs at least one photo.</p>
+          <p className="text-xs text-ink/70">No photos yet. An album needs at least one photo.</p>
         ) : (
           <ul className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3 min-w-0">
             {form.photos.map((photo, index) => {
               const number = index + 1;
               const captionId = `${uid}-caption-${index}`;
               return (
-                <li key={photo.id} className="border-2 border-[#111111] rounded-[2px] bg-[#E6DED4] p-2 space-y-2 min-w-0">
+                <li key={photo.id} className="border-2 border-ink rounded-[2px] bg-paper p-2 space-y-2 min-w-0">
                   <img
                     src={photo.thumbUrl}
                     alt={photo.caption ? photo.caption : `Photo ${number}`}
                     loading="lazy"
-                    className="w-full h-28 object-cover border-2 border-[#111111] rounded-[2px] bg-[#DCD2C6]"
+                    className="w-full h-28 object-cover border-2 border-ink rounded-[2px] bg-paper-200"
                   />
                   <div className="space-y-1 min-w-0">
-                    <label htmlFor={captionId} className="block font-tech text-[10px] font-bold uppercase tracking-wider">
+                    <label htmlFor={captionId} className="block font-tech text-xs font-bold uppercase tracking-wider">
                       Caption for photo {number}
                     </label>
                     <input
@@ -310,7 +310,7 @@ export default function GalleryAlbumForm({
                       value={photo.caption}
                       maxLength={200}
                       onChange={(e) => updatePhotoCaption(photo.id, e.target.value)}
-                      className="w-full px-2 py-1 bg-[#F6F2EB] border-2 border-[#111111] rounded-[2px] text-xs font-sans"
+                      className="w-full px-2 py-1 bg-paper-50 border-2 border-ink rounded-[2px] text-xs font-sans"
                     />
                   </div>
                   <div className="flex flex-wrap gap-1.5">
@@ -319,7 +319,7 @@ export default function GalleryAlbumForm({
                       disabled={busy || uploading || deletingId === photo.id}
                       onClick={() => setForm((current) => ({ ...current, photos: current.photos.filter((item) => item.id !== photo.id) }))}
                       aria-label={`Remove photo ${number} from this album`}
-                      className={`${BUTTON_CLASS} bg-[#F6F2EB] text-[#111111] text-[10px] px-2 py-1`}
+                      className={`${BUTTON_CLASS} bg-paper-50 text-ink text-xs px-2 py-1`}
                     >
                       <span>Remove</span>
                     </button>
@@ -329,7 +329,7 @@ export default function GalleryAlbumForm({
                         disabled={busy || uploading || deletingId === photo.id}
                         onClick={() => handleDeletePermanently(photo)}
                         aria-label={`Delete photo ${number} permanently`}
-                        className={`${BUTTON_CLASS} bg-[#FEF2F2] text-[#991B1B] text-[10px] px-2 py-1`}
+                        className={`${BUTTON_CLASS} bg-danger-bg-soft text-danger text-xs px-2 py-1`}
                       >
                         <Trash2 className="w-3 h-3" />
                         <span>{deletingId === photo.id ? 'Deleting...' : 'Delete permanently'}</span>
@@ -344,18 +344,18 @@ export default function GalleryAlbumForm({
       </fieldset>
 
       {formError && (
-        <div role="alert" className="p-3 border-2 border-[#111111] rounded-[2px] bg-[#FEF2F2] text-xs text-[#991B1B] font-medium flex items-start gap-2">
+        <div role="alert" className="p-3 border-2 border-ink rounded-[2px] bg-danger-bg-soft text-xs text-danger font-medium flex items-start gap-2">
           <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" />
           <span className="break-words">{formError}</span>
         </div>
       )}
 
       <div className="flex flex-wrap gap-2">
-        <button type="submit" disabled={busy || uploading} className={`${BUTTON_CLASS} bg-[#102D69] text-[#F6F2EB]`}>
+        <button type="submit" disabled={busy || uploading} className={`${BUTTON_CLASS} bg-cobalt text-paper-50`}>
           <Save className="w-3.5 h-3.5" />
           <span>{busy ? 'Submitting...' : 'Submit for approval'}</span>
         </button>
-        <button type="button" onClick={onCancel} disabled={busy} className={`${BUTTON_CLASS} bg-[#F6F2EB] text-[#111111]`}>
+        <button type="button" onClick={onCancel} disabled={busy} className={`${BUTTON_CLASS} bg-paper-50 text-ink`}>
           <span>Cancel</span>
         </button>
       </div>

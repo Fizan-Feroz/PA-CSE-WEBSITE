@@ -105,7 +105,8 @@ export default function App() {
   }
 
   return (
-    <div className="min-h-screen bg-[#E6DED4] text-[#111111] selection:bg-[#102D69] selection:text-[#F6F2EB]">
+    <div className="min-h-screen bg-paper text-ink selection:bg-cobalt selection:text-paper-50">
+      <a href="#main-content" className="skip-link">Skip to content</a>
       
       {/* Search Command Palette Modal */}
       <SearchModal
@@ -152,6 +153,8 @@ export default function App() {
         showGallery={hasGallery}
       />
 
+      <div id="main-content" tabIndex={-1} className="outline-none" />
+
       {/* Landing hero: poster type + 3D print plate of a semester's courses */}
       <HeroLanding
         prefersReducedMotion={prefersReducedMotion}
@@ -162,44 +165,44 @@ export default function App() {
       />
 
       {/* Vision & Mission Callout Plaque (Direct from pace.edu.in) */}
-      <section className="py-8 bg-[#F6F2EB] border-b-2 border-[#111111]">
+      <section className="py-8 bg-paper-50 border-b-2 border-ink">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
             
             {/* Vision */}
-            <div className="lg:col-span-5 bg-[#E6DED4] border-2 border-[#111111] shadow-print-sm p-6 rounded-[2px] flex flex-col justify-between">
+            <div className="lg:col-span-5 bg-paper border-2 border-ink shadow-print-sm p-6 rounded-[2px] flex flex-col justify-between">
               <div>
-                <span className="font-tech text-xs font-bold uppercase tracking-widest text-[#102D69] block mb-1">
+                <span className="font-tech text-xs font-bold uppercase tracking-widest text-cobalt block mb-1">
                   DEPARTMENT VISION · PACE MANGALURU
                 </span>
-                <h3 className="font-heading text-3xl font-bold uppercase text-[#111111] mb-2 leading-none">
+                <h3 className="font-heading text-3xl font-bold uppercase text-ink mb-2 leading-none">
                   COMPETENT PROFESSIONALS FOR INDUSTRY &amp; SOCIETY
                 </h3>
-                <p className="font-sans text-xs sm:text-sm text-[#111111]/85 font-medium leading-relaxed italic">
+                <p className="font-sans text-xs sm:text-sm text-ink/85 font-medium leading-relaxed italic">
                   "{collegeInfo.vision}"
                 </p>
               </div>
-              <div className="pt-4 mt-4 border-t border-[#111111]/20 flex items-center justify-between text-xs font-tech font-bold uppercase text-[#102D69]">
+              <div className="pt-4 mt-4 border-t border-ink/20 flex items-center justify-between text-xs font-tech font-bold uppercase text-cobalt">
                 <span>Head of Department: {collegeInfo.vicePrincipalAndHod}</span>
-                <span className="font-mono text-[#111111]">{collegeInfo.contact.hodEmail}</span>
+                <span className="font-mono text-ink">{collegeInfo.contact.hodEmail}</span>
               </div>
             </div>
 
             {/* Mission */}
-            <div className="lg:col-span-7 bg-[#E6DED4] border-2 border-[#111111] shadow-print-sm p-6 rounded-[2px]">
-              <span className="font-tech text-xs font-bold uppercase tracking-widest text-[#102D69] block mb-1">
+            <div className="lg:col-span-7 bg-paper border-2 border-ink shadow-print-sm p-6 rounded-[2px]">
+              <span className="font-tech text-xs font-bold uppercase tracking-widest text-cobalt block mb-1">
                 DEPARTMENT MISSION OBJECTIVES
               </span>
-              <h3 className="font-heading text-3xl font-bold uppercase text-[#111111] mb-3 leading-none">
+              <h3 className="font-heading text-3xl font-bold uppercase text-ink mb-3 leading-none">
                 FOUR PILLARS OF ACADEMIC EXCELLENCE
               </h3>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 {collegeInfo.mission.map((m, idx) => (
-                  <div key={idx} className="p-3 bg-[#F6F2EB] border border-[#111111] rounded-[2px] flex gap-2.5 items-start">
-                    <span className="font-mono text-xs font-bold px-1.5 py-0.5 rounded-[2px] bg-[#102D69] text-[#F6F2EB] shrink-0">
+                  <div key={idx} className="p-3 bg-paper-50 border border-ink rounded-[2px] flex gap-2.5 items-start">
+                    <span className="font-mono text-xs font-bold px-1.5 py-0.5 rounded-[2px] bg-cobalt text-paper-50 shrink-0">
                       M{idx + 1}
                     </span>
-                    <p className="font-sans text-xs text-[#111111]/85 font-medium leading-relaxed">
+                    <p className="font-sans text-xs text-ink/85 font-medium leading-relaxed">
                       {m}
                     </p>
                   </div>
@@ -241,9 +244,9 @@ export default function App() {
       {/* Mounted (and three.js downloaded) only when a visitor scrolls near it */}
       <LoadWhenNear
         anchorId="timeline-observatory"
-        placeholder={<div className="h-96 border-t-2 border-[#111111] bg-[#E6DED4]" aria-hidden="true" />}
+        placeholder={<div className="h-96 border-t-2 border-ink bg-paper" aria-hidden="true" />}
       >
-        <Suspense fallback={<div className="h-96 border-t-2 border-[#111111] bg-[#E6DED4]" aria-hidden="true" />}>
+        <Suspense fallback={<div className="h-96 border-t-2 border-ink bg-paper" aria-hidden="true" />}>
           <TimelineObservatory3D />
         </Suspense>
       </LoadWhenNear>
@@ -268,62 +271,62 @@ export default function App() {
       {hasGallery && (
         <LoadWhenNear
           anchorId="gallery-section"
-          placeholder={<div className="h-96 border-t-2 border-[#111111] bg-[#E6DED4]" aria-hidden="true" />}
+          placeholder={<div className="h-96 border-t-2 border-ink bg-paper" aria-hidden="true" />}
         >
-          <Suspense fallback={<div className="h-96 border-t-2 border-[#111111] bg-[#E6DED4]" aria-hidden="true" />}>
+          <Suspense fallback={<div className="h-96 border-t-2 border-ink bg-paper" aria-hidden="true" />}>
             <GallerySection />
           </Suspense>
         </LoadWhenNear>
       )}
 
       {/* Department Footer with Authentic Contact Details */}
-      <footer className="border-t-2 border-[#111111] bg-[#111111] py-12 text-[#F6F2EB] font-tech text-xs">
+      <footer className="border-t-2 border-ink bg-ink py-12 text-paper-50 font-tech text-xs">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
           <div className="space-y-1 text-left">
-            <p className="font-heading text-2xl font-bold uppercase text-[#F6F2EB] tracking-wider leading-none">
+            <p className="font-heading text-2xl font-bold uppercase text-paper-50 tracking-wider leading-none">
               DEPARTMENT OF COMPUTER SCIENCE &amp; ENGINEERING
             </p>
-            <p className="text-[#F6F2EB]/80 uppercase tracking-wider">
+            <p className="text-paper-50/80 uppercase tracking-wider">
               P.A. College of Engineering (PACE), Nadupadav, Montepadav Post, Mangaluru - 574153
             </p>
-            <p className="font-mono text-[#F5B700] text-[11px] uppercase">
+            <p className="font-mono text-saffron text-xs uppercase">
               Affiliated to VTU Belagavi · Approved by AICTE New Delhi · Accredited by NBA Tier-1
             </p>
-            <div className="flex flex-wrap items-center gap-4 pt-2 text-[#F6F2EB]/70 font-mono text-[11px]">
+            <div className="flex flex-wrap items-center gap-4 pt-2 text-paper-50/70 font-mono text-xs">
               <span className="flex items-center gap-1">
-                <Phone className="w-3.5 h-3.5 text-[#F5B700]" /> {collegeInfo.contact.phone}
+                <Phone className="w-3.5 h-3.5 text-saffron" /> {collegeInfo.contact.phone}
               </span>
               <span className="flex items-center gap-1">
-                <Mail className="w-3.5 h-3.5 text-[#F5B700]" /> {collegeInfo.contact.hodEmail}
+                <Mail className="w-3.5 h-3.5 text-saffron" /> {collegeInfo.contact.hodEmail}
               </span>
               <span className="flex items-center gap-1">
-                <MapPin className="w-3.5 h-3.5 text-[#F5B700]" /> 12.85° N · 74.96° E
+                <MapPin className="w-3.5 h-3.5 text-saffron" /> 12.85° N · 74.96° E
               </span>
             </div>
           </div>
 
-          <div className="flex flex-wrap items-center gap-6 font-bold uppercase tracking-wider text-[#F6F2EB]">
-            <a href="#student-hub-section" className="hover:text-[#F5B700] transition-colors underline-offset-4 hover:underline">Student Hub</a>
-            <a href="#curriculum-section" className="hover:text-[#F5B700] transition-colors underline-offset-4 hover:underline">Materials</a>
-            <a href="#local-ai-section" className="hover:text-[#F5B700] transition-colors underline-offset-4 hover:underline">Local AI</a>
-            <a href="/lab" className="hover:text-[#F5B700] transition-colors underline-offset-4 hover:underline">CSE Lab</a>
-            <a href="#faculty-section" className="hover:text-[#F5B700] transition-colors underline-offset-4 hover:underline">Faculty</a>
-            <a href="#labs-section" className="hover:text-[#F5B700] transition-colors underline-offset-4 hover:underline">Labs</a>
+          <div className="flex flex-wrap items-center gap-6 font-bold uppercase tracking-wider text-paper-50">
+            <a href="#student-hub-section" className="hover:text-saffron transition-colors underline-offset-4 hover:underline">Student Hub</a>
+            <a href="#curriculum-section" className="hover:text-saffron transition-colors underline-offset-4 hover:underline">Materials</a>
+            <a href="#local-ai-section" className="hover:text-saffron transition-colors underline-offset-4 hover:underline">Local AI</a>
+            <a href="/lab" className="hover:text-saffron transition-colors underline-offset-4 hover:underline">CSE Lab</a>
+            <a href="#faculty-section" className="hover:text-saffron transition-colors underline-offset-4 hover:underline">Faculty</a>
+            <a href="#labs-section" className="hover:text-saffron transition-colors underline-offset-4 hover:underline">Labs</a>
             <button 
               onClick={() => setIsSearchOpen(true)}
-              className="text-[#F5B700] underline cursor-pointer"
+              className="text-saffron underline cursor-pointer"
             >
               Spotlight Search (Ctrl+K)
             </button>
-            <a href="/faculty" className="text-[#F6F2EB]/70 hover:text-[#F5B700] underline">
+            <a href="/faculty" className="text-paper-50/70 hover:text-saffron underline">
               FACULTY DESK
             </a>
           </div>
         </div>
 
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-8 pt-6 border-t border-[#F6F2EB]/20 flex flex-col sm:flex-row items-center justify-between gap-3 text-[#F6F2EB]/60 text-[11px] uppercase tracking-widest">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-8 pt-6 border-t border-paper-50/20 flex flex-col sm:flex-row items-center justify-between gap-3 text-paper-50/60 text-xs uppercase tracking-widest">
           <p>© {CURRENT_YEAR} Department of CSE · P.A. College of Engineering Mangaluru (pace.edu.in).</p>
-          <p className="font-mono text-[#F5B700]">Official Department Portal · Print Brutalist Architecture with 3D Astrolabe</p>
+          <p className="font-mono text-saffron">Official Department Portal · Print Brutalist Architecture with 3D Astrolabe</p>
         </div>
       </footer>
 

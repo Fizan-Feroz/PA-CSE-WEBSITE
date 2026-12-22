@@ -145,16 +145,16 @@ export default function GuidesTab() {
           <button
             type="button"
             onClick={() => openGuide(null)}
-            className={`${BTN_BASE} bg-[#F6F2EB] hover:bg-[#F5B700] text-[#111111]`}
+            className={`${BTN_BASE} bg-paper-50 hover:bg-saffron text-ink`}
           >
             <ArrowLeft className="w-3.5 h-3.5" />
             All Guides
           </button>
 
           <div className="flex flex-wrap items-center gap-2">
-            <span className="inline-flex items-center gap-2 px-3 py-1.5 rounded-[2px] border-2 border-[#111111] bg-[#F6F2EB] shadow-print-sm font-mono text-xs font-bold text-[#111111]">
+            <span className="inline-flex items-center gap-2 px-3 py-1.5 rounded-[2px] border-2 border-ink bg-paper-50 shadow-print-sm font-mono text-xs font-bold text-ink">
               <span>{doneCount}/{totalSteps} STEPS DONE</span>
-              <span className="px-1.5 py-0.5 rounded-[2px] bg-[#F5B700] border border-[#111111] text-[10px]">
+              <span className="px-1.5 py-0.5 rounded-[2px] bg-saffron border border-ink text-xs">
                 {pct}%
               </span>
             </span>
@@ -162,7 +162,7 @@ export default function GuidesTab() {
               <button
                 type="button"
                 onClick={() => resetGuideProgress(selectedGuide.id)}
-                className={`${BTN_BASE} bg-[#E6DED4] hover:bg-[#DCD2C6] text-[#111111]`}
+                className={`${BTN_BASE} bg-paper hover:bg-paper-200 text-ink`}
               >
                 <RotateCcw className="w-3.5 h-3.5" />
                 Reset
@@ -171,55 +171,55 @@ export default function GuidesTab() {
           </div>
         </div>
 
-        <header className="bg-[#F6F2EB] border-2 border-[#111111] shadow-print rounded-[2px] p-5 space-y-4">
-          <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b-2 border-[#111111]">
+        <header className="bg-paper-50 border-2 border-ink shadow-print rounded-[2px] p-5 space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b-2 border-ink">
             <div className="flex flex-wrap items-center gap-2">
-              <span className="font-tech text-xs font-bold uppercase tracking-wider px-2 py-0.5 rounded-[2px] bg-[#102D69] text-[#F6F2EB] border border-[#111111]">
+              <span className="font-tech text-xs font-bold uppercase tracking-wider px-2 py-0.5 rounded-[2px] bg-cobalt text-paper-50 border border-ink">
                 {selectedGuide.domain}
               </span>
-              <span className="font-tech text-xs font-bold uppercase tracking-wider px-2 py-0.5 rounded-[2px] bg-[#F5B700] text-[#111111] border border-[#111111]">
+              <span className="font-tech text-xs font-bold uppercase tracking-wider px-2 py-0.5 rounded-[2px] bg-saffron text-ink border border-ink">
                 {selectedGuide.level}
               </span>
             </div>
-            <span className="inline-flex items-center gap-1 font-mono text-xs font-bold text-[#111111]/80">
-              <Clock className="w-3.5 h-3.5 text-[#102D69]" />
+            <span className="inline-flex items-center gap-1 font-mono text-xs font-bold text-ink/80">
+              <Clock className="w-3.5 h-3.5 text-cobalt" />
               {selectedGuide.duration}
             </span>
           </div>
 
           <div>
-            <h2 className="font-heading text-3xl sm:text-4xl font-bold uppercase leading-none text-[#111111]">
+            <h2 className="font-heading text-3xl sm:text-4xl font-bold uppercase leading-none text-ink">
               {selectedGuide.title}
             </h2>
-            <p className="font-sans text-xs sm:text-sm text-[#111111]/85 leading-relaxed mt-2">
+            <p className="font-sans text-xs sm:text-sm text-ink/85 leading-relaxed mt-2">
               {selectedGuide.summary}
             </p>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-3 border-t-2 border-[#111111]">
-            <div className="bg-[#E6DED4] border-2 border-[#111111] rounded-[2px] p-3.5">
-              <h3 className="font-tech text-xs font-bold uppercase tracking-widest text-[#102D69] mb-2">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-3 border-t-2 border-ink">
+            <div className="bg-paper border-2 border-ink rounded-[2px] p-3.5">
+              <h3 className="font-tech text-xs font-bold uppercase tracking-widest text-cobalt mb-2">
                 Prerequisites
               </h3>
-              <ul className="space-y-1.5 font-sans text-xs text-[#111111]/90">
+              <ul className="space-y-1.5 font-sans text-xs text-ink/90">
                 {prerequisites.map((item, i) => (
                   <li key={i} className="flex items-start gap-2">
-                    <span className="mt-1.5 w-1.5 h-1.5 bg-[#102D69] shrink-0" />
+                    <span className="mt-1.5 w-1.5 h-1.5 bg-cobalt shrink-0" />
                     <span>{item}</span>
                   </li>
                 ))}
               </ul>
             </div>
 
-            <div className="bg-[#E6DED4] border-2 border-[#111111] rounded-[2px] p-3.5">
-              <h3 className="font-tech text-xs font-bold uppercase tracking-widest text-[#102D69] mb-2">
+            <div className="bg-paper border-2 border-ink rounded-[2px] p-3.5">
+              <h3 className="font-tech text-xs font-bold uppercase tracking-widest text-cobalt mb-2">
                 Tech Stack
               </h3>
               <div className="flex flex-wrap gap-1.5">
                 {stack.map((tech, i) => (
                   <span
                     key={i}
-                    className="font-mono text-xs font-bold px-2 py-0.5 rounded-[2px] bg-[#F6F2EB] text-[#111111] border border-[#111111]"
+                    className="font-mono text-xs font-bold px-2 py-0.5 rounded-[2px] bg-paper-50 text-ink border border-ink"
                   >
                     {tech}
                   </span>
@@ -239,47 +239,47 @@ export default function GuidesTab() {
             return (
               <li
                 key={idx}
-                className={`border-2 border-[#111111] shadow-print-sm rounded-[2px] p-4 sm:p-5 transition-colors ${
-                  isDone ? 'bg-[#DCD2C6]' : 'bg-[#F6F2EB]'
+                className={`border-2 border-ink shadow-print-sm rounded-[2px] p-4 sm:p-5 transition-colors ${
+                  isDone ? 'bg-paper-200' : 'bg-paper-50'
                 }`}
               >
                 <div className="flex flex-wrap items-start justify-between gap-3">
                   <div className="flex flex-wrap items-center gap-2.5 min-w-0 flex-1">
                     <span
-                      className={`font-mono text-xs font-bold px-2 py-0.5 rounded-[2px] border-2 border-[#111111] shrink-0 ${
-                        isDone ? 'bg-[#102D69] text-[#F6F2EB]' : 'bg-[#F5B700] text-[#111111]'
+                      className={`font-mono text-xs font-bold px-2 py-0.5 rounded-[2px] border-2 border-ink shrink-0 ${
+                        isDone ? 'bg-cobalt text-paper-50' : 'bg-saffron text-ink'
                       }`}
                     >
                       STEP {String(idx + 1).padStart(2, '0')}
                     </span>
-                    <h3 className="font-tech text-lg sm:text-xl font-bold uppercase text-[#111111] leading-snug">
+                    <h3 className="font-tech text-lg sm:text-xl font-bold uppercase text-ink leading-snug">
                       {step.title}
                     </h3>
                   </div>
 
-                  <label className="inline-flex items-center gap-2 px-2.5 py-1 rounded-[2px] border-2 border-[#111111] bg-[#E6DED4] hover:bg-[#F5B700] cursor-pointer select-none font-tech text-xs font-bold uppercase tracking-wider shrink-0">
+                  <label className="inline-flex items-center gap-2 px-2.5 py-1 rounded-[2px] border-2 border-ink bg-paper hover:bg-saffron cursor-pointer select-none font-tech text-xs font-bold uppercase tracking-wider shrink-0">
                     <input
                       type="checkbox"
                       checked={isDone}
                       onChange={() => toggleStep(selectedGuide.id, idx, totalSteps)}
-                      className="w-4 h-4 accent-[#102D69] cursor-pointer"
+                      className="w-4 h-4 accent-cobalt cursor-pointer"
                     />
                     <span>{isDone ? 'Completed' : 'Mark Done'}</span>
                   </label>
                 </div>
 
-                <p className="font-sans text-xs sm:text-sm text-[#111111]/90 leading-relaxed mt-3">
+                <p className="font-sans text-xs sm:text-sm text-ink/90 leading-relaxed mt-3">
                   {step.detail}
                 </p>
 
                 {hasCode && (
-                  <div className="mt-3 border-2 border-[#111111] rounded-[2px] overflow-hidden bg-[#111111] text-[#F6F2EB]">
-                    <div className="flex items-center justify-between px-3 py-1.5 bg-[#102D69] border-b border-[#F6F2EB]/20 font-mono text-[11px] uppercase">
+                  <div className="mt-3 border-2 border-ink rounded-[2px] overflow-hidden bg-ink text-paper-50">
+                    <div className="flex items-center justify-between px-3 py-1.5 bg-cobalt border-b border-paper-50/20 font-mono text-xs uppercase">
                       <span>STEP {String(idx + 1).padStart(2, '0')} SNIPPET</span>
                       <button
                         type="button"
                         onClick={() => handleCopyCode(step.code, stepKey)}
-                        className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-[2px] bg-[#F5B700] hover:bg-[#F6F2EB] text-[#111111] border border-[#111111] font-bold cursor-pointer"
+                        className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-[2px] bg-saffron hover:bg-paper-50 text-ink border border-ink font-bold cursor-pointer"
                       >
                         {isCopied ? <Check className="w-3 h-3" /> : <Copy className="w-3 h-3" />}
                         <span>{isCopied ? 'COPIED' : 'COPY'}</span>
@@ -296,8 +296,8 @@ export default function GuidesTab() {
         </ol>
 
         {resources.length > 0 && (
-          <section className="bg-[#F6F2EB] border-2 border-[#111111] shadow-print-sm rounded-[2px] p-5">
-            <h3 className="font-tech text-sm font-bold uppercase tracking-widest text-[#102D69] mb-3">
+          <section className="bg-paper-50 border-2 border-ink shadow-print-sm rounded-[2px] p-5">
+            <h3 className="font-tech text-sm font-bold uppercase tracking-widest text-cobalt mb-3">
               Reference Resources
             </h3>
             <ul className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
@@ -313,13 +313,13 @@ export default function GuidesTab() {
                         href={rawUrl}
                         target={isHttp ? '_blank' : undefined}
                         rel={isHttp ? 'noopener noreferrer' : undefined}
-                        className="flex items-center justify-between gap-2 px-3 py-2 rounded-[2px] border-2 border-[#111111] bg-[#E6DED4] hover:bg-[#F5B700] shadow-print-sm font-tech text-xs font-bold uppercase tracking-wider text-[#111111]"
+                        className="flex items-center justify-between gap-2 px-3 py-2 rounded-[2px] border-2 border-ink bg-paper hover:bg-saffron shadow-print-sm font-tech text-xs font-bold uppercase tracking-wider text-ink"
                       >
                         <span className="truncate">{res.label}</span>
-                        <ExternalLink className="w-3.5 h-3.5 shrink-0 text-[#102D69]" />
+                        <ExternalLink className="w-3.5 h-3.5 shrink-0 text-cobalt" />
                       </a>
                     ) : (
-                      <span className="flex items-center px-3 py-2 rounded-[2px] border-2 border-[#111111] bg-[#E6DED4] font-tech text-xs font-bold uppercase tracking-wider text-[#111111]">
+                      <span className="flex items-center px-3 py-2 rounded-[2px] border-2 border-ink bg-paper font-tech text-xs font-bold uppercase tracking-wider text-ink">
                         {res.label}
                       </span>
                     )}
@@ -335,21 +335,21 @@ export default function GuidesTab() {
 
   return (
     <div className="space-y-6">
-      <div className="bg-[#F6F2EB] border-2 border-[#111111] shadow-print-sm rounded-[2px] p-5">
-        <span className="font-tech text-xs font-bold tracking-widest text-[#102D69] uppercase flex items-center gap-1.5">
-          <BookOpen className="w-4 h-4 text-[#102D69]" />
+      <div className="bg-paper-50 border-2 border-ink shadow-print-sm rounded-[2px] p-5">
+        <span className="font-tech text-xs font-bold tracking-widest text-cobalt uppercase flex items-center gap-1.5">
+          <BookOpen className="w-4 h-4 text-cobalt" />
           START A PROJECT FROM SCRATCH
         </span>
-        <h2 className="font-heading text-3xl sm:text-4xl font-bold uppercase text-[#111111] leading-none mt-1">
+        <h2 className="font-heading text-3xl sm:text-4xl font-bold uppercase text-ink leading-none mt-1">
           PROJECT STARTER GUIDES
         </h2>
-        <p className="font-sans text-xs sm:text-sm text-[#111111]/75 max-w-2xl mt-2">
+        <p className="font-sans text-xs sm:text-sm text-ink/75 max-w-2xl mt-2">
           Pick a starter guide below to walk through setup, core code snippets, and verification steps. Step checkboxes save automatically in your browser.
         </p>
       </div>
 
       {guideList.length === 0 ? (
-        <div className="bg-[#F6F2EB] border-2 border-[#111111] shadow-print-sm rounded-[2px] p-6 font-tech text-sm font-bold uppercase">
+        <div className="bg-paper-50 border-2 border-ink shadow-print-sm rounded-[2px] p-6 font-tech text-sm font-bold uppercase">
           No project guides available yet.
         </div>
       ) : (
@@ -364,29 +364,29 @@ export default function GuidesTab() {
             return (
               <article
                 key={guide.id}
-                className="bg-[#F6F2EB] border-2 border-[#111111] shadow-print rounded-[2px] p-5 flex flex-col justify-between gap-4"
+                className="bg-paper-50 border-2 border-ink shadow-print rounded-[2px] p-5 flex flex-col justify-between gap-4"
               >
                 <div className="space-y-3">
-                  <div className="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b-2 border-[#111111]">
+                  <div className="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b-2 border-ink">
                     <div className="flex flex-wrap items-center gap-1.5">
-                      <span className="font-tech text-xs font-bold uppercase tracking-wider px-2 py-0.5 rounded-[2px] bg-[#102D69] text-[#F6F2EB] border border-[#111111]">
+                      <span className="font-tech text-xs font-bold uppercase tracking-wider px-2 py-0.5 rounded-[2px] bg-cobalt text-paper-50 border border-ink">
                         {guide.domain}
                       </span>
-                      <span className="font-tech text-xs font-bold uppercase tracking-wider px-2 py-0.5 rounded-[2px] bg-[#F5B700] text-[#111111] border border-[#111111]">
+                      <span className="font-tech text-xs font-bold uppercase tracking-wider px-2 py-0.5 rounded-[2px] bg-saffron text-ink border border-ink">
                         {guide.level}
                       </span>
                     </div>
-                    <span className="inline-flex items-center gap-1 font-mono text-xs font-bold text-[#111111]/80">
-                      <Clock className="w-3.5 h-3.5 text-[#102D69]" />
+                    <span className="inline-flex items-center gap-1 font-mono text-xs font-bold text-ink/80">
+                      <Clock className="w-3.5 h-3.5 text-cobalt" />
                       {guide.duration}
                     </span>
                   </div>
 
                   <div>
-                    <h3 className="font-heading text-2xl sm:text-3xl font-bold uppercase leading-tight text-[#111111]">
+                    <h3 className="font-heading text-2xl sm:text-3xl font-bold uppercase leading-tight text-ink">
                       {guide.title}
                     </h3>
-                    <p className="font-sans text-xs sm:text-sm text-[#111111]/85 leading-relaxed mt-1.5">
+                    <p className="font-sans text-xs sm:text-sm text-ink/85 leading-relaxed mt-1.5">
                       {guide.summary}
                     </p>
                   </div>
@@ -395,7 +395,7 @@ export default function GuidesTab() {
                     {stack.map((tech, idx) => (
                       <span
                         key={idx}
-                        className="font-mono text-[11px] font-bold px-2 py-0.5 rounded-[2px] bg-[#E6DED4] text-[#111111] border border-[#111111]"
+                        className="font-mono text-xs font-bold px-2 py-0.5 rounded-[2px] bg-paper text-ink border border-ink"
                       >
                         {tech}
                       </span>
@@ -403,14 +403,14 @@ export default function GuidesTab() {
                   </div>
                 </div>
 
-                <div className="pt-3 border-t-2 border-[#111111] flex flex-wrap items-center justify-between gap-3">
+                <div className="pt-3 border-t-2 border-ink flex flex-wrap items-center justify-between gap-3">
                   <div className="space-y-1">
-                    <span className="block font-mono text-xs font-bold text-[#111111]">
+                    <span className="block font-mono text-xs font-bold text-ink">
                       {doneCount}/{totalSteps} steps done
                     </span>
-                    <div className="w-28 h-2 border border-[#111111] bg-[#E6DED4] rounded-[2px] overflow-hidden">
+                    <div className="w-28 h-2 border border-ink bg-paper rounded-[2px] overflow-hidden">
                       <div
-                        className="h-full bg-[#102D69] transition-all"
+                        className="h-full bg-cobalt transition-all"
                         style={{ width: `${pct}%` }}
                       />
                     </div>
@@ -419,7 +419,7 @@ export default function GuidesTab() {
                   <button
                     type="button"
                     onClick={() => openGuide(guide.id)}
-                    className={`${BTN_BASE} bg-[#102D69] hover:bg-[#163A96] text-[#F6F2EB]`}
+                    className={`${BTN_BASE} bg-cobalt hover:bg-cobalt-light text-paper-50`}
                   >
                     <span>
                       {doneCount > 0 && doneCount < totalSteps

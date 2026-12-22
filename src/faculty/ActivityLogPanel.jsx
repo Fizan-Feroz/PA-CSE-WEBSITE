@@ -218,14 +218,14 @@ export default function ActivityLogPanel({
   return (
     <div className="space-y-4 min-w-0">
       {/* Header & Filters */}
-      <section className="border-2 border-[#111111] rounded-[2px] bg-[#F6F2EB] shadow-print p-3 sm:p-4 space-y-3">
-        <div className="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b-2 border-[#111111]">
+      <section className="border-2 border-ink rounded-[2px] bg-paper-50 shadow-print p-3 sm:p-4 space-y-3">
+        <div className="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b-2 border-ink">
           <div className="flex items-center gap-2 min-w-0">
-            <ScrollText className="w-4 h-4 text-[#102D69] shrink-0" />
+            <ScrollText className="w-4 h-4 text-cobalt shrink-0" />
             <h2 className="font-tech text-xs sm:text-sm font-bold uppercase tracking-wider truncate">
               ACTIVITY LOG
             </h2>
-            <span className="font-tech text-[10px] font-bold uppercase tracking-wider px-1.5 py-0.5 bg-[#E6DED4] border border-[#111111] rounded-[2px] shrink-0">
+            <span className="font-tech text-xs font-bold uppercase tracking-wider px-1.5 py-0.5 bg-paper border border-ink rounded-[2px] shrink-0">
               {canViewAll ? 'ALL USERS' : 'MY ACTIVITY'}
             </span>
           </div>
@@ -235,7 +235,7 @@ export default function ActivityLogPanel({
               type="button"
               onClick={handleRefresh}
               disabled={loading || loadingMore}
-              className="btn-print inline-flex items-center gap-1 px-2.5 py-1.5 rounded-[2px] bg-[#E6DED4] hover:bg-[#DCD2C6] disabled:opacity-50 font-tech text-xs font-bold uppercase tracking-wider cursor-pointer"
+              className="btn-print inline-flex items-center gap-1 px-2.5 py-1.5 rounded-[2px] bg-paper hover:bg-paper-200 disabled:opacity-50 font-tech text-xs font-bold uppercase tracking-wider cursor-pointer"
             >
               <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />
               <span>REFRESH</span>
@@ -244,7 +244,7 @@ export default function ActivityLogPanel({
               type="button"
               onClick={handleExportCsv}
               disabled={entries.length === 0}
-              className="btn-print inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[2px] bg-[#F5B700] hover:bg-[#E0A800] disabled:opacity-50 disabled:cursor-not-allowed text-[#111111] font-tech text-xs font-bold uppercase tracking-wider cursor-pointer"
+              className="btn-print inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[2px] bg-saffron hover:bg-saffron-dark disabled:opacity-50 disabled:cursor-not-allowed text-ink font-tech text-xs font-bold uppercase tracking-wider cursor-pointer"
             >
               <Download className="w-3.5 h-3.5" />
               <span>EXPORT CSV ({entries.length})</span>
@@ -273,7 +273,7 @@ export default function ActivityLogPanel({
                     setDraftFilters((prev) => ({ ...prev, actor: e.target.value }))
                   }
                   placeholder="Username or (unknown)"
-                  className="w-full px-2.5 py-1.5 bg-[#E6DED4] border-2 border-[#111111] rounded-[2px] text-xs font-mono focus:outline-none focus:bg-[#F6F2EB]"
+                  className="w-full px-2.5 py-1.5 bg-paper border-2 border-ink rounded-[2px] text-xs font-mono focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cobalt focus:bg-paper-50"
                 />
                 <datalist id="log-actor-suggestions">
                   {actorSuggestions.map((actor) => (
@@ -296,7 +296,7 @@ export default function ActivityLogPanel({
                 onChange={(e) =>
                   setDraftFilters((prev) => ({ ...prev, action: e.target.value }))
                 }
-                className="w-full px-2.5 py-1.5 bg-[#E6DED4] border-2 border-[#111111] rounded-[2px] text-xs font-sans focus:outline-none focus:bg-[#F6F2EB]"
+                className="w-full px-2.5 py-1.5 bg-paper border-2 border-ink rounded-[2px] text-xs font-sans focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cobalt focus:bg-paper-50"
               >
                 <option value="">All actions</option>
                 {actionOptions.map((item) => (
@@ -321,7 +321,7 @@ export default function ActivityLogPanel({
                 onChange={(e) =>
                   setDraftFilters((prev) => ({ ...prev, from: e.target.value }))
                 }
-                className="w-full px-2.5 py-1.5 bg-[#E6DED4] border-2 border-[#111111] rounded-[2px] text-xs font-mono focus:outline-none focus:bg-[#F6F2EB]"
+                className="w-full px-2.5 py-1.5 bg-paper border-2 border-ink rounded-[2px] text-xs font-mono focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cobalt focus:bg-paper-50"
               />
             </div>
 
@@ -339,7 +339,7 @@ export default function ActivityLogPanel({
                 onChange={(e) =>
                   setDraftFilters((prev) => ({ ...prev, to: e.target.value }))
                 }
-                className="w-full px-2.5 py-1.5 bg-[#E6DED4] border-2 border-[#111111] rounded-[2px] text-xs font-mono focus:outline-none focus:bg-[#F6F2EB]"
+                className="w-full px-2.5 py-1.5 bg-paper border-2 border-ink rounded-[2px] text-xs font-mono focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cobalt focus:bg-paper-50"
               />
             </div>
           </div>
@@ -349,7 +349,7 @@ export default function ActivityLogPanel({
               <button
                 type="submit"
                 disabled={loading || loadingMore}
-                className="btn-print inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-[2px] bg-[#102D69] hover:bg-[#163A96] disabled:opacity-50 text-[#F6F2EB] font-tech text-xs font-bold uppercase tracking-wider cursor-pointer"
+                className="btn-print inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-[2px] bg-cobalt hover:bg-cobalt-light disabled:opacity-50 text-paper-50 font-tech text-xs font-bold uppercase tracking-wider cursor-pointer"
               >
                 <Filter className="w-3.5 h-3.5" />
                 <span>APPLY FILTERS</span>
@@ -358,14 +358,14 @@ export default function ActivityLogPanel({
                 type="button"
                 onClick={handleClearFilters}
                 disabled={loading || loadingMore}
-                className="btn-print inline-flex items-center gap-1 px-3 py-1.5 rounded-[2px] bg-[#E6DED4] hover:bg-[#DCD2C6] disabled:opacity-50 font-tech text-xs font-bold uppercase tracking-wider cursor-pointer"
+                className="btn-print inline-flex items-center gap-1 px-3 py-1.5 rounded-[2px] bg-paper hover:bg-paper-200 disabled:opacity-50 font-tech text-xs font-bold uppercase tracking-wider cursor-pointer"
               >
                 <RotateCcw className="w-3.5 h-3.5" />
                 <span>CLEAR</span>
               </button>
             </div>
 
-            <p className="font-mono text-[11px] text-[#111111]/75">
+            <p className="font-mono text-xs text-ink/75">
               Showing {entries.length} row{entries.length === 1 ? '' : 's'}
               {hasActiveFilters ? ' (filtered)' : ''}
               {nextBefore !== null ? ' · more available' : ''}
@@ -377,7 +377,7 @@ export default function ActivityLogPanel({
       {errorMessage && (
         <div
           role="alert"
-          className="border-2 border-[#111111] rounded-[2px] bg-[#FEF2F2] shadow-print-sm p-3 text-xs sm:text-sm text-[#991B1B] font-medium flex items-start gap-2"
+          className="border-2 border-ink rounded-[2px] bg-danger-bg-soft shadow-print-sm p-3 text-xs sm:text-sm text-danger font-medium flex items-start gap-2"
         >
           <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" />
           <span className="break-words">{errorMessage}</span>
@@ -385,48 +385,48 @@ export default function ActivityLogPanel({
       )}
 
       {/* Results */}
-      <section className="border-2 border-[#111111] rounded-[2px] bg-[#F6F2EB] shadow-print min-w-0">
+      <section className="border-2 border-ink rounded-[2px] bg-paper-50 shadow-print min-w-0">
         {loading && entries.length === 0 ? (
-          <div className="p-6 text-center font-mono text-xs text-[#111111]/75">
+          <div className="p-6 text-center font-mono text-xs text-ink/75">
             Loading activity log...
           </div>
         ) : entries.length === 0 ? (
-          <div className="p-5 text-xs text-[#111111]/75">
+          <div className="p-5 text-xs text-ink/75">
             No activity log entries match the selected filters.
           </div>
         ) : (
           <>
             {/* Mobile cards (< md) */}
-            <ol className="md:hidden divide-y-2 divide-[#111111]">
+            <ol className="md:hidden divide-y-2 divide-ink">
               {entries.map((entry) => (
                 <li key={entry.id} className="p-3 space-y-1.5 min-w-0">
                   <div className="flex flex-wrap items-center justify-between gap-1.5">
                     <div className="flex flex-wrap items-center gap-1.5 min-w-0">
                       <span
-                        className={`font-tech text-[10px] font-bold uppercase tracking-wider px-1.5 py-0.5 border border-[#111111] rounded-[2px] ${
+                        className={`font-tech text-xs font-bold uppercase tracking-wider px-1.5 py-0.5 border border-ink rounded-[2px] ${
                           entry.result === 'denied'
-                            ? 'bg-[#991B1B] text-[#F6F2EB]'
-                            : 'bg-[#166534] text-[#F6F2EB]'
+                            ? 'bg-danger text-paper-50'
+                            : 'bg-success text-paper-50'
                         }`}
                       >
                         {String(entry.result || 'ok').toUpperCase()}
                       </span>
-                      <span className="font-tech text-xs font-bold uppercase tracking-wider text-[#102D69]">
+                      <span className="font-tech text-xs font-bold uppercase tracking-wider text-cobalt">
                         {getActionLabel(entry.action)}
                       </span>
                     </div>
-                    <span className="font-mono text-[10px] text-[#111111]/70">
+                    <span className="font-mono text-xs text-ink/70">
                       #{entry.id}
                     </span>
                   </div>
 
-                  <div className="font-mono text-[11px] text-[#111111]/75">
+                  <div className="font-mono text-xs text-ink/75">
                     {formatDateTime(entry.at)}
                   </div>
 
                   <div className="text-xs space-y-0.5 break-words">
                     <div>
-                      <span className="font-tech text-[10px] font-bold uppercase tracking-wider text-[#111111]/65 mr-1">
+                      <span className="font-tech text-xs font-bold uppercase tracking-wider text-ink/65 mr-1">
                         Actor:
                       </span>
                       <span className="font-mono font-semibold break-all">
@@ -434,21 +434,21 @@ export default function ActivityLogPanel({
                       </span>
                     </div>
                     <div>
-                      <span className="font-tech text-[10px] font-bold uppercase tracking-wider text-[#111111]/65 mr-1">
+                      <span className="font-tech text-xs font-bold uppercase tracking-wider text-ink/65 mr-1">
                         Action:
                       </span>
                       <span className="font-mono break-all">{entry.action}</span>
                     </div>
                     {entry.target && (
                       <div>
-                        <span className="font-tech text-[10px] font-bold uppercase tracking-wider text-[#111111]/65 mr-1">
+                        <span className="font-tech text-xs font-bold uppercase tracking-wider text-ink/65 mr-1">
                           Target:
                         </span>
                         <span className="font-mono break-all">{entry.target}</span>
                       </div>
                     )}
                     {entry.detail && (
-                      <div className="text-[#111111]/85 pt-0.5 break-words">{entry.detail}</div>
+                      <div className="text-ink/85 pt-0.5 break-words">{entry.detail}</div>
                     )}
                   </div>
                 </li>
@@ -459,7 +459,7 @@ export default function ActivityLogPanel({
             <div className="hidden md:block overflow-x-auto">
               <table className="w-full text-left border-collapse text-xs">
                 <thead>
-                  <tr className="bg-[#DCD2C6] border-b-2 border-[#111111] font-tech text-[11px] font-bold uppercase tracking-wider text-[#111111]">
+                  <tr className="bg-paper-200 border-b-2 border-ink font-tech text-xs font-bold uppercase tracking-wider text-ink">
                     <th className="py-2.5 px-3 whitespace-nowrap">Time</th>
                     <th className="py-2.5 px-3 whitespace-nowrap">Person</th>
                     <th className="py-2.5 px-3 whitespace-nowrap">Action</th>
@@ -468,21 +468,21 @@ export default function ActivityLogPanel({
                     <th className="py-2.5 px-3">Detail</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#111111]/30">
+                <tbody className="divide-y divide-ink/30">
                   {entries.map((entry) => (
-                    <tr key={entry.id} className="hover:bg-[#E6DED4]/60 align-top">
-                      <td className="py-2.5 px-3 font-mono text-[11px] whitespace-nowrap text-[#111111]/80">
+                    <tr key={entry.id} className="hover:bg-paper/60 align-top">
+                      <td className="py-2.5 px-3 font-mono text-xs whitespace-nowrap text-ink/80">
                         <div>{formatDateTime(entry.at)}</div>
-                        <div className="text-[10px] text-[#111111]/55">#{entry.id}</div>
+                        <div className="text-xs text-ink/65">#{entry.id}</div>
                       </td>
                       <td className="py-2.5 px-3 font-mono font-semibold break-all max-w-[140px]">
                         {entry.actor || '—'}
                       </td>
                       <td className="py-2.5 px-3 whitespace-nowrap">
-                        <div className="font-tech font-bold uppercase tracking-wider text-[#102D69]">
+                        <div className="font-tech font-bold uppercase tracking-wider text-cobalt">
                           {getActionLabel(entry.action)}
                         </div>
-                        <div className="font-mono text-[10px] text-[#111111]/65">
+                        <div className="font-mono text-xs text-ink/65">
                           {entry.action}
                         </div>
                       </td>
@@ -491,16 +491,16 @@ export default function ActivityLogPanel({
                       </td>
                       <td className="py-2.5 px-3 whitespace-nowrap">
                         <span
-                          className={`inline-block font-tech text-[10px] font-bold uppercase tracking-wider px-1.5 py-0.5 border border-[#111111] rounded-[2px] ${
+                          className={`inline-block font-tech text-xs font-bold uppercase tracking-wider px-1.5 py-0.5 border border-ink rounded-[2px] ${
                             entry.result === 'denied'
-                              ? 'bg-[#991B1B] text-[#F6F2EB]'
-                              : 'bg-[#166534] text-[#F6F2EB]'
+                              ? 'bg-danger text-paper-50'
+                              : 'bg-success text-paper-50'
                           }`}
                         >
                           {String(entry.result || 'ok').toUpperCase()}
                         </span>
                       </td>
-                      <td className="py-2.5 px-3 break-words max-w-[280px] text-[#111111]/85">
+                      <td className="py-2.5 px-3 break-words max-w-[280px] text-ink/85">
                         {entry.detail || '—'}
                       </td>
                     </tr>
@@ -512,12 +512,12 @@ export default function ActivityLogPanel({
         )}
 
         {nextBefore !== null && (
-          <div className="p-3 border-t-2 border-[#111111] bg-[#E6DED4] flex justify-center">
+          <div className="p-3 border-t-2 border-ink bg-paper flex justify-center">
             <button
               type="button"
               onClick={handleLoadMore}
               disabled={loadingMore || loading}
-              className="btn-print inline-flex items-center gap-1.5 px-4 py-2 rounded-[2px] bg-[#F6F2EB] hover:bg-[#F5B700] disabled:opacity-50 font-tech text-xs font-bold uppercase tracking-widest cursor-pointer"
+              className="btn-print inline-flex items-center gap-1.5 px-4 py-2 rounded-[2px] bg-paper-50 hover:bg-saffron disabled:opacity-50 font-tech text-xs font-bold uppercase tracking-widest cursor-pointer"
             >
               <ChevronDown className="w-4 h-4" />
               <span>{loadingMore ? 'LOADING MORE...' : 'LOAD MORE'}</span>

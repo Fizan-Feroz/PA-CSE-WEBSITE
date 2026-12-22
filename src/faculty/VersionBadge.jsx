@@ -22,8 +22,8 @@ function getSessionStorage() {
 function CommitRow({ label, value, title }) {
   return (
     <div className="flex items-baseline justify-between gap-2">
-      <span className="text-[#111111]/75">{label}</span>
-      <span className="font-mono text-[11px] font-semibold text-[#111111]" title={title}>
+      <span className="text-ink/75">{label}</span>
+      <span className="font-mono text-xs font-semibold text-ink" title={title}>
         {value}
       </span>
     </div>
@@ -86,19 +86,19 @@ export default function VersionBadge() {
   return (
     <section
       aria-label="Site version"
-      className="border-2 border-[#111111] rounded-[2px] bg-[#F6F2EB] shadow-print-sm p-3 space-y-1.5 text-xs"
+      className="border-2 border-ink rounded-[2px] bg-paper-50 shadow-print-sm p-3 space-y-1.5 text-xs"
     >
-      <div className="font-tech text-[10px] font-bold uppercase tracking-widest text-[#111111]/65">
+      <div className="font-tech text-xs font-bold uppercase tracking-widest text-ink/65">
         VERSION
       </div>
       <CommitRow label="Site build" value={isKnownCommit(BUILD_COMMIT) ? shortSha(BUILD_COMMIT) : BUILD_COMMIT} />
       <CommitRow label="College PC" value={pcLabel} />
       {mainSha && <CommitRow label="GitHub main" value={shortSha(mainSha)} title={mainSha} />}
       {warnings.length > 0 && (
-        <ul className="pt-1.5 mt-0.5 border-t-2 border-[#111111] space-y-1" role="status">
+        <ul className="pt-1.5 mt-0.5 border-t-2 border-ink space-y-1" role="status">
           {warnings.map((text) => (
-            <li key={text} className="flex items-start gap-1.5 font-tech text-[11px] font-bold uppercase tracking-wide leading-tight text-[#111111]">
-              <AlertTriangle className="w-3.5 h-3.5 shrink-0 text-[#111111] fill-[#F5B700]" aria-hidden="true" />
+            <li key={text} className="flex items-start gap-1.5 font-tech text-xs font-bold uppercase tracking-wide leading-tight text-ink">
+              <AlertTriangle className="w-3.5 h-3.5 shrink-0 text-ink fill-saffron" aria-hidden="true" />
               <span>{text}</span>
             </li>
           ))}

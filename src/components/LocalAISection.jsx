@@ -81,27 +81,27 @@ export default function LocalAISection() {
   }
 
   return (
-    <section id="local-ai-section" className="py-12 sm:py-16 border-t-2 border-[#111111] bg-[#F6F2EB]">
+    <section id="local-ai-section" className="py-12 sm:py-16 border-t-2 border-ink bg-paper-50">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
 
         {/* Section Header */}
         <div className="flex flex-col md:flex-row md:items-end justify-between mb-8 gap-4">
           <div>
-            <span className="font-tech text-xs font-bold tracking-widest text-[#102D69] uppercase flex items-center gap-1.5">
-              <Cpu className="w-4 h-4 text-[#102D69]" />
+            <span className="font-tech text-xs font-bold tracking-widest text-cobalt uppercase flex items-center gap-1.5">
+              <Cpu className="w-4 h-4 text-cobalt" />
               OFFLINE CAMPUS &amp; LAPTOP LLM TOOLKIT
             </span>
-            <h2 className="font-heading text-3xl sm:text-5xl font-bold text-[#111111] tracking-wide uppercase mt-1 leading-none">
+            <h2 className="font-heading text-3xl sm:text-5xl font-bold text-ink tracking-wide uppercase mt-1 leading-none">
               LOCAL AI SETUP WORKBENCH
             </h2>
-            <p className="font-sans text-xs sm:text-sm text-[#111111]/75 max-w-2xl mt-2 font-medium">
+            <p className="font-sans text-xs sm:text-sm text-ink/75 max-w-2xl mt-2 font-medium">
               Run private coding assistants and study helpers completely offline on your laptop or LAB-101 workstations—zero API keys, zero subscription fees.
             </p>
           </div>
 
           <button
             onClick={handlePingOllama}
-            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-[2px] bg-[#E6DED4] hover:bg-[#102D69] hover:text-[#F6F2EB] text-[#111111] border-2 border-[#111111] shadow-print-sm font-tech text-xs font-bold uppercase tracking-wider cursor-pointer transition-colors self-start md:self-auto"
+            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-[2px] bg-paper hover:bg-cobalt hover:text-paper-50 text-ink border-2 border-ink shadow-print-sm font-tech text-xs font-bold uppercase tracking-wider cursor-pointer transition-colors self-start md:self-auto"
           >
             <Activity className="w-4 h-4" />
             <span>TEST LOCAL OLLAMA (11434)</span>
@@ -110,11 +110,11 @@ export default function LocalAISection() {
 
         {/* Live Ping Status Banner */}
         {ollamaState.status !== 'idle' && (
-          <div className={`mb-6 p-4 rounded-[2px] border-2 border-[#111111] shadow-print-sm flex flex-col sm:flex-row sm:items-center justify-between gap-2 ${
-            ollamaState.status === 'connected' ? 'bg-[#F5B700]/25' : 'bg-[#E6DED4]'
+          <div className={`mb-6 p-4 rounded-[2px] border-2 border-ink shadow-print-sm flex flex-col sm:flex-row sm:items-center justify-between gap-2 ${
+            ollamaState.status === 'connected' ? 'bg-saffron/25' : 'bg-paper'
           }`}>
-            <div className="font-tech text-xs sm:text-sm font-bold text-[#111111]">
-              <span className="uppercase mr-2 px-1.5 py-0.5 bg-[#111111] text-[#F6F2EB] font-mono text-[10px]">
+            <div className="font-tech text-xs sm:text-sm font-bold text-ink">
+              <span className="uppercase mr-2 px-1.5 py-0.5 bg-ink text-paper-50 font-mono text-xs">
                 {ollamaState.status.toUpperCase()}
               </span>
               {ollamaState.message}
@@ -122,7 +122,7 @@ export default function LocalAISection() {
             {ollamaState.models.length > 0 && (
               <div className="flex flex-wrap gap-1.5">
                 {ollamaState.models.map((m) => (
-                  <span key={m} className="font-mono text-[11px] font-bold px-2 py-0.5 bg-[#F6F2EB] border border-[#111111] rounded-[2px]">
+                  <span key={m} className="font-mono text-xs font-bold px-2 py-0.5 bg-paper-50 border border-ink rounded-[2px]">
                     {m}
                   </span>
                 ))}
@@ -135,9 +135,9 @@ export default function LocalAISection() {
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 mb-8">
 
           {/* Left Controls (5 cols) */}
-          <div className="lg:col-span-5 bg-[#E6DED4] border-2 border-[#111111] shadow-print rounded-[2px] p-5 space-y-5">
+          <div className="lg:col-span-5 bg-paper border-2 border-ink shadow-print rounded-[2px] p-5 space-y-5">
             <div>
-              <span className="font-tech text-xs font-bold uppercase tracking-wider text-[#102D69] block mb-2">
+              <span className="font-tech text-xs font-bold uppercase tracking-wider text-cobalt block mb-2">
                 1. SELECT OPERATING SYSTEM
               </span>
               <div className="grid grid-cols-1 sm:grid-cols-3 lg:grid-cols-1 gap-2">
@@ -145,10 +145,10 @@ export default function LocalAISection() {
                   <button
                     key={o.id}
                     onClick={() => setOsId(o.id)}
-                    className={`px-3 py-2 rounded-[2px] border-2 border-[#111111] font-tech text-xs font-bold uppercase text-left cursor-pointer transition-all ${
+                    className={`px-3 py-2 rounded-[2px] border-2 border-ink font-tech text-xs font-bold uppercase text-left cursor-pointer transition-all ${
                       osId === o.id
-                        ? 'bg-[#102D69] text-[#F6F2EB] shadow-print-sm'
-                        : 'bg-[#F6F2EB] text-[#111111] hover:bg-[#DCD2C6]'
+                        ? 'bg-cobalt text-paper-50 shadow-print-sm'
+                        : 'bg-paper-50 text-ink hover:bg-paper-200'
                     }`}
                   >
                     {o.label}
@@ -158,7 +158,7 @@ export default function LocalAISection() {
             </div>
 
             <div>
-              <span className="font-tech text-xs font-bold uppercase tracking-wider text-[#102D69] block mb-2">
+              <span className="font-tech text-xs font-bold uppercase tracking-wider text-cobalt block mb-2">
                 2. SELECT HARDWARE TIER
               </span>
               <div className="space-y-2">
@@ -166,14 +166,14 @@ export default function LocalAISection() {
                   <button
                     key={p.id}
                     onClick={() => setTierIdx(idx)}
-                    className={`w-full px-3 py-2 rounded-[2px] border-2 border-[#111111] font-tech text-xs font-bold uppercase text-left cursor-pointer transition-all ${
+                    className={`w-full px-3 py-2 rounded-[2px] border-2 border-ink font-tech text-xs font-bold uppercase text-left cursor-pointer transition-all ${
                       tierIdx === idx
-                        ? 'bg-[#102D69] text-[#F6F2EB] shadow-print-sm'
-                        : 'bg-[#F6F2EB] text-[#111111] hover:bg-[#DCD2C6]'
+                        ? 'bg-cobalt text-paper-50 shadow-print-sm'
+                        : 'bg-paper-50 text-ink hover:bg-paper-200'
                     }`}
                   >
                     <span className="block">{p.tier}</span>
-                    <span className={`font-mono text-[10px] ${tierIdx === idx ? 'text-[#F5B700]' : 'text-[#111111]/60'}`}>
+                    <span className={`font-mono text-xs ${tierIdx === idx ? 'text-saffron' : 'text-ink/65'}`}>
                       {p.vram}
                     </span>
                   </button>
@@ -182,7 +182,7 @@ export default function LocalAISection() {
             </div>
 
             <div>
-              <span className="font-tech text-xs font-bold uppercase tracking-wider text-[#102D69] block mb-2">
+              <span className="font-tech text-xs font-bold uppercase tracking-wider text-cobalt block mb-2">
                 3. PRIMARY STUDY / CODING GOAL
               </span>
               <div className="flex flex-wrap gap-2">
@@ -190,10 +190,10 @@ export default function LocalAISection() {
                   <button
                     key={g.id}
                     onClick={() => setGoalId(g.id)}
-                    className={`px-3 py-1.5 rounded-[2px] border-2 border-[#111111] font-tech text-xs font-bold uppercase cursor-pointer ${
+                    className={`px-3 py-1.5 rounded-[2px] border-2 border-ink font-tech text-xs font-bold uppercase cursor-pointer ${
                       goalId === g.id
-                        ? 'bg-[#F5B700] text-[#111111] shadow-print-sm'
-                        : 'bg-[#F6F2EB] text-[#111111] hover:bg-[#DCD2C6]'
+                        ? 'bg-saffron text-ink shadow-print-sm'
+                        : 'bg-paper-50 text-ink hover:bg-paper-200'
                     }`}
                   >
                     {g.label}
@@ -204,59 +204,59 @@ export default function LocalAISection() {
           </div>
 
           {/* Right Output & Copyable CLI (7 cols) */}
-          <div className="lg:col-span-7 bg-[#111111] text-[#F6F2EB] border-2 border-[#111111] shadow-print-cobalt rounded-[2px] p-6 flex flex-col justify-between">
+          <div className="lg:col-span-7 bg-ink text-paper-50 border-2 border-ink shadow-print-cobalt rounded-[2px] p-6 flex flex-col justify-between">
             <div>
-              <div className="flex flex-wrap items-center justify-between gap-2 pb-4 mb-4 border-b border-[#F6F2EB]/20">
+              <div className="flex flex-wrap items-center justify-between gap-2 pb-4 mb-4 border-b border-paper-50/20">
                 <div>
-                  <span className="font-mono text-[11px] font-bold uppercase text-[#F5B700] block">
+                  <span className="font-mono text-xs font-bold uppercase text-saffron block">
                     RECOMMENDED MODEL FOR YOUR MACHINE
                   </span>
-                  <h3 className="font-heading text-3xl sm:text-4xl font-bold uppercase tracking-wide text-[#F6F2EB] leading-none mt-1">
+                  <h3 className="font-heading text-3xl sm:text-4xl font-bold uppercase tracking-wide text-paper-50 leading-none mt-1">
                     {rec.model}
                   </h3>
                 </div>
                 <div className="flex items-center gap-2 font-mono text-xs">
-                  <span className="px-2.5 py-1 rounded-[2px] bg-[#102D69] border border-[#F6F2EB]/30 text-[#F6F2EB]">
+                  <span className="px-2.5 py-1 rounded-[2px] bg-cobalt border border-paper-50/30 text-paper-50">
                     SIZE: {rec.size}
                   </span>
-                  <span className="px-2.5 py-1 rounded-[2px] bg-[#F5B700] text-[#111111] font-bold">
+                  <span className="px-2.5 py-1 rounded-[2px] bg-saffron text-ink font-bold">
                     {rec.speed}
                   </span>
                 </div>
               </div>
 
-              <p className="font-sans text-xs sm:text-sm text-[#F6F2EB]/85 mb-5 leading-relaxed">
+              <p className="font-sans text-xs sm:text-sm text-paper-50/85 mb-5 leading-relaxed">
                 {rec.notes}
               </p>
 
               {/* Terminal Block */}
-              <div className="bg-[#1A202C] border border-[#F6F2EB]/25 rounded-[2px] p-4 mb-5">
-                <div className="flex items-center justify-between mb-2 pb-2 border-b border-[#F6F2EB]/15">
-                  <span className="font-mono text-[11px] text-[#F5B700] flex items-center gap-1.5">
+              <div className="bg-[#1A202C] border border-paper-50/25 rounded-[2px] p-4 mb-5">
+                <div className="flex items-center justify-between mb-2 pb-2 border-b border-paper-50/15">
+                  <span className="font-mono text-xs text-saffron flex items-center gap-1.5">
                     <Terminal className="w-3.5 h-3.5" />
                     {activeOs.label} — 3-Step Quickstart
                   </span>
                   <button
                     onClick={() => handleCopy(fullCliBlock, 'cli')}
-                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded-[2px] bg-[#F6F2EB] text-[#111111] font-mono text-[11px] font-bold uppercase cursor-pointer hover:bg-[#F5B700]"
+                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded-[2px] bg-paper-50 text-ink font-mono text-xs font-bold uppercase cursor-pointer hover:bg-saffron"
                   >
                     {copiedKey === 'cli' ? <Check className="w-3 h-3" /> : <Copy className="w-3 h-3" />}
                     <span>{copiedKey === 'cli' ? 'COPIED!' : 'COPY ALL'}</span>
                   </button>
                 </div>
-                <pre className="font-mono text-xs sm:text-sm text-[#F6F2EB] overflow-x-auto leading-relaxed">
+                <pre className="font-mono text-xs sm:text-sm text-paper-50 overflow-x-auto leading-relaxed">
                   {fullCliBlock}
                 </pre>
               </div>
             </div>
 
-            <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 pt-4 border-t border-[#F6F2EB]/20">
-              <span className="font-tech text-xs uppercase text-[#F6F2EB]/70">
+            <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 pt-4 border-t border-paper-50/20">
+              <span className="font-tech text-xs uppercase text-paper-50/70">
                 Prefer a one-click file? Download the setup script for {osId === 'windows' ? 'PowerShell' : 'Bash'}.
               </span>
               <button
                 onClick={handleDownloadScript}
-                className="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-[2px] bg-[#F5B700] hover:bg-[#e0a800] text-[#111111] font-tech text-xs font-bold uppercase tracking-wider cursor-pointer shrink-0"
+                className="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-[2px] bg-saffron hover:bg-saffron-dark text-ink font-tech text-xs font-bold uppercase tracking-wider cursor-pointer shrink-0"
               >
                 <Download className="w-3.5 h-3.5" />
                 <span>DOWNLOAD SETUP SCRIPT</span>
@@ -268,41 +268,41 @@ export default function LocalAISection() {
 
         {/* 3 Easy Student Setup Paths */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-          <div className="bg-[#E6DED4] border-2 border-[#111111] shadow-print-sm rounded-[2px] p-5">
-            <span className="font-mono text-[11px] font-bold px-2 py-0.5 bg-[#102D69] text-[#F6F2EB] rounded-[2px] inline-flex items-center gap-1 mb-3">
-              <Sparkles className="w-3 h-3 text-[#F5B700]" />
+          <div className="bg-paper border-2 border-ink shadow-print-sm rounded-[2px] p-5">
+            <span className="font-mono text-xs font-bold px-2 py-0.5 bg-cobalt text-paper-50 rounded-[2px] inline-flex items-center gap-1 mb-3">
+              <Sparkles className="w-3 h-3 text-saffron" />
               PATH A · NO TERMINAL
             </span>
-            <h4 className="font-tech text-lg font-bold uppercase text-[#111111] mb-1.5">
+            <h4 className="font-tech text-lg font-bold uppercase text-ink mb-1.5">
               LM Studio / Ollama Desktop GUI
             </h4>
-            <p className="font-sans text-xs text-[#111111]/80 leading-relaxed font-medium">
+            <p className="font-sans text-xs text-ink/80 leading-relaxed font-medium">
               Install LM Studio or the official Ollama desktop app, search for <code className="font-mono font-bold">qwen2.5-coder</code> or <code className="font-mono font-bold">llama3.2</code>, click Download, and chat with zero command-line setup.
             </p>
           </div>
 
-          <div className="bg-[#E6DED4] border-2 border-[#111111] shadow-print-sm rounded-[2px] p-5">
-            <span className="font-mono text-[11px] font-bold px-2 py-0.5 bg-[#102D69] text-[#F6F2EB] rounded-[2px] inline-flex items-center gap-1 mb-3">
-              <Code2 className="w-3 h-3 text-[#F5B700]" />
+          <div className="bg-paper border-2 border-ink shadow-print-sm rounded-[2px] p-5">
+            <span className="font-mono text-xs font-bold px-2 py-0.5 bg-cobalt text-paper-50 rounded-[2px] inline-flex items-center gap-1 mb-3">
+              <Code2 className="w-3 h-3 text-saffron" />
               PATH B · OFFLINE VS CODE COPILOT
             </span>
-            <h4 className="font-tech text-lg font-bold uppercase text-[#111111] mb-1.5">
+            <h4 className="font-tech text-lg font-bold uppercase text-ink mb-1.5">
               Continue.dev + Ollama in VS Code
             </h4>
-            <p className="font-sans text-xs text-[#111111]/80 leading-relaxed font-medium">
+            <p className="font-sans text-xs text-ink/80 leading-relaxed font-medium">
               Install the open-source <strong>Continue</strong> extension in VS Code, select provider <strong>Ollama</strong>, and pick <code className="font-mono font-bold">{rec.model}</code> for free offline lab debugging and autocomplete.
             </p>
           </div>
 
-          <div className="bg-[#E6DED4] border-2 border-[#111111] shadow-print-sm rounded-[2px] p-5">
-            <span className="font-mono text-[11px] font-bold px-2 py-0.5 bg-[#102D69] text-[#F6F2EB] rounded-[2px] inline-flex items-center gap-1 mb-3">
-              <Layers className="w-3 h-3 text-[#F5B700]" />
+          <div className="bg-paper border-2 border-ink shadow-print-sm rounded-[2px] p-5">
+            <span className="font-mono text-xs font-bold px-2 py-0.5 bg-cobalt text-paper-50 rounded-[2px] inline-flex items-center gap-1 mb-3">
+              <Layers className="w-3 h-3 text-saffron" />
               PATH C · CHAT WITH VTU PDFS
             </span>
-            <h4 className="font-tech text-lg font-bold uppercase text-[#111111] mb-1.5">
+            <h4 className="font-tech text-lg font-bold uppercase text-ink mb-1.5">
               Private Notes RAG (AnythingLLM)
             </h4>
-            <p className="font-sans text-xs text-[#111111]/80 leading-relaxed font-medium">
+            <p className="font-sans text-xs text-ink/80 leading-relaxed font-medium">
               Download <strong>AnythingLLM Desktop</strong>, connect it to your local Ollama instance, and drop in VTU syllabus PDFs, lab manuals, and PYQs to quiz yourself offline before exams.
             </p>
           </div>

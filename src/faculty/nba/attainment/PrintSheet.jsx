@@ -72,15 +72,15 @@ export default function PrintSheet({ setup, result, poResult, onClose }) {
   const coLabel = (co) => (co === ALL_COS ? 'All COs' : co);
 
   return createPortal(
-    <div id="attainment-print-overlay" className="fixed inset-0 z-50 overflow-y-auto bg-[#111111]/80 p-3 sm:p-6">
+    <div id="attainment-print-overlay" className="fixed inset-0 z-50 overflow-y-auto bg-ink/80 p-3 sm:p-6">
       <style>{PRINT_STYLES}</style>
-      <div className="attainment-print-chrome sticky top-0 z-10 mx-auto mb-3 flex max-w-[210mm] items-center justify-between gap-2 border-2 border-[#111111] rounded-[2px] bg-[#F6F2EB] px-3 py-2 shadow-print">
+      <div className="attainment-print-chrome sticky top-0 z-10 mx-auto mb-3 flex max-w-[210mm] items-center justify-between gap-2 border-2 border-ink rounded-[2px] bg-paper-50 px-3 py-2 shadow-print">
         <span className="font-tech text-xs font-bold uppercase tracking-wider">Attainment sheet · A4</span>
         <div className="flex gap-2">
-          <button type="button" onClick={handlePrint} className="btn-print inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[2px] border-2 border-[#111111] bg-[#102D69] text-[#F6F2EB] font-tech text-xs font-bold uppercase tracking-wider cursor-pointer">
+          <button type="button" onClick={handlePrint} className="btn-print inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[2px] border-2 border-ink bg-cobalt text-paper-50 font-tech text-xs font-bold uppercase tracking-wider cursor-pointer">
             <Printer className="w-3.5 h-3.5" /> Print
           </button>
-          <button type="button" onClick={onClose} className="btn-print inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[2px] border-2 border-[#111111] bg-[#F6F2EB] font-tech text-xs font-bold uppercase tracking-wider cursor-pointer">
+          <button type="button" onClick={onClose} className="btn-print inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[2px] border-2 border-ink bg-paper-50 font-tech text-xs font-bold uppercase tracking-wider cursor-pointer">
             <X className="w-3.5 h-3.5" /> Close
           </button>
         </div>

@@ -7,9 +7,9 @@ import { userCan, fetchAssignments, setAssignment, setClassTeacher } from './api
 import { routeApiError } from './portalUtils';
 
 const FIELD_CLASS =
-  'w-full px-3 py-2 bg-[#E6DED4] border-2 border-[#111111] rounded-[2px] text-sm font-sans focus:outline-none focus:bg-[#F6F2EB]';
+  'w-full px-3 py-2 bg-paper border-2 border-ink rounded-[2px] text-sm font-sans focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cobalt focus:bg-paper-50';
 const BUTTON_CLASS =
-  'btn-print inline-flex items-center gap-1.5 px-3 py-2 rounded-[2px] border-2 border-[#111111] font-tech text-xs font-bold uppercase tracking-wider cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed';
+  'btn-print inline-flex items-center gap-1.5 px-3 py-2 rounded-[2px] border-2 border-ink font-tech text-xs font-bold uppercase tracking-wider cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed';
 
 export default function CoursesPanel({ token, me, onSessionExpired, onPasswordChangeRequired }) {
   const canManage = userCan(me, PERMISSIONS.MANAGE_CLASSES);
@@ -133,18 +133,18 @@ export default function CoursesPanel({ token, me, onSessionExpired, onPasswordCh
   return (
     <section
       aria-labelledby="courses-title"
-      className="border-2 border-[#111111] rounded-[2px] bg-[#F6F2EB] shadow-print p-4 sm:p-5 space-y-5 min-w-0"
+      className="border-2 border-ink rounded-[2px] bg-paper-50 shadow-print p-4 sm:p-5 space-y-5 min-w-0"
     >
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
-          <div className="inline-flex items-center gap-1.5 font-tech text-[11px] font-bold uppercase tracking-widest px-2 py-0.5 bg-[#F5B700] border border-[#111111] rounded-[2px]">
+          <div className="inline-flex items-center gap-1.5 font-tech text-xs font-bold uppercase tracking-widest px-2 py-0.5 bg-saffron border border-ink rounded-[2px]">
             <BookOpen className="w-3.5 h-3.5" />
             <span>TEACHING ASSIGNMENTS</span>
           </div>
           <h2 id="courses-title" className="font-heading text-3xl font-bold uppercase tracking-tight leading-none mt-2">
             Courses &amp; class teachers
           </h2>
-          <p className="text-xs text-[#111111]/75 mt-1">
+          <p className="text-xs text-ink/75 mt-1">
             {termLabel ? `Current term: ${termLabel}. ` : ''}
             {canManage
               ? 'You can assign courses and class teachers.'
@@ -155,7 +155,7 @@ export default function CoursesPanel({ token, me, onSessionExpired, onPasswordCh
           type="button"
           onClick={reload}
           disabled={loading || busy}
-          className={`${BUTTON_CLASS} bg-[#F6F2EB] text-[#111111]`}
+          className={`${BUTTON_CLASS} bg-paper-50 text-ink`}
         >
           <RefreshCw className="w-3.5 h-3.5" />
           <span>Refresh</span>
@@ -163,64 +163,64 @@ export default function CoursesPanel({ token, me, onSessionExpired, onPasswordCh
       </div>
 
       {errorMessage && (
-        <div role="alert" className="p-3 border-2 border-[#111111] rounded-[2px] bg-[#FEF2F2] text-xs text-[#991B1B] font-medium flex items-start gap-2">
+        <div role="alert" className="p-3 border-2 border-ink rounded-[2px] bg-danger-bg-soft text-xs text-danger font-medium flex items-start gap-2">
           <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" />
           <span className="break-words">{errorMessage}</span>
         </div>
       )}
       {notice && (
-        <div role="status" className="p-3 border-2 border-[#111111] rounded-[2px] bg-[#F0FDF4] text-xs text-[#166534] font-medium">
+        <div role="status" className="p-3 border-2 border-ink rounded-[2px] bg-success-bg text-xs text-success font-medium">
           {notice}
         </div>
       )}
 
-      {loading && <p className="font-tech text-xs font-bold uppercase tracking-widest text-[#102D69]">Loading assignments...</p>}
+      {loading && <p className="font-tech text-xs font-bold uppercase tracking-widest text-cobalt">Loading assignments...</p>}
 
       {canManage && data && (
         <div className="grid gap-4 md:grid-cols-2">
-          <form onSubmit={handleAssign} className="border-2 border-[#111111] rounded-[2px] bg-[#E6DED4] p-3 space-y-3">
+          <form onSubmit={handleAssign} className="border-2 border-ink rounded-[2px] bg-paper p-3 space-y-3">
             <h3 className="font-tech text-sm font-bold uppercase tracking-wider">Assign a course</h3>
             <datalist id="courses-section-list">
               {knownSections.map((s) => <option key={s} value={s} />)}
             </datalist>
             <div className="space-y-1">
-              <label htmlFor="assign-section" className="block font-tech text-[11px] font-bold uppercase tracking-wider">Section</label>
+              <label htmlFor="assign-section" className="block font-tech text-xs font-bold uppercase tracking-wider">Section</label>
               <input id="assign-section" list="courses-section-list" value={assignSection} onChange={(e) => setAssignSection(e.target.value)} placeholder="CSE-5A" autoComplete="off" className={FIELD_CLASS} />
             </div>
             <div className="space-y-1">
-              <label htmlFor="assign-course" className="block font-tech text-[11px] font-bold uppercase tracking-wider">Course</label>
+              <label htmlFor="assign-course" className="block font-tech text-xs font-bold uppercase tracking-wider">Course</label>
               <select id="assign-course" value={assignCourse} onChange={(e) => setAssignCourse(e.target.value)} disabled={!assignOptions.length} className={FIELD_CLASS}>
                 <option value="">{assignOptions.length ? 'Choose a course' : 'Enter a section first (semester 3-8)'}</option>
                 {assignOptions.map((c) => <option key={c.code} value={c.code}>{c.code} · {c.title}</option>)}
               </select>
             </div>
             <div className="space-y-1">
-              <label htmlFor="assign-faculty" className="block font-tech text-[11px] font-bold uppercase tracking-wider">Faculty</label>
+              <label htmlFor="assign-faculty" className="block font-tech text-xs font-bold uppercase tracking-wider">Faculty</label>
               <select id="assign-faculty" value={assignFaculty} onChange={(e) => setAssignFaculty(e.target.value)} className={FIELD_CLASS}>
                 <option value="">Choose faculty</option>
                 {facultyList.map((f) => <option key={f.username} value={f.username}>{f.name || f.username}</option>)}
               </select>
             </div>
-            <button type="submit" disabled={busy} className={`${BUTTON_CLASS} bg-[#102D69] text-[#F6F2EB]`}>
+            <button type="submit" disabled={busy} className={`${BUTTON_CLASS} bg-cobalt text-paper-50`}>
               <Save className="w-3.5 h-3.5" />
               <span>Assign course</span>
             </button>
           </form>
 
-          <form onSubmit={handleClassTeacher} className="border-2 border-[#111111] rounded-[2px] bg-[#E6DED4] p-3 space-y-3">
+          <form onSubmit={handleClassTeacher} className="border-2 border-ink rounded-[2px] bg-paper p-3 space-y-3">
             <h3 className="font-tech text-sm font-bold uppercase tracking-wider">Class teacher</h3>
             <div className="space-y-1">
-              <label htmlFor="teacher-section" className="block font-tech text-[11px] font-bold uppercase tracking-wider">Section</label>
+              <label htmlFor="teacher-section" className="block font-tech text-xs font-bold uppercase tracking-wider">Section</label>
               <input id="teacher-section" list="courses-section-list" value={teacherSection} onChange={(e) => setTeacherSection(e.target.value)} placeholder="CSE-5A" autoComplete="off" className={FIELD_CLASS} />
             </div>
             <div className="space-y-1">
-              <label htmlFor="teacher-faculty" className="block font-tech text-[11px] font-bold uppercase tracking-wider">Class teacher</label>
+              <label htmlFor="teacher-faculty" className="block font-tech text-xs font-bold uppercase tracking-wider">Class teacher</label>
               <select id="teacher-faculty" value={teacherFaculty} onChange={(e) => setTeacherFaculty(e.target.value)} className={FIELD_CLASS}>
                 <option value="">No class teacher (remove)</option>
                 {facultyList.map((f) => <option key={f.username} value={f.username}>{f.name || f.username}</option>)}
               </select>
             </div>
-            <button type="submit" disabled={busy} className={`${BUTTON_CLASS} bg-[#102D69] text-[#F6F2EB]`}>
+            <button type="submit" disabled={busy} className={`${BUTTON_CLASS} bg-cobalt text-paper-50`}>
               <Save className="w-3.5 h-3.5" />
               <span>Save class teacher</span>
             </button>
@@ -233,9 +233,9 @@ export default function CoursesPanel({ token, me, onSessionExpired, onPasswordCh
           <div>
             <h3 className="font-tech text-sm font-bold uppercase tracking-wider mb-2">Class teachers</h3>
             {data.classTeachers?.length ? (
-              <div className="overflow-x-auto border-2 border-[#111111] rounded-[2px] bg-[#F6F2EB]">
+              <div className="overflow-x-auto border-2 border-ink rounded-[2px] bg-paper-50">
                 <table className="w-full text-sm">
-                  <thead className="bg-[#E6DED4] text-left">
+                  <thead className="bg-paper text-left">
                     <tr>
                       <th scope="col" className="px-3 py-2 font-tech text-xs uppercase tracking-wider">Section</th>
                       <th scope="col" className="px-3 py-2 font-tech text-xs uppercase tracking-wider">Class teacher</th>
@@ -243,7 +243,7 @@ export default function CoursesPanel({ token, me, onSessionExpired, onPasswordCh
                   </thead>
                   <tbody>
                     {data.classTeachers.map((row) => (
-                      <tr key={row.section} className="border-t border-[#111111]/30">
+                      <tr key={row.section} className="border-t border-ink/30">
                         <td className="px-3 py-2 font-mono">{row.section}</td>
                         <td className="px-3 py-2">{row.facultyName || row.faculty}</td>
                       </tr>
@@ -252,16 +252,16 @@ export default function CoursesPanel({ token, me, onSessionExpired, onPasswordCh
                 </table>
               </div>
             ) : (
-              <p className="text-xs text-[#111111]/70">No class teachers assigned this term.</p>
+              <p className="text-xs text-ink/70">No class teachers assigned this term.</p>
             )}
           </div>
 
           <div>
             <h3 className="font-tech text-sm font-bold uppercase tracking-wider mb-2">Course assignments</h3>
             {data.assignments?.length ? (
-              <div className="overflow-x-auto border-2 border-[#111111] rounded-[2px] bg-[#F6F2EB]">
+              <div className="overflow-x-auto border-2 border-ink rounded-[2px] bg-paper-50">
                 <table className="w-full text-sm">
-                  <thead className="bg-[#E6DED4] text-left">
+                  <thead className="bg-paper text-left">
                     <tr>
                       <th scope="col" className="px-3 py-2 font-tech text-xs uppercase tracking-wider">Section</th>
                       <th scope="col" className="px-3 py-2 font-tech text-xs uppercase tracking-wider">Course</th>
@@ -271,11 +271,11 @@ export default function CoursesPanel({ token, me, onSessionExpired, onPasswordCh
                   </thead>
                   <tbody>
                     {data.assignments.map((row) => (
-                      <tr key={`${row.section}-${row.courseCode}`} className="border-t border-[#111111]/30 align-top">
+                      <tr key={`${row.section}-${row.courseCode}`} className="border-t border-ink/30 align-top">
                         <td className="px-3 py-2 font-mono">{row.section}</td>
                         <td className="px-3 py-2">
                           <span className="font-mono font-bold">{row.courseCode}</span>
-                          <span className="block text-xs text-[#111111]/75">{row.title} · {row.scheme}</span>
+                          <span className="block text-xs text-ink/75">{row.title} · {row.scheme}</span>
                         </td>
                         <td className="px-3 py-2">{row.facultyName || row.faculty}</td>
                         {canManage && (
@@ -285,7 +285,7 @@ export default function CoursesPanel({ token, me, onSessionExpired, onPasswordCh
                               onClick={() => handleRemoveAssignment(row)}
                               disabled={busy}
                               aria-label={`Remove ${row.courseCode} from ${row.section}`}
-                              className={`${BUTTON_CLASS} bg-[#F6F2EB] text-[#991B1B]`}
+                              className={`${BUTTON_CLASS} bg-paper-50 text-danger`}
                             >
                               <Trash2 className="w-3.5 h-3.5" />
                               <span>Remove</span>
@@ -298,7 +298,7 @@ export default function CoursesPanel({ token, me, onSessionExpired, onPasswordCh
                 </table>
               </div>
             ) : (
-              <p className="text-xs text-[#111111]/70">No courses assigned this term.</p>
+              <p className="text-xs text-ink/70">No courses assigned this term.</p>
             )}
           </div>
         </div>

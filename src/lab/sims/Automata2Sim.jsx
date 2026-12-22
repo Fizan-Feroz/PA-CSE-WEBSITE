@@ -15,11 +15,11 @@ import {
   TM_PRESETS
 } from './automata2.js';
 
-const CARD = 'rounded-[2px] border-2 border-[#111111] bg-[#F6F2EB] shadow-print p-4';
-const WELL = 'rounded-[2px] border-2 border-[#111111] bg-[#E6DED4] p-3';
-const BTN = 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[2px] border-2 border-[#111111] shadow-print-sm font-tech text-xs font-bold uppercase tracking-wider cursor-pointer disabled:opacity-40 disabled:cursor-default';
-const INPUT = 'w-full rounded-[2px] border-2 border-[#111111] bg-[#F6F2EB] px-2.5 py-1.5 font-mono text-xs outline-none focus:bg-white';
-const LABEL = 'block font-tech text-[11px] font-bold uppercase tracking-wider text-[#102D69] mb-1';
+const CARD = 'rounded-[2px] border-2 border-ink bg-paper-50 shadow-print p-4';
+const WELL = 'rounded-[2px] border-2 border-ink bg-paper p-3';
+const BTN = 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[2px] border-2 border-ink shadow-print-sm font-tech text-xs font-bold uppercase tracking-wider cursor-pointer disabled:opacity-40 disabled:cursor-default';
+const INPUT = 'w-full rounded-[2px] border-2 border-ink bg-paper-50 px-2.5 py-1.5 font-mono text-xs outline-none focus:bg-white';
+const LABEL = 'block font-tech text-xs font-bold uppercase tracking-wider text-cobalt mb-1';
 
 // ---------------------------------------------------------------------------
 // Text parsing helpers (turn the editable text boxes into engine inputs)
@@ -129,7 +129,7 @@ function parseTmText(text, start, accept, blank) {
 
 function ErrorBox({ message }) {
   return (
-    <div role="alert" className="flex items-start gap-2 rounded-[2px] border-2 border-[#111111] bg-[#F5B700] p-3 font-sans text-xs font-bold">
+    <div role="alert" className="flex items-start gap-2 rounded-[2px] border-2 border-ink bg-saffron p-3 font-sans text-xs font-bold">
       <AlertTriangle className="w-4 h-4 shrink-0 mt-px" />
       <span className="break-words min-w-0">{message}</span>
     </div>
@@ -142,7 +142,7 @@ function Note({ children }) {
 
 function Verdict({ ok, children }) {
   return (
-    <span className={`inline-flex items-center px-2 py-0.5 rounded-[2px] border-2 border-[#111111] font-mono text-xs font-bold ${ok ? 'bg-[#102D69] text-[#F6F2EB]' : 'bg-[#F5B700]'}`}>
+    <span className={`inline-flex items-center px-2 py-0.5 rounded-[2px] border-2 border-ink font-mono text-xs font-bold ${ok ? 'bg-cobalt text-paper-50' : 'bg-saffron'}`}>
       {children}
     </span>
   );
@@ -239,7 +239,7 @@ function AutomatonSvg({ states, start, accept, edges, active = [], target = null
   const su = startPos ? outward(startPos) : { x: 0, y: -1 };
   const id = `arr${useId().replace(/[^a-zA-Z0-9]/g, "")}`;
   return (
-    <div className="overflow-x-auto rounded-[2px] border-2 border-[#111111] bg-[#F6F2EB]">
+    <div className="overflow-x-auto rounded-[2px] border-2 border-ink bg-paper-50">
       <svg viewBox={`0 0 ${size} ${size}`} className="w-full h-auto mx-auto block" style={{ minWidth: 280, maxWidth: 560 }} role="img" aria-label="Automaton diagram">
         <defs>
           <marker id={id} viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
@@ -362,9 +362,9 @@ function NfaDfaPanel() {
                       <div className="space-y-2 min-w-0">
                         <div className={LABEL}>DFA transition table (built so far)</div>
                         <div className="overflow-x-auto">
-                          <table className="w-full border-2 border-[#111111] font-mono text-xs bg-[#F6F2EB]">
+                          <table className="w-full border-2 border-ink font-mono text-xs bg-paper-50">
                             <thead>
-                              <tr className="bg-[#102D69] text-[#F6F2EB]">
+                              <tr className="bg-cobalt text-paper-50">
                                 <th className="p-1.5 text-left">DFA state</th>
                                 <th className="p-1.5 text-left">NFA subset</th>
                                 {alphabet.map((a) => <th key={a} className="p-1.5 text-left">{a}</th>)}
@@ -372,20 +372,20 @@ function NfaDfaPanel() {
                             </thead>
                             <tbody>
                               {step.dfaStates.map((s) => (
-                                <tr key={s.name} className={`border-t-2 border-[#111111] ${s.name === step.current ? 'bg-[#F5B700]' : ''}`}>
+                                <tr key={s.name} className={`border-t-2 border-ink ${s.name === step.current ? 'bg-saffron' : ''}`}>
                                   <td className="p-1.5 font-bold">{s.name === (steps[steps.length - 1].dfa || {}).start ? '→ ' : ''}{s.accepting ? '* ' : ''}{s.name}</td>
                                   <td className="p-1.5">{s.set.length ? `{${s.set.join(',')}}` : '∅'}</td>
                                   {alphabet.map((a) => {
                                     const v = step.table[s.name] && step.table[s.name][a];
                                     const hot = s.name === step.current && a === step.symbol;
-                                    return <td key={a} className={`p-1.5 ${hot ? 'bg-[#102D69] text-[#F6F2EB] font-bold' : ''}`}>{v || ''}</td>;
+                                    return <td key={a} className={`p-1.5 ${hot ? 'bg-cobalt text-paper-50 font-bold' : ''}`}>{v || ''}</td>;
                                   })}
                                 </tr>
                               ))}
                             </tbody>
                           </table>
                         </div>
-                        <p className="font-sans text-[11px]">→ start, * accepting.</p>
+                        <p className="font-sans text-xs">→ start, * accepting.</p>
                       </div>
                     </div>
                     {step.dfa && (
@@ -465,18 +465,18 @@ function MinimizePanel() {
                         <p className="font-sans text-xs">Only one reachable state, nothing to compare.</p>
                       ) : (
                         <div className="overflow-x-auto">
-                          <table className="border-2 border-[#111111] font-mono text-xs bg-[#F6F2EB]">
+                          <table className="border-2 border-ink font-mono text-xs bg-paper-50">
                             <tbody>
                               {order.slice(1).map((rowState, i) => (
-                                <tr key={rowState} className="border-t-2 border-[#111111] first:border-t-0">
-                                  <th className="p-1.5 bg-[#102D69] text-[#F6F2EB] text-left">{rowState}</th>
+                                <tr key={rowState} className="border-t-2 border-ink first:border-t-0">
+                                  <th className="p-1.5 bg-cobalt text-paper-50 text-left">{rowState}</th>
                                   {order.slice(0, i + 1).map((colState) => {
                                     const c = find(rowState, colState);
                                     return (
                                       <td
                                         key={colState}
                                         title={c && c.reason ? c.reason : 'equivalent so far'}
-                                        className={`p-1.5 w-9 h-9 text-center border-l-2 border-[#111111] ${c && c.marked ? 'bg-[#F5B700] font-bold' : ''}`}
+                                        className={`p-1.5 w-9 h-9 text-center border-l-2 border-ink ${c && c.marked ? 'bg-saffron font-bold' : ''}`}
                                       >
                                         {c && c.marked ? '✗' : ''}
                                       </td>
@@ -484,15 +484,15 @@ function MinimizePanel() {
                                   })}
                                 </tr>
                               ))}
-                              <tr className="border-t-2 border-[#111111]">
+                              <tr className="border-t-2 border-ink">
                                 <td className="p-1.5" />
-                                {order.slice(0, -1).map((s) => <th key={s} className="p-1.5 bg-[#102D69] text-[#F6F2EB] border-l-2 border-[#111111]">{s}</th>)}
+                                {order.slice(0, -1).map((s) => <th key={s} className="p-1.5 bg-cobalt text-paper-50 border-l-2 border-ink">{s}</th>)}
                               </tr>
                             </tbody>
                           </table>
                         </div>
                       )}
-                      <ul className="mt-2 space-y-0.5 font-mono text-[11px]">
+                      <ul className="mt-2 space-y-0.5 font-mono text-xs">
                         {step.pairs.filter((p) => p.marked).map((p) => (
                           <li key={`${p.p}|${p.q}`}>({p.p},{p.q}) ✗ {p.reason}</li>
                         ))}
@@ -676,14 +676,14 @@ function PdaPanel() {
                     <div className="space-y-3 min-w-0">
                       <div className="flex flex-wrap items-center gap-2">
                         <span className={LABEL + ' mb-0'}>State</span>
-                        <span className="px-2 py-0.5 rounded-[2px] border-2 border-[#111111] bg-[#F5B700] font-mono text-sm font-bold">{step.state}</span>
+                        <span className="px-2 py-0.5 rounded-[2px] border-2 border-ink bg-saffron font-mono text-sm font-bold">{step.state}</span>
                         {step.done && <Verdict ok={step.accepted}>{step.accepted ? 'ACCEPTED' : 'REJECTED'}</Verdict>}
                       </div>
                       <div>
                         <div className={LABEL}>Input tape (read / unread)</div>
                         <div className="font-mono text-base break-all">
-                          <span className="bg-[#102D69] text-[#F6F2EB] px-0.5">{consumed || '·'}</span>
-                          <span className="border-b-4 border-[#F5B700]">{step.remaining || (consumed ? "" : EPS)}</span>
+                          <span className="bg-cobalt text-paper-50 px-0.5">{consumed || '·'}</span>
+                          <span className="border-b-4 border-saffron">{step.remaining || (consumed ? "" : EPS)}</span>
                         </div>
                       </div>
                       <div>
@@ -693,10 +693,10 @@ function PdaPanel() {
                     </div>
                     <div>
                       <div className={LABEL}>Stack (top)</div>
-                      <div className="flex flex-col w-20 border-2 border-[#111111] bg-[#F6F2EB] min-h-12">
+                      <div className="flex flex-col w-20 border-2 border-ink bg-paper-50 min-h-12">
                         {step.stack.length === 0 && <div className="p-2 text-center font-mono text-xs">empty</div>}
                         {step.stack.map((c, i) => (
-                          <div key={i} className={`p-1.5 text-center font-mono text-sm font-bold ${i > 0 ? 'border-t-2 border-[#111111]' : 'bg-[#F5B700]'}`}>{c}</div>
+                          <div key={i} className={`p-1.5 text-center font-mono text-sm font-bold ${i > 0 ? 'border-t-2 border-ink' : 'bg-saffron'}`}>{c}</div>
                         ))}
                       </div>
                     </div>
@@ -768,15 +768,15 @@ function TmPanel() {
                 <Note>{step.note}</Note>
                 <div className="flex flex-wrap items-center gap-2">
                   <span className={LABEL + ' mb-0'}>State</span>
-                  <span className="px-2 py-0.5 rounded-[2px] border-2 border-[#111111] bg-[#F5B700] font-mono text-sm font-bold">{step.state}</span>
+                  <span className="px-2 py-0.5 rounded-[2px] border-2 border-ink bg-saffron font-mono text-sm font-bold">{step.state}</span>
                   {step.halted && <Verdict ok={step.accepted}>{step.accepted ? 'ACCEPTED' : 'HALTED'}</Verdict>}
                 </div>
                 <div className="overflow-x-auto pb-1">
                   <div className="flex w-max">
                     {step.tape.map((c, i) => (
                       <div key={i} className="flex flex-col items-center">
-                        <div className={`w-9 h-9 flex items-center justify-center border-2 border-[#111111] -ml-[2px] first:ml-0 font-mono text-sm font-bold ${i === step.head ? 'bg-[#F5B700]' : 'bg-[#F6F2EB]'}`}>{c}</div>
-                        <div className="font-mono text-[10px] h-4">{i === step.head ? '▲' : ''}</div>
+                        <div className={`w-9 h-9 flex items-center justify-center border-2 border-ink -ml-[2px] first:ml-0 font-mono text-sm font-bold ${i === step.head ? 'bg-saffron' : 'bg-paper-50'}`}>{c}</div>
+                        <div className="font-mono text-xs h-4">{i === step.head ? '▲' : ''}</div>
                       </div>
                     ))}
                   </div>
@@ -834,7 +834,7 @@ function ParseTreeSvg({ tree }) {
   };
   walk(t, 'r');
   return (
-    <div className="overflow-x-auto rounded-[2px] border-2 border-[#111111] bg-[#F6F2EB]">
+    <div className="overflow-x-auto rounded-[2px] border-2 border-ink bg-paper-50">
       <svg viewBox={`0 0 ${w} ${h}`} width={w} height={h} className="block mx-auto" style={{ maxWidth: 'none' }} role="img" aria-label="Parse tree">
         {lines2.map((l) => <line key={l.key} x1={l.x1} y1={l.y1} x2={l.x2} y2={l.y2} stroke="#111111" strokeWidth="1.6" />)}
         {nodes.map((nd) => (
@@ -891,7 +891,7 @@ function CfgPanel() {
                 <Note>{step.note}</Note>
                 <div className="font-mono text-sm break-all">
                   {steps.slice(0, idx + 1).map((s, i) => (
-                    <span key={i} className={i === idx ? 'font-bold bg-[#F5B700] px-1' : 'text-[#111111]/70'}>
+                    <span key={i} className={i === idx ? 'font-bold bg-saffron px-1' : 'text-ink/70'}>
                       {i > 0 ? ' ⇒ ' : ''}{s.form}
                     </span>
                   ))}
@@ -936,11 +936,11 @@ export default function Automata2Sim() {
         <div>
           <div className="flex flex-wrap items-center gap-2">
             <h2 className="font-heading text-2xl sm:text-3xl font-bold uppercase leading-none tracking-wide">Automata Part 2 Simulator</h2>
-            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-[2px] border-2 border-[#111111] bg-[#F5B700] font-mono text-xs font-bold">
+            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-[2px] border-2 border-ink bg-saffron font-mono text-xs font-bold">
               <Binary className="w-3 h-3" /> VTU BCS503
             </span>
           </div>
-          <p className="font-sans text-xs text-[#111111]/80 mt-1">
+          <p className="font-sans text-xs text-ink/80 mt-1">
             Subset construction, DFA minimisation, Thompson&apos;s construction, pushdown automata, Turing machines and context-free derivations, one step at a time.
           </p>
         </div>
@@ -950,7 +950,7 @@ export default function Automata2Sim() {
               key={id}
               type="button"
               onClick={() => setSection(id)}
-              className={`${BTN} ${section === id ? 'bg-[#102D69] text-[#F6F2EB]' : 'bg-[#E6DED4] hover:bg-[#F5B700]'}`}
+              className={`${BTN} ${section === id ? 'bg-cobalt text-paper-50' : 'bg-paper hover:bg-saffron'}`}
             >
               <Icon className="w-3.5 h-3.5" /> {label}
             </button>

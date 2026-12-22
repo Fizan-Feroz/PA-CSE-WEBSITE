@@ -42,22 +42,22 @@ export default function ExercisesTab() {
 
   return (
     <section className="space-y-4" aria-labelledby="lab-exercises-title">
-      <header className="rounded-[2px] border-2 border-[#111111] bg-[#F6F2EB] shadow-print p-4">
-        <div className="inline-flex items-center gap-1.5 font-tech text-[11px] font-bold uppercase tracking-widest px-2 py-0.5 bg-[#F5B700] border border-[#111111] rounded-[2px]">
+      <header className="rounded-[2px] border-2 border-ink bg-paper-50 shadow-print p-4">
+        <div className="inline-flex items-center gap-1.5 font-tech text-xs font-bold uppercase tracking-widest px-2 py-0.5 bg-saffron border border-ink rounded-[2px]">
           <ClipboardList className="w-3.5 h-3.5" /> Simulator exercises
         </div>
         <h2 id="lab-exercises-title" className="font-heading text-3xl font-bold uppercase leading-none tracking-tight mt-2">
           Exercises from your teachers
         </h2>
-        <p className="text-xs text-[#111111]/75 mt-1">
+        <p className="text-xs text-ink/75 mt-1">
           Each exercise opens a simulator with the inputs your teacher chose. The Done tick is saved on this device only.
         </p>
       </header>
 
       {list.length === 0 ? (
-        <div className="rounded-[2px] border-2 border-dashed border-[#111111] bg-[#F6F2EB] p-6 text-center">
+        <div className="rounded-[2px] border-2 border-dashed border-ink bg-paper-50 p-6 text-center">
           <p className="font-tech text-sm font-bold uppercase tracking-wider">No exercises published yet</p>
-          <p className="text-xs text-[#111111]/70 mt-1">When faculty publish a simulator exercise it appears here.</p>
+          <p className="text-xs text-ink/70 mt-1">When faculty publish a simulator exercise it appears here.</p>
         </div>
       ) : (
         <ul className="grid gap-4 md:grid-cols-2">
@@ -66,15 +66,15 @@ export default function ExercisesTab() {
             return (
               <li
                 key={ex.id}
-                className={`rounded-[2px] border-2 border-[#111111] shadow-print p-4 space-y-3 min-w-0 ${isDone ? 'bg-[#E6DED4]' : 'bg-[#F6F2EB]'}`}
+                className={`rounded-[2px] border-2 border-ink shadow-print p-4 space-y-3 min-w-0 ${isDone ? 'bg-paper' : 'bg-paper-50'}`}
               >
                 <div className="flex flex-wrap items-center gap-2">
                   {ex.course && (
-                    <span className="px-2 py-0.5 rounded-[2px] border-2 border-[#111111] bg-[#102D69] text-[#F6F2EB] font-mono text-[11px] font-bold">
+                    <span className="px-2 py-0.5 rounded-[2px] border-2 border-ink bg-cobalt text-paper-50 font-mono text-xs font-bold">
                       {ex.course}
                     </span>
                   )}
-                  <span className="font-tech text-[11px] font-bold uppercase tracking-wider text-[#102D69]">
+                  <span className="font-tech text-xs font-bold uppercase tracking-wider text-cobalt">
                     {simLabel(ex.sim)}
                   </span>
                 </div>
@@ -88,7 +88,7 @@ export default function ExercisesTab() {
                 <div className="flex flex-wrap gap-2">
                   <a
                     href={exerciseHref(ex)}
-                    className="btn-print inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[2px] border-2 border-[#111111] bg-[#F5B700] font-tech text-xs font-bold uppercase tracking-wider"
+                    className="btn-print inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[2px] border-2 border-ink bg-saffron font-tech text-xs font-bold uppercase tracking-wider"
                   >
                     <ExternalLink className="w-3.5 h-3.5" /> Open
                   </a>
@@ -96,8 +96,8 @@ export default function ExercisesTab() {
                     type="button"
                     onClick={() => toggle(ex.id)}
                     aria-pressed={isDone}
-                    className={`btn-print inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[2px] border-2 border-[#111111] font-tech text-xs font-bold uppercase tracking-wider cursor-pointer ${
-                      isDone ? 'bg-[#15803D] text-[#F6F2EB]' : 'bg-[#F6F2EB]'
+                    className={`btn-print inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[2px] border-2 border-ink font-tech text-xs font-bold uppercase tracking-wider cursor-pointer ${
+                      isDone ? 'bg-success-bright text-paper-50' : 'bg-paper-50'
                     }`}
                   >
                     <Check className="w-3.5 h-3.5" /> {isDone ? 'Done' : 'Mark done'}

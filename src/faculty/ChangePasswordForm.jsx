@@ -74,7 +74,7 @@ export default function ChangePasswordForm({
       {errorMessage && (
         <div
           role="alert"
-          className="p-3 border-2 border-[#111111] rounded-[2px] bg-[#FEF2F2] text-xs text-[#991B1B] font-medium flex items-start gap-2"
+          className="p-3 border-2 border-ink rounded-[2px] bg-danger-bg-soft text-xs text-danger font-medium flex items-start gap-2"
         >
           <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" />
           <span className="break-words">{errorMessage}</span>
@@ -84,7 +84,7 @@ export default function ChangePasswordForm({
       {successMessage && (
         <div
           role="status"
-          className="p-3 border-2 border-[#111111] rounded-[2px] bg-[#F0FDF4] text-xs text-[#166534] font-medium flex items-start gap-2"
+          className="p-3 border-2 border-ink rounded-[2px] bg-success-bg text-xs text-success font-medium flex items-start gap-2"
         >
           <CheckCircle2 className="w-4 h-4 shrink-0 mt-0.5" />
           <span className="break-words">{successMessage}</span>
@@ -94,7 +94,7 @@ export default function ChangePasswordForm({
       <div className="space-y-1">
         <label
           htmlFor={`${idPrefix}-current`}
-          className="block font-tech text-xs font-bold uppercase tracking-wider text-[#111111]"
+          className="block font-tech text-xs font-bold uppercase tracking-wider text-ink"
         >
           Current password
         </label>
@@ -107,7 +107,7 @@ export default function ChangePasswordForm({
           onChange={(e) => setCurrentPassword(e.target.value)}
           disabled={isSubmitting}
           placeholder={forced ? 'Enter temporary or current password' : 'Enter current password'}
-          className="w-full px-3 py-2 bg-[#E6DED4] border-2 border-[#111111] rounded-[2px] text-sm font-sans focus:outline-none focus:bg-[#F6F2EB]"
+          className="w-full px-3 py-2 bg-paper border-2 border-ink rounded-[2px] text-sm font-sans focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cobalt focus:bg-paper-50"
         />
       </div>
 
@@ -115,7 +115,7 @@ export default function ChangePasswordForm({
         <div className="space-y-1">
           <label
             htmlFor={`${idPrefix}-new`}
-            className="block font-tech text-xs font-bold uppercase tracking-wider text-[#111111]"
+            className="block font-tech text-xs font-bold uppercase tracking-wider text-ink"
           >
             New password
           </label>
@@ -130,14 +130,14 @@ export default function ChangePasswordForm({
             onChange={(e) => setNewPassword(e.target.value)}
             disabled={isSubmitting}
             placeholder={`At least ${MIN_PASSWORD_LENGTH} characters`}
-            className="w-full px-3 py-2 bg-[#E6DED4] border-2 border-[#111111] rounded-[2px] text-sm font-sans focus:outline-none focus:bg-[#F6F2EB]"
+            className="w-full px-3 py-2 bg-paper border-2 border-ink rounded-[2px] text-sm font-sans focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cobalt focus:bg-paper-50"
           />
         </div>
 
         <div className="space-y-1">
           <label
             htmlFor={`${idPrefix}-confirm`}
-            className="block font-tech text-xs font-bold uppercase tracking-wider text-[#111111]"
+            className="block font-tech text-xs font-bold uppercase tracking-wider text-ink"
           >
             Confirm new password
           </label>
@@ -152,12 +152,12 @@ export default function ChangePasswordForm({
             onChange={(e) => setConfirmPassword(e.target.value)}
             disabled={isSubmitting}
             placeholder="Repeat new password"
-            className="w-full px-3 py-2 bg-[#E6DED4] border-2 border-[#111111] rounded-[2px] text-sm font-sans focus:outline-none focus:bg-[#F6F2EB]"
+            className="w-full px-3 py-2 bg-paper border-2 border-ink rounded-[2px] text-sm font-sans focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cobalt focus:bg-paper-50"
           />
         </div>
       </div>
 
-      <p className="font-mono text-[11px] text-[#111111]/70">
+      <p className="font-mono text-xs text-ink/70">
         Minimum {MIN_PASSWORD_LENGTH} characters, maximum {MAX_PASSWORD_LENGTH}. Changing your
         password signs out any older session tokens.
       </p>
@@ -166,7 +166,7 @@ export default function ChangePasswordForm({
         <button
           type="submit"
           disabled={isSubmitting || !currentPassword || !newPassword || !confirmPassword}
-          className="btn-print inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-[2px] bg-[#102D69] hover:bg-[#163A96] disabled:opacity-50 disabled:cursor-not-allowed text-[#F6F2EB] font-tech text-xs font-bold uppercase tracking-widest cursor-pointer"
+          className="btn-print inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-[2px] bg-cobalt hover:bg-cobalt-light disabled:opacity-50 disabled:cursor-not-allowed text-paper-50 font-tech text-xs font-bold uppercase tracking-widest cursor-pointer"
         >
           <KeyRound className="w-3.5 h-3.5 shrink-0" />
           <span>{isSubmitting ? 'UPDATING PASSWORD...' : 'UPDATE PASSWORD'}</span>

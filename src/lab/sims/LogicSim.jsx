@@ -10,11 +10,11 @@ import {
   solveKmap
 } from './logic.js';
 
-const CARD = 'rounded-[2px] border-2 border-[#111111] bg-[#F6F2EB] shadow-print p-4';
-const WELL = 'rounded-[2px] border-2 border-[#111111] bg-[#E6DED4] p-3';
-const BTN = 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[2px] border-2 border-[#111111] shadow-print-sm font-tech text-xs font-bold uppercase tracking-wider cursor-pointer disabled:opacity-40 disabled:cursor-default';
-const INPUT = 'w-full rounded-[2px] border-2 border-[#111111] bg-[#F6F2EB] px-2.5 py-1.5 font-mono text-xs outline-none focus:bg-white';
-const LABEL = 'block font-tech text-[11px] font-bold uppercase tracking-wider text-[#102D69] mb-1';
+const CARD = 'rounded-[2px] border-2 border-ink bg-paper-50 shadow-print p-4';
+const WELL = 'rounded-[2px] border-2 border-ink bg-paper p-3';
+const BTN = 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[2px] border-2 border-ink shadow-print-sm font-tech text-xs font-bold uppercase tracking-wider cursor-pointer disabled:opacity-40 disabled:cursor-default';
+const INPUT = 'w-full rounded-[2px] border-2 border-ink bg-paper-50 px-2.5 py-1.5 font-mono text-xs outline-none focus:bg-white';
+const LABEL = 'block font-tech text-xs font-bold uppercase tracking-wider text-cobalt mb-1';
 
 const GROUP_COLORS = [
   '#102D69',
@@ -230,10 +230,10 @@ function KmapGridSvg({ step, probeMinterm, onCellClick }) {
     >
       {/* Diagonal variable header */}
       <line x1={18} y1={16} x2={x0} y2={y0} stroke="#111111" strokeWidth="2" />
-      <text x={x0 - 8} y={28} textAnchor="end" className="font-mono text-[11px] font-bold fill-[#102D69]">
+      <text x={x0 - 8} y={28} textAnchor="end" className="font-mono text-xs font-bold fill-cobalt">
         {colHeader}
       </text>
-      <text x={22} y={y0 - 8} textAnchor="start" className="font-mono text-[11px] font-bold fill-[#102D69]">
+      <text x={22} y={y0 - 8} textAnchor="start" className="font-mono text-xs font-bold fill-cobalt">
         {rowHeader}
       </text>
 
@@ -244,7 +244,7 @@ function KmapGridSvg({ step, probeMinterm, onCellClick }) {
           x={x0 + c * cellW + cellW / 2}
           y={y0 - 12}
           textAnchor="middle"
-          className="font-mono text-xs font-bold fill-[#111111]"
+          className="font-mono text-xs font-bold fill-ink"
         >
           {lbl}
         </text>
@@ -257,7 +257,7 @@ function KmapGridSvg({ step, probeMinterm, onCellClick }) {
           x={x0 - 12}
           y={y0 + r * cellH + cellH / 2 + 4}
           textAnchor="end"
-          className="font-mono text-xs font-bold fill-[#111111]"
+          className="font-mono text-xs font-bold fill-ink"
         >
           {lbl}
         </text>
@@ -292,7 +292,7 @@ function KmapGridSvg({ step, probeMinterm, onCellClick }) {
               <text
                 x={cx + 5}
                 y={cy + 13}
-                className="font-mono text-[10px] fill-[#111111]/65"
+                className="font-mono text-xs fill-ink/65"
               >
                 m{cell.minterm}
               </text>
@@ -302,10 +302,10 @@ function KmapGridSvg({ step, probeMinterm, onCellClick }) {
                 textAnchor="middle"
                 className={`font-mono text-xl font-bold ${
                   cell.value === 1
-                    ? 'fill-[#102D69]'
+                    ? 'fill-cobalt'
                     : cell.value === 'X'
-                      ? 'fill-[#B45309]'
-                      : 'fill-[#111111]/70'
+                      ? 'fill-warning'
+                      : 'fill-ink/70'
                 }`}
               >
                 {cell.value}
@@ -369,7 +369,7 @@ function GateShape({ type, x, y, w, h, active, label }) {
     return (
       <g>
         <path d={d} fill={fill} stroke={stroke} strokeWidth="2.5" />
-        <text x={x + w * 0.42} y={y + h / 2 + 4} textAnchor="middle" className="font-tech text-[11px] font-bold fill-[#111111]">
+        <text x={x + w * 0.42} y={y + h / 2 + 4} textAnchor="middle" className="font-tech text-xs font-bold fill-ink">
           {label}
         </text>
       </g>
@@ -381,7 +381,7 @@ function GateShape({ type, x, y, w, h, active, label }) {
   return (
     <g>
       <path d={d} fill={fill} stroke={stroke} strokeWidth="2.5" />
-      <text x={x + w * 0.52} y={y + h / 2 + 4} textAnchor="middle" className="font-tech text-[11px] font-bold fill-[#111111]">
+      <text x={x + w * 0.52} y={y + h / 2 + 4} textAnchor="middle" className="font-tech text-xs font-bold fill-ink">
         {label}
       </text>
     </g>
@@ -410,7 +410,7 @@ function GateCircuitSvg({ circuit, assignment }) {
           stroke="#111111"
           strokeWidth="2.5"
         />
-        <text x={138} y={59} textAnchor="middle" className="font-mono text-sm font-bold fill-[#111111]">
+        <text x={138} y={59} textAnchor="middle" className="font-mono text-sm font-bold fill-ink">
           CONST {constValue}
         </text>
         <line
@@ -436,7 +436,7 @@ function GateCircuitSvg({ circuit, assignment }) {
           x={379}
           y={58}
           textAnchor="middle"
-          className={`font-mono text-sm font-bold ${output === 1 ? 'fill-[#F6F2EB]' : 'fill-[#111111]'}`}
+          className={`font-mono text-sm font-bold ${output === 1 ? 'fill-paper-50' : 'fill-ink'}`}
         >
           F = {output}
         </text>
@@ -513,7 +513,7 @@ function GateCircuitSvg({ circuit, assignment }) {
               stroke="#111111"
               strokeWidth="2"
             />
-            <text x={30} y={py + 4} textAnchor="middle" className="font-mono text-[11px] font-bold fill-[#111111]">
+            <text x={30} y={py + 4} textAnchor="middle" className="font-mono text-xs font-bold fill-ink">
               {v}={val}
             </text>
             <line
@@ -712,7 +712,7 @@ function GateCircuitSvg({ circuit, assignment }) {
               x={outX + 37}
               y={outY + 5}
               textAnchor="middle"
-              className={`font-mono text-sm font-bold ${val === 1 ? 'fill-[#F6F2EB]' : 'fill-[#111111]'}`}
+              className={`font-mono text-sm font-bold ${val === 1 ? 'fill-paper-50' : 'fill-ink'}`}
             >
               F = {val}
             </text>
@@ -859,9 +859,9 @@ function KmapAndGatesPanel() {
   return (
     <div className="space-y-4">
       <div className={CARD}>
-        <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b-2 border-[#111111]">
+        <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b-2 border-ink">
           <div className="flex flex-wrap items-center gap-2">
-            <span className="font-tech text-[11px] font-bold uppercase tracking-wider text-[#102D69]">
+            <span className="font-tech text-xs font-bold uppercase tracking-wider text-cobalt">
               Variables:
             </span>
             {[2, 3, 4].map((n) => (
@@ -869,7 +869,7 @@ function KmapAndGatesPanel() {
                 key={n}
                 type="button"
                 onClick={() => switchNumVars(n)}
-                className={`${BTN} ${numVars === n ? 'bg-[#102D69] text-[#F6F2EB]' : 'bg-[#E6DED4] hover:bg-[#F5B700]'}`}
+                className={`${BTN} ${numVars === n ? 'bg-cobalt text-paper-50' : 'bg-paper hover:bg-saffron'}`}
               >
                 {n} Vars
               </button>
@@ -877,7 +877,7 @@ function KmapAndGatesPanel() {
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
-            <span className="font-tech text-[11px] font-bold uppercase tracking-wider text-[#102D69]">
+            <span className="font-tech text-xs font-bold uppercase tracking-wider text-cobalt">
               Minimize:
             </span>
             {[
@@ -888,7 +888,7 @@ function KmapAndGatesPanel() {
                 key={item.id}
                 type="button"
                 onClick={() => switchForm(item.id)}
-                className={`${BTN} ${form === item.id ? 'bg-[#F5B700] text-[#111111]' : 'bg-[#E6DED4] hover:bg-[#F5B700]'}`}
+                className={`${BTN} ${form === item.id ? 'bg-saffron text-ink' : 'bg-paper hover:bg-saffron'}`}
               >
                 {item.label}
               </button>
@@ -897,7 +897,7 @@ function KmapAndGatesPanel() {
         </div>
 
         <div className="flex flex-wrap items-center gap-2 pt-3">
-          <span className="font-tech text-[11px] font-bold uppercase tracking-wider text-[#102D69]">
+          <span className="font-tech text-xs font-bold uppercase tracking-wider text-cobalt">
             Presets:
           </span>
           {KMAP_PRESETS.map((p) => (
@@ -905,7 +905,7 @@ function KmapAndGatesPanel() {
               key={p.id}
               type="button"
               onClick={() => applyPreset(p)}
-              className={`${BTN} bg-[#F6F2EB] hover:bg-[#F5B700] py-1 px-2.5`}
+              className={`${BTN} bg-paper-50 hover:bg-saffron py-1 px-2.5`}
             >
               {p.label}
             </button>
@@ -939,13 +939,13 @@ function KmapAndGatesPanel() {
             <button
               type="button"
               onClick={clearOutputs}
-              className={`${BTN} bg-[#E6DED4] hover:bg-[#F5B700]`}
+              className={`${BTN} bg-paper hover:bg-saffron`}
             >
               <RotateCcw className="w-3.5 h-3.5" /> Clear
             </button>
             <button
               type="submit"
-              className={`${BTN} bg-[#F5B700] hover:bg-[#102D69] hover:text-[#F6F2EB]`}
+              className={`${BTN} bg-saffron hover:bg-cobalt hover:text-paper-50`}
             >
               <Play className="w-3.5 h-3.5" /> Minimize
             </button>
@@ -953,7 +953,7 @@ function KmapAndGatesPanel() {
         </form>
 
         {error && (
-          <div role="alert" className="mt-3 flex items-center gap-2 rounded-[2px] border-2 border-[#111111] bg-[#FEE2E2] px-3 py-2 font-sans text-xs font-semibold text-[#991B1B]">
+          <div role="alert" className="mt-3 flex items-center gap-2 rounded-[2px] border-2 border-ink bg-danger-bg px-3 py-2 font-sans text-xs font-semibold text-danger">
             <AlertTriangle className="w-4 h-4 shrink-0" />
             <span>{error}</span>
           </div>
@@ -964,20 +964,20 @@ function KmapAndGatesPanel() {
         {/* Editable Truth Table */}
         <div className={`${CARD} lg:col-span-4`}>
           <div className="flex items-center justify-between gap-2 mb-2">
-            <h3 className="font-tech text-xs font-bold uppercase tracking-wider text-[#102D69]">
+            <h3 className="font-tech text-xs font-bold uppercase tracking-wider text-cobalt">
               Truth Table (Click F to cycle 0/1/X)
             </h3>
-            <span className="font-mono text-[11px] text-[#111111]/70">
+            <span className="font-mono text-xs text-ink/70">
               {outputs.length} rows
             </span>
           </div>
-          <div className="max-h-96 overflow-y-auto rounded-[2px] border-2 border-[#111111]">
+          <div className="max-h-96 overflow-y-auto rounded-[2px] border-2 border-ink">
             <table className="w-full border-collapse text-center font-mono text-xs">
               <thead>
-                <tr className="bg-[#DCD2C6] border-b-2 border-[#111111] font-tech uppercase">
-                  <th className="py-1.5 px-2 border-r border-[#111111]">m</th>
+                <tr className="bg-paper-200 border-b-2 border-ink font-tech uppercase">
+                  <th className="py-1.5 px-2 border-r border-ink">m</th>
                   {activeVars.map((v) => (
-                    <th key={v} className="py-1.5 px-1.5 border-r border-[#111111]">
+                    <th key={v} className="py-1.5 px-1.5 border-r border-ink">
                       {v}
                     </th>
                   ))}
@@ -990,15 +990,15 @@ function KmapAndGatesPanel() {
                   return (
                     <tr
                       key={m}
-                      className={`border-b border-[#111111]/25 last:border-b-0 ${
-                        isProbed ? 'bg-[#F5B700]/35 font-bold' : 'bg-[#F6F2EB]'
+                      className={`border-b border-ink/25 last:border-b-0 ${
+                        isProbed ? 'bg-saffron/35 font-bold' : 'bg-paper-50'
                       }`}
                     >
-                      <td className="py-1 px-2 border-r border-[#111111]/25 text-[#111111]/70">
+                      <td className="py-1 px-2 border-r border-ink/25 text-ink/70">
                         {m}
                       </td>
                       {activeVars.map((v, vIdx) => (
-                        <td key={v} className="py-1 px-1.5 border-r border-[#111111]/25">
+                        <td key={v} className="py-1 px-1.5 border-r border-ink/25">
                           {(m >> (numVars - 1 - vIdx)) & 1}
                         </td>
                       ))}
@@ -1007,12 +1007,12 @@ function KmapAndGatesPanel() {
                           type="button"
                           onClick={() => toggleCell(m)}
                           aria-label={`Toggle row ${m} output`}
-                          className={`w-8 py-0.5 rounded-[2px] border-2 border-[#111111] font-mono text-xs font-bold cursor-pointer ${
+                          className={`w-8 py-0.5 rounded-[2px] border-2 border-ink font-mono text-xs font-bold cursor-pointer ${
                             val === 1
-                              ? 'bg-[#102D69] text-[#F6F2EB]'
+                              ? 'bg-cobalt text-paper-50'
                               : val === 'X'
-                                ? 'bg-[#F5B700] text-[#111111]'
-                                : 'bg-[#E6DED4] text-[#111111]'
+                                ? 'bg-saffron text-ink'
+                                : 'bg-paper text-ink'
                           }`}
                         >
                           {val}
@@ -1030,10 +1030,10 @@ function KmapAndGatesPanel() {
         <div className="lg:col-span-8 space-y-4">
           <div className={CARD}>
             <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
-              <h3 className="font-tech text-xs font-bold uppercase tracking-wider text-[#102D69]">
+              <h3 className="font-tech text-xs font-bold uppercase tracking-wider text-cobalt">
                 Gray-Code K-Map &amp; Quine-McCluskey Trace ({form.toUpperCase()})
               </h3>
-              <span className="font-mono text-xs text-[#111111]/75">
+              <span className="font-mono text-xs text-ink/75">
                 Probing m{probeMinterm} ({probe.slice(0, numVars).join('')})
               </span>
             </div>
@@ -1046,7 +1046,7 @@ function KmapAndGatesPanel() {
                 <div className="space-y-3">
                   <div className={`${WELL} flex flex-wrap items-center justify-between gap-2`}>
                     <span className="font-mono text-xs font-bold">{step.note}</span>
-                    <span className="px-2 py-0.5 rounded-[2px] border-2 border-[#111111] bg-[#F5B700] font-tech text-[11px] font-bold uppercase">
+                    <span className="px-2 py-0.5 rounded-[2px] border-2 border-ink bg-saffron font-tech text-xs font-bold uppercase">
                       {step.phase}
                     </span>
                   </div>
@@ -1065,7 +1065,7 @@ function KmapAndGatesPanel() {
                         Selected {step.form.toUpperCase()} Groups ({step.groups.length})
                       </div>
                       {step.groups.length === 0 ? (
-                        <p className="font-mono text-xs text-[#111111]/70">
+                        <p className="font-mono text-xs text-ink/70">
                           {step.phase === 'map' || step.phase === 'qm-combine'
                             ? 'Grouping prime implicants in next steps...'
                             : `Constant ${step.expression || '0'} (no groups needed)`}
@@ -1075,16 +1075,16 @@ function KmapAndGatesPanel() {
                           {step.groups.map((g, gIdx) => (
                             <div
                               key={`${g.pattern}-${gIdx}`}
-                              className="flex items-center justify-between gap-2 rounded-[2px] border-2 border-[#111111] bg-[#F6F2EB] px-2 py-1 font-mono text-xs"
+                              className="flex items-center justify-between gap-2 rounded-[2px] border-2 border-ink bg-paper-50 px-2 py-1 font-mono text-xs"
                             >
                               <div className="flex items-center gap-2 min-w-0">
                                 <span
-                                  className="w-3 h-3 rounded-[2px] border border-[#111111] shrink-0"
+                                  className="w-3 h-3 rounded-[2px] border border-ink shrink-0"
                                   style={{ backgroundColor: GROUP_COLORS[gIdx % GROUP_COLORS.length] }}
                                 />
                                 <span className="font-bold truncate">{g.term}</span>
                               </div>
-                              <span className="text-[10px] text-[#111111]/75 shrink-0">
+                              <span className="text-xs text-ink/75 shrink-0">
                                 {'{'}{g.minterms.join(',')}{'}'}
                               </span>
                             </div>
@@ -1092,13 +1092,13 @@ function KmapAndGatesPanel() {
                         </div>
                       )}
 
-                      <div className="pt-2 border-t-2 border-[#111111]/20 space-y-1">
+                      <div className="pt-2 border-t-2 border-ink/20 space-y-1">
                         <div className={LABEL}>Boolean Result</div>
-                        <div className="rounded-[2px] border-2 border-[#111111] bg-[#F6F2EB] px-2.5 py-1.5 font-mono text-xs font-bold break-all">
-                          Minimal SOP: <span className="text-[#102D69]">{step.sop.expression}</span>
+                        <div className="rounded-[2px] border-2 border-ink bg-paper-50 px-2.5 py-1.5 font-mono text-xs font-bold break-all">
+                          Minimal SOP: <span className="text-cobalt">{step.sop.expression}</span>
                         </div>
-                        <div className="rounded-[2px] border-2 border-[#111111] bg-[#F6F2EB] px-2.5 py-1.5 font-mono text-xs font-bold break-all">
-                          Minimal POS: <span className="text-[#991B1B]">{step.pos.expression}</span>
+                        <div className="rounded-[2px] border-2 border-ink bg-paper-50 px-2.5 py-1.5 font-mono text-xs font-bold break-all">
+                          Minimal POS: <span className="text-danger">{step.pos.expression}</span>
                         </div>
                       </div>
                     </div>
@@ -1114,18 +1114,18 @@ function KmapAndGatesPanel() {
                           bucket.length > 0 ? (
                             <div
                               key={bIdx}
-                              className="rounded-[2px] border-2 border-[#111111] bg-[#F6F2EB] p-2 font-mono text-[11px]"
+                              className="rounded-[2px] border-2 border-ink bg-paper-50 p-2 font-mono text-xs"
                             >
-                              <div className="font-tech font-bold uppercase text-[#102D69] mb-1">
+                              <div className="font-tech font-bold uppercase text-cobalt mb-1">
                                 Group {bIdx}
                               </div>
                               {bucket.map((item) => (
                                 <div key={item.pattern} className="flex items-center gap-2">
                                   <span className="font-bold">{item.pattern}</span>
-                                  <span className="text-[#111111]/70">
+                                  <span className="text-ink/70">
                                     ({item.minterms.join(',')})
                                   </span>
-                                  <span className={item.used ? 'text-[#165B33]' : 'text-[#991B1B] font-bold'}>
+                                  <span className={item.used ? 'text-[#165B33]' : 'text-danger font-bold'}>
                                     {item.used ? '✓' : '★PI'}
                                   </span>
                                 </div>
@@ -1140,9 +1140,9 @@ function KmapAndGatesPanel() {
                   {step.phase === 'epi' && step.primeImplicants.length > 0 && (
                     <div className={`${WELL} overflow-x-auto`}>
                       <span className={LABEL}>Prime Implicant Coverage Chart</span>
-                      <table className="w-full border-collapse font-mono text-[11px]">
+                      <table className="w-full border-collapse font-mono text-xs">
                         <thead>
-                          <tr className="border-b-2 border-[#111111] bg-[#DCD2C6]">
+                          <tr className="border-b-2 border-ink bg-paper-200">
                             <th className="py-1 px-2 text-left">Implicant</th>
                             {(step.form === 'sop' ? step.minterms : step.maxterms).map((m) => (
                               <th key={m} className="py-1 px-1.5 text-center">
@@ -1155,7 +1155,7 @@ function KmapAndGatesPanel() {
                           {step.primeImplicants.map((pi) => (
                             <tr
                               key={pi.pattern}
-                              className={`border-b border-[#111111]/20 ${pi.essential ? 'bg-[#F5B700]/30 font-bold' : 'bg-[#F6F2EB]'}`}
+                              className={`border-b border-ink/20 ${pi.essential ? 'bg-saffron/30 font-bold' : 'bg-paper-50'}`}
                             >
                               <td className="py-1 px-2">
                                 {pi.term} {pi.essential ? '(EPI)' : ''}
@@ -1178,12 +1178,12 @@ function KmapAndGatesPanel() {
 
           {/* Live Gate Wiring Card */}
           <div className={CARD}>
-            <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b-2 border-[#111111]">
+            <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b-2 border-ink">
               <div>
-                <h3 className="font-tech text-xs font-bold uppercase tracking-wider text-[#102D69]">
+                <h3 className="font-tech text-xs font-bold uppercase tracking-wider text-cobalt">
                   Live Gate Wiring ({form.toUpperCase()}): F = {finalStep.expression}
                 </h3>
-                <p className="font-sans text-xs text-[#111111]/75">
+                <p className="font-sans text-xs text-ink/75">
                   Toggle input switches below to trace live logic levels across NOT / AND / OR gates.
                 </p>
               </div>
@@ -1197,7 +1197,7 @@ function KmapAndGatesPanel() {
                       onClick={() => toggleProbeBit(idx)}
                       aria-label={`Toggle input ${v}`}
                       className={`${BTN} py-1 px-2.5 ${
-                        val === 1 ? 'bg-[#102D69] text-[#F6F2EB]' : 'bg-[#E6DED4] hover:bg-[#F5B700]'
+                        val === 1 ? 'bg-cobalt text-paper-50' : 'bg-paper hover:bg-saffron'
                       }`}
                     >
                       {v} = {val}
@@ -1280,7 +1280,7 @@ function FlipFlopWaveformSvg({ type, history, activeCycle }) {
                 x={x + colW / 2}
                 y={15}
                 textAnchor="middle"
-                className="font-mono text-[10px] font-bold fill-[#102D69]"
+                className="font-mono text-xs font-bold fill-cobalt"
               >
                 C{i + 1}
               </text>
@@ -1305,7 +1305,7 @@ function FlipFlopWaveformSvg({ type, history, activeCycle }) {
           }
           return (
             <g key={ch.key}>
-              <text x={labelW - 10} y={baseY + 26} textAnchor="end" className="font-mono text-xs font-bold fill-[#111111]">
+              <text x={labelW - 10} y={baseY + 26} textAnchor="end" className="font-mono text-xs font-bold fill-ink">
                 {ch.label}
               </text>
               <path d={d} fill="none" stroke="#111111" strokeWidth="2.2" />
@@ -1351,7 +1351,7 @@ function FlipFlopWaveformSvg({ type, history, activeCycle }) {
 
         return (
           <g key={ch.key}>
-            <text x={labelW - 10} y={baseY + 26} textAnchor="end" className="font-mono text-xs font-bold fill-[#102D69]">
+            <text x={labelW - 10} y={baseY + 26} textAnchor="end" className="font-mono text-xs font-bold fill-cobalt">
               {ch.label}
             </text>
             {isOutput && (() => {
@@ -1381,7 +1381,7 @@ function FlipFlopWaveformSvg({ type, history, activeCycle }) {
                       x={seg.x + colW / 2}
                       y={baseY + 26}
                       textAnchor="middle"
-                      className="font-mono text-xs font-bold fill-[#991B1B]"
+                      className="font-mono text-xs font-bold fill-danger"
                     >
                       X
                     </text>
@@ -1475,20 +1475,20 @@ function FlipFlopPanel() {
   return (
     <div className="space-y-4">
       <div className={CARD}>
-        <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b-2 border-[#111111]">
+        <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b-2 border-ink">
           <div className="flex flex-wrap gap-2">
             {FF_TYPES.map((f) => (
               <button
                 key={f.id}
                 type="button"
                 onClick={() => selectType(f.id)}
-                className={`${BTN} ${ffType === f.id ? 'bg-[#102D69] text-[#F6F2EB]' : 'bg-[#E6DED4] hover:bg-[#F5B700]'}`}
+                className={`${BTN} ${ffType === f.id ? 'bg-cobalt text-paper-50' : 'bg-paper hover:bg-saffron'}`}
               >
                 {f.label}
               </button>
             ))}
           </div>
-          <span className="font-mono text-xs font-bold px-2.5 py-1 rounded-[2px] border-2 border-[#111111] bg-[#E6DED4]">
+          <span className="font-mono text-xs font-bold px-2.5 py-1 rounded-[2px] border-2 border-ink bg-paper">
             {typeMeta.eq}
           </span>
         </div>
@@ -1534,7 +1534,7 @@ function FlipFlopPanel() {
                 buildAndRun(ffType, next, seqA, seqB);
               }}
               className={`${BTN} w-full justify-center ${
-                initialQ === 1 ? 'bg-[#102D69] text-[#F6F2EB]' : 'bg-[#E6DED4]'
+                initialQ === 1 ? 'bg-cobalt text-paper-50' : 'bg-paper'
               }`}
             >
               Q(0) = {initialQ}
@@ -1544,19 +1544,19 @@ function FlipFlopPanel() {
           <div className="sm:col-span-2 flex justify-end">
             <button
               type="submit"
-              className={`${BTN} w-full justify-center bg-[#F5B700] hover:bg-[#102D69] hover:text-[#F6F2EB]`}
+              className={`${BTN} w-full justify-center bg-saffron hover:bg-cobalt hover:text-paper-50`}
             >
               <Play className="w-3.5 h-3.5" /> Trace
             </button>
           </div>
         </form>
 
-        <div className="mt-2 font-sans text-xs text-[#111111]/75">
+        <div className="mt-2 font-sans text-xs text-ink/75">
           Preset note: {FF_PRESETS[ffType].hint}
         </div>
 
         {error && (
-          <div role="alert" className="mt-3 flex items-center gap-2 rounded-[2px] border-2 border-[#111111] bg-[#FEE2E2] px-3 py-2 font-sans text-xs font-semibold text-[#991B1B]">
+          <div role="alert" className="mt-3 flex items-center gap-2 rounded-[2px] border-2 border-ink bg-danger-bg px-3 py-2 font-sans text-xs font-semibold text-danger">
             <AlertTriangle className="w-4 h-4 shrink-0" />
             <span>{error}</span>
           </div>
@@ -1565,7 +1565,7 @@ function FlipFlopPanel() {
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
         <div className={`${CARD} lg:col-span-8`}>
-          <h3 className="font-tech text-xs font-bold uppercase tracking-wider text-[#102D69] mb-3">
+          <h3 className="font-tech text-xs font-bold uppercase tracking-wider text-cobalt mb-3">
             Clocked {ffType} Flip-Flop Timing Trace
           </h3>
           <StepPlayer
@@ -1578,17 +1578,17 @@ function FlipFlopPanel() {
                   <span className="font-mono text-xs font-bold">{step.note}</span>
                   <div className="flex items-center gap-2">
                     <span
-                      className={`px-2 py-0.5 rounded-[2px] border-2 border-[#111111] font-mono text-xs font-bold ${
+                      className={`px-2 py-0.5 rounded-[2px] border-2 border-ink font-mono text-xs font-bold ${
                         step.invalid
-                          ? 'bg-[#FEE2E2] text-[#991B1B]'
+                          ? 'bg-danger-bg text-danger'
                           : step.q === 1
-                            ? 'bg-[#102D69] text-[#F6F2EB]'
-                            : 'bg-[#F6F2EB]'
+                            ? 'bg-cobalt text-paper-50'
+                            : 'bg-paper-50'
                       }`}
                     >
                       Q = {step.q} · Q&apos; = {step.qBar}
                     </span>
-                    <span className="px-2 py-0.5 rounded-[2px] border-2 border-[#111111] bg-[#F5B700] font-tech text-xs font-bold uppercase">
+                    <span className="px-2 py-0.5 rounded-[2px] border-2 border-ink bg-saffron font-tech text-xs font-bold uppercase">
                       {step.action}
                     </span>
                   </div>
@@ -1605,7 +1605,7 @@ function FlipFlopPanel() {
                 <div className="overflow-x-auto">
                   <table className="w-full border-collapse text-center font-mono text-xs">
                     <thead>
-                      <tr className="border-b-2 border-[#111111] bg-[#DCD2C6] font-tech uppercase text-[#102D69]">
+                      <tr className="border-b-2 border-ink bg-paper-200 font-tech uppercase text-cobalt">
                         <th className="py-1.5 px-2">Cycle</th>
                         <th className="py-1.5 px-2">Inputs</th>
                         <th className="py-1.5 px-2">Q(t)</th>
@@ -1618,8 +1618,8 @@ function FlipFlopPanel() {
                       {step.history.map((h) => (
                         <tr
                           key={h.cycle}
-                          className={`border-b border-[#111111]/20 ${
-                            h.cycle === step.cycle ? 'bg-[#F5B700]/40 font-bold' : 'bg-[#F6F2EB]'
+                          className={`border-b border-ink/20 ${
+                            h.cycle === step.cycle ? 'bg-saffron/40 font-bold' : 'bg-paper-50'
                           }`}
                         >
                           <td className="py-1 px-2">{h.cycle}</td>
@@ -1631,7 +1631,7 @@ function FlipFlopPanel() {
                               : 'Init'}
                           </td>
                           <td className="py-1 px-2">{h.qPrev}</td>
-                          <td className={`py-1 px-2 ${h.invalid ? 'text-[#991B1B] font-bold' : ''}`}>
+                          <td className={`py-1 px-2 ${h.invalid ? 'text-danger font-bold' : ''}`}>
                             {h.q}
                           </td>
                           <td className="py-1 px-2">{h.qBar}</td>
@@ -1647,26 +1647,26 @@ function FlipFlopPanel() {
         </div>
 
         <div className={`${CARD} lg:col-span-4 space-y-3`}>
-          <h3 className="font-tech text-xs font-bold uppercase tracking-wider text-[#102D69]">
+          <h3 className="font-tech text-xs font-bold uppercase tracking-wider text-cobalt">
             {ffType} Characteristic Table
           </h3>
-          <table className="w-full border-collapse text-center font-mono text-xs border-2 border-[#111111]">
+          <table className="w-full border-collapse text-center font-mono text-xs border-2 border-ink">
             <thead>
-              <tr className="bg-[#DCD2C6] border-b-2 border-[#111111] font-tech uppercase">
-                <th className="py-1.5 px-2 border-r border-[#111111]">{labelA}</th>
-                <th className="py-1.5 px-2 border-r border-[#111111]">
+              <tr className="bg-paper-200 border-b-2 border-ink font-tech uppercase">
+                <th className="py-1.5 px-2 border-r border-ink">{labelA}</th>
+                <th className="py-1.5 px-2 border-r border-ink">
                   {needsTwoInputs ? labelB : '—'}
                 </th>
-                <th className="py-1.5 px-2 border-r border-[#111111]">Q(t+1)</th>
+                <th className="py-1.5 px-2 border-r border-ink">Q(t+1)</th>
                 <th className="py-1.5 px-2">Mode</th>
               </tr>
             </thead>
             <tbody>
               {FF_CHAR_TABLES[ffType].map((row, idx) => (
-                <tr key={idx} className="border-b border-[#111111]/25 last:border-b-0 bg-[#F6F2EB]">
-                  <td className="py-1.5 px-2 border-r border-[#111111]/25">{row[0]}</td>
-                  <td className="py-1.5 px-2 border-r border-[#111111]/25">{row[1]}</td>
-                  <td className="py-1.5 px-2 border-r border-[#111111]/25 font-bold">{row[2]}</td>
+                <tr key={idx} className="border-b border-ink/25 last:border-b-0 bg-paper-50">
+                  <td className="py-1.5 px-2 border-r border-ink/25">{row[0]}</td>
+                  <td className="py-1.5 px-2 border-r border-ink/25">{row[1]}</td>
+                  <td className="py-1.5 px-2 border-r border-ink/25 font-bold">{row[2]}</td>
                   <td className="py-1.5 px-2 text-left">{row[3]}</td>
                 </tr>
               ))}
@@ -1690,10 +1690,10 @@ function CounterSvg({ step }) {
     <svg viewBox="0 0 530 190" className="w-full h-auto block" role="img" aria-label="3-bit synchronous counter diagram">
       {/* Shared synchronous clock bus */}
       <line x1={38} y1={164} x2={470} y2={164} stroke="#102D69" strokeWidth="3" />
-      <text x={8} y={168} className="font-mono text-xs font-bold fill-[#102D69]">
+      <text x={8} y={168} className="font-mono text-xs font-bold fill-cobalt">
         CLK
       </text>
-      <text x={255} y={182} textAnchor="middle" className="font-tech text-[10px] font-bold uppercase tracking-wider fill-[#102D69]">
+      <text x={255} y={182} textAnchor="middle" className="font-tech text-xs font-bold uppercase tracking-wider fill-cobalt">
         Common Synchronous Clock Bus (All FFs Triggered Simultaneously)
       </text>
 
@@ -1714,7 +1714,7 @@ function CounterSvg({ step }) {
             stroke="#111111"
             strokeWidth="2.5"
           />
-          <text x={ff.x + 50} y={24} textAnchor="middle" className="font-tech text-xs font-bold uppercase fill-[#102D69]">
+          <text x={ff.x + 50} y={24} textAnchor="middle" className="font-tech text-xs font-bold uppercase fill-cobalt">
             {ff.name} ({ff.qLabel}={ff.q})
           </text>
 
@@ -1722,25 +1722,25 @@ function CounterSvg({ step }) {
           <polygon points={`${ff.x + 43},132 ${ff.x + 57},132 ${ff.x + 50},122`} fill="none" stroke="#111111" strokeWidth="2" />
 
           {/* J & K labels */}
-          <text x={ff.x + 10} y={60} className="font-mono text-xs font-bold fill-[#111111]">
+          <text x={ff.x + 10} y={60} className="font-mono text-xs font-bold fill-ink">
             J={ff.j}
           </text>
-          <text x={ff.x + 10} y={108} className="font-mono text-xs font-bold fill-[#111111]">
+          <text x={ff.x + 10} y={108} className="font-mono text-xs font-bold fill-ink">
             K={ff.k}
           </text>
-          <text x={ff.x + 88} y={60} textAnchor="end" className="font-mono text-xs font-bold fill-[#102D69]">
+          <text x={ff.x + 88} y={60} textAnchor="end" className="font-mono text-xs font-bold fill-cobalt">
             {ff.qLabel}
           </text>
-          <text x={ff.x + 88} y={108} textAnchor="end" className="font-mono text-xs font-bold fill-[#111111]/70">
+          <text x={ff.x + 88} y={108} textAnchor="end" className="font-mono text-xs font-bold fill-ink/70">
             {ff.qLabel}&apos;
           </text>
 
           {/* Logic equation pill */}
-          <text x={ff.x + 50} y={84} textAnchor="middle" className="font-mono text-[10px] font-bold fill-[#111111]/85">
+          <text x={ff.x + 50} y={84} textAnchor="middle" className="font-mono text-xs font-bold fill-ink/85">
             {ff.jEq === ff.kEq ? `JK=${ff.jEq}` : `J:${ff.jEq}`}
           </text>
           {ff.jEq !== ff.kEq && (
-            <text x={ff.x + 50} y={96} textAnchor="middle" className="font-mono text-[10px] font-bold fill-[#111111]/85">
+            <text x={ff.x + 50} y={96} textAnchor="middle" className="font-mono text-xs font-bold fill-ink/85">
               K:{ff.kEq}
             </text>
           )}
@@ -1794,7 +1794,7 @@ function CounterWaveformSvg({ history, activeCycle }) {
             x={labelW + i * colW + colW / 2}
             y={15}
             textAnchor="middle"
-            className="font-mono text-[10px] font-bold fill-[#102D69]"
+            className="font-mono text-xs font-bold fill-cobalt"
           >
             {h.decimal}
           </text>
@@ -1815,7 +1815,7 @@ function CounterWaveformSvg({ history, activeCycle }) {
           }
           return (
             <g key="CLK">
-              <text x={labelW - 8} y={baseY + 24} textAnchor="end" className="font-mono text-[11px] font-bold fill-[#111111]">
+              <text x={labelW - 8} y={baseY + 24} textAnchor="end" className="font-mono text-xs font-bold fill-ink">
                 CLK
               </text>
               <path d={d} fill="none" stroke="#111111" strokeWidth="2" />
@@ -1826,7 +1826,7 @@ function CounterWaveformSvg({ history, activeCycle }) {
         const stroke = ch.key === 'q0' ? '#102D69' : ch.key === 'q1' ? '#165B33' : '#991B1B';
         return (
           <g key={ch.key}>
-            <text x={labelW - 8} y={baseY + 24} textAnchor="end" className="font-mono text-[11px] font-bold fill-[#102D69]">
+            <text x={labelW - 8} y={baseY + 24} textAnchor="end" className="font-mono text-xs font-bold fill-cobalt">
               {ch.label}
             </text>
             {history.map((h, i) => {
@@ -1881,7 +1881,7 @@ function CounterPanel() {
   return (
     <div className="space-y-4">
       <div className={CARD}>
-        <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b-2 border-[#111111]">
+        <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b-2 border-ink">
           <div className="flex flex-wrap gap-2">
             {COUNTER_MODES.map((m) => (
               <button
@@ -1891,13 +1891,13 @@ function CounterPanel() {
                   setMode(m.id);
                   runWith(m.id, initialText, cyclesText);
                 }}
-                className={`${BTN} ${mode === m.id ? 'bg-[#102D69] text-[#F6F2EB]' : 'bg-[#E6DED4] hover:bg-[#F5B700]'}`}
+                className={`${BTN} ${mode === m.id ? 'bg-cobalt text-paper-50' : 'bg-paper hover:bg-saffron'}`}
               >
                 {m.label}
               </button>
             ))}
           </div>
-          <span className="font-tech text-xs font-bold uppercase tracking-wider text-[#111111]/75">
+          <span className="font-tech text-xs font-bold uppercase tracking-wider text-ink/75">
             {modeMeta.hint}
           </span>
         </div>
@@ -1936,7 +1936,7 @@ function CounterPanel() {
           <div className="sm:col-span-2 flex justify-end">
             <button
               type="submit"
-              className={`${BTN} w-full justify-center bg-[#F5B700] hover:bg-[#102D69] hover:text-[#F6F2EB]`}
+              className={`${BTN} w-full justify-center bg-saffron hover:bg-cobalt hover:text-paper-50`}
             >
               <Play className="w-3.5 h-3.5" /> Run Counter
             </button>
@@ -1944,7 +1944,7 @@ function CounterPanel() {
         </form>
 
         {error && (
-          <div role="alert" className="mt-3 flex items-center gap-2 rounded-[2px] border-2 border-[#111111] bg-[#FEE2E2] px-3 py-2 font-sans text-xs font-semibold text-[#991B1B]">
+          <div role="alert" className="mt-3 flex items-center gap-2 rounded-[2px] border-2 border-ink bg-danger-bg px-3 py-2 font-sans text-xs font-semibold text-danger">
             <AlertTriangle className="w-4 h-4 shrink-0" />
             <span>{error}</span>
           </div>
@@ -1952,7 +1952,7 @@ function CounterPanel() {
       </div>
 
       <div className={CARD}>
-        <h3 className="font-tech text-xs font-bold uppercase tracking-wider text-[#102D69] mb-3">
+        <h3 className="font-tech text-xs font-bold uppercase tracking-wider text-cobalt mb-3">
           Synchronous 3-Bit Counter Trace ({modeMeta.label})
         </h3>
         <StepPlayer
@@ -1966,10 +1966,10 @@ function CounterPanel() {
                 <div className={`${WELL} flex flex-wrap items-center justify-between gap-2`}>
                   <span className="font-mono text-xs font-bold">{step.note}</span>
                   <div className="flex items-center gap-2">
-                    <span className="px-2.5 py-0.5 rounded-[2px] border-2 border-[#111111] bg-[#102D69] text-[#F6F2EB] font-mono text-sm font-bold">
+                    <span className="px-2.5 py-0.5 rounded-[2px] border-2 border-ink bg-cobalt text-paper-50 font-mono text-sm font-bold">
                       {step.bits} ({step.decimal})
                     </span>
-                    <span className="px-2 py-0.5 rounded-[2px] border-2 border-[#111111] bg-[#F5B700] font-mono text-xs font-bold">
+                    <span className="px-2 py-0.5 rounded-[2px] border-2 border-ink bg-saffron font-mono text-xs font-bold">
                       Next → {step.nextBits} ({step.nextDecimal})
                     </span>
                   </div>
@@ -1989,7 +1989,7 @@ function CounterPanel() {
                 <div className="overflow-x-auto">
                   <table className="w-full border-collapse text-center font-mono text-xs">
                     <thead>
-                      <tr className="border-b-2 border-[#111111] bg-[#DCD2C6] font-tech uppercase text-[#102D69]">
+                      <tr className="border-b-2 border-ink bg-paper-200 font-tech uppercase text-cobalt">
                         <th className="py-1.5 px-2">Cycle</th>
                         <th className="py-1.5 px-2">Q2 Q1 Q0</th>
                         <th className="py-1.5 px-2">Decimal</th>
@@ -2003,8 +2003,8 @@ function CounterPanel() {
                       {step.history.map((h) => (
                         <tr
                           key={h.cycle}
-                          className={`border-b border-[#111111]/20 ${
-                            h.cycle === step.cycle ? 'bg-[#F5B700]/40 font-bold' : 'bg-[#F6F2EB]'
+                          className={`border-b border-ink/20 ${
+                            h.cycle === step.cycle ? 'bg-saffron/40 font-bold' : 'bg-paper-50'
                           }`}
                         >
                           <td className="py-1 px-2">{h.cycle}</td>
@@ -2039,11 +2039,11 @@ export default function LogicSim() {
             <h2 className="font-heading text-2xl sm:text-3xl font-bold uppercase leading-none tracking-wide">
               Digital Logic &amp; K-Map Simulator
             </h2>
-            <span className="inline-flex items-center px-2 py-0.5 rounded-[2px] border-2 border-[#111111] bg-[#F5B700] font-mono text-xs font-bold">
+            <span className="inline-flex items-center px-2 py-0.5 rounded-[2px] border-2 border-ink bg-saffron font-mono text-xs font-bold">
               BCS302
             </span>
           </div>
-          <p className="font-sans text-xs text-[#111111]/80 mt-1">
+          <p className="font-sans text-xs text-ink/80 mt-1">
             Truth table to Gray-code K-map minimization (SOP &amp; POS), live gate schematic, clocked flip-flops, and 3-bit synchronous counter.
           </p>
         </div>
@@ -2052,21 +2052,21 @@ export default function LogicSim() {
           <button
             type="button"
             onClick={() => setSection('kmap')}
-            className={`${BTN} ${section === 'kmap' ? 'bg-[#102D69] text-[#F6F2EB]' : 'bg-[#E6DED4] hover:bg-[#F5B700]'}`}
+            className={`${BTN} ${section === 'kmap' ? 'bg-cobalt text-paper-50' : 'bg-paper hover:bg-saffron'}`}
           >
             <Binary className="w-3.5 h-3.5" /> K-Map &amp; Gates
           </button>
           <button
             type="button"
             onClick={() => setSection('flipflop')}
-            className={`${BTN} ${section === 'flipflop' ? 'bg-[#102D69] text-[#F6F2EB]' : 'bg-[#E6DED4] hover:bg-[#F5B700]'}`}
+            className={`${BTN} ${section === 'flipflop' ? 'bg-cobalt text-paper-50' : 'bg-paper hover:bg-saffron'}`}
           >
             <Activity className="w-3.5 h-3.5" /> Flip-Flops
           </button>
           <button
             type="button"
             onClick={() => setSection('counter')}
-            className={`${BTN} ${section === 'counter' ? 'bg-[#102D69] text-[#F6F2EB]' : 'bg-[#E6DED4] hover:bg-[#F5B700]'}`}
+            className={`${BTN} ${section === 'counter' ? 'bg-cobalt text-paper-50' : 'bg-paper hover:bg-saffron'}`}
           >
             <Cpu className="w-3.5 h-3.5" /> 3-Bit Counter
           </button>

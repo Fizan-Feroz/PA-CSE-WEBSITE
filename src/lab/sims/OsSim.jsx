@@ -4,11 +4,11 @@ import { AlertTriangle, Cpu, Layers, Play, Plus, Trash2 } from 'lucide-react';
 import StepPlayer from '../StepPlayer.jsx';
 import { fcfs, fifo, lru, optimal, priority, roundRobin, sjf, srtf } from './os.js';
 
-const CARD = 'rounded-[2px] border-2 border-[#111111] bg-[#F6F2EB] shadow-print p-4';
-const WELL = 'rounded-[2px] border-2 border-[#111111] bg-[#E6DED4] p-3';
-const BTN = 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[2px] border-2 border-[#111111] shadow-print-sm font-tech text-xs font-bold uppercase tracking-wider cursor-pointer disabled:opacity-40 disabled:cursor-default';
-const INPUT = 'w-full rounded-[2px] border-2 border-[#111111] bg-[#F6F2EB] px-2.5 py-1.5 font-mono text-xs outline-none focus:bg-white';
-const LABEL = 'block font-tech text-[11px] font-bold uppercase tracking-wider text-[#102D69] mb-1';
+const CARD = 'rounded-[2px] border-2 border-ink bg-paper-50 shadow-print p-4';
+const WELL = 'rounded-[2px] border-2 border-ink bg-paper p-3';
+const BTN = 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[2px] border-2 border-ink shadow-print-sm font-tech text-xs font-bold uppercase tracking-wider cursor-pointer disabled:opacity-40 disabled:cursor-default';
+const INPUT = 'w-full rounded-[2px] border-2 border-ink bg-paper-50 px-2.5 py-1.5 font-mono text-xs outline-none focus:bg-white';
+const LABEL = 'block font-tech text-xs font-bold uppercase tracking-wider text-cobalt mb-1';
 
 const CPU_ALGOS = [
   { id: 'fcfs', label: 'FCFS', hint: 'Non-preemptive · Earliest arrival first' },
@@ -92,16 +92,16 @@ const PAGE_PRESETS = [
 ];
 
 const PROC_PALETTE = [
-  { bg: 'bg-[#102D69]', text: 'text-[#F6F2EB]' },
-  { bg: 'bg-[#F5B700]', text: 'text-[#111111]' },
-  { bg: 'bg-[#165B33]', text: 'text-[#F6F2EB]' },
-  { bg: 'bg-[#991B1B]', text: 'text-[#F6F2EB]' },
-  { bg: 'bg-[#204B99]', text: 'text-[#F6F2EB]' },
-  { bg: 'bg-[#78350F]', text: 'text-[#F6F2EB]' },
-  { bg: 'bg-[#4C1D95]', text: 'text-[#F6F2EB]' },
-  { bg: 'bg-[#0F766E]', text: 'text-[#F6F2EB]' },
-  { bg: 'bg-[#334155]', text: 'text-[#F6F2EB]' },
-  { bg: 'bg-[#B45309]', text: 'text-[#F6F2EB]' }
+  { bg: 'bg-cobalt', text: 'text-paper-50' },
+  { bg: 'bg-saffron', text: 'text-ink' },
+  { bg: 'bg-[#165B33]', text: 'text-paper-50' },
+  { bg: 'bg-danger', text: 'text-paper-50' },
+  { bg: 'bg-cobalt-light', text: 'text-paper-50' },
+  { bg: 'bg-[#78350F]', text: 'text-paper-50' },
+  { bg: 'bg-[#4C1D95]', text: 'text-paper-50' },
+  { bg: 'bg-[#0F766E]', text: 'text-paper-50' },
+  { bg: 'bg-[#334155]', text: 'text-paper-50' },
+  { bg: 'bg-warning', text: 'text-paper-50' }
 ];
 
 function formatNum(n) {
@@ -270,26 +270,26 @@ function CpuSchedulingPanel() {
   return (
     <div className="space-y-4">
       <div className={CARD}>
-        <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b-2 border-[#111111]">
+        <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b-2 border-ink">
           <div className="flex flex-wrap gap-2">
             {CPU_ALGOS.map((a) => (
               <button
                 key={a.id}
                 type="button"
                 onClick={() => selectAlgo(a.id)}
-                className={`${BTN} ${algo === a.id ? 'bg-[#102D69] text-[#F6F2EB]' : 'bg-[#E6DED4] hover:bg-[#F5B700]'}`}
+                className={`${BTN} ${algo === a.id ? 'bg-cobalt text-paper-50' : 'bg-paper hover:bg-saffron'}`}
               >
                 {a.label}
               </button>
             ))}
           </div>
-          <span className="font-tech text-xs font-bold uppercase tracking-wider text-[#111111]/75">
+          <span className="font-tech text-xs font-bold uppercase tracking-wider text-ink/75">
             {activeAlgoMeta.hint}
           </span>
         </div>
 
         <div className="flex flex-wrap items-center gap-2 pt-3">
-          <span className="font-tech text-[11px] font-bold uppercase tracking-wider text-[#102D69]">
+          <span className="font-tech text-xs font-bold uppercase tracking-wider text-cobalt">
             Presets:
           </span>
           {CPU_PRESETS.map((p) => (
@@ -297,7 +297,7 @@ function CpuSchedulingPanel() {
               key={p.id}
               type="button"
               onClick={() => applyPreset(p)}
-              className={`${BTN} bg-[#F6F2EB] hover:bg-[#F5B700] py-1 px-2.5`}
+              className={`${BTN} bg-paper-50 hover:bg-saffron py-1 px-2.5`}
             >
               {p.label}
             </button>
@@ -307,7 +307,7 @@ function CpuSchedulingPanel() {
         <div className="mt-4 overflow-x-auto">
           <table className="w-full border-collapse text-left">
             <thead>
-              <tr className="border-b-2 border-[#111111] font-tech text-xs font-bold uppercase tracking-wider text-[#102D69]">
+              <tr className="border-b-2 border-ink font-tech text-xs font-bold uppercase tracking-wider text-cobalt">
                 <th className="py-1.5 pr-2">Process ID</th>
                 <th className="py-1.5 px-2">Arrival</th>
                 <th className="py-1.5 px-2">Burst</th>
@@ -319,7 +319,7 @@ function CpuSchedulingPanel() {
             </thead>
             <tbody>
               {rows.map((row, idx) => (
-                <tr key={idx} className="border-b border-[#111111]/20">
+                <tr key={idx} className="border-b border-ink/20">
                   <td className="py-1.5 pr-2 w-28">
                     <input
                       type="text"
@@ -366,7 +366,7 @@ function CpuSchedulingPanel() {
                       onClick={() => removeRow(idx)}
                       disabled={rows.length <= 1}
                       aria-label={`Remove process ${row.id || idx + 1}`}
-                      className={`${BTN} bg-[#E6DED4] hover:bg-[#FEE2E2] px-2 py-1.5`}
+                      className={`${BTN} bg-paper hover:bg-danger-bg px-2 py-1.5`}
                     >
                       <Trash2 className="w-3.5 h-3.5" />
                     </button>
@@ -382,7 +382,7 @@ function CpuSchedulingPanel() {
             type="button"
             onClick={addRow}
             disabled={rows.length >= 10}
-            className={`${BTN} bg-[#E6DED4] hover:bg-[#F5B700]`}
+            className={`${BTN} bg-paper hover:bg-saffron`}
           >
             <Plus className="w-3.5 h-3.5" /> Add Process
           </button>
@@ -407,14 +407,14 @@ function CpuSchedulingPanel() {
           <button
             type="button"
             onClick={() => runWith(rows, algo, quantum)}
-            className={`${BTN} bg-[#F5B700] hover:bg-[#102D69] hover:text-[#F6F2EB]`}
+            className={`${BTN} bg-saffron hover:bg-cobalt hover:text-paper-50`}
           >
             <Play className="w-3.5 h-3.5" /> Simulate
           </button>
         </div>
 
         {error && (
-          <div role="alert" className="mt-3 flex items-center gap-2 rounded-[2px] border-2 border-[#111111] bg-[#FEE2E2] px-3 py-2 font-sans text-xs font-semibold text-[#991B1B]">
+          <div role="alert" className="mt-3 flex items-center gap-2 rounded-[2px] border-2 border-ink bg-danger-bg px-3 py-2 font-sans text-xs font-semibold text-danger">
             <AlertTriangle className="w-4 h-4 shrink-0" />
             <span>{error}</span>
           </div>
@@ -422,7 +422,7 @@ function CpuSchedulingPanel() {
       </div>
 
       <div className={CARD}>
-        <h3 className="font-tech text-xs font-bold uppercase tracking-wider text-[#102D69] mb-3">
+        <h3 className="font-tech text-xs font-bold uppercase tracking-wider text-cobalt mb-3">
           Execution Trace & Gantt Chart ({CPU_ALGOS.find((a) => a.id === sim.algo)?.label})
         </h3>
         <StepPlayer
@@ -436,12 +436,12 @@ function CpuSchedulingPanel() {
                 <div className={`${WELL} flex flex-wrap items-center justify-between gap-2`}>
                   <span className="font-mono text-xs font-bold">{step.event}</span>
                   <div className="flex items-center gap-2">
-                    <span className="px-2 py-0.5 rounded-[2px] border-2 border-[#111111] bg-[#F6F2EB] font-mono text-xs font-bold">
+                    <span className="px-2 py-0.5 rounded-[2px] border-2 border-ink bg-paper-50 font-mono text-xs font-bold">
                       t = {step.time} / {stats.totalTime}
                     </span>
                     <span
-                      className={`px-2 py-0.5 rounded-[2px] border-2 border-[#111111] font-tech text-xs font-bold uppercase ${
-                        step.idle ? 'bg-[#DCD2C6] text-[#111111]' : 'bg-[#F5B700] text-[#111111]'
+                      className={`px-2 py-0.5 rounded-[2px] border-2 border-ink font-tech text-xs font-bold uppercase ${
+                        step.idle ? 'bg-paper-200 text-ink' : 'bg-saffron text-ink'
                       }`}
                     >
                       CPU: {step.idle ? 'IDLE' : step.running}
@@ -451,21 +451,21 @@ function CpuSchedulingPanel() {
 
                 <div>
                   <span className={LABEL}>Gantt Timeline</span>
-                  <div className="flex h-11 w-full rounded-[2px] border-2 border-[#111111] bg-[#E6DED4] overflow-hidden">
+                  <div className="flex h-11 w-full rounded-[2px] border-2 border-ink bg-paper overflow-hidden">
                     {step.gantt.map((seg, idx) => {
                       const pct = ((seg.end - seg.start) / total) * 100;
                       const style = seg.idle
-                        ? { bg: 'bg-[#DCD2C6]', text: 'text-[#111111]' }
+                        ? { bg: 'bg-paper-200', text: 'text-ink' }
                         : colorFor[seg.id] || PROC_PALETTE[0];
                       return (
                         <div
                           key={`${seg.id}-${seg.start}-${idx}`}
                           style={{ width: `${pct}%` }}
                           title={`${seg.id}: ${seg.start} -> ${seg.end}`}
-                          className={`flex flex-col items-center justify-center border-r-2 border-[#111111] ${style.bg} ${style.text} font-mono text-[11px] font-bold leading-tight overflow-hidden px-0.5`}
+                          className={`flex flex-col items-center justify-center border-r-2 border-ink ${style.bg} ${style.text} font-mono text-xs font-bold leading-tight overflow-hidden px-0.5`}
                         >
                           <span className="truncate">{seg.id}</span>
-                          <span className="text-[9px] opacity-85 truncate">
+                          <span className="text-xs opacity-85 truncate">
                             {seg.start}–{seg.end}
                           </span>
                         </div>
@@ -474,7 +474,7 @@ function CpuSchedulingPanel() {
                     {remainingFrac > 0 && (
                       <div
                         style={{ width: `${remainingFrac}%` }}
-                        className="bg-[#E6DED4] opacity-50"
+                        className="bg-paper opacity-50"
                       />
                     )}
                   </div>
@@ -490,14 +490,14 @@ function CpuSchedulingPanel() {
                           return (
                             <span
                               key={id}
-                              className={`px-2 py-0.5 rounded-[2px] border-2 border-[#111111] font-mono text-xs font-bold ${style.bg} ${style.text}`}
+                              className={`px-2 py-0.5 rounded-[2px] border-2 border-ink font-mono text-xs font-bold ${style.bg} ${style.text}`}
                             >
                               {id} ({step.remaining[id]}u)
                             </span>
                           );
                         })
                       ) : (
-                        <span className="font-mono text-xs text-[#111111]/60">(empty)</span>
+                        <span className="font-mono text-xs text-ink/65">(empty)</span>
                       )}
                     </div>
                   </div>
@@ -508,13 +508,13 @@ function CpuSchedulingPanel() {
                         step.completed.map((id) => (
                           <span
                             key={id}
-                            className="px-2 py-0.5 rounded-[2px] border-2 border-[#111111] bg-[#F6F2EB] font-mono text-xs font-bold"
+                            className="px-2 py-0.5 rounded-[2px] border-2 border-ink bg-paper-50 font-mono text-xs font-bold"
                           >
                             {id}
                           </span>
                         ))
                       ) : (
-                        <span className="font-mono text-xs text-[#111111]/60">(none yet)</span>
+                        <span className="font-mono text-xs text-ink/65">(none yet)</span>
                       )}
                     </div>
                   </div>
@@ -536,7 +536,7 @@ function CpuSchedulingPanel() {
             ['Switches', String(stats.contextSwitches)]
           ].map(([k, v]) => (
             <div key={k} className={`${WELL} text-center`}>
-              <div className="font-tech text-[11px] font-bold uppercase tracking-wider text-[#102D69]">{k}</div>
+              <div className="font-tech text-xs font-bold uppercase tracking-wider text-cobalt">{k}</div>
               <div className="font-heading text-2xl font-bold leading-tight">{v}</div>
             </div>
           ))}
@@ -545,7 +545,7 @@ function CpuSchedulingPanel() {
         <div className="overflow-x-auto">
           <table className="w-full border-collapse text-left font-mono text-xs">
             <thead>
-              <tr className="border-b-2 border-[#111111] font-tech uppercase tracking-wider text-[#102D69]">
+              <tr className="border-b-2 border-ink font-tech uppercase tracking-wider text-cobalt">
                 <th className="py-1.5 pr-3">Process</th>
                 <th className="py-1.5 px-2">Arrival</th>
                 <th className="py-1.5 px-2">Burst</th>
@@ -559,7 +559,7 @@ function CpuSchedulingPanel() {
             </thead>
             <tbody>
               {stats.perProcess.map((p) => (
-                <tr key={p.id} className="border-b border-[#111111]/20">
+                <tr key={p.id} className="border-b border-ink/20">
                   <td className="py-1.5 pr-3 font-bold">{p.id}</td>
                   <td className="py-1.5 px-2">{p.arrival}</td>
                   <td className="py-1.5 px-2">{p.burst}</td>
@@ -618,26 +618,26 @@ function PageReplacementPanel() {
   return (
     <div className="space-y-4">
       <div className={CARD}>
-        <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b-2 border-[#111111]">
+        <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b-2 border-ink">
           <div className="flex flex-wrap gap-2">
             {PAGE_ALGOS.map((a) => (
               <button
                 key={a.id}
                 type="button"
                 onClick={() => selectAlgo(a.id)}
-                className={`${BTN} ${algo === a.id ? 'bg-[#102D69] text-[#F6F2EB]' : 'bg-[#E6DED4] hover:bg-[#F5B700]'}`}
+                className={`${BTN} ${algo === a.id ? 'bg-cobalt text-paper-50' : 'bg-paper hover:bg-saffron'}`}
               >
                 {a.label}
               </button>
             ))}
           </div>
-          <span className="font-tech text-xs font-bold uppercase tracking-wider text-[#111111]/75">
+          <span className="font-tech text-xs font-bold uppercase tracking-wider text-ink/75">
             {activeMeta.hint}
           </span>
         </div>
 
         <div className="flex flex-wrap items-center gap-2 pt-3">
-          <span className="font-tech text-[11px] font-bold uppercase tracking-wider text-[#102D69]">
+          <span className="font-tech text-xs font-bold uppercase tracking-wider text-cobalt">
             Presets:
           </span>
           {PAGE_PRESETS.map((p) => (
@@ -645,7 +645,7 @@ function PageReplacementPanel() {
               key={p.id}
               type="button"
               onClick={() => applyPreset(p)}
-              className={`${BTN} bg-[#F6F2EB] hover:bg-[#F5B700] py-1 px-2.5`}
+              className={`${BTN} bg-paper-50 hover:bg-saffron py-1 px-2.5`}
             >
               {p.label}
             </button>
@@ -681,14 +681,14 @@ function PageReplacementPanel() {
           <button
             type="button"
             onClick={() => runWith(refsText, framesText, algo)}
-            className={`${BTN} bg-[#F5B700] hover:bg-[#102D69] hover:text-[#F6F2EB]`}
+            className={`${BTN} bg-saffron hover:bg-cobalt hover:text-paper-50`}
           >
             <Play className="w-3.5 h-3.5" /> Simulate
           </button>
         </div>
 
         {error && (
-          <div role="alert" className="mt-3 flex items-center gap-2 rounded-[2px] border-2 border-[#111111] bg-[#FEE2E2] px-3 py-2 font-sans text-xs font-semibold text-[#991B1B]">
+          <div role="alert" className="mt-3 flex items-center gap-2 rounded-[2px] border-2 border-ink bg-danger-bg px-3 py-2 font-sans text-xs font-semibold text-danger">
             <AlertTriangle className="w-4 h-4 shrink-0" />
             <span>{error}</span>
           </div>
@@ -696,7 +696,7 @@ function PageReplacementPanel() {
       </div>
 
       <div className={CARD}>
-        <h3 className="font-tech text-xs font-bold uppercase tracking-wider text-[#102D69] mb-3">
+        <h3 className="font-tech text-xs font-bold uppercase tracking-wider text-cobalt mb-3">
           Frame Table Playback ({PAGE_ALGOS.find((a) => a.id === sim.algo)?.label})
         </h3>
         <StepPlayer
@@ -709,12 +709,12 @@ function PageReplacementPanel() {
                 <div className={`${WELL} flex flex-wrap items-center justify-between gap-2`}>
                   <span className="font-mono text-xs font-bold">{step.reason}</span>
                   <div className="flex items-center gap-2">
-                    <span className="px-2 py-0.5 rounded-[2px] border-2 border-[#111111] bg-[#F6F2EB] font-mono text-xs font-bold">
+                    <span className="px-2 py-0.5 rounded-[2px] border-2 border-ink bg-paper-50 font-mono text-xs font-bold">
                       Faults: {step.faultsSoFar} · Hits: {step.hitsSoFar}
                     </span>
                     <span
-                      className={`px-2 py-0.5 rounded-[2px] border-2 border-[#111111] font-tech text-xs font-bold uppercase ${
-                        step.fault ? 'bg-[#F5B700] text-[#111111]' : 'bg-[#102D69] text-[#F6F2EB]'
+                      className={`px-2 py-0.5 rounded-[2px] border-2 border-ink font-tech text-xs font-bold uppercase ${
+                        step.fault ? 'bg-saffron text-ink' : 'bg-cobalt text-paper-50'
                       }`}
                     >
                       {step.fault ? 'Page Fault' : 'Page Hit'}
@@ -728,15 +728,15 @@ function PageReplacementPanel() {
                     return (
                       <div
                         key={slot}
-                        className={`w-24 rounded-[2px] border-2 border-[#111111] p-2 text-center shadow-print-sm ${
+                        className={`w-24 rounded-[2px] border-2 border-ink p-2 text-center shadow-print-sm ${
                           active
                             ? step.fault
-                              ? 'bg-[#F5B700]'
-                              : 'bg-[#102D69] text-[#F6F2EB]'
-                            : 'bg-[#F6F2EB]'
+                              ? 'bg-saffron'
+                              : 'bg-cobalt text-paper-50'
+                            : 'bg-paper-50'
                         }`}
                       >
-                        <div className="font-tech text-[10px] font-bold uppercase tracking-wider opacity-80">
+                        <div className="font-tech text-xs font-bold uppercase tracking-wider opacity-80">
                           Frame {slot}
                         </div>
                         <div className="font-heading text-2xl font-bold leading-none mt-0.5">
@@ -751,14 +751,14 @@ function PageReplacementPanel() {
                   <table className="border-collapse font-mono text-xs">
                     <thead>
                       <tr>
-                        <th className="p-1.5 border-2 border-[#111111] bg-[#E6DED4] font-tech uppercase text-left">
+                        <th className="p-1.5 border-2 border-ink bg-paper font-tech uppercase text-left">
                           Ref
                         </th>
                         {visibleSteps.map((s) => (
                           <th
                             key={s.index}
-                            className={`min-w-9 p-1.5 border-2 border-[#111111] text-center ${
-                              s.index === idx ? 'bg-[#F5B700]' : 'bg-[#E6DED4]'
+                            className={`min-w-9 p-1.5 border-2 border-ink text-center ${
+                              s.index === idx ? 'bg-saffron' : 'bg-paper'
                             }`}
                           >
                             {s.ref}
@@ -769,7 +769,7 @@ function PageReplacementPanel() {
                     <tbody>
                       {Array.from({ length: frameCount }, (_, slot) => (
                         <tr key={slot}>
-                          <td className="p-1.5 border-2 border-[#111111] bg-[#E6DED4] font-tech font-bold uppercase">
+                          <td className="p-1.5 border-2 border-ink bg-paper font-tech font-bold uppercase">
                             F{slot}
                           </td>
                           {visibleSteps.map((s) => {
@@ -777,12 +777,12 @@ function PageReplacementPanel() {
                             return (
                               <td
                                 key={s.index}
-                                className={`p-1.5 border-2 border-[#111111] text-center ${
+                                className={`p-1.5 border-2 border-ink text-center ${
                                   highlight
                                     ? s.fault
-                                      ? 'bg-[#F5B700] font-bold'
-                                      : 'bg-[#102D69] text-[#F6F2EB] font-bold'
-                                    : 'bg-[#F6F2EB]'
+                                      ? 'bg-saffron font-bold'
+                                      : 'bg-cobalt text-paper-50 font-bold'
+                                    : 'bg-paper-50'
                                 }`}
                               >
                                 {s.frames[slot] === null ? '·' : s.frames[slot]}
@@ -792,14 +792,14 @@ function PageReplacementPanel() {
                         </tr>
                       ))}
                       <tr>
-                        <td className="p-1.5 border-2 border-[#111111] bg-[#E6DED4] font-tech font-bold uppercase">
+                        <td className="p-1.5 border-2 border-ink bg-paper font-tech font-bold uppercase">
                           Result
                         </td>
                         {visibleSteps.map((s) => (
                           <td
                             key={s.index}
-                            className={`p-1.5 border-2 border-[#111111] text-center font-bold ${
-                              s.fault ? 'bg-[#FEE2E2] text-[#991B1B]' : 'bg-[#DCFCE7] text-[#166534]'
+                            className={`p-1.5 border-2 border-ink text-center font-bold ${
+                              s.fault ? 'bg-danger-bg text-danger' : 'bg-success-bg-strong text-success'
                             }`}
                           >
                             {s.fault ? 'F' : 'H'}
@@ -825,7 +825,7 @@ function PageReplacementPanel() {
             ['Hit Ratio', `${formatNum(result.hitRatio)}%`]
           ].map(([k, v]) => (
             <div key={k} className={`${WELL} text-center`}>
-              <div className="font-tech text-[11px] font-bold uppercase tracking-wider text-[#102D69]">{k}</div>
+              <div className="font-tech text-xs font-bold uppercase tracking-wider text-cobalt">{k}</div>
               <div className="font-heading text-2xl font-bold leading-tight">{v}</div>
             </div>
           ))}
@@ -846,11 +846,11 @@ export default function OsSim() {
             <h2 className="font-heading text-2xl sm:text-3xl font-bold uppercase leading-none tracking-wide">
               Operating Systems Simulator
             </h2>
-            <span className="inline-flex items-center px-2 py-0.5 rounded-[2px] border-2 border-[#111111] bg-[#F5B700] font-mono text-xs font-bold">
+            <span className="inline-flex items-center px-2 py-0.5 rounded-[2px] border-2 border-ink bg-saffron font-mono text-xs font-bold">
               BCS303 / 1BCS304
             </span>
           </div>
-          <p className="font-sans text-xs text-[#111111]/80 mt-1">
+          <p className="font-sans text-xs text-ink/80 mt-1">
             Interactive CPU process scheduling and virtual memory page replacement visualizer.
           </p>
         </div>
@@ -859,14 +859,14 @@ export default function OsSim() {
           <button
             type="button"
             onClick={() => setSection('cpu')}
-            className={`${BTN} ${section === 'cpu' ? 'bg-[#102D69] text-[#F6F2EB]' : 'bg-[#E6DED4] hover:bg-[#F5B700]'}`}
+            className={`${BTN} ${section === 'cpu' ? 'bg-cobalt text-paper-50' : 'bg-paper hover:bg-saffron'}`}
           >
             <Cpu className="w-3.5 h-3.5" /> CPU Scheduling
           </button>
           <button
             type="button"
             onClick={() => setSection('pages')}
-            className={`${BTN} ${section === 'pages' ? 'bg-[#102D69] text-[#F6F2EB]' : 'bg-[#E6DED4] hover:bg-[#F5B700]'}`}
+            className={`${BTN} ${section === 'pages' ? 'bg-cobalt text-paper-50' : 'bg-paper hover:bg-saffron'}`}
           >
             <Layers className="w-3.5 h-3.5" /> Page Replacement
           </button>

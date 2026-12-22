@@ -58,17 +58,17 @@ const PRINT_STYLES = `
 function SlipsSheet({ title, list, empty }) {
   return (
     <div id="password-slips-print-root" className="space-y-3">
-      <div className="border-b-2 border-[#111111] pb-2">
-        <p className="font-mono text-[10px] font-bold uppercase text-[#111111]/70">
+      <div className="border-b-2 border-ink pb-2">
+        <p className="font-mono text-xs font-bold uppercase text-ink/70">
           P.A. College of Engineering · Department of Computer Science &amp; Engineering
         </p>
-        <p className="font-tech text-sm font-bold uppercase tracking-wider text-[#111111]">
+        <p className="font-tech text-sm font-bold uppercase tracking-wider text-ink">
           {title} · {list.length} {list.length === 1 ? 'slip' : 'slips'}
         </p>
       </div>
 
       {empty ? (
-        <p className="border-2 border-dashed border-[#111111] rounded-[2px] bg-[#F6F2EB] p-4 font-tech text-sm font-bold uppercase text-[#111111]/70">
+        <p className="border-2 border-dashed border-ink rounded-[2px] bg-paper-50 p-4 font-tech text-sm font-bold uppercase text-ink/70">
           No slips to display.
         </p>
       ) : (
@@ -76,22 +76,22 @@ function SlipsSheet({ title, list, empty }) {
           {list.map((slip, index) => (
             <li
               key={slip?.id ?? `${slip?.usn ?? 'slip'}-${index}`}
-              className="password-slips-print-card stamp-border rounded-[2px] bg-[#F6F2EB] p-3"
+              className="password-slips-print-card stamp-border rounded-[2px] bg-paper-50 p-3"
             >
-              <p className="font-tech text-[10px] font-bold uppercase tracking-widest text-[#102D69]">
+              <p className="font-tech text-xs font-bold uppercase tracking-widest text-cobalt">
                 Temporary Password Slip
               </p>
-              <p className="font-heading text-xl font-bold uppercase leading-tight text-[#111111]">
+              <p className="font-heading text-xl font-bold uppercase leading-tight text-ink">
                 {slip?.name || '—'}
               </p>
-              <p className="font-mono text-xs font-bold uppercase text-[#111111]/80">
+              <p className="font-mono text-xs font-bold uppercase text-ink/80">
                 {slip?.usn || '—'}
               </p>
-              <div className="mt-2 border-2 border-[#111111] rounded-[2px] bg-[#E6DED4] px-2 py-1.5">
-                <p className="font-mono text-[9px] font-bold uppercase tracking-widest text-[#111111]/60">
+              <div className="mt-2 border-2 border-ink rounded-[2px] bg-paper px-2 py-1.5">
+                <p className="font-mono text-xs font-bold uppercase tracking-widest text-ink/65">
                   Temporary Password
                 </p>
-                <p className="font-mono text-base font-bold tracking-wider text-[#111111] break-all">
+                <p className="font-mono text-base font-bold tracking-wider text-ink break-all">
                   {slip?.temporaryPassword || '—'}
                 </p>
               </div>
@@ -100,7 +100,7 @@ function SlipsSheet({ title, list, empty }) {
         </ul>
       )}
 
-      <p className="font-tech text-[10px] font-bold uppercase tracking-wide text-[#111111]/70">
+      <p className="font-tech text-xs font-bold uppercase tracking-wide text-ink/70">
         Hand this slip to the student, then destroy it. The password is shown only once and must be
         changed after the first sign-in.
       </p>
@@ -158,7 +158,7 @@ export default function PasswordSlips({ slips, title = 'Temporary Password Slips
   return createPortal(
     <div
       id="password-slips-overlay"
-      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-[#111111]/80 backdrop-blur-[2px]"
+      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-ink/80 backdrop-blur-[2px]"
     >
       <style>{PRINT_STYLES}</style>
       <div className="absolute inset-0" onClick={onClose} aria-hidden="true" />
@@ -168,25 +168,25 @@ export default function PasswordSlips({ slips, title = 'Temporary Password Slips
         role="dialog"
         aria-modal="true"
         aria-label={title}
-        className="relative z-10 flex w-full max-w-3xl max-h-[90vh] flex-col overflow-hidden rounded-[2px] border-2 border-[#111111] bg-[#F6F2EB] shadow-print"
+        className="relative z-10 flex w-full max-w-3xl max-h-[90vh] flex-col overflow-hidden rounded-[2px] border-2 border-ink bg-paper-50 shadow-print"
       >
         {/* Screen-only header */}
-        <div className="password-slips-chrome flex items-start justify-between gap-3 border-b-2 border-[#111111] bg-[#E6DED4] px-4 py-3">
+        <div className="password-slips-chrome flex items-start justify-between gap-3 border-b-2 border-ink bg-paper px-4 py-3">
           <div className="min-w-0">
-            <span className="font-tech text-[11px] font-bold uppercase tracking-wider text-[#102D69]">
+            <span className="font-tech text-xs font-bold uppercase tracking-wider text-cobalt">
               PACE CSE · Credential Handover
             </span>
-            <h2 className="font-heading text-2xl sm:text-3xl font-bold uppercase leading-none text-[#111111] truncate">
+            <h2 className="font-heading text-2xl sm:text-3xl font-bold uppercase leading-none text-ink truncate">
               {title}
             </h2>
-            <span className="font-mono text-[11px] font-bold uppercase text-[#111111]/70">
+            <span className="font-mono text-xs font-bold uppercase text-ink/70">
               {list.length} {list.length === 1 ? 'SLIP' : 'SLIPS'}
             </span>
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="inline-flex items-center gap-1 rounded-[2px] bg-[#111111] px-2 py-1 font-mono text-[11px] font-bold uppercase text-[#F6F2EB] cursor-pointer hover:bg-[#102D69]"
+            className="inline-flex items-center gap-1 rounded-[2px] bg-ink px-2 py-1 font-mono text-xs font-bold uppercase text-paper-50 cursor-pointer hover:bg-cobalt"
           >
             <X className="h-3.5 w-3.5" />
             <span className="hidden sm:inline">ESC</span>
@@ -194,7 +194,7 @@ export default function PasswordSlips({ slips, title = 'Temporary Password Slips
         </div>
 
         {/* One-time password warning */}
-        <div className="password-slips-chrome flex items-start gap-2 border-b-2 border-[#111111] bg-[#F5B700] px-4 py-2.5 text-[#111111]">
+        <div className="password-slips-chrome flex items-start gap-2 border-b-2 border-ink bg-saffron px-4 py-2.5 text-ink">
           <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
           <p className="font-tech text-xs sm:text-sm font-bold uppercase leading-snug tracking-wide">
             These temporary passwords are shown only once. Print or download them now — they are not
@@ -203,18 +203,18 @@ export default function PasswordSlips({ slips, title = 'Temporary Password Slips
         </div>
 
         {/* Printable sheet */}
-        <div id="password-slips-body" className="flex-1 overflow-y-auto bg-[#E6DED4] p-4 sm:p-5">
+        <div id="password-slips-body" className="flex-1 overflow-y-auto bg-paper p-4 sm:p-5">
           <SlipsSheet title={title} list={list} empty={empty} />
         </div>
 
         {/* Screen-only actions */}
-        <div className="password-slips-chrome flex flex-wrap items-center justify-between gap-2 border-t-2 border-[#111111] bg-[#E6DED4] px-4 py-3">
+        <div className="password-slips-chrome flex flex-wrap items-center justify-between gap-2 border-t-2 border-ink bg-paper px-4 py-3">
           <div className="flex flex-wrap items-center gap-2">
             <button
               type="button"
               onClick={handleDownloadCsv}
               disabled={empty}
-              className="btn-print inline-flex items-center gap-1.5 rounded-[2px] bg-[#F5B700] px-3 py-2 font-tech text-xs font-bold uppercase tracking-wider text-[#111111] cursor-pointer disabled:cursor-not-allowed disabled:opacity-40"
+              className="btn-print inline-flex items-center gap-1.5 rounded-[2px] bg-saffron px-3 py-2 font-tech text-xs font-bold uppercase tracking-wider text-ink cursor-pointer disabled:cursor-not-allowed disabled:opacity-40"
             >
               <Download className="h-3.5 w-3.5" />
               <span>DOWNLOAD CSV</span>
@@ -223,7 +223,7 @@ export default function PasswordSlips({ slips, title = 'Temporary Password Slips
               type="button"
               onClick={handlePrint}
               disabled={empty}
-              className="btn-print inline-flex items-center gap-1.5 rounded-[2px] bg-[#F6F2EB] px-3 py-2 font-tech text-xs font-bold uppercase tracking-wider text-[#111111] cursor-pointer disabled:cursor-not-allowed disabled:opacity-40"
+              className="btn-print inline-flex items-center gap-1.5 rounded-[2px] bg-paper-50 px-3 py-2 font-tech text-xs font-bold uppercase tracking-wider text-ink cursor-pointer disabled:cursor-not-allowed disabled:opacity-40"
             >
               <Printer className="h-3.5 w-3.5" />
               <span>PRINT</span>
@@ -232,7 +232,7 @@ export default function PasswordSlips({ slips, title = 'Temporary Password Slips
           <button
             type="button"
             onClick={onClose}
-            className="btn-print inline-flex items-center gap-1.5 rounded-[2px] bg-[#111111] px-3 py-2 font-tech text-xs font-bold uppercase tracking-wider text-[#F6F2EB] cursor-pointer"
+            className="btn-print inline-flex items-center gap-1.5 rounded-[2px] bg-ink px-3 py-2 font-tech text-xs font-bold uppercase tracking-wider text-paper-50 cursor-pointer"
           >
             <X className="h-3.5 w-3.5" />
             <span>CLOSE</span>

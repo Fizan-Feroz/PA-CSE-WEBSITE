@@ -41,9 +41,15 @@ The visual design system of the PA-CSE portal rejects sterile SaaS templates, tr
     --cobalt: #102D69;
     --cobalt-light: #163A96;
     --saffron: #F5B700;
+    --saffron-dark: #E0A800;
+    --danger: #991B1B;        /* --danger-bg #FEE2E2, --danger-bg-soft #FEF2F2 */
+    --success: #166534;       /* --success-bg #F0FDF4, --success-bright #15803D, --success-bg-strong #DCFCE7 */
+    --warning: #B45309;       /* --warning-bg #FEF3C7 */
   }
 }
 ```
+
+All colours in JSX are Tailwind tokens (`bg-ink`, `text-paper-50/70`, `border-cobalt`), declared in an `@theme inline` block that reads these variables, so they can change at runtime. Run `node scripts/tokenize-colors.mjs` after merging a branch to convert stray `text-[#111111]`-style classes (it also keeps faint ink text at `/65` or above, 4.5:1 on paper, and body text at 12px or larger). Shared pieces live in `src/ui/`.
 
 ---
 

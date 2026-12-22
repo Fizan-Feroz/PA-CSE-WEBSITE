@@ -4,18 +4,18 @@ import { OUTCOME_LISTS, hasOutcomes, normalizeOutcomes } from '../../../shared/n
 
 function OutcomeBlock({ label, short, items }) {
   return (
-    <div className="bg-[#E6DED4] border-2 border-[#111111] shadow-print-sm p-5 sm:p-6 rounded-[2px] min-w-0">
-      <span className="font-tech text-xs font-bold uppercase tracking-widest text-[#102D69] block mb-1">
+    <div className="bg-paper border-2 border-ink shadow-print-sm p-5 sm:p-6 rounded-[2px] min-w-0">
+      <span className="font-tech text-xs font-bold uppercase tracking-widest text-cobalt block mb-1">
         {short} · {items.length}
       </span>
-      <h3 className="font-heading text-2xl sm:text-3xl font-bold uppercase text-[#111111] mb-3 leading-none">{label}</h3>
+      <h3 className="font-heading text-2xl sm:text-3xl font-bold uppercase text-ink mb-3 leading-none">{label}</h3>
       <ol className="space-y-2">
         {items.map((item) => (
-          <li key={item.id} className="p-3 bg-[#F6F2EB] border border-[#111111] rounded-[2px] flex gap-2.5 items-start min-w-0">
-            <span className="font-mono text-xs font-bold px-1.5 py-0.5 rounded-[2px] bg-[#102D69] text-[#F6F2EB] shrink-0 min-w-[2.75rem] text-center">
+          <li key={item.id} className="p-3 bg-paper-50 border border-ink rounded-[2px] flex gap-2.5 items-start min-w-0">
+            <span className="font-mono text-xs font-bold px-1.5 py-0.5 rounded-[2px] bg-cobalt text-paper-50 shrink-0 min-w-[2.75rem] text-center">
               {item.id}
             </span>
-            <p className="font-sans text-xs sm:text-sm text-[#111111]/85 font-medium leading-relaxed break-words min-w-0">{item.text}</p>
+            <p className="font-sans text-xs sm:text-sm text-ink/85 font-medium leading-relaxed break-words min-w-0">{item.text}</p>
           </li>
         ))}
       </ol>
@@ -37,13 +37,13 @@ export default function OutcomesSection() {
   const hasPos = lists.pos.length > 0;
 
   return (
-    <section id="outcomes-section" aria-labelledby="outcomes-heading" className="scroll-mt-16 py-8 bg-[#F6F2EB] border-b-2 border-[#111111]">
+    <section id="outcomes-section" aria-labelledby="outcomes-heading" className="scroll-mt-16 py-8 bg-paper-50 border-b-2 border-ink">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="mb-5">
-          <span className="font-tech text-xs font-bold uppercase tracking-widest text-[#102D69] block">
+          <span className="font-tech text-xs font-bold uppercase tracking-widest text-cobalt block">
             NBA · PEO · PO · PSO
           </span>
-          <h2 id="outcomes-heading" className="font-heading text-3xl sm:text-4xl font-bold uppercase text-[#111111] leading-none mt-1">
+          <h2 id="outcomes-heading" className="font-heading text-3xl sm:text-4xl font-bold uppercase text-ink leading-none mt-1">
             Programme Objectives &amp; Outcomes
           </h2>
         </div>

@@ -83,20 +83,20 @@ export default function CourseStep({ setup, onChange, onKindChange }) {
         </div>
         <fieldset className="sm:col-span-3">
           <legend className={LABEL}>Component</legend>
-          <div className="inline-flex border-2 border-[#111111] rounded-[2px] overflow-hidden">
+          <div className="inline-flex border-2 border-ink rounded-[2px] overflow-hidden">
             {[['theory', 'Theory'], ['lab', 'Lab']].map(([value, label]) => (
               <button
                 key={value}
                 type="button"
                 aria-pressed={setup.kind === value}
                 onClick={() => onKindChange(value)}
-                className={`px-4 py-1.5 font-tech text-xs font-bold uppercase tracking-wider cursor-pointer ${setup.kind === value ? 'bg-[#102D69] text-[#F6F2EB]' : 'bg-[#F6F2EB] text-[#111111]'} ${value === 'lab' ? 'border-l-2 border-[#111111]' : ''}`}
+                className={`px-4 py-1.5 font-tech text-xs font-bold uppercase tracking-wider cursor-pointer ${setup.kind === value ? 'bg-cobalt text-paper-50' : 'bg-paper-50 text-ink'} ${value === 'lab' ? 'border-l-2 border-ink' : ''}`}
               >
                 {label}
               </button>
             ))}
           </div>
-          <p className="text-[11px] text-[#111111]/70 mt-1">Theory and lab are worked out separately; each keeps its own saved setup.</p>
+          <p className="text-xs text-ink/70 mt-1">Theory and lab are worked out separately; each keeps its own saved setup.</p>
         </fieldset>
       </div>
 
@@ -108,7 +108,7 @@ export default function CourseStep({ setup, onChange, onKindChange }) {
             <span>Add CO</span>
           </button>
         </div>
-        {setup.cos.length === 0 && <p className="text-xs text-[#111111]/70">Add the course outcomes from the syllabus.</p>}
+        {setup.cos.length === 0 && <p className="text-xs text-ink/70">Add the course outcomes from the syllabus.</p>}
         <ul className="space-y-2">
           {setup.cos.map((co, i) => (
             <li key={co.id} className="flex items-center gap-2">
@@ -126,7 +126,7 @@ export default function CourseStep({ setup, onChange, onKindChange }) {
                 type="button"
                 onClick={() => removeCo(co.id)}
                 aria-label={`Remove ${co.id}`}
-                className="p-1.5 border-2 border-[#111111] rounded-[2px] bg-[#F6F2EB] text-[#991B1B] cursor-pointer"
+                className="p-1.5 border-2 border-ink rounded-[2px] bg-paper-50 text-danger cursor-pointer"
               >
                 <Trash2 className="w-3.5 h-3.5" />
               </button>

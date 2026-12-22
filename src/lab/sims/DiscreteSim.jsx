@@ -10,13 +10,13 @@ import {
   truthTable
 } from './discrete.js';
 
-const CARD = 'rounded-[2px] border-2 border-[#111111] bg-[#F6F2EB] shadow-print p-4';
-const WELL = 'rounded-[2px] border-2 border-[#111111] bg-[#E6DED4] p-3';
+const CARD = 'rounded-[2px] border-2 border-ink bg-paper-50 shadow-print p-4';
+const WELL = 'rounded-[2px] border-2 border-ink bg-paper p-3';
 const BTN =
-  'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[2px] border-2 border-[#111111] shadow-print-sm font-tech text-xs font-bold uppercase tracking-wider cursor-pointer disabled:opacity-40 disabled:cursor-default';
+  'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[2px] border-2 border-ink shadow-print-sm font-tech text-xs font-bold uppercase tracking-wider cursor-pointer disabled:opacity-40 disabled:cursor-default';
 const INPUT =
-  'w-full rounded-[2px] border-2 border-[#111111] bg-[#F6F2EB] px-2.5 py-1.5 font-mono text-xs outline-none focus:bg-white';
-const LABEL = 'block font-tech text-[11px] font-bold uppercase tracking-wider text-[#102D69] mb-1';
+  'w-full rounded-[2px] border-2 border-ink bg-paper-50 px-2.5 py-1.5 font-mono text-xs outline-none focus:bg-white';
+const LABEL = 'block font-tech text-xs font-bold uppercase tracking-wider text-cobalt mb-1';
 
 const FEATURES = [
   { id: 'truth', label: 'Truth Table' },
@@ -31,7 +31,7 @@ function ErrorBanner({ message }) {
   return (
     <div
       role="alert"
-      className="mt-3 flex items-center gap-2 rounded-[2px] border-2 border-[#111111] bg-[#FEE2E2] px-3 py-2 font-sans text-xs font-semibold text-[#991B1B]"
+      className="mt-3 flex items-center gap-2 rounded-[2px] border-2 border-ink bg-danger-bg px-3 py-2 font-sans text-xs font-semibold text-danger"
     >
       <AlertTriangle className="w-4 h-4 shrink-0" />
       <span>{message}</span>
@@ -43,8 +43,8 @@ function NoteBanner({ step }) {
   return (
     <div
       role="status"
-      className={`rounded-[2px] border-2 border-[#111111] px-3 py-2 font-mono text-xs font-bold ${
-        step.done ? 'bg-[#F5B700] text-[#111111]' : 'bg-[#DCD2C6] text-[#111111]'
+      className={`rounded-[2px] border-2 border-ink px-3 py-2 font-mono text-xs font-bold ${
+        step.done ? 'bg-saffron text-ink' : 'bg-paper-200 text-ink'
       }`}
     >
       {step.note}
@@ -59,7 +59,7 @@ function Presets({ items, onPick }) {
         <button
           key={p.label}
           type="button"
-          className={`${BTN} bg-[#F6F2EB] hover:bg-[#F5B700]`}
+          className={`${BTN} bg-paper-50 hover:bg-saffron`}
           onClick={() => onPick(p)}
         >
           {p.label}
@@ -104,7 +104,7 @@ function TruthPanel() {
             onChange={(e) => setText(e.target.value)}
             onKeyDown={(e) => { if (e.key === 'Enter') run(text); }}
           />
-          <button type="button" className={`${BTN} bg-[#102D69] text-white`} onClick={() => run(text)}>
+          <button type="button" className={`${BTN} bg-cobalt text-white`} onClick={() => run(text)}>
             <Play className="w-3.5 h-3.5" /> Build
           </button>
         </div>
@@ -114,8 +114,8 @@ function TruthPanel() {
         <>
           <div
             role="status"
-            className={`rounded-[2px] border-2 border-[#111111] px-3 py-2 font-mono text-xs font-bold ${
-              result.classification === 'tautology' ? 'bg-[#F5B700]' : 'bg-[#DCD2C6]'
+            className={`rounded-[2px] border-2 border-ink px-3 py-2 font-mono text-xs font-bold ${
+              result.classification === 'tautology' ? 'bg-saffron' : 'bg-paper-200'
             }`}
           >
             {result.note}
@@ -125,10 +125,10 @@ function TruthPanel() {
               <thead>
                 <tr>
                   {result.vars.map((v) => (
-                    <th key={v} className="border-2 border-[#111111] bg-[#102D69] text-white px-2 py-1">{v}</th>
+                    <th key={v} className="border-2 border-ink bg-cobalt text-white px-2 py-1">{v}</th>
                   ))}
                   {result.columns.map((c) => (
-                    <th key={c} className="border-2 border-[#111111] bg-[#F6F2EB] px-2 py-1 whitespace-nowrap">{c}</th>
+                    <th key={c} className="border-2 border-ink bg-paper-50 px-2 py-1 whitespace-nowrap">{c}</th>
                   ))}
                 </tr>
               </thead>
@@ -136,13 +136,13 @@ function TruthPanel() {
                 {result.rows.map((r, i) => (
                   <tr key={i}>
                     {result.vars.map((v) => (
-                      <td key={v} className="border-2 border-[#111111] px-2 py-1 text-center">{TF(r.env[v])}</td>
+                      <td key={v} className="border-2 border-ink px-2 py-1 text-center">{TF(r.env[v])}</td>
                     ))}
                     {r.values.map((val, k) => (
                       <td
                         key={k}
-                        className={`border-2 border-[#111111] px-2 py-1 text-center ${
-                          k === r.values.length - 1 ? (val ? 'bg-[#F5B700] font-bold' : 'bg-[#FEE2E2] font-bold') : 'bg-[#F6F2EB]'
+                        className={`border-2 border-ink px-2 py-1 text-center ${
+                          k === r.values.length - 1 ? (val ? 'bg-saffron font-bold' : 'bg-danger-bg font-bold') : 'bg-paper-50'
                         }`}
                       >
                         {TF(val)}
@@ -190,7 +190,7 @@ function EquivPanel() {
           <input id="ds-eq-b" className={INPUT} value={b} onChange={(e) => setB(e.target.value)} />
         </div>
       </div>
-      <button type="button" className={`${BTN} bg-[#102D69] text-white`} onClick={() => setResult(checkEquivalence(a, b))}>
+      <button type="button" className={`${BTN} bg-cobalt text-white`} onClick={() => setResult(checkEquivalence(a, b))}>
         <Play className="w-3.5 h-3.5" /> Compare
       </button>
       <ErrorBanner message={result.error} />
@@ -198,8 +198,8 @@ function EquivPanel() {
         <>
           <div
             role="status"
-            className={`rounded-[2px] border-2 border-[#111111] px-3 py-2 font-mono text-xs font-bold ${
-              result.equivalent ? 'bg-[#F5B700]' : 'bg-[#FEE2E2] text-[#991B1B]'
+            className={`rounded-[2px] border-2 border-ink px-3 py-2 font-mono text-xs font-bold ${
+              result.equivalent ? 'bg-saffron' : 'bg-danger-bg text-danger'
             }`}
           >
             {result.note}
@@ -209,22 +209,22 @@ function EquivPanel() {
               <thead>
                 <tr>
                   {result.vars.map((v) => (
-                    <th key={v} className="border-2 border-[#111111] bg-[#102D69] text-white px-2 py-1">{v}</th>
+                    <th key={v} className="border-2 border-ink bg-cobalt text-white px-2 py-1">{v}</th>
                   ))}
-                  <th className="border-2 border-[#111111] bg-[#F6F2EB] px-2 py-1">A</th>
-                  <th className="border-2 border-[#111111] bg-[#F6F2EB] px-2 py-1">B</th>
-                  <th className="border-2 border-[#111111] bg-[#F6F2EB] px-2 py-1">Same?</th>
+                  <th className="border-2 border-ink bg-paper-50 px-2 py-1">A</th>
+                  <th className="border-2 border-ink bg-paper-50 px-2 py-1">B</th>
+                  <th className="border-2 border-ink bg-paper-50 px-2 py-1">Same?</th>
                 </tr>
               </thead>
               <tbody>
                 {result.rows.map((r, i) => (
-                  <tr key={i} className={r.same ? '' : 'bg-[#FEE2E2]'}>
+                  <tr key={i} className={r.same ? '' : 'bg-danger-bg'}>
                     {result.vars.map((v) => (
-                      <td key={v} className="border-2 border-[#111111] px-2 py-1 text-center">{TF(r.env[v])}</td>
+                      <td key={v} className="border-2 border-ink px-2 py-1 text-center">{TF(r.env[v])}</td>
                     ))}
-                    <td className="border-2 border-[#111111] px-2 py-1 text-center">{TF(r.a)}</td>
-                    <td className="border-2 border-[#111111] px-2 py-1 text-center">{TF(r.b)}</td>
-                    <td className="border-2 border-[#111111] px-2 py-1 text-center font-bold">{r.same ? '✓' : '✗'}</td>
+                    <td className="border-2 border-ink px-2 py-1 text-center">{TF(r.a)}</td>
+                    <td className="border-2 border-ink px-2 py-1 text-center">{TF(r.b)}</td>
+                    <td className="border-2 border-ink px-2 py-1 text-center font-bold">{r.same ? '✓' : '✗'}</td>
                   </tr>
                 ))}
               </tbody>
@@ -270,7 +270,7 @@ function MatrixView({ elems, step }) {
           <tr>
             <th className="px-2 py-1" />
             {elems.map((e) => (
-              <th key={e} className="border-2 border-[#111111] bg-[#102D69] text-white px-2 py-1">{e}</th>
+              <th key={e} className="border-2 border-ink bg-cobalt text-white px-2 py-1">{e}</th>
             ))}
           </tr>
         </thead>
@@ -278,8 +278,8 @@ function MatrixView({ elems, step }) {
           {step.matrix.map((row, i) => (
             <tr key={i}>
               <th
-                className={`border-2 border-[#111111] px-2 py-1 ${
-                  step.k === i ? 'bg-[#F5B700]' : 'bg-[#102D69] text-white'
+                className={`border-2 border-ink px-2 py-1 ${
+                  step.k === i ? 'bg-saffron' : 'bg-cobalt text-white'
                 }`}
               >
                 {elems[i]}
@@ -287,14 +287,14 @@ function MatrixView({ elems, step }) {
               {row.map((v, j) => (
                 <td
                   key={j}
-                  className={`border-2 border-[#111111] px-2 py-1 text-center ${
+                  className={`border-2 border-ink px-2 py-1 text-center ${
                     added.has(`${i},${j}`)
-                      ? 'bg-[#F5B700] font-bold'
+                      ? 'bg-saffron font-bold'
                       : step.k === j
-                        ? 'bg-[#DCD2C6]'
+                        ? 'bg-paper-200'
                         : v
-                          ? 'bg-[#F6F2EB] font-bold'
-                          : 'bg-[#F6F2EB] text-[#111111]/40'
+                          ? 'bg-paper-50 font-bold'
+                          : 'bg-paper-50 text-ink/65'
                   }`}
                 >
                   {v}
@@ -346,7 +346,7 @@ function ClosurePanel() {
           </select>
         </div>
       </div>
-      <button type="button" className={`${BTN} bg-[#102D69] text-white`} onClick={() => run(elems, pairs, kind)}>
+      <button type="button" className={`${BTN} bg-cobalt text-white`} onClick={() => run(elems, pairs, kind)}>
         <Play className="w-3.5 h-3.5" /> Compute
       </button>
       <ErrorBanner message={sim.error} />
@@ -463,7 +463,7 @@ function GraphInputs({ n, setN, edges, setEdges, presets, onPreset, onRun, extra
         </div>
         {extra}
       </div>
-      <button type="button" className={`${BTN} bg-[#102D69] text-white`} onClick={onRun}>
+      <button type="button" className={`${BTN} bg-cobalt text-white`} onClick={onRun}>
         <Play className="w-3.5 h-3.5" /> {runLabel}
       </button>
     </>
@@ -646,7 +646,7 @@ export default function DiscreteSim() {
               role="tab"
               aria-selected={feature === f.id}
               onClick={() => setFeature(f.id)}
-              className={`${BTN} ${feature === f.id ? 'bg-[#F5B700]' : 'bg-[#F6F2EB] hover:bg-[#DCD2C6]'}`}
+              className={`${BTN} ${feature === f.id ? 'bg-saffron' : 'bg-paper-50 hover:bg-paper-200'}`}
             >
               {f.label}
             </button>

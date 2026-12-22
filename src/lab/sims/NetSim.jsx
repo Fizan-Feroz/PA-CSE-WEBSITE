@@ -4,11 +4,11 @@ import { Activity, AlertTriangle, Binary, Network, Play, Plus, RotateCcw, Trash2
 import StepPlayer from '../StepPlayer.jsx';
 import { crc, distanceVector, leakyBucket, verifyCrc } from './net.js';
 
-const CARD = 'rounded-[2px] border-2 border-[#111111] bg-[#F6F2EB] shadow-print p-4';
-const WELL = 'rounded-[2px] border-2 border-[#111111] bg-[#E6DED4] p-3';
-const BTN = 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[2px] border-2 border-[#111111] shadow-print-sm font-tech text-xs font-bold uppercase tracking-wider cursor-pointer disabled:opacity-40 disabled:cursor-default';
-const INPUT = 'w-full rounded-[2px] border-2 border-[#111111] bg-[#F6F2EB] px-2.5 py-1.5 font-mono text-xs outline-none focus:bg-white';
-const LABEL = 'block font-tech text-[11px] font-bold uppercase tracking-wider text-[#102D69] mb-1';
+const CARD = 'rounded-[2px] border-2 border-ink bg-paper-50 shadow-print p-4';
+const WELL = 'rounded-[2px] border-2 border-ink bg-paper p-3';
+const BTN = 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[2px] border-2 border-ink shadow-print-sm font-tech text-xs font-bold uppercase tracking-wider cursor-pointer disabled:opacity-40 disabled:cursor-default';
+const INPUT = 'w-full rounded-[2px] border-2 border-ink bg-paper-50 px-2.5 py-1.5 font-mono text-xs outline-none focus:bg-white';
+const LABEL = 'block font-tech text-xs font-bold uppercase tracking-wider text-cobalt mb-1';
 
 const CRC_PRESETS = [
   { id: 'tanenbaum', label: 'Tanenbaum (x^4+x+1)', data: '1101011011', poly: '10011' },
@@ -223,8 +223,8 @@ function CrcPanel() {
   return (
     <div className="space-y-4">
       <div className={CARD}>
-        <div className="flex flex-wrap items-center gap-2 pb-3 border-b-2 border-[#111111]">
-          <span className="font-tech text-[11px] font-bold uppercase tracking-wider text-[#102D69]">
+        <div className="flex flex-wrap items-center gap-2 pb-3 border-b-2 border-ink">
+          <span className="font-tech text-xs font-bold uppercase tracking-wider text-cobalt">
             Presets:
           </span>
           {CRC_PRESETS.map((p) => (
@@ -232,7 +232,7 @@ function CrcPanel() {
               key={p.id}
               type="button"
               onClick={() => applyPreset(p)}
-              className={`${BTN} bg-[#F6F2EB] hover:bg-[#F5B700] py-1 px-2.5`}
+              className={`${BTN} bg-paper-50 hover:bg-saffron py-1 px-2.5`}
             >
               {p.label}
             </button>
@@ -263,20 +263,20 @@ function CrcPanel() {
         </div>
 
         <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
-          <span className="font-mono text-xs text-[#111111]/80">
+          <span className="font-mono text-xs text-ink/80">
             Active generator: G(x) = {/^[01]{2,}$/.test(polyText.trim()) ? formatPoly(polyText.trim()) : '—'}
           </span>
           <button
             type="button"
             onClick={() => runWith(dataText, polyText)}
-            className={`${BTN} bg-[#F5B700] hover:bg-[#102D69] hover:text-[#F6F2EB]`}
+            className={`${BTN} bg-saffron hover:bg-cobalt hover:text-paper-50`}
           >
             <Play className="w-3.5 h-3.5" /> Compute CRC
           </button>
         </div>
 
         {error && (
-          <div role="alert" className="mt-3 flex items-center gap-2 rounded-[2px] border-2 border-[#111111] bg-[#FEE2E2] px-3 py-2 font-sans text-xs font-semibold text-[#991B1B]">
+          <div role="alert" className="mt-3 flex items-center gap-2 rounded-[2px] border-2 border-ink bg-danger-bg px-3 py-2 font-sans text-xs font-semibold text-danger">
             <AlertTriangle className="w-4 h-4 shrink-0" />
             <span>{error}</span>
           </div>
@@ -284,7 +284,7 @@ function CrcPanel() {
       </div>
 
       <div className={CARD}>
-        <h3 className="font-tech text-xs font-bold uppercase tracking-wider text-[#102D69] mb-3">
+        <h3 className="font-tech text-xs font-bold uppercase tracking-wider text-cobalt mb-3">
           Modulo-2 Long Division Trace (Degree r = {result.degree})
         </h3>
         <StepPlayer
@@ -303,12 +303,12 @@ function CrcPanel() {
                       return (
                         <span
                           key={i}
-                          className={`w-6 h-7 inline-flex items-center justify-center rounded-[2px] border-2 border-[#111111] ${
+                          className={`w-6 h-7 inline-flex items-center justify-center rounded-[2px] border-2 border-ink ${
                             inWindow
-                              ? 'bg-[#F5B700] text-[#111111]'
+                              ? 'bg-saffron text-ink'
                               : isPad
-                                ? 'bg-[#DCD2C6] text-[#111111]/75'
-                                : 'bg-[#F6F2EB] text-[#111111]'
+                                ? 'bg-paper-200 text-ink/75'
+                                : 'bg-paper-50 text-ink'
                           }`}
                         >
                           {bit}
@@ -320,7 +320,7 @@ function CrcPanel() {
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                   <div className={`${WELL} font-mono text-xs space-y-1.5`}>
-                    <div className="font-tech font-bold uppercase text-[#102D69]">
+                    <div className="font-tech font-bold uppercase text-cobalt">
                       Step {step.index + 1} · Position {step.position}
                     </div>
                     <div className="flex justify-between">
@@ -329,22 +329,22 @@ function CrcPanel() {
                     </div>
                     <div className="flex justify-between">
                       <span>XOR Divisor ({step.xorApplied ? 'poly' : 'zero'}):</span>
-                      <span className="font-bold text-[#102D69]">{step.divisor}</span>
+                      <span className="font-bold text-cobalt">{step.divisor}</span>
                     </div>
-                    <div className="flex justify-between border-t-2 border-[#111111] pt-1">
+                    <div className="flex justify-between border-t-2 border-ink pt-1">
                       <span>XOR Result:</span>
                       <span className="font-bold">{step.xorResult}</span>
                     </div>
                     <div className="flex justify-between">
                       <span>Next Window / Remainder:</span>
-                      <span className="font-bold bg-[#F5B700] px-1.5 rounded-[2px] border border-[#111111]">
+                      <span className="font-bold bg-saffron px-1.5 rounded-[2px] border border-ink">
                         {step.nextWindow}
                       </span>
                     </div>
                   </div>
 
                   <div className={`${WELL} space-y-2`}>
-                    <div className="font-tech text-xs font-bold uppercase text-[#102D69]">
+                    <div className="font-tech text-xs font-bold uppercase text-cobalt">
                       Decision & Quotient Progress
                     </div>
                     <p className="font-sans text-xs">
@@ -354,7 +354,7 @@ function CrcPanel() {
                     </p>
                     <div>
                       <span className={LABEL}>Quotient Built So Far</span>
-                      <div className="font-mono text-sm font-bold tracking-widest bg-[#F6F2EB] px-2.5 py-1.5 rounded-[2px] border-2 border-[#111111]">
+                      <div className="font-mono text-sm font-bold tracking-widest bg-paper-50 px-2.5 py-1.5 rounded-[2px] border-2 border-ink">
                         {step.quotientSoFar}
                       </div>
                     </div>
@@ -384,13 +384,13 @@ function CrcPanel() {
 
         <div className={WELL}>
           <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
-            <span className="font-tech text-xs font-bold uppercase tracking-wider text-[#102D69]">
+            <span className="font-tech text-xs font-bold uppercase tracking-wider text-cobalt">
               Receiver Syndrome Check (Click any bit to flip and test error detection)
             </span>
             <button
               type="button"
               onClick={() => setSim((prev) => ({ ...prev, rxBits: prev.result.codeword }))}
-              className={`${BTN} bg-[#F6F2EB] hover:bg-[#F5B700] py-1 px-2`}
+              className={`${BTN} bg-paper-50 hover:bg-saffron py-1 px-2`}
             >
               <RotateCcw className="w-3 h-3" /> Reset Frame
             </button>
@@ -406,12 +406,12 @@ function CrcPanel() {
                   type="button"
                   onClick={() => toggleBit(idx)}
                   title={`Flip bit ${idx}`}
-                  className={`w-7 h-8 rounded-[2px] border-2 border-[#111111] font-mono text-xs font-bold cursor-pointer ${
+                  className={`w-7 h-8 rounded-[2px] border-2 border-ink font-mono text-xs font-bold cursor-pointer ${
                     flipped
-                      ? 'bg-[#F5B700] text-[#111111]'
+                      ? 'bg-saffron text-ink'
                       : isFcs
-                        ? 'bg-[#102D69] text-[#F6F2EB]'
-                        : 'bg-[#F6F2EB] text-[#111111]'
+                        ? 'bg-cobalt text-paper-50'
+                        : 'bg-paper-50 text-ink'
                   }`}
                 >
                   {bit}
@@ -425,8 +425,8 @@ function CrcPanel() {
               Receiver Syndrome: <strong>{rxCheck.syndrome}</strong>
             </span>
             <span
-              className={`px-2 py-0.5 rounded-[2px] border-2 border-[#111111] font-tech font-bold uppercase ${
-                rxCheck.valid ? 'bg-[#DCFCE7] text-[#166534]' : 'bg-[#FEE2E2] text-[#991B1B]'
+              className={`px-2 py-0.5 rounded-[2px] border-2 border-ink font-tech font-bold uppercase ${
+                rxCheck.valid ? 'bg-success-bg-strong text-success' : 'bg-danger-bg text-danger'
               }`}
             >
               {rxCheck.valid ? 'Valid Frame (No Error)' : 'Non-Zero Syndrome (Error Detected)'}
@@ -472,8 +472,8 @@ function LeakyBucketPanel() {
   return (
     <div className="space-y-4">
       <div className={CARD}>
-        <div className="flex flex-wrap items-center gap-2 pb-3 border-b-2 border-[#111111]">
-          <span className="font-tech text-[11px] font-bold uppercase tracking-wider text-[#102D69]">
+        <div className="flex flex-wrap items-center gap-2 pb-3 border-b-2 border-ink">
+          <span className="font-tech text-xs font-bold uppercase tracking-wider text-cobalt">
             Presets:
           </span>
           {BUCKET_PRESETS.map((p) => (
@@ -481,7 +481,7 @@ function LeakyBucketPanel() {
               key={p.id}
               type="button"
               onClick={() => applyPreset(p)}
-              className={`${BTN} bg-[#F6F2EB] hover:bg-[#F5B700] py-1 px-2.5`}
+              className={`${BTN} bg-paper-50 hover:bg-saffron py-1 px-2.5`}
             >
               {p.label}
             </button>
@@ -529,14 +529,14 @@ function LeakyBucketPanel() {
           <button
             type="button"
             onClick={() => runWith(arrivalsText, capacityText, rateText)}
-            className={`${BTN} bg-[#F5B700] hover:bg-[#102D69] hover:text-[#F6F2EB]`}
+            className={`${BTN} bg-saffron hover:bg-cobalt hover:text-paper-50`}
           >
             <Play className="w-3.5 h-3.5" /> Simulate
           </button>
         </div>
 
         {error && (
-          <div role="alert" className="mt-3 flex items-center gap-2 rounded-[2px] border-2 border-[#111111] bg-[#FEE2E2] px-3 py-2 font-sans text-xs font-semibold text-[#991B1B]">
+          <div role="alert" className="mt-3 flex items-center gap-2 rounded-[2px] border-2 border-ink bg-danger-bg px-3 py-2 font-sans text-xs font-semibold text-danger">
             <AlertTriangle className="w-4 h-4 shrink-0" />
             <span>{error}</span>
           </div>
@@ -544,7 +544,7 @@ function LeakyBucketPanel() {
       </div>
 
       <div className={CARD}>
-        <h3 className="font-tech text-xs font-bold uppercase tracking-wider text-[#102D69] mb-3">
+        <h3 className="font-tech text-xs font-bold uppercase tracking-wider text-cobalt mb-3">
           Bucket Shaping Playback (Capacity {result.capacity} · Constant Leak {result.rate}/tick)
         </h3>
         <StepPlayer
@@ -559,15 +559,15 @@ function LeakyBucketPanel() {
               <div className="space-y-4">
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-3 items-stretch">
                   <div className={`${WELL} flex flex-col justify-between`}>
-                    <div className="font-tech text-xs font-bold uppercase text-[#102D69]">
+                    <div className="font-tech text-xs font-bold uppercase text-cobalt">
                       1. Arrival · Tick {step.tick} ({step.draining ? 'Drain Phase' : 'Ingress'})
                     </div>
                     <div className="font-mono text-xs space-y-1 mt-2">
                       <div>Incoming: <strong>{step.incoming}</strong></div>
-                      <div>Accepted: <strong className="text-[#102D69]">{step.accepted}</strong></div>
+                      <div>Accepted: <strong className="text-cobalt">{step.accepted}</strong></div>
                       <div>
                         Dropped (Overflow):{' '}
-                        <strong className={step.dropped > 0 ? 'text-[#991B1B]' : ''}>
+                        <strong className={step.dropped > 0 ? 'text-danger' : ''}>
                           {step.dropped}
                         </strong>
                       </div>
@@ -575,33 +575,33 @@ function LeakyBucketPanel() {
                   </div>
 
                   <div className={`${WELL} flex flex-col items-center justify-between`}>
-                    <div className="font-tech text-xs font-bold uppercase text-[#102D69]">
+                    <div className="font-tech text-xs font-bold uppercase text-cobalt">
                       2. Bucket Level (Cap {step.capacity})
                     </div>
-                    <div className="relative w-32 h-32 mt-2 rounded-[2px] border-2 border-t-0 border-[#111111] bg-[#F6F2EB] overflow-hidden flex flex-col justify-end">
+                    <div className="relative w-32 h-32 mt-2 rounded-[2px] border-2 border-t-0 border-ink bg-paper-50 overflow-hidden flex flex-col justify-end">
                       <div
                         style={{ height: `${fillPctBefore}%` }}
-                        className="w-full bg-[#F5B700]/45 border-t-2 border-dashed border-[#111111] absolute bottom-0 left-0"
+                        className="w-full bg-saffron/45 border-t-2 border-dashed border-ink absolute bottom-0 left-0"
                         title={`Before leak: ${step.beforeDrain}`}
                       />
                       <div
                         style={{ height: `${fillPctAfter}%` }}
-                        className="w-full bg-[#102D69] border-t-2 border-[#111111] relative z-10 transition-all"
+                        className="w-full bg-cobalt border-t-2 border-ink relative z-10 transition-all"
                         title={`After leak: ${step.afterDrain}`}
                       />
                     </div>
-                    <div className="font-mono text-[11px] font-bold mt-2 text-center">
+                    <div className="font-mono text-xs font-bold mt-2 text-center">
                       Before leak: {step.beforeDrain} → Remaining: {step.afterDrain}
                     </div>
                   </div>
 
                   <div className={`${WELL} flex flex-col justify-between`}>
-                    <div className="font-tech text-xs font-bold uppercase text-[#102D69]">
+                    <div className="font-tech text-xs font-bold uppercase text-cobalt">
                       3. Constant Outflow
                     </div>
                     <div className="font-mono text-xs space-y-1 mt-2">
                       <div>Max Leak Rate: <strong>{step.rate}</strong> / tick</div>
-                      <div>Transmitted This Tick: <strong className="text-[#102D69]">{step.sent}</strong></div>
+                      <div>Transmitted This Tick: <strong className="text-cobalt">{step.sent}</strong></div>
                       <div>Cumulative Sent: <strong>{step.totalSent}</strong></div>
                     </div>
                   </div>
@@ -610,7 +610,7 @@ function LeakyBucketPanel() {
                 <div className="overflow-x-auto">
                   <table className="w-full border-collapse text-left font-mono text-xs">
                     <thead>
-                      <tr className="border-b-2 border-[#111111] font-tech uppercase tracking-wider text-[#102D69]">
+                      <tr className="border-b-2 border-ink font-tech uppercase tracking-wider text-cobalt">
                         <th className="py-1.5 pr-2">Tick</th>
                         <th className="py-1.5 px-2">Phase</th>
                         <th className="py-1.5 px-2">Incoming</th>
@@ -625,13 +625,13 @@ function LeakyBucketPanel() {
                       {history.map((h) => (
                         <tr
                           key={h.tick}
-                          className={`border-b border-[#111111]/20 ${h.tick === step.tick ? 'bg-[#F5B700]/40 font-bold' : ''}`}
+                          className={`border-b border-ink/20 ${h.tick === step.tick ? 'bg-saffron/40 font-bold' : ''}`}
                         >
                           <td className="py-1.5 pr-2">{h.tick}</td>
                           <td className="py-1.5 px-2">{h.draining ? 'Drain' : 'Ingress'}</td>
                           <td className="py-1.5 px-2">{h.incoming}</td>
                           <td className="py-1.5 px-2">{h.accepted}</td>
-                          <td className={`py-1.5 px-2 ${h.dropped > 0 ? 'text-[#991B1B] font-bold' : ''}`}>
+                          <td className={`py-1.5 px-2 ${h.dropped > 0 ? 'text-danger font-bold' : ''}`}>
                             {h.dropped}
                           </td>
                           <td className="py-1.5 px-2">{h.beforeDrain}</td>
@@ -658,7 +658,7 @@ function LeakyBucketPanel() {
             ['Drop Rate', `${Number.isInteger(dropRate) ? dropRate : dropRate.toFixed(1)}%`]
           ].map(([k, v]) => (
             <div key={k} className={`${WELL} text-center`}>
-              <div className="font-tech text-[11px] font-bold uppercase tracking-wider text-[#102D69]">{k}</div>
+              <div className="font-tech text-xs font-bold uppercase tracking-wider text-cobalt">{k}</div>
               <div className="font-heading text-2xl font-bold leading-tight">{v}</div>
             </div>
           ))}
@@ -692,7 +692,7 @@ function TopologyDiagram({ nodes, links, updates }) {
   return (
     <svg
       viewBox={`0 0 ${width} ${height}`}
-      className="w-full max-w-md mx-auto block rounded-[2px] border-2 border-[#111111] bg-[#F6F2EB]"
+      className="w-full max-w-md mx-auto block rounded-[2px] border-2 border-ink bg-paper-50"
       role="img"
       aria-label="Router network topology"
     >
@@ -817,8 +817,8 @@ function DistanceVectorPanel() {
   return (
     <div className="space-y-4">
       <div className={CARD}>
-        <div className="flex flex-wrap items-center gap-2 pb-3 border-b-2 border-[#111111]">
-          <span className="font-tech text-[11px] font-bold uppercase tracking-wider text-[#102D69]">
+        <div className="flex flex-wrap items-center gap-2 pb-3 border-b-2 border-ink">
+          <span className="font-tech text-xs font-bold uppercase tracking-wider text-cobalt">
             Presets:
           </span>
           {DV_PRESETS.map((p) => (
@@ -826,7 +826,7 @@ function DistanceVectorPanel() {
               key={p.id}
               type="button"
               onClick={() => applyPreset(p)}
-              className={`${BTN} bg-[#F6F2EB] hover:bg-[#F5B700] py-1 px-2.5`}
+              className={`${BTN} bg-paper-50 hover:bg-saffron py-1 px-2.5`}
             >
               {p.label}
             </button>
@@ -849,7 +849,7 @@ function DistanceVectorPanel() {
             <span className={LABEL}>Undirected Links (From · To · Cost)</span>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
               {linkRows.map((row, idx) => (
-                <div key={idx} className="flex items-center gap-1.5 rounded-[2px] border-2 border-[#111111] bg-[#E6DED4] p-1.5">
+                <div key={idx} className="flex items-center gap-1.5 rounded-[2px] border-2 border-ink bg-paper p-1.5">
                   <input
                     type="text"
                     value={row.from}
@@ -881,7 +881,7 @@ function DistanceVectorPanel() {
                     type="button"
                     onClick={() => removeLink(idx)}
                     aria-label={`Remove link ${idx + 1}`}
-                    className={`${BTN} bg-[#F6F2EB] hover:bg-[#FEE2E2] px-2 py-1.5`}
+                    className={`${BTN} bg-paper-50 hover:bg-danger-bg px-2 py-1.5`}
                   >
                     <Trash2 className="w-3.5 h-3.5" />
                   </button>
@@ -895,14 +895,14 @@ function DistanceVectorPanel() {
               type="button"
               onClick={addLink}
               disabled={linkRows.length >= 20}
-              className={`${BTN} bg-[#E6DED4] hover:bg-[#F5B700]`}
+              className={`${BTN} bg-paper hover:bg-saffron`}
             >
               <Plus className="w-3.5 h-3.5" /> Add Link
             </button>
             <button
               type="button"
               onClick={() => runWith(nodesText, linkRows)}
-              className={`${BTN} bg-[#F5B700] hover:bg-[#102D69] hover:text-[#F6F2EB]`}
+              className={`${BTN} bg-saffron hover:bg-cobalt hover:text-paper-50`}
             >
               <Play className="w-3.5 h-3.5" /> Run Bellman-Ford
             </button>
@@ -910,7 +910,7 @@ function DistanceVectorPanel() {
         </div>
 
         {error && (
-          <div role="alert" className="mt-3 flex items-center gap-2 rounded-[2px] border-2 border-[#111111] bg-[#FEE2E2] px-3 py-2 font-sans text-xs font-semibold text-[#991B1B]">
+          <div role="alert" className="mt-3 flex items-center gap-2 rounded-[2px] border-2 border-ink bg-danger-bg px-3 py-2 font-sans text-xs font-semibold text-danger">
             <AlertTriangle className="w-4 h-4 shrink-0" />
             <span>{error}</span>
           </div>
@@ -918,7 +918,7 @@ function DistanceVectorPanel() {
       </div>
 
       <div className={CARD}>
-        <h3 className="font-tech text-xs font-bold uppercase tracking-wider text-[#102D69] mb-3">
+        <h3 className="font-tech text-xs font-bold uppercase tracking-wider text-cobalt mb-3">
           Routing Table Convergence ({result.rounds} rounds)
         </h3>
         <StepPlayer
@@ -931,8 +931,8 @@ function DistanceVectorPanel() {
                 <div className={`${WELL} flex flex-wrap items-center justify-between gap-2`}>
                   <span className="font-mono text-xs font-bold">{step.summary}</span>
                   <span
-                    className={`px-2 py-0.5 rounded-[2px] border-2 border-[#111111] font-tech text-xs font-bold uppercase ${
-                      step.converged ? 'bg-[#102D69] text-[#F6F2EB]' : 'bg-[#F5B700] text-[#111111]'
+                    className={`px-2 py-0.5 rounded-[2px] border-2 border-ink font-tech text-xs font-bold uppercase ${
+                      step.converged ? 'bg-cobalt text-paper-50' : 'bg-saffron text-ink'
                     }`}
                   >
                     {step.converged ? 'Converged' : `Round ${step.round}`}
@@ -949,7 +949,7 @@ function DistanceVectorPanel() {
                           <li key={idx}>
                             <strong>{u.node}</strong> → <strong>{u.dest}</strong>:{' '}
                             {u.oldCost === Infinity ? '∞' : u.oldCost} →{' '}
-                            <span className="px-1 bg-[#F5B700] border border-[#111111] font-bold">
+                            <span className="px-1 bg-saffron border border-ink font-bold">
                               {u.newCost}
                             </span>{' '}
                             via <strong>{u.via}</strong>
@@ -957,7 +957,7 @@ function DistanceVectorPanel() {
                         ))}
                       </ul>
                     ) : (
-                      <p className="font-mono text-xs text-[#111111]/70">
+                      <p className="font-mono text-xs text-ink/70">
                         {step.round === 0
                           ? 'Initial direct link table loaded. Step forward to exchange vectors.'
                           : 'No cost improvements found; routing tables have converged.'}
@@ -969,12 +969,12 @@ function DistanceVectorPanel() {
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
                   {result.nodes.map((node) => (
                     <div key={node} className={WELL}>
-                      <div className="font-tech text-xs font-bold uppercase tracking-wider text-[#102D69] mb-2">
+                      <div className="font-tech text-xs font-bold uppercase tracking-wider text-cobalt mb-2">
                         Router {node} Table
                       </div>
                       <table className="w-full border-collapse font-mono text-xs">
                         <thead>
-                          <tr className="border-b-2 border-[#111111] text-left">
+                          <tr className="border-b-2 border-ink text-left">
                             <th className="py-1">Dest</th>
                             <th className="py-1">Cost</th>
                             <th className="py-1">Next</th>
@@ -987,7 +987,7 @@ function DistanceVectorPanel() {
                             return (
                               <tr
                                 key={dest}
-                                className={`border-b border-[#111111]/20 ${changed ? 'bg-[#F5B700] font-bold' : ''}`}
+                                className={`border-b border-ink/20 ${changed ? 'bg-saffron font-bold' : ''}`}
                               >
                                 <td className="py-1">{dest}</td>
                                 <td className="py-1">{entry.cost === Infinity ? '∞' : entry.cost}</td>
@@ -1020,11 +1020,11 @@ export default function NetSim() {
             <h2 className="font-heading text-2xl sm:text-3xl font-bold uppercase leading-none tracking-wide">
               Computer Networks Simulator
             </h2>
-            <span className="inline-flex items-center px-2 py-0.5 rounded-[2px] border-2 border-[#111111] bg-[#F5B700] font-mono text-xs font-bold">
+            <span className="inline-flex items-center px-2 py-0.5 rounded-[2px] border-2 border-ink bg-saffron font-mono text-xs font-bold">
               BCS502 / 1BCS403
             </span>
           </div>
-          <p className="font-sans text-xs text-[#111111]/80 mt-1">
+          <p className="font-sans text-xs text-ink/80 mt-1">
             Interactive CRC error detection, leaky bucket traffic shaping, and distance vector routing visualizer.
           </p>
         </div>
@@ -1033,21 +1033,21 @@ export default function NetSim() {
           <button
             type="button"
             onClick={() => setSection('crc')}
-            className={`${BTN} ${section === 'crc' ? 'bg-[#102D69] text-[#F6F2EB]' : 'bg-[#E6DED4] hover:bg-[#F5B700]'}`}
+            className={`${BTN} ${section === 'crc' ? 'bg-cobalt text-paper-50' : 'bg-paper hover:bg-saffron'}`}
           >
             <Binary className="w-3.5 h-3.5" /> CRC
           </button>
           <button
             type="button"
             onClick={() => setSection('bucket')}
-            className={`${BTN} ${section === 'bucket' ? 'bg-[#102D69] text-[#F6F2EB]' : 'bg-[#E6DED4] hover:bg-[#F5B700]'}`}
+            className={`${BTN} ${section === 'bucket' ? 'bg-cobalt text-paper-50' : 'bg-paper hover:bg-saffron'}`}
           >
             <Activity className="w-3.5 h-3.5" /> Leaky Bucket
           </button>
           <button
             type="button"
             onClick={() => setSection('dv')}
-            className={`${BTN} ${section === 'dv' ? 'bg-[#102D69] text-[#F6F2EB]' : 'bg-[#E6DED4] hover:bg-[#F5B700]'}`}
+            className={`${BTN} ${section === 'dv' ? 'bg-cobalt text-paper-50' : 'bg-paper hover:bg-saffron'}`}
           >
             <Network className="w-3.5 h-3.5" /> Distance Vector
           </button>

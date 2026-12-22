@@ -5,10 +5,10 @@ import StepPlayer from '../StepPlayer.jsx';
 import { simulate } from './automata.js';
 
 const BUTTON =
-  'inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-[2px] border-2 border-[#111111] shadow-print-sm font-tech text-xs font-bold uppercase tracking-wider cursor-pointer transition-transform active:translate-x-0.5 active:translate-y-0.5';
-const LABEL = 'block font-tech text-[11px] font-bold uppercase tracking-wider text-[#102D69] mb-1';
+  'inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-[2px] border-2 border-ink shadow-print-sm font-tech text-xs font-bold uppercase tracking-wider cursor-pointer transition-transform active:translate-x-0.5 active:translate-y-0.5';
+const LABEL = 'block font-tech text-xs font-bold uppercase tracking-wider text-cobalt mb-1';
 const INPUT =
-  'w-full rounded-[2px] border-2 border-[#111111] bg-[#F6F2EB] px-2 py-1 font-mono text-xs outline-none focus:bg-white';
+  'w-full rounded-[2px] border-2 border-ink bg-paper-50 px-2 py-1 font-mono text-xs outline-none focus:bg-white';
 
 const PRESETS = [
   {
@@ -258,13 +258,13 @@ export default function AutomataSim() {
 
   return (
     <section className="space-y-4">
-      <header className="rounded-[2px] border-2 border-[#111111] bg-[#F6F2EB] shadow-print p-4 flex flex-wrap items-center justify-between gap-3">
+      <header className="rounded-[2px] border-2 border-ink bg-paper-50 shadow-print p-4 flex flex-wrap items-center justify-between gap-3">
         <div>
           <div className="flex flex-wrap items-center gap-2 mb-1">
-            <span className="px-2 py-0.5 rounded-[2px] border-2 border-[#111111] bg-[#102D69] text-[#F6F2EB] font-mono text-[11px] font-bold">
+            <span className="px-2 py-0.5 rounded-[2px] border-2 border-ink bg-cobalt text-paper-50 font-mono text-xs font-bold">
               BCS503
             </span>
-            <span className="font-tech text-xs font-bold uppercase tracking-wider text-[#111111]/75">
+            <span className="font-tech text-xs font-bold uppercase tracking-wider text-ink/75">
               Theory of Computation · Finite Automata with ε-Moves
             </span>
           </div>
@@ -274,7 +274,7 @@ export default function AutomataSim() {
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
-          <span className="font-tech text-[11px] font-bold uppercase tracking-wider text-[#102D69]">
+          <span className="font-tech text-xs font-bold uppercase tracking-wider text-cobalt">
             Presets:
           </span>
           {PRESETS.map((p) => (
@@ -282,8 +282,8 @@ export default function AutomataSim() {
               key={p.id}
               type="button"
               onClick={() => loadPreset(p)}
-              className={`${BUTTON} text-[11px] py-1 ${
-                p.id === presetId ? 'bg-[#102D69] text-[#F6F2EB]' : 'bg-[#DCD2C6] hover:bg-[#F5B700]'
+              className={`${BUTTON} text-xs py-1 ${
+                p.id === presetId ? 'bg-cobalt text-paper-50' : 'bg-paper-200 hover:bg-saffron'
               }`}
             >
               {p.label}
@@ -293,7 +293,7 @@ export default function AutomataSim() {
       </header>
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
-        <div className="lg:col-span-5 rounded-[2px] border-2 border-[#111111] bg-[#F6F2EB] shadow-print p-4 space-y-4">
+        <div className="lg:col-span-5 rounded-[2px] border-2 border-ink bg-paper-50 shadow-print p-4 space-y-4">
           <form
             onSubmit={(e) => {
               e.preventDefault();
@@ -311,12 +311,12 @@ export default function AutomataSim() {
                 spellCheck={false}
                 className={INPUT}
               />
-              <button type="submit" className={`${BUTTON} bg-[#F5B700] shrink-0`}>
+              <button type="submit" className={`${BUTTON} bg-saffron shrink-0`}>
                 <Play className="w-3.5 h-3.5" /> Test
               </button>
             </div>
             <div className="flex flex-wrap items-center gap-1.5">
-              <span className="font-tech text-[10px] font-bold uppercase text-[#111111]/70">
+              <span className="font-tech text-xs font-bold uppercase text-ink/70">
                 Try:
               </span>
               {activePreset.samples.map((sample) => (
@@ -327,7 +327,7 @@ export default function AutomataSim() {
                     setInputText(sample);
                     runSimulation(sample);
                   }}
-                  className="px-2 py-0.5 rounded-[2px] border border-[#111111] bg-[#E6DED4] hover:bg-[#F5B700] font-mono text-[11px] cursor-pointer"
+                  className="px-2 py-0.5 rounded-[2px] border border-ink bg-paper hover:bg-saffron font-mono text-xs cursor-pointer"
                 >
                   {sample === '' ? 'ε (empty)' : sample}
                 </button>
@@ -335,7 +335,7 @@ export default function AutomataSim() {
             </div>
           </form>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-2 border-t-2 border-[#111111]/15">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-2 border-t-2 border-ink/15">
             <label>
               <span className={LABEL}>Alphabet (comma separated)</span>
               <input
@@ -357,7 +357,7 @@ export default function AutomataSim() {
                   spellCheck={false}
                   className={INPUT}
                 />
-                <button type="button" onClick={addState} className={`${BUTTON} bg-[#E6DED4] shrink-0`}>
+                <button type="button" onClick={addState} className={`${BUTTON} bg-paper shrink-0`}>
                   <Plus className="w-3.5 h-3.5" /> Add
                 </button>
               </div>
@@ -366,15 +366,15 @@ export default function AutomataSim() {
 
           <div>
             <span className={LABEL}>Transition Table δ(q, sym) — comma-separate NFA targets</span>
-            <div className="overflow-x-auto rounded-[2px] border-2 border-[#111111] bg-[#E6DED4]">
+            <div className="overflow-x-auto rounded-[2px] border-2 border-ink bg-paper">
               <table className="w-full border-collapse text-xs">
                 <thead>
-                  <tr className="bg-[#DCD2C6] border-b-2 border-[#111111] font-tech uppercase">
-                    <th className="p-1.5 text-left border-r border-[#111111]">State</th>
-                    <th className="p-1.5 text-center border-r border-[#111111]">Start</th>
-                    <th className="p-1.5 text-center border-r border-[#111111]">Accept</th>
+                  <tr className="bg-paper-200 border-b-2 border-ink font-tech uppercase">
+                    <th className="p-1.5 text-left border-r border-ink">State</th>
+                    <th className="p-1.5 text-center border-r border-ink">Start</th>
+                    <th className="p-1.5 text-center border-r border-ink">Accept</th>
                     {[...alphabet, 'ε'].map((sym) => (
-                      <th key={sym} className="p-1.5 text-center border-r border-[#111111] font-mono">
+                      <th key={sym} className="p-1.5 text-center border-r border-ink font-mono">
                         {sym}
                       </th>
                     ))}
@@ -386,12 +386,12 @@ export default function AutomataSim() {
                     const isStart = startState === st;
                     const isAccept = acceptStates.includes(st);
                     return (
-                      <tr key={st} className="border-b border-[#111111]/30 last:border-b-0 bg-[#F6F2EB]">
-                        <td className="p-1.5 font-mono font-bold border-r border-[#111111]/30">
+                      <tr key={st} className="border-b border-ink/30 last:border-b-0 bg-paper-50">
+                        <td className="p-1.5 font-mono font-bold border-r border-ink/30">
                           {isStart ? '→' : ''}
                           {st}
                         </td>
-                        <td className="p-1.5 text-center border-r border-[#111111]/30">
+                        <td className="p-1.5 text-center border-r border-ink/30">
                           <input
                             type="radio"
                             name="automata-start"
@@ -401,20 +401,20 @@ export default function AutomataSim() {
                               setStartState(st);
                               setRunId((id) => id + 1);
                             }}
-                            className="accent-[#102D69] cursor-pointer"
+                            className="accent-cobalt cursor-pointer"
                           />
                         </td>
-                        <td className="p-1.5 text-center border-r border-[#111111]/30">
+                        <td className="p-1.5 text-center border-r border-ink/30">
                           <input
                             type="checkbox"
                             checked={isAccept}
                             aria-label={`Toggle ${st} accepting`}
                             onChange={() => toggleAccept(st)}
-                            className="accent-[#102D69] cursor-pointer"
+                            className="accent-cobalt cursor-pointer"
                           />
                         </td>
                         {[...alphabet, 'ε'].map((sym) => (
-                          <td key={sym} className="p-1 border-r border-[#111111]/30 min-w-14">
+                          <td key={sym} className="p-1 border-r border-ink/30 min-w-14">
                             <input
                               type="text"
                               value={table[st]?.[sym] ?? ''}
@@ -423,7 +423,7 @@ export default function AutomataSim() {
                               onBlur={() => setRunId((id) => id + 1)}
                               placeholder="∅"
                               spellCheck={false}
-                              className="w-full rounded-[2px] border border-[#111111]/40 bg-white px-1.5 py-0.5 font-mono text-[11px] outline-none focus:border-[#102D69]"
+                              className="w-full rounded-[2px] border border-ink/40 bg-white px-1.5 py-0.5 font-mono text-xs outline-none focus:border-cobalt"
                             />
                           </td>
                         ))}
@@ -432,7 +432,7 @@ export default function AutomataSim() {
                             type="button"
                             onClick={() => removeState(st)}
                             aria-label={`Delete state ${st}`}
-                            className="p-1 rounded-[2px] border border-[#111111] bg-[#E6DED4] hover:bg-[#991B1B] hover:text-white cursor-pointer"
+                            className="p-1 rounded-[2px] border border-ink bg-paper hover:bg-danger hover:text-white cursor-pointer"
                           >
                             <Trash2 className="w-3 h-3" />
                           </button>
@@ -446,19 +446,19 @@ export default function AutomataSim() {
           </div>
 
           {unknownTargets.length > 0 && (
-            <p className="rounded-[2px] border-2 border-[#F5B700] bg-[#E6DED4] px-2.5 py-1.5 font-mono text-[11px]">
+            <p className="rounded-[2px] border-2 border-saffron bg-paper px-2.5 py-1.5 font-mono text-xs">
               Note: target(s) {unknownTargets.join(', ')} are not in the state list and will not appear in the diagram.
             </p>
           )}
 
           {error && (
-            <p role="alert" className="rounded-[2px] border-2 border-[#991B1B] bg-[#F6F2EB] px-2.5 py-1.5 font-mono text-xs text-[#991B1B]">
+            <p role="alert" className="rounded-[2px] border-2 border-danger bg-paper-50 px-2.5 py-1.5 font-mono text-xs text-danger">
               {error}
             </p>
           )}
         </div>
 
-        <div className="lg:col-span-7 rounded-[2px] border-2 border-[#111111] bg-[#F6F2EB] shadow-print p-4">
+        <div className="lg:col-span-7 rounded-[2px] border-2 border-ink bg-paper-50 shadow-print p-4">
           <StepPlayer
             key={runId}
             steps={simResult.steps}
@@ -473,11 +473,11 @@ export default function AutomataSim() {
                 <div className="space-y-3">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <div className="flex flex-wrap items-center gap-1">
-                      <span className="font-tech text-xs font-bold uppercase tracking-wider text-[#102D69] mr-1">
+                      <span className="font-tech text-xs font-bold uppercase tracking-wider text-cobalt mr-1">
                         Tape:
                       </span>
                       {tapeChars.length === 0 ? (
-                        <span className="px-2 py-0.5 rounded-[2px] border-2 border-[#111111] bg-[#E6DED4] font-mono text-xs">
+                        <span className="px-2 py-0.5 rounded-[2px] border-2 border-ink bg-paper font-mono text-xs">
                           ε (empty string)
                         </span>
                       ) : (
@@ -487,12 +487,12 @@ export default function AutomataSim() {
                           return (
                             <span
                               key={idx}
-                              className={`w-7 h-7 inline-flex items-center justify-center rounded-[2px] border-2 border-[#111111] font-mono text-xs font-bold ${
+                              className={`w-7 h-7 inline-flex items-center justify-center rounded-[2px] border-2 border-ink font-mono text-xs font-bold ${
                                 isCurrent
-                                  ? 'bg-[#F5B700] text-[#111111]'
+                                  ? 'bg-saffron text-ink'
                                   : isConsumed
-                                    ? 'bg-[#DCD2C6] text-[#111111]/60'
-                                    : 'bg-[#F6F2EB] text-[#111111]'
+                                    ? 'bg-paper-200 text-ink/65'
+                                    : 'bg-paper-50 text-ink'
                               }`}
                             >
                               {ch}
@@ -503,15 +503,15 @@ export default function AutomataSim() {
                     </div>
 
                     <div className="flex items-center gap-2">
-                      <span className="px-2.5 py-1 rounded-[2px] border-2 border-[#111111] bg-[#E6DED4] font-mono text-xs">
+                      <span className="px-2.5 py-1 rounded-[2px] border-2 border-ink bg-paper font-mono text-xs">
                         Active: <strong>{step.activeStates.length ? `{${step.activeStates.join(', ')}}` : '∅'}</strong>
                       </span>
                       {step.done && (
                         <span
-                          className={`px-2.5 py-1 rounded-[2px] border-2 border-[#111111] font-tech text-xs font-bold uppercase tracking-wider ${
+                          className={`px-2.5 py-1 rounded-[2px] border-2 border-ink font-tech text-xs font-bold uppercase tracking-wider ${
                             simResult.accepted
-                              ? 'bg-[#15803D] text-[#F6F2EB]'
-                              : 'bg-[#991B1B] text-[#F6F2EB]'
+                              ? 'bg-success-bright text-paper-50'
+                              : 'bg-danger text-paper-50'
                           }`}
                         >
                           {simResult.accepted ? 'Accepted' : 'Rejected'}
@@ -520,7 +520,7 @@ export default function AutomataSim() {
                     </div>
                   </div>
 
-                  <div className="rounded-[2px] border-2 border-[#111111] bg-[#E6DED4] p-2">
+                  <div className="rounded-[2px] border-2 border-ink bg-paper p-2">
                     <svg viewBox="0 0 560 330" className="w-full h-auto block" role="img" aria-label="Automata state diagram">
                       <defs>
                         <marker id="auto-arrow-ink" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
@@ -545,7 +545,7 @@ export default function AutomataSim() {
                           <text
                             x={Math.max(18, positions[startState].x - 58)}
                             y={positions[startState].y - 7}
-                            className="font-tech text-[10px] font-bold uppercase fill-[#102D69]"
+                            className="font-tech text-xs font-bold uppercase fill-cobalt"
                           >
                             Start
                           </text>
@@ -603,7 +603,7 @@ export default function AutomataSim() {
                                 stroke="#111111"
                                 strokeWidth="1.5"
                               />
-                              <text x={lx} y={ly + 3} textAnchor="middle" className="font-mono text-[10px] font-bold fill-[#111111]">
+                              <text x={lx} y={ly + 3} textAnchor="middle" className="font-mono text-xs font-bold fill-ink">
                                 {labelText}
                               </text>
                             </g>
@@ -649,7 +649,7 @@ export default function AutomataSim() {
                               stroke="#111111"
                               strokeWidth="1.5"
                             />
-                            <text x={lx} y={ly + 3} textAnchor="middle" className="font-mono text-[10px] font-bold fill-[#111111]">
+                            <text x={lx} y={ly + 3} textAnchor="middle" className="font-mono text-xs font-bold fill-ink">
                               {labelText}
                             </text>
                           </g>
@@ -687,12 +687,12 @@ export default function AutomataSim() {
 
                   <div
                     role="status"
-                    className={`rounded-[2px] border-2 border-[#111111] px-3 py-2 font-mono text-xs font-bold ${
+                    className={`rounded-[2px] border-2 border-ink px-3 py-2 font-mono text-xs font-bold ${
                       step.done
                         ? simResult.accepted
-                          ? 'bg-[#15803D] text-[#F6F2EB]'
-                          : 'bg-[#991B1B] text-[#F6F2EB]'
-                        : 'bg-[#DCD2C6] text-[#111111]'
+                          ? 'bg-success-bright text-paper-50'
+                          : 'bg-danger text-paper-50'
+                        : 'bg-paper-200 text-ink'
                     }`}
                   >
                     {step.note}

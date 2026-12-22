@@ -129,11 +129,11 @@ function MarkdownStudyView({ content }) {
   }
 
   return (
-    <div className="space-y-3 font-sans text-xs sm:text-sm text-[#111111] leading-relaxed">
+    <div className="space-y-3 font-sans text-xs sm:text-sm text-ink leading-relaxed">
       {codeBlocks.length > 0 && (
-        <div className="p-3 bg-[#E6DED4] border-2 border-[#111111] rounded-[2px] flex flex-wrap items-center justify-between gap-2 print:hidden">
+        <div className="p-3 bg-paper border-2 border-ink rounded-[2px] flex flex-wrap items-center justify-between gap-2 print:hidden">
           <div className="flex flex-wrap items-center gap-1.5">
-            <span className="font-tech text-[11px] font-bold uppercase tracking-wider text-[#102D69] flex items-center gap-1 mr-1">
+            <span className="font-tech text-xs font-bold uppercase tracking-wider text-cobalt flex items-center gap-1 mr-1">
               <Terminal className="w-3.5 h-3.5" />
               {codeBlocks.length} LAB CODE {codeBlocks.length === 1 ? 'SNIPPET' : 'SNIPPETS'}:
             </span>
@@ -141,10 +141,10 @@ function MarkdownStudyView({ content }) {
               <button
                 key={cb.blockIdx}
                 onClick={() => handleCopyCode(cb.code, cb.blockIdx)}
-                className="inline-flex items-center gap-1 px-2 py-1 rounded-[2px] bg-[#F6F2EB] hover:bg-[#F5B700] text-[#111111] border border-[#111111] font-mono text-[10px] font-bold uppercase cursor-pointer"
+                className="inline-flex items-center gap-1 px-2 py-1 rounded-[2px] bg-paper-50 hover:bg-saffron text-ink border border-ink font-mono text-xs font-bold uppercase cursor-pointer"
                 title={`Copy Snippet #${idx + 1} (${cb.lang})`}
               >
-                {copiedBlock === cb.blockIdx ? <Check className="w-3 h-3 text-[#102D69]" /> : <Copy className="w-3 h-3" />}
+                {copiedBlock === cb.blockIdx ? <Check className="w-3 h-3 text-cobalt" /> : <Copy className="w-3 h-3" />}
                 <span>#{idx + 1} {cb.lang}</span>
               </button>
             ))}
@@ -152,9 +152,9 @@ function MarkdownStudyView({ content }) {
           {codeBlocks.length > 1 && (
             <button
               onClick={handleCopyAllCode}
-              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-[2px] bg-[#102D69] hover:bg-[#111111] text-[#F6F2EB] border border-[#111111] font-tech text-[11px] font-bold uppercase cursor-pointer"
+              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-[2px] bg-cobalt hover:bg-ink text-paper-50 border border-ink font-tech text-xs font-bold uppercase cursor-pointer"
             >
-              {copiedBlock === 'all' ? <Check className="w-3 h-3 text-[#F5B700]" /> : <Copy className="w-3 h-3" />}
+              {copiedBlock === 'all' ? <Check className="w-3 h-3 text-saffron" /> : <Copy className="w-3 h-3" />}
               <span>{copiedBlock === 'all' ? 'ALL COPIED' : 'COPY ALL CODE'}</span>
             </button>
           )}
@@ -163,36 +163,36 @@ function MarkdownStudyView({ content }) {
       {blocks.map((block, idx) => {
         if (block.type === 'h1') {
           return (
-            <h3 key={idx} className="font-heading text-2xl sm:text-3xl font-bold uppercase text-[#102D69] border-b-2 border-[#111111] pb-1.5">
+            <h3 key={idx} className="font-heading text-2xl sm:text-3xl font-bold uppercase text-cobalt border-b-2 border-ink pb-1.5">
               {renderInlineMarkdown(block.text)}
             </h3>
           );
         }
         if (block.type === 'h2') {
           return (
-            <h4 key={idx} className="font-tech text-sm sm:text-base font-bold uppercase tracking-wider text-[#111111] pt-2 border-b border-[#111111]/20 pb-1">
+            <h4 key={idx} className="font-tech text-sm sm:text-base font-bold uppercase tracking-wider text-ink pt-2 border-b border-ink/20 pb-1">
               {renderInlineMarkdown(block.text)}
             </h4>
           );
         }
         if (block.type === 'h3') {
           return (
-            <h5 key={idx} className="font-tech text-xs sm:text-sm font-bold uppercase tracking-wider text-[#102D69] pt-1">
+            <h5 key={idx} className="font-tech text-xs sm:text-sm font-bold uppercase tracking-wider text-cobalt pt-1">
               {renderInlineMarkdown(block.text)}
             </h5>
           );
         }
         if (block.type === 'quote') {
           return (
-            <div key={idx} className="p-3 bg-[#F5B700]/20 border-l-4 border-[#102D69] border-y border-r border-[#111111]/30 rounded-[2px] font-medium">
+            <div key={idx} className="p-3 bg-saffron/20 border-l-4 border-cobalt border-y border-r border-ink/30 rounded-[2px] font-medium">
               {renderInlineMarkdown(block.text)}
             </div>
           );
         }
         if (block.type === 'code') {
           return (
-            <div key={idx} className="border-2 border-[#111111] rounded-[2px] overflow-hidden bg-[#111111] text-[#F6F2EB]">
-              <div className="flex items-center justify-between px-3 py-1 bg-[#102D69] border-b border-[#F6F2EB]/20 font-mono text-[10px] uppercase">
+            <div key={idx} className="border-2 border-ink rounded-[2px] overflow-hidden bg-ink text-paper-50">
+              <div className="flex items-center justify-between px-3 py-1 bg-cobalt border-b border-paper-50/20 font-mono text-xs uppercase">
                 <span>{block.lang}</span>
                 {LAB_FENCES.includes(block.lang.toLowerCase()) && (
                   <a
@@ -200,20 +200,20 @@ function MarkdownStudyView({ content }) {
                     target="_blank"
                     rel="noopener"
                     onClick={() => saveDraft(block.lang.toLowerCase(), block.code)}
-                    className="ml-auto mr-2 inline-flex items-center gap-1 px-2 py-0.5 rounded-[2px] bg-[#F6F2EB] text-[#111111] font-bold"
+                    className="ml-auto mr-2 inline-flex items-center gap-1 px-2 py-0.5 rounded-[2px] bg-paper-50 text-ink font-bold"
                   >
                     <Play className="w-3 h-3" /> Open in Lab
                   </a>
                 )}
                 <button
                   onClick={() => handleCopyCode(block.code, idx)}
-                  className="inline-flex items-center gap-1 px-2 py-0.5 rounded-[2px] bg-[#F5B700] text-[#111111] font-bold cursor-pointer"
+                  className="inline-flex items-center gap-1 px-2 py-0.5 rounded-[2px] bg-saffron text-ink font-bold cursor-pointer"
                 >
                   {copiedBlock === idx ? <Check className="w-3 h-3" /> : <Copy className="w-3 h-3" />}
                   <span>{copiedBlock === idx ? 'COPIED' : 'COPY'}</span>
                 </button>
               </div>
-              <pre className="p-3 overflow-x-auto font-mono text-[11px] sm:text-xs leading-relaxed">
+              <pre className="p-3 overflow-x-auto font-mono text-xs sm:text-xs leading-relaxed">
                 <code>{block.code}</code>
               </pre>
             </div>
@@ -222,12 +222,12 @@ function MarkdownStudyView({ content }) {
         if (block.type === 'table' && block.rows.length > 0) {
           const [header, ...bodyRows] = block.rows;
           return (
-            <div key={idx} className="overflow-x-auto border-2 border-[#111111] rounded-[2px]">
-              <table className="w-full text-left border-collapse font-mono text-[11px] sm:text-xs">
-                <thead className="bg-[#102D69] text-[#F6F2EB]">
+            <div key={idx} className="overflow-x-auto border-2 border-ink rounded-[2px]">
+              <table className="w-full text-left border-collapse font-mono text-xs sm:text-xs">
+                <thead className="bg-cobalt text-paper-50">
                   <tr>
                     {header.map((cell, cIdx) => (
-                      <th key={cIdx} className="px-3 py-2 border-b-2 border-[#111111] uppercase font-bold">
+                      <th key={cIdx} className="px-3 py-2 border-b-2 border-ink uppercase font-bold">
                         {renderInlineMarkdown(cell)}
                       </th>
                     ))}
@@ -235,9 +235,9 @@ function MarkdownStudyView({ content }) {
                 </thead>
                 <tbody>
                   {bodyRows.map((row, rIdx) => (
-                    <tr key={rIdx} className={rIdx % 2 === 0 ? 'bg-[#F6F2EB]' : 'bg-[#E6DED4]'}>
+                    <tr key={rIdx} className={rIdx % 2 === 0 ? 'bg-paper-50' : 'bg-paper'}>
                       {row.map((cell, cIdx) => (
-                        <td key={cIdx} className="px-3 py-1.5 border-t border-[#111111]/30">
+                        <td key={cIdx} className="px-3 py-1.5 border-t border-ink/30">
                           {renderInlineMarkdown(cell)}
                         </td>
                       ))}
@@ -327,23 +327,23 @@ export default function MaterialViewerModal({ course, onClose }) {
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-[#111111]/80 backdrop-blur-[2px]">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-ink/80 backdrop-blur-[2px]">
       <div className="absolute inset-0" onClick={onClose} />
 
-      <div className="relative w-full max-w-4xl max-h-[90vh] bg-[#F6F2EB] border-2 border-[#111111] shadow-print-cobalt rounded-[2px] flex flex-col overflow-hidden z-10">
+      <div className="relative w-full max-w-4xl max-h-[90vh] bg-paper-50 border-2 border-ink shadow-print-cobalt rounded-[2px] flex flex-col overflow-hidden z-10">
         {/* Top Metadata Strip */}
-        <div className="flex items-center justify-between px-4 py-2.5 border-b-2 border-[#111111] bg-[#E6DED4]">
+        <div className="flex items-center justify-between px-4 py-2.5 border-b-2 border-ink bg-paper">
           <div className="flex items-center gap-2 min-w-0">
-            <span className="font-mono text-xs font-bold px-2 py-0.5 rounded-[2px] bg-[#102D69] text-[#F6F2EB] shrink-0">
+            <span className="font-mono text-xs font-bold px-2 py-0.5 rounded-[2px] bg-cobalt text-paper-50 shrink-0">
               {course.code}
             </span>
-            <span className="font-tech text-xs sm:text-sm font-bold uppercase text-[#111111] truncate">
+            <span className="font-tech text-xs sm:text-sm font-bold uppercase text-ink truncate">
               {course.title}
             </span>
           </div>
           <button
             onClick={onClose}
-            className="inline-flex items-center gap-1 px-2 py-1 rounded-[2px] bg-[#111111] text-[#F6F2EB] font-mono text-[11px] font-bold uppercase cursor-pointer hover:bg-[#102D69]"
+            className="inline-flex items-center gap-1 px-2 py-1 rounded-[2px] bg-ink text-paper-50 font-mono text-xs font-bold uppercase cursor-pointer hover:bg-cobalt"
           >
             <X className="w-3.5 h-3.5" />
             <span className="hidden sm:inline">ESC</span>
@@ -352,7 +352,7 @@ export default function MaterialViewerModal({ course, onClose }) {
 
         {/* Material Switcher Tabs */}
         {materials.length > 0 && (
-          <div className="flex items-center gap-2 px-4 py-2.5 border-b-2 border-[#111111] bg-[#E6DED4]/60 overflow-x-auto">
+          <div className="flex items-center gap-2 px-4 py-2.5 border-b-2 border-ink bg-paper/60 overflow-x-auto">
             {materials.map((mat, idx) => {
               const Icon = TYPE_ICONS[mat.type] || FileText;
               const isSelected = idx === activeIdx;
@@ -360,10 +360,10 @@ export default function MaterialViewerModal({ course, onClose }) {
                 <button
                   key={mat.id}
                   onClick={() => setActiveIdx(idx)}
-                  className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[2px] font-tech text-xs font-bold uppercase tracking-wider border-2 border-[#111111] shrink-0 cursor-pointer transition-all ${
+                  className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[2px] font-tech text-xs font-bold uppercase tracking-wider border-2 border-ink shrink-0 cursor-pointer transition-all ${
                     isSelected
-                      ? 'bg-[#102D69] text-[#F6F2EB] shadow-print-sm -translate-x-px -translate-y-px'
-                      : 'bg-[#F6F2EB] text-[#111111] hover:bg-[#DCD2C6]'
+                      ? 'bg-cobalt text-paper-50 shadow-print-sm -translate-x-px -translate-y-px'
+                      : 'bg-paper-50 text-ink hover:bg-paper-200'
                   }`}
                 >
                   <Icon className="w-3.5 h-3.5" />
@@ -376,12 +376,12 @@ export default function MaterialViewerModal({ course, onClose }) {
 
         {/* Active Material Header & Action Bar */}
         {activeMat && (
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 px-5 py-3 border-b-2 border-[#111111] bg-[#F6F2EB]">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 px-5 py-3 border-b-2 border-ink bg-paper-50">
             <div>
-              <span className="font-mono text-[10px] font-bold uppercase text-[#102D69] block">
+              <span className="font-mono text-xs font-bold uppercase text-cobalt block">
                 {course.semester} · {course.scheme} · {activeMat.format}
               </span>
-              <h4 className="font-tech text-base sm:text-lg font-bold uppercase text-[#111111]">
+              <h4 className="font-tech text-base sm:text-lg font-bold uppercase text-ink">
                 {activeMat.title}
               </h4>
             </div>
@@ -395,7 +395,7 @@ export default function MaterialViewerModal({ course, onClose }) {
                     rel="noopener noreferrer"
                     download={kind !== 'drive-folder'}
                     onClick={() => reportMaterialDownload(`${course.code}:${activeMat.id}`)}
-                    className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-[2px] bg-[#F5B700] hover:bg-[#e0a800] text-[#111111] border-2 border-[#111111] shadow-print-sm font-tech text-xs font-bold uppercase tracking-wider"
+                    className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-[2px] bg-saffron hover:bg-saffron-dark text-ink border-2 border-ink shadow-print-sm font-tech text-xs font-bold uppercase tracking-wider"
                   >
                     <Download className="w-3.5 h-3.5" />
                     <span>{kind === 'drive-folder' ? 'OPEN DRIVE FOLDER' : 'DOWNLOAD FILE'}</span>
@@ -404,7 +404,7 @@ export default function MaterialViewerModal({ course, onClose }) {
                     href={activeMat.url}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1 px-3 py-2 rounded-[2px] bg-[#E6DED4] text-[#111111] border-2 border-[#111111] font-tech text-xs font-bold uppercase"
+                    className="inline-flex items-center gap-1 px-3 py-2 rounded-[2px] bg-paper text-ink border-2 border-ink font-tech text-xs font-bold uppercase"
                   >
                     <ExternalLink className="w-3.5 h-3.5" />
                     <span>OPEN SOURCE</span>
@@ -414,14 +414,14 @@ export default function MaterialViewerModal({ course, onClose }) {
                 <div className="flex flex-wrap items-center gap-2">
                   <button
                     onClick={handlePrintStudyPack}
-                    className="inline-flex items-center gap-1.5 px-3 py-2 rounded-[2px] bg-[#E6DED4] hover:bg-[#DCD2C6] text-[#111111] border-2 border-[#111111] font-tech text-xs font-bold uppercase tracking-wider cursor-pointer"
+                    className="inline-flex items-center gap-1.5 px-3 py-2 rounded-[2px] bg-paper hover:bg-paper-200 text-ink border-2 border-ink font-tech text-xs font-bold uppercase tracking-wider cursor-pointer"
                   >
                     <Printer className="w-3.5 h-3.5" />
                     <span>PRINT / PDF</span>
                   </button>
                   <button
                     onClick={handleDownloadBuiltIn}
-                    className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-[2px] bg-[#F5B700] hover:bg-[#e0a800] text-[#111111] border-2 border-[#111111] shadow-print-sm font-tech text-xs font-bold uppercase tracking-wider cursor-pointer"
+                    className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-[2px] bg-saffron hover:bg-saffron-dark text-ink border-2 border-ink shadow-print-sm font-tech text-xs font-bold uppercase tracking-wider cursor-pointer"
                   >
                     <Download className="w-3.5 h-3.5" />
                     <span>DOWNLOAD STUDY PACK (.MD)</span>
@@ -433,16 +433,16 @@ export default function MaterialViewerModal({ course, onClose }) {
         )}
 
         {/* In-Site Document Viewer Body */}
-        <div className="flex-1 overflow-y-auto p-5 bg-[#E6DED4]">
+        <div className="flex-1 overflow-y-auto p-5 bg-paper">
           {previewUrl ? (
             <iframe
               src={previewUrl}
               title={activeMat?.title || 'Course Material Viewer'}
-              className="w-full h-[460px] bg-[#F6F2EB] border-2 border-[#111111] rounded-[2px]"
+              className="w-full h-[460px] bg-paper-50 border-2 border-ink rounded-[2px]"
             />
           ) : (
-            <div id="material-print-root" className="bg-[#F6F2EB] border-2 border-[#111111] shadow-print-sm rounded-[2px] p-5 sm:p-6">
-              <div className="hidden print:block mb-4 pb-2 border-b-2 border-[#111111]">
+            <div id="material-print-root" className="bg-paper-50 border-2 border-ink shadow-print-sm rounded-[2px] p-5 sm:p-6">
+              <div className="hidden print:block mb-4 pb-2 border-b-2 border-ink">
                 <p className="font-mono text-xs font-bold uppercase">{course.code} · {course.semester} · PACE CSE</p>
                 <h2 className="font-heading text-2xl font-bold uppercase">{course.title} — {activeMat?.title}</h2>
               </div>
@@ -452,9 +452,9 @@ export default function MaterialViewerModal({ course, onClose }) {
         </div>
 
         {/* Footer Info */}
-        <div className="px-4 py-2 border-t-2 border-[#111111] bg-[#E6DED4] flex items-center justify-between font-tech text-[11px] font-bold uppercase text-[#111111]/70">
+        <div className="px-4 py-2 border-t-2 border-ink bg-paper flex items-center justify-between font-tech text-xs font-bold uppercase text-ink/70">
           <span>Supports built-in study packs, local PDFs &amp; Google Drive bulk previews</span>
-          <span className="font-mono text-[#102D69]">PACE CSE MATERIALS VAULT</span>
+          <span className="font-mono text-cobalt">PACE CSE MATERIALS VAULT</span>
         </div>
       </div>
     </div>

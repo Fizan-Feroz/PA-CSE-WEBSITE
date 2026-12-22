@@ -145,8 +145,8 @@ export default function MarksStep({ setup, onChange, table, fileName, rawRows, h
 
   return (
     <div className="space-y-4">
-      <p className="flex items-start gap-2 p-2.5 border-2 border-[#111111] rounded-[2px] bg-[#F5B700]/25 text-xs">
-        <ShieldCheck className="w-4 h-4 shrink-0 mt-0.5 text-[#102D69]" />
+      <p className="flex items-start gap-2 p-2.5 border-2 border-ink rounded-[2px] bg-saffron/25 text-xs">
+        <ShieldCheck className="w-4 h-4 shrink-0 mt-0.5 text-cobalt" />
         <span>
           Marks are read and worked out only in this browser tab. They are never uploaded and never saved; closing or
           reloading the page clears them. Only the course setup (column names, max marks, weights, CO-PO map) can be saved.
@@ -155,7 +155,7 @@ export default function MarksStep({ setup, onChange, table, fileName, rawRows, h
 
       <div className={`${WELL} space-y-3`}>
         <h3 className={H3}>ERP marks export</h3>
-        <p className="text-xs text-[#111111]/75">
+        <p className="text-xs text-ink/75">
           Open the ERP export in Excel and use File &gt; Save As &gt; CSV, then upload it here, or copy the cells and paste them below.
         </p>
         <div className="flex flex-wrap items-center gap-2">
@@ -175,7 +175,7 @@ export default function MarksStep({ setup, onChange, table, fileName, rawRows, h
           )}
         </div>
         <details>
-          <summary className="font-tech text-[11px] font-bold uppercase tracking-wider cursor-pointer">Paste instead</summary>
+          <summary className="font-tech text-xs font-bold uppercase tracking-wider cursor-pointer">Paste instead</summary>
           <div className="mt-2 space-y-2">
             <label htmlFor="att-paste" className="sr-only">Paste marks</label>
             <textarea
@@ -243,20 +243,20 @@ export default function MarksStep({ setup, onChange, table, fileName, rawRows, h
                 <option value="CIE">CIE</option>
                 <option value="SEE">SEE</option>
               </select>
-              <span className="font-mono text-[11px] w-14 shrink-0 text-right">{a.items.length} col</span>
-              <button type="button" onClick={() => removeAssessment(a.id)} aria-label={`Remove ${a.name}`} className="p-1.5 border-2 border-[#111111] rounded-[2px] bg-[#F6F2EB] text-[#991B1B] cursor-pointer">
+              <span className="font-mono text-xs w-14 shrink-0 text-right">{a.items.length} col</span>
+              <button type="button" onClick={() => removeAssessment(a.id)} aria-label={`Remove ${a.name}`} className="p-1.5 border-2 border-ink rounded-[2px] bg-paper-50 text-danger cursor-pointer">
                 <Trash2 className="w-3.5 h-3.5" />
               </button>
             </li>
           ))}
         </ul>
-        <p className="text-[11px] text-[#111111]/70 mt-2">
+        <p className="text-xs text-ink/70 mt-2">
           A SEE total that covers every CO can be mapped to "All COs". Absent marks (AB, A, -, blank) are left out per student.
         </p>
       </div>
 
       {missing.length > 0 && (
-        <div className="p-2.5 border-2 border-[#111111] rounded-[2px] bg-[#FEF2F2] text-xs text-[#991B1B] flex flex-wrap items-center gap-2">
+        <div className="p-2.5 border-2 border-ink rounded-[2px] bg-danger-bg-soft text-xs text-danger flex flex-wrap items-center gap-2">
           <span>{missing.length} mapped column{missing.length === 1 ? ' is' : 's are'} not in this file: {missing.slice(0, 5).join(', ')}{missing.length > 5 ? ' ...' : ''}</span>
           <button type="button" onClick={dropMissing} className={BUTTON_PLAIN}>Drop them</button>
         </div>
@@ -272,9 +272,9 @@ export default function MarksStep({ setup, onChange, table, fileName, rawRows, h
             </button>
           </div>
 
-          <div className="flex flex-wrap items-end gap-2 p-2 border-2 border-dashed border-[#111111] rounded-[2px] bg-[#F6F2EB]">
-            <span className="font-tech text-[11px] font-bold uppercase tracking-wider self-center">{selected.size} selected:</span>
-            <label className="text-[11px]">
+          <div className="flex flex-wrap items-end gap-2 p-2 border-2 border-dashed border-ink rounded-[2px] bg-paper-50">
+            <span className="font-tech text-xs font-bold uppercase tracking-wider self-center">{selected.size} selected:</span>
+            <label className="text-xs">
               <span className="sr-only">Assessment for selected columns</span>
               <select value={bulk.assessmentId} onChange={(e) => setBulk({ ...bulk, assessmentId: e.target.value })} className={FIELD_SM}>
                 <option value="">Assessment (keep)</option>
@@ -282,7 +282,7 @@ export default function MarksStep({ setup, onChange, table, fileName, rawRows, h
                 <option value="__none">Not used</option>
               </select>
             </label>
-            <label className="text-[11px]">
+            <label className="text-xs">
               <span className="sr-only">CO for selected columns</span>
               <select value={bulk.co} onChange={(e) => setBulk({ ...bulk, co: e.target.value })} className={FIELD_SM}>
                 <option value="">CO (keep)</option>
@@ -290,7 +290,7 @@ export default function MarksStep({ setup, onChange, table, fileName, rawRows, h
                 <option value={ALL_COS}>All COs</option>
               </select>
             </label>
-            <label className="text-[11px]">
+            <label className="text-xs">
               <span className="sr-only">Max marks for selected columns</span>
               <input type="number" min="0" step="any" value={bulk.maxMarks} onChange={(e) => setBulk({ ...bulk, maxMarks: e.target.value })} placeholder="Max (keep)" className={`${FIELD_SM} w-24`} />
             </label>
@@ -299,9 +299,9 @@ export default function MarksStep({ setup, onChange, table, fileName, rawRows, h
             <button type="button" onClick={() => setSelected(new Set())} disabled={!selected.size} className={BUTTON_PLAIN}>None</button>
           </div>
 
-          <div className="overflow-x-auto border-2 border-[#111111] rounded-[2px] bg-[#F6F2EB] max-h-[28rem] overflow-y-auto">
+          <div className="overflow-x-auto border-2 border-ink rounded-[2px] bg-paper-50 max-h-[28rem] overflow-y-auto">
             <table className="w-full text-xs">
-              <thead className="bg-[#E6DED4] sticky top-0">
+              <thead className="bg-paper sticky top-0">
                 <tr>
                   <th scope="col" className={TH}><span className="sr-only">Select</span></th>
                   <th scope="col" className={TH}>Column</th>
@@ -317,12 +317,12 @@ export default function MarksStep({ setup, onChange, table, fileName, rawRows, h
                   const st = stats[column];
                   const over = m && st?.max !== null && Number(m.maxMarks) > 0 && st.max > Number(m.maxMarks);
                   return (
-                    <tr key={column} className={`border-t border-[#111111]/30 ${m ? '' : 'opacity-70'}`}>
+                    <tr key={column} className={`border-t border-ink/30 ${m ? '' : 'opacity-70'}`}>
                       <td className={TD}>
-                        <input type="checkbox" checked={selected.has(column)} onChange={() => toggle(column)} aria-label={`Select ${column}`} className="w-4 h-4 accent-[#102D69]" />
+                        <input type="checkbox" checked={selected.has(column)} onChange={() => toggle(column)} aria-label={`Select ${column}`} className="w-4 h-4 accent-cobalt" />
                       </td>
                       <td className={`${TD} font-mono break-all min-w-[8rem]`}>{column}</td>
-                      <td className={`${TD} font-mono whitespace-nowrap ${over ? 'text-[#991B1B] font-bold' : ''}`}>
+                      <td className={`${TD} font-mono whitespace-nowrap ${over ? 'text-danger font-bold' : ''}`}>
                         {st?.marked ? st.max : '-'} · {st?.absent ?? 0}
                       </td>
                       <td className={TD}>
@@ -354,7 +354,7 @@ export default function MarksStep({ setup, onChange, table, fileName, rawRows, h
               </tbody>
             </table>
           </div>
-          <p className="text-[11px] text-[#111111]/70">
+          <p className="text-xs text-ink/70">
             "Highest" is the top mark in the file, to help set max marks; red means it is above the max you set. Columns you leave
             as "Not used" (names, totals) are ignored.
           </p>

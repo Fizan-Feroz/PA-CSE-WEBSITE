@@ -3,9 +3,9 @@ import { Database, Play, RotateCcw, Square } from 'lucide-react';
 import { createRunner } from '../runners/sandbox.js';
 import workerSource from './sqlWorker.js?raw';
 
-const BUTTON = 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[2px] border-2 border-[#111111] shadow-print-sm font-tech text-xs font-bold uppercase tracking-wider cursor-pointer disabled:opacity-40 disabled:cursor-default';
-const LABEL = 'block font-tech text-[11px] font-bold uppercase tracking-wider text-[#102D69] mb-1';
-const BOX = 'rounded-[2px] border-2 border-[#111111] font-mono text-xs leading-5';
+const BUTTON = 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[2px] border-2 border-ink shadow-print-sm font-tech text-xs font-bold uppercase tracking-wider cursor-pointer disabled:opacity-40 disabled:cursor-default';
+const LABEL = 'block font-tech text-xs font-bold uppercase tracking-wider text-cobalt mb-1';
+const BOX = 'rounded-[2px] border-2 border-ink font-mono text-xs leading-5';
 const RUN_TIMEOUT_MS = 10000;
 
 const INITIAL_TABLES = [
@@ -76,21 +76,21 @@ function cellText(value) {
 
 function ResultCard({ result }) {
   return (
-    <div className="rounded-[2px] border-2 border-[#111111] bg-[#F6F2EB] shadow-print-sm p-2 space-y-2">
+    <div className="rounded-[2px] border-2 border-ink bg-paper-50 shadow-print-sm p-2 space-y-2">
       <div>
         <span className={LABEL}>Statement {result.index}</span>
         <pre className="font-mono text-xs leading-5 whitespace-pre-wrap break-words">{result.statement}</pre>
       </div>
       {result.error ? (
-        <pre className={`${BOX} bg-[#F6F2EB] text-[#991B1B] p-2 whitespace-pre-wrap`}>{result.error}</pre>
+        <pre className={`${BOX} bg-paper-50 text-danger p-2 whitespace-pre-wrap`}>{result.error}</pre>
       ) : result.columns.length > 0 ? (
         <>
-          <div className="overflow-auto max-h-80 border-t-2 border-[#111111]">
+          <div className="overflow-auto max-h-80 border-t-2 border-ink">
             <table className="w-full border-collapse text-left font-mono text-xs">
               <thead>
-                <tr className="bg-[#E6DED4]">
+                <tr className="bg-paper">
                   {result.columns.map((column, columnIndex) => (
-                    <th key={`${column}-${columnIndex}`} className="border-b-2 border-[#111111] px-2 py-1 font-bold uppercase tracking-wide">
+                    <th key={`${column}-${columnIndex}`} className="border-b-2 border-ink px-2 py-1 font-bold uppercase tracking-wide">
                       {column}
                     </th>
                   ))}
@@ -98,11 +98,11 @@ function ResultCard({ result }) {
               </thead>
               <tbody>
                 {result.rows.map((row, rowIndex) => (
-                  <tr key={rowIndex} className="odd:bg-[#F6F2EB] even:bg-[#E6DED4]/60">
+                  <tr key={rowIndex} className="odd:bg-paper-50 even:bg-paper/60">
                     {row.map((value, columnIndex) => (
                       <td
                         key={`${columnIndex}-${result.columns[columnIndex] ?? columnIndex}`}
-                        className={`border-b border-[#111111]/20 px-2 py-1 align-top ${value === null ? 'italic text-[#111111]/50' : ''}`}
+                        className={`border-b border-ink/20 px-2 py-1 align-top ${value === null ? 'italic text-ink/65' : ''}`}
                       >
                         {cellText(value)}
                       </td>
@@ -112,7 +112,7 @@ function ResultCard({ result }) {
               </tbody>
             </table>
           </div>
-          <p className="font-tech text-[11px] font-bold uppercase tracking-wider">
+          <p className="font-tech text-xs font-bold uppercase tracking-wider">
             {result.truncated
               ? `More than ${result.rows.length} rows — showing the first ${result.rows.length}`
               : `${result.rows.length} row${result.rows.length === 1 ? '' : 's'}`}
@@ -120,7 +120,7 @@ function ResultCard({ result }) {
           </p>
         </>
       ) : (
-        <p className="font-tech text-[11px] font-bold uppercase tracking-wider">
+        <p className="font-tech text-xs font-bold uppercase tracking-wider">
           Statement ran — {result.modified} row{result.modified === 1 ? '' : 's'} changed · {result.durationMs} ms
         </p>
       )}
@@ -276,23 +276,23 @@ export default function SqlTab() {
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-center gap-2">
-        <button type="button" className={`${BUTTON} bg-[#F5B700]`} onClick={run} disabled={running}>
+        <button type="button" className={`${BUTTON} bg-saffron`} onClick={run} disabled={running}>
           <Play className="w-3.5 h-3.5" /> Run
         </button>
-        <button type="button" className={`${BUTTON} bg-[#F6F2EB]`} onClick={stop} disabled={!running}>
+        <button type="button" className={`${BUTTON} bg-paper-50`} onClick={stop} disabled={!running}>
           <Square className="w-3.5 h-3.5" /> Stop
         </button>
-        <button type="button" className={`${BUTTON} bg-[#F6F2EB]`} onClick={reset} disabled={running}>
+        <button type="button" className={`${BUTTON} bg-paper-50`} onClick={reset} disabled={running}>
           <RotateCcw className="w-3.5 h-3.5" /> Reset database
         </button>
         <span className="flex-1" />
-        <span className="font-tech text-[11px] font-bold uppercase tracking-wider text-[#102D69]">
+        <span className="font-tech text-xs font-bold uppercase tracking-wider text-cobalt">
           <Database className="mr-1 inline w-3.5 h-3.5" /> SQLite via sql.js · sandboxed worker
         </span>
       </div>
 
-      <div className="flex rounded-[2px] border-2 border-[#111111] shadow-print bg-[#F6F2EB]">
-        <pre ref={gutterRef} aria-hidden="true" className="h-64 overflow-hidden select-none text-right py-3 px-2 border-r-2 border-[#111111] bg-[#E6DED4] font-mono text-xs leading-5 text-[#111111]/50">
+      <div className="flex rounded-[2px] border-2 border-ink shadow-print bg-paper-50">
+        <pre ref={gutterRef} aria-hidden="true" className="h-64 overflow-hidden select-none text-right py-3 px-2 border-r-2 border-ink bg-paper font-mono text-xs leading-5 text-ink/65">
           {sql.split('\n').map((_, i) => i + 1).join('\n')}
         </pre>
         <textarea
@@ -307,7 +307,7 @@ export default function SqlTab() {
         />
       </div>
 
-      <p className="font-tech text-[11px] font-bold uppercase tracking-wider text-[#111111]/70">
+      <p className="font-tech text-xs font-bold uppercase tracking-wider text-ink/70">
         Ctrl+Enter runs · separate statements with semicolons · at most 500 rows are shown per statement · only Run executes SQL
       </p>
 
@@ -319,7 +319,7 @@ export default function SqlTab() {
             type="button"
             disabled={running}
             onClick={() => loadQuery(example.sql)}
-            className={`${BUTTON} bg-[#F6F2EB] normal-case tracking-normal`}
+            className={`${BUTTON} bg-paper-50 normal-case tracking-normal`}
           >
             {example.label}
           </button>
@@ -328,14 +328,14 @@ export default function SqlTab() {
 
       <div className="flex flex-wrap items-center gap-2">
         <span className={LABEL}>Sample tables</span>
-        {tables.length === 0 && <span className="font-tech text-[11px] font-bold uppercase text-[#111111]/60">No tables</span>}
+        {tables.length === 0 && <span className="font-tech text-xs font-bold uppercase text-ink/65">No tables</span>}
         {tables.map((table) => (
           <button
             key={table.name}
             type="button"
             disabled={running}
             onClick={() => loadQuery(`SELECT * FROM "${table.name}";`)}
-            className={`${BUTTON} bg-[#F6F2EB] normal-case tracking-normal`}
+            className={`${BUTTON} bg-paper-50 normal-case tracking-normal`}
           >
             {table.name} · {table.rows} row{table.rows === 1 ? '' : 's'}
           </button>
@@ -345,7 +345,7 @@ export default function SqlTab() {
       <p role="status" className="font-tech text-xs font-bold uppercase">{status}</p>
 
       {fatal && (
-        <pre className={`${BOX} bg-[#F6F2EB] text-[#991B1B] p-2 whitespace-pre-wrap`}>{fatal}</pre>
+        <pre className={`${BOX} bg-paper-50 text-danger p-2 whitespace-pre-wrap`}>{fatal}</pre>
       )}
 
       {results.length > 0 && (
@@ -353,13 +353,13 @@ export default function SqlTab() {
           <span className={LABEL}>Results</span>
           {results.map((result) => (
             result.note
-              ? <pre key={result.key} className={`${BOX} bg-[#F6F2EB] p-2 whitespace-pre-wrap`}>{result.note}</pre>
+              ? <pre key={result.key} className={`${BOX} bg-paper-50 p-2 whitespace-pre-wrap`}>{result.note}</pre>
               : <ResultCard key={result.key} result={result} />
           ))}
         </div>
       )}
 
-      <p className="font-tech text-[11px] font-bold uppercase tracking-wider text-[#111111]/70">
+      <p className="font-tech text-xs font-bold uppercase tracking-wider text-ink/70">
         The sample database lives in memory. Stop, the 10 second timeout, and page reload throw it away.
       </p>
     </div>

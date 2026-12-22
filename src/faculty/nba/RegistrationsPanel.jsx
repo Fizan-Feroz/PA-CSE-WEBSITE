@@ -13,7 +13,7 @@ import {
 const CertificatePrint = lazy(() => import('../../certificates/CertificatePrint'));
 
 const BUTTON_CLASS =
-  'btn-print inline-flex items-center gap-1.5 px-3 py-2 rounded-[2px] border-2 border-[#111111] font-tech text-xs font-bold uppercase tracking-wider cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed';
+  'btn-print inline-flex items-center gap-1.5 px-3 py-2 rounded-[2px] border-2 border-ink font-tech text-xs font-bold uppercase tracking-wider cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed';
 
 function formatWhen(iso) {
   const date = new Date(iso);
@@ -143,73 +143,73 @@ export default function RegistrationsPanel({ token, onSessionExpired, onPassword
   return (
     <section
       aria-labelledby="registrations-title"
-      className="border-2 border-[#111111] rounded-[2px] bg-[#F6F2EB] shadow-print p-4 sm:p-5 space-y-5 min-w-0"
+      className="border-2 border-ink rounded-[2px] bg-paper-50 shadow-print p-4 sm:p-5 space-y-5 min-w-0"
     >
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
-          <div className="inline-flex items-center gap-1.5 font-tech text-[11px] font-bold uppercase tracking-widest px-2 py-0.5 bg-[#F5B700] border border-[#111111] rounded-[2px]">
+          <div className="inline-flex items-center gap-1.5 font-tech text-xs font-bold uppercase tracking-widest px-2 py-0.5 bg-saffron border border-ink rounded-[2px]">
             <Ticket className="w-3.5 h-3.5" />
             <span>EVENT REGISTRATIONS</span>
           </div>
           <h2 id="registrations-title" className="font-heading text-3xl font-bold uppercase tracking-tight leading-none mt-2">
             Registrations
           </h2>
-          <p className="text-xs text-[#111111]/75 mt-1 max-w-2xl">
+          <p className="text-xs text-ink/75 mt-1 max-w-2xl">
             Students register on their own after signing in with their USN. Open or close registration for an event
             in Events. Mark who attended, export the list, and print participation certificates to sign by hand.
           </p>
         </div>
-        <button type="button" onClick={reload} disabled={busy} className={`${BUTTON_CLASS} bg-[#F6F2EB] text-[#111111]`}>
+        <button type="button" onClick={reload} disabled={busy} className={`${BUTTON_CLASS} bg-paper-50 text-ink`}>
           <RefreshCw className="w-3.5 h-3.5" />
           <span>Refresh</span>
         </button>
       </div>
 
       {errorMessage && (
-        <div role="alert" className="p-3 border-2 border-[#111111] rounded-[2px] bg-[#FEF2F2] text-xs text-[#991B1B] font-medium flex items-start gap-2">
+        <div role="alert" className="p-3 border-2 border-ink rounded-[2px] bg-danger-bg-soft text-xs text-danger font-medium flex items-start gap-2">
           <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" />
           <span className="break-words">{errorMessage}</span>
         </div>
       )}
       {notice && (
-        <div role="status" className="p-3 border-2 border-[#111111] rounded-[2px] bg-[#F0FDF4] text-xs text-[#166534] font-medium">
+        <div role="status" className="p-3 border-2 border-ink rounded-[2px] bg-success-bg text-xs text-success font-medium">
           {notice}
         </div>
       )}
 
       {summary === null && !errorMessage && (
-        <p className="font-tech text-xs font-bold uppercase tracking-widest text-[#102D69]">Loading registrations...</p>
+        <p className="font-tech text-xs font-bold uppercase tracking-widest text-cobalt">Loading registrations...</p>
       )}
 
       {summary !== null && summary.length === 0 && (
-        <p className="text-xs text-[#111111]/70">
+        <p className="text-xs text-ink/70">
           No event has registration open yet. Edit an event in Events and set Registration to Open.
         </p>
       )}
 
       {summary !== null && summary.length > 0 && (
         <div className="overflow-x-auto">
-          <table className="w-full min-w-[480px] border-2 border-[#111111] text-xs">
-            <thead className="bg-[#E6DED4] font-tech uppercase tracking-wider">
+          <table className="w-full min-w-[480px] border-2 border-ink text-xs">
+            <thead className="bg-paper font-tech uppercase tracking-wider">
               <tr>
-                <th className="text-left px-3 py-2 border-b-2 border-[#111111]">Event</th>
-                <th className="text-right px-3 py-2 border-b-2 border-[#111111]">Registered</th>
-                <th className="text-right px-3 py-2 border-b-2 border-[#111111]">Attended</th>
-                <th className="px-3 py-2 border-b-2 border-[#111111]" aria-label="Open" />
+                <th className="text-left px-3 py-2 border-b-2 border-ink">Event</th>
+                <th className="text-right px-3 py-2 border-b-2 border-ink">Registered</th>
+                <th className="text-right px-3 py-2 border-b-2 border-ink">Attended</th>
+                <th className="px-3 py-2 border-b-2 border-ink" aria-label="Open" />
               </tr>
             </thead>
             <tbody>
               {summary.map((item) => (
-                <tr key={item.eventId} className={item.eventId === eventId ? 'bg-[#F5B700]/30' : ''}>
-                  <td className="px-3 py-2 border-b border-[#111111]/30 break-words">{item.title || `(removed event ${item.eventId})`}</td>
-                  <td className="px-3 py-2 border-b border-[#111111]/30 text-right font-mono">{item.registered}</td>
-                  <td className="px-3 py-2 border-b border-[#111111]/30 text-right font-mono">{item.attended}</td>
-                  <td className="px-3 py-2 border-b border-[#111111]/30 text-right">
+                <tr key={item.eventId} className={item.eventId === eventId ? 'bg-saffron/30' : ''}>
+                  <td className="px-3 py-2 border-b border-ink/30 break-words">{item.title || `(removed event ${item.eventId})`}</td>
+                  <td className="px-3 py-2 border-b border-ink/30 text-right font-mono">{item.registered}</td>
+                  <td className="px-3 py-2 border-b border-ink/30 text-right font-mono">{item.attended}</td>
+                  <td className="px-3 py-2 border-b border-ink/30 text-right">
                     <button
                       type="button"
                       onClick={() => openEvent(item.eventId)}
                       disabled={busy}
-                      className={`${BUTTON_CLASS} py-1 ${item.eventId === eventId ? 'bg-[#102D69] text-[#F6F2EB]' : 'bg-[#F6F2EB]'}`}
+                      className={`${BUTTON_CLASS} py-1 ${item.eventId === eventId ? 'bg-cobalt text-paper-50' : 'bg-paper-50'}`}
                     >
                       Open
                     </button>
@@ -222,48 +222,48 @@ export default function RegistrationsPanel({ token, onSessionExpired, onPassword
       )}
 
       {event && (
-        <div className="border-2 border-[#111111] rounded-[2px] bg-[#E6DED4] p-3 sm:p-4 space-y-3 min-w-0">
+        <div className="border-2 border-ink rounded-[2px] bg-paper p-3 sm:p-4 space-y-3 min-w-0">
           <div className="min-w-0">
             <h3 className="font-semibold text-base break-words">{event.title || `Event ${event.eventId}`}</h3>
-            <p className="text-xs text-[#111111]/75">
+            <p className="text-xs text-ink/75">
               {formatEventRange(event.startDate, event.endDate) || event.date}
               {event.venue ? ` · ${event.venue}` : ''}
               {' · Registration '}
               {event.registration || 'not set'}
               {event.capacity ? ` · ${event.capacity} places` : ''}
             </p>
-            <p className="font-tech text-[11px] font-bold uppercase tracking-wider mt-1">
+            <p className="font-tech text-xs font-bold uppercase tracking-wider mt-1">
               {rows.length} registered · {attendedCount} attended
             </p>
           </div>
 
           <div className="flex flex-wrap gap-2">
-            <button type="button" onClick={() => mark(true)} disabled={busy || selected.length === 0} className={`${BUTTON_CLASS} bg-[#102D69] text-[#F6F2EB]`}>
+            <button type="button" onClick={() => mark(true)} disabled={busy || selected.length === 0} className={`${BUTTON_CLASS} bg-cobalt text-paper-50`}>
               <CheckSquare className="w-3.5 h-3.5" />
               <span>Mark attended ({selected.length})</span>
             </button>
-            <button type="button" onClick={() => mark(false)} disabled={busy || selected.length === 0} className={`${BUTTON_CLASS} bg-[#F6F2EB]`}>
+            <button type="button" onClick={() => mark(false)} disabled={busy || selected.length === 0} className={`${BUTTON_CLASS} bg-paper-50`}>
               <Square className="w-3.5 h-3.5" />
               <span>Mark not attended</span>
             </button>
-            <button type="button" onClick={exportCsv} disabled={busy || rows.length === 0} className={`${BUTTON_CLASS} bg-[#F6F2EB]`}>
+            <button type="button" onClick={exportCsv} disabled={busy || rows.length === 0} className={`${BUTTON_CLASS} bg-paper-50`}>
               <Download className="w-3.5 h-3.5" />
               <span>Export CSV</span>
             </button>
-            <button type="button" onClick={printCertificates} disabled={busy || attendedCount === 0} className={`${BUTTON_CLASS} bg-[#F5B700]`}>
+            <button type="button" onClick={printCertificates} disabled={busy || attendedCount === 0} className={`${BUTTON_CLASS} bg-saffron`}>
               <Award className="w-3.5 h-3.5" />
               <span>Print certificates ({attendedCount})</span>
             </button>
           </div>
 
           {rows.length === 0 ? (
-            <p className="text-xs text-[#111111]/70">No one has registered yet.</p>
+            <p className="text-xs text-ink/70">No one has registered yet.</p>
           ) : (
             <div className="overflow-x-auto">
-              <table className="w-full min-w-[560px] border-2 border-[#111111] bg-[#F6F2EB] text-xs">
+              <table className="w-full min-w-[560px] border-2 border-ink bg-paper-50 text-xs">
                 <thead className="font-tech uppercase tracking-wider">
                   <tr>
-                    <th className="px-3 py-2 border-b-2 border-[#111111] w-10">
+                    <th className="px-3 py-2 border-b-2 border-ink w-10">
                       <input
                         type="checkbox"
                         aria-label="Select everyone"
@@ -271,17 +271,17 @@ export default function RegistrationsPanel({ token, onSessionExpired, onPassword
                         onChange={() => setSelected(allSelected ? [] : rows.map((r) => r.usn))}
                       />
                     </th>
-                    <th className="text-left px-3 py-2 border-b-2 border-[#111111]">USN</th>
-                    <th className="text-left px-3 py-2 border-b-2 border-[#111111]">Name</th>
-                    <th className="text-left px-3 py-2 border-b-2 border-[#111111]">Section</th>
-                    <th className="text-left px-3 py-2 border-b-2 border-[#111111]">Registered</th>
-                    <th className="text-left px-3 py-2 border-b-2 border-[#111111]">Attended</th>
+                    <th className="text-left px-3 py-2 border-b-2 border-ink">USN</th>
+                    <th className="text-left px-3 py-2 border-b-2 border-ink">Name</th>
+                    <th className="text-left px-3 py-2 border-b-2 border-ink">Section</th>
+                    <th className="text-left px-3 py-2 border-b-2 border-ink">Registered</th>
+                    <th className="text-left px-3 py-2 border-b-2 border-ink">Attended</th>
                   </tr>
                 </thead>
                 <tbody>
                   {rows.map((row) => (
                     <tr key={row.usn}>
-                      <td className="px-3 py-2 border-b border-[#111111]/30 text-center">
+                      <td className="px-3 py-2 border-b border-ink/30 text-center">
                         <input
                           type="checkbox"
                           aria-label={`Select ${row.usn}`}
@@ -289,11 +289,11 @@ export default function RegistrationsPanel({ token, onSessionExpired, onPassword
                           onChange={() => toggle(row.usn)}
                         />
                       </td>
-                      <td className="px-3 py-2 border-b border-[#111111]/30 font-mono">{row.usn}</td>
-                      <td className="px-3 py-2 border-b border-[#111111]/30 break-words">{row.name || '—'}</td>
-                      <td className="px-3 py-2 border-b border-[#111111]/30">{row.section || '—'}</td>
-                      <td className="px-3 py-2 border-b border-[#111111]/30">{formatWhen(row.registeredAt)}</td>
-                      <td className="px-3 py-2 border-b border-[#111111]/30 font-tech font-bold uppercase">
+                      <td className="px-3 py-2 border-b border-ink/30 font-mono">{row.usn}</td>
+                      <td className="px-3 py-2 border-b border-ink/30 break-words">{row.name || '—'}</td>
+                      <td className="px-3 py-2 border-b border-ink/30">{row.section || '—'}</td>
+                      <td className="px-3 py-2 border-b border-ink/30">{formatWhen(row.registeredAt)}</td>
+                      <td className="px-3 py-2 border-b border-ink/30 font-tech font-bold uppercase">
                         {row.attended ? 'Yes' : 'No'}
                       </td>
                     </tr>

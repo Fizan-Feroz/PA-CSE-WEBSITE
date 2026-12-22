@@ -25,10 +25,10 @@ import {
 } from './contentUtils';
 
 const FIELD_CLASS =
-  'w-full px-3 py-2 bg-[#E6DED4] border-2 border-[#111111] rounded-[2px] text-sm font-sans focus:outline-none focus:bg-[#F6F2EB]';
-const LABEL_CLASS = 'block font-tech text-[11px] font-bold uppercase tracking-wider';
+  'w-full px-3 py-2 bg-paper border-2 border-ink rounded-[2px] text-sm font-sans focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cobalt focus:bg-paper-50';
+const LABEL_CLASS = 'block font-tech text-xs font-bold uppercase tracking-wider';
 const BUTTON_CLASS =
-  'btn-print inline-flex items-center gap-1.5 px-3 py-2 rounded-[2px] border-2 border-[#111111] font-tech text-xs font-bold uppercase tracking-wider cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed';
+  'btn-print inline-flex items-center gap-1.5 px-3 py-2 rounded-[2px] border-2 border-ink font-tech text-xs font-bold uppercase tracking-wider cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed';
 
 function noticeStatus(notice, today) {
   if (notice.expiresAt && notice.expiresAt < today) return 'Expired';
@@ -178,27 +178,27 @@ export default function AnnouncementsPanel({ token, onSessionExpired, onPassword
   return (
     <section
       aria-labelledby="announcements-title"
-      className="border-2 border-[#111111] rounded-[2px] bg-[#F6F2EB] shadow-print p-4 sm:p-5 space-y-5 min-w-0"
+      className="border-2 border-ink rounded-[2px] bg-paper-50 shadow-print p-4 sm:p-5 space-y-5 min-w-0"
     >
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
-          <div className="inline-flex items-center gap-1.5 font-tech text-[11px] font-bold uppercase tracking-widest px-2 py-0.5 bg-[#F5B700] border border-[#111111] rounded-[2px]">
+          <div className="inline-flex items-center gap-1.5 font-tech text-xs font-bold uppercase tracking-widest px-2 py-0.5 bg-saffron border border-ink rounded-[2px]">
             <Megaphone className="w-3.5 h-3.5" />
             <span>NOTICE BOARD</span>
           </div>
           <h2 id="announcements-title" className="font-heading text-3xl font-bold uppercase tracking-tight leading-none mt-2">
             Announcements
           </h2>
-          <p className="text-xs text-[#111111]/75 mt-1">
+          <p className="text-xs text-ink/75 mt-1">
             Notices on the public site. Every change waits for approval before it appears.
           </p>
         </div>
         <div className="flex flex-wrap gap-2">
-          <button type="button" onClick={refresh} disabled={loading || busy} className={`${BUTTON_CLASS} bg-[#F6F2EB] text-[#111111]`}>
+          <button type="button" onClick={refresh} disabled={loading || busy} className={`${BUTTON_CLASS} bg-paper-50 text-ink`}>
             <RefreshCw className="w-3.5 h-3.5" />
             <span>Refresh</span>
           </button>
-          <button type="button" onClick={startAdd} disabled={busy || Boolean(editor)} className={`${BUTTON_CLASS} bg-[#102D69] text-[#F6F2EB]`}>
+          <button type="button" onClick={startAdd} disabled={busy || Boolean(editor)} className={`${BUTTON_CLASS} bg-cobalt text-paper-50`}>
             <Plus className="w-3.5 h-3.5" />
             <span>New announcement</span>
           </button>
@@ -206,13 +206,13 @@ export default function AnnouncementsPanel({ token, onSessionExpired, onPassword
       </div>
 
       {errorMessage && (
-        <div role="alert" className="p-3 border-2 border-[#111111] rounded-[2px] bg-[#FEF2F2] text-xs text-[#991B1B] font-medium flex items-start gap-2">
+        <div role="alert" className="p-3 border-2 border-ink rounded-[2px] bg-danger-bg-soft text-xs text-danger font-medium flex items-start gap-2">
           <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" />
           <span className="break-words">{errorMessage}</span>
         </div>
       )}
       {notice && (
-        <div role="status" className="p-3 border-2 border-[#111111] rounded-[2px] bg-[#F0FDF4] text-xs text-[#166534] font-medium">
+        <div role="status" className="p-3 border-2 border-ink rounded-[2px] bg-success-bg text-xs text-success font-medium">
           {notice}
         </div>
       )}
@@ -228,7 +228,7 @@ export default function AnnouncementsPanel({ token, onSessionExpired, onPassword
         <form
           onSubmit={handleSave}
           aria-label={editor.mode === 'add' ? 'New announcement' : 'Edit announcement'}
-          className="border-2 border-[#111111] rounded-[2px] bg-[#E6DED4] p-3 sm:p-4 space-y-3 min-w-0"
+          className="border-2 border-ink rounded-[2px] bg-paper p-3 sm:p-4 space-y-3 min-w-0"
         >
           <div className="flex items-center justify-between gap-2">
             <h3 className="font-tech text-sm font-bold uppercase tracking-wider">
@@ -238,7 +238,7 @@ export default function AnnouncementsPanel({ token, onSessionExpired, onPassword
               type="button"
               onClick={() => setEditor(null)}
               aria-label="Close form"
-              className="p-0.5 hover:bg-[#111111]/10 rounded-[2px] cursor-pointer"
+              className="p-0.5 hover:bg-ink/10 rounded-[2px] cursor-pointer"
             >
               <X className="w-4 h-4" />
             </button>
@@ -280,59 +280,59 @@ export default function AnnouncementsPanel({ token, onSessionExpired, onPassword
             <div className="space-y-1 min-w-0">
               <label htmlFor="notice-from" className={LABEL_CLASS}>Show from</label>
               <input id="notice-from" type="date" value={editor.form.publishAt} onChange={(e) => updateForm('publishAt', e.target.value)} className={FIELD_CLASS} />
-              <p className="text-[11px] text-[#111111]/70">Empty shows it straight away.</p>
+              <p className="text-xs text-ink/70">Empty shows it straight away.</p>
             </div>
             <div className="space-y-1 min-w-0">
               <label htmlFor="notice-until" className={LABEL_CLASS}>Show until</label>
               <input id="notice-until" type="date" value={editor.form.expiresAt} onChange={(e) => updateForm('expiresAt', e.target.value)} className={FIELD_CLASS} />
-              <p className="text-[11px] text-[#111111]/70">Empty keeps it up until removed.</p>
+              <p className="text-xs text-ink/70">Empty keeps it up until removed.</p>
             </div>
             <div className="flex items-center gap-2 md:col-span-2">
-              <input id="notice-pinned" type="checkbox" checked={editor.form.pinned} onChange={(e) => updateForm('pinned', e.target.checked)} className="w-4 h-4 accent-[#102D69]" />
+              <input id="notice-pinned" type="checkbox" checked={editor.form.pinned} onChange={(e) => updateForm('pinned', e.target.checked)} className="w-4 h-4 accent-cobalt" />
               <label htmlFor="notice-pinned" className="text-sm font-medium">Pin to the top of the list</label>
             </div>
           </div>
 
           <div className="flex flex-wrap gap-2">
-            <button type="submit" disabled={busy} className={`${BUTTON_CLASS} bg-[#102D69] text-[#F6F2EB]`}>
+            <button type="submit" disabled={busy} className={`${BUTTON_CLASS} bg-cobalt text-paper-50`}>
               <Save className="w-3.5 h-3.5" />
               <span>{busy ? 'Submitting...' : 'Submit for approval'}</span>
             </button>
-            <button type="button" onClick={() => setEditor(null)} className={`${BUTTON_CLASS} bg-[#F6F2EB] text-[#111111]`}>
+            <button type="button" onClick={() => setEditor(null)} className={`${BUTTON_CLASS} bg-paper-50 text-ink`}>
               <span>Cancel</span>
             </button>
           </div>
         </form>
       )}
 
-      {loading && <p className="font-tech text-xs font-bold uppercase tracking-widest text-[#102D69]">Loading announcements...</p>}
+      {loading && <p className="font-tech text-xs font-bold uppercase tracking-widest text-cobalt">Loading announcements...</p>}
 
       {!loading && sorted.length === 0 && (
-        <p className="text-xs text-[#111111]/70">No announcements yet.</p>
+        <p className="text-xs text-ink/70">No announcements yet.</p>
       )}
 
       <ul className="space-y-3 min-w-0">
         {sorted.map((item) => (
-          <li key={item.id} className="border-2 border-[#111111] rounded-[2px] bg-[#F6F2EB] p-3 min-w-0">
+          <li key={item.id} className="border-2 border-ink rounded-[2px] bg-paper-50 p-3 min-w-0">
             <div className="flex flex-wrap items-start justify-between gap-2 min-w-0">
               <div className="min-w-0 space-y-1">
-                <div className="flex flex-wrap gap-1.5 font-tech text-[10px] font-bold uppercase tracking-wider">
-                  {item.category && <span className="px-1.5 py-0.5 border border-[#111111] rounded-[2px] bg-[#E6DED4]">{item.category}</span>}
-                  {item.priority && <span className="px-1.5 py-0.5 border border-[#111111] rounded-[2px] bg-[#F5B700]">{item.priority}</span>}
-                  {item.pinned === 'yes' && <span className="px-1.5 py-0.5 border border-[#111111] rounded-[2px] bg-[#102D69] text-[#F6F2EB]">Pinned</span>}
+                <div className="flex flex-wrap gap-1.5 font-tech text-xs font-bold uppercase tracking-wider">
+                  {item.category && <span className="px-1.5 py-0.5 border border-ink rounded-[2px] bg-paper">{item.category}</span>}
+                  {item.priority && <span className="px-1.5 py-0.5 border border-ink rounded-[2px] bg-saffron">{item.priority}</span>}
+                  {item.pinned === 'yes' && <span className="px-1.5 py-0.5 border border-ink rounded-[2px] bg-cobalt text-paper-50">Pinned</span>}
                 </div>
                 <h3 className="font-semibold text-sm break-words">{item.title}</h3>
-                <p className="text-xs text-[#111111]/75 break-words">
+                <p className="text-xs text-ink/75 break-words">
                   {item.date} · {labelOf(AUDIENCE_OPTIONS, item.audience || 'everyone')} · {noticeStatus(item, today)}
                   {item.expiresAt ? ` · until ${item.expiresAt}` : ''}
                 </p>
               </div>
               <div className="flex gap-2 shrink-0">
-                <button type="button" onClick={() => startEdit(item)} disabled={busy} aria-label={`Edit ${item.title}`} className={`${BUTTON_CLASS} bg-[#F6F2EB] text-[#111111]`}>
+                <button type="button" onClick={() => startEdit(item)} disabled={busy} aria-label={`Edit ${item.title}`} className={`${BUTTON_CLASS} bg-paper-50 text-ink`}>
                   <Pencil className="w-3.5 h-3.5" />
                   <span>Edit</span>
                 </button>
-                <button type="button" onClick={() => handleRemove(item)} disabled={busy} aria-label={`Remove ${item.title}`} className={`${BUTTON_CLASS} bg-[#F6F2EB] text-[#991B1B]`}>
+                <button type="button" onClick={() => handleRemove(item)} disabled={busy} aria-label={`Remove ${item.title}`} className={`${BUTTON_CLASS} bg-paper-50 text-danger`}>
                   <Trash2 className="w-3.5 h-3.5" />
                   <span>Remove</span>
                 </button>

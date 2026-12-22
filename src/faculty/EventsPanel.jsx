@@ -25,8 +25,8 @@ import {
 } from './contentUtils';
 
 const FIELD_CLASS =
-  'w-full px-3 py-2 bg-[#E6DED4] border-2 border-[#111111] rounded-[2px] text-sm font-sans focus:outline-none focus:bg-[#F6F2EB]';
-const LABEL_CLASS = 'block font-tech text-[11px] font-bold uppercase tracking-wider';
+  'w-full px-3 py-2 bg-paper border-2 border-ink rounded-[2px] text-sm font-sans focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cobalt focus:bg-paper-50';
+const LABEL_CLASS = 'block font-tech text-xs font-bold uppercase tracking-wider';
 // Individual student registration (see server/handlers/registrations.mjs). Kept here so the
 // shared event helpers stay unchanged; capacity 0 means no limit.
 const REGISTRATION_LABELS = { ...EVENT_LABELS, registration: 'Registration', capacity: 'Places' };
@@ -50,7 +50,7 @@ function registrationFields(form) {
 }
 
 const BUTTON_CLASS =
-  'btn-print inline-flex items-center gap-1.5 px-3 py-2 rounded-[2px] border-2 border-[#111111] font-tech text-xs font-bold uppercase tracking-wider cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed';
+  'btn-print inline-flex items-center gap-1.5 px-3 py-2 rounded-[2px] border-2 border-ink font-tech text-xs font-bold uppercase tracking-wider cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed';
 
 export default function EventsPanel({ token, onSessionExpired, onPasswordChangeRequired }) {
   const [events, setEvents] = useState([]);
@@ -182,32 +182,32 @@ export default function EventsPanel({ token, onSessionExpired, onPasswordChangeR
       ? formatEventRange(item.startDate, item.endDate)
       : item.date;
     return (
-      <li key={item.id} className="border-2 border-[#111111] rounded-[2px] bg-[#F6F2EB] p-3 min-w-0">
+      <li key={item.id} className="border-2 border-ink rounded-[2px] bg-paper-50 p-3 min-w-0">
         <div className="flex flex-wrap items-start justify-between gap-2 min-w-0">
           <div className="min-w-0 space-y-1">
             {item.type && (
-              <span className="inline-block px-1.5 py-0.5 border border-[#111111] rounded-[2px] bg-[#E6DED4] font-tech text-[10px] font-bold uppercase tracking-wider">
+              <span className="inline-block px-1.5 py-0.5 border border-ink rounded-[2px] bg-paper font-tech text-xs font-bold uppercase tracking-wider">
                 {item.type}
               </span>
             )}
             <h3 className="font-semibold text-sm break-words">{item.title}</h3>
-            <p className="text-xs text-[#111111]/75 break-words">
+            <p className="text-xs text-ink/75 break-words">
               {dates || item.date}
               {item.venue ? ` · ${item.venue}` : ''}
             </p>
             {item.registration && (
-              <p className="font-tech text-[10px] font-bold uppercase tracking-wider text-[#102D69]">
+              <p className="font-tech text-xs font-bold uppercase tracking-wider text-cobalt">
                 Registration {item.registration}
                 {Number.isInteger(item.capacity) && item.capacity > 0 ? ` · ${item.capacity} places` : ''}
               </p>
             )}
           </div>
           <div className="flex gap-2 shrink-0">
-            <button type="button" onClick={() => startEdit(item)} disabled={busy} aria-label={`Edit ${item.title}`} className={`${BUTTON_CLASS} bg-[#F6F2EB] text-[#111111]`}>
+            <button type="button" onClick={() => startEdit(item)} disabled={busy} aria-label={`Edit ${item.title}`} className={`${BUTTON_CLASS} bg-paper-50 text-ink`}>
               <Pencil className="w-3.5 h-3.5" />
               <span>Edit</span>
             </button>
-            <button type="button" onClick={() => handleRemove(item)} disabled={busy} aria-label={`Remove ${item.title}`} className={`${BUTTON_CLASS} bg-[#F6F2EB] text-[#991B1B]`}>
+            <button type="button" onClick={() => handleRemove(item)} disabled={busy} aria-label={`Remove ${item.title}`} className={`${BUTTON_CLASS} bg-paper-50 text-danger`}>
               <Trash2 className="w-3.5 h-3.5" />
               <span>Remove</span>
             </button>
@@ -226,27 +226,27 @@ export default function EventsPanel({ token, onSessionExpired, onPasswordChangeR
   return (
     <section
       aria-labelledby="events-manage-title"
-      className="border-2 border-[#111111] rounded-[2px] bg-[#F6F2EB] shadow-print p-4 sm:p-5 space-y-5 min-w-0"
+      className="border-2 border-ink rounded-[2px] bg-paper-50 shadow-print p-4 sm:p-5 space-y-5 min-w-0"
     >
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
-          <div className="inline-flex items-center gap-1.5 font-tech text-[11px] font-bold uppercase tracking-widest px-2 py-0.5 bg-[#F5B700] border border-[#111111] rounded-[2px]">
+          <div className="inline-flex items-center gap-1.5 font-tech text-xs font-bold uppercase tracking-widest px-2 py-0.5 bg-saffron border border-ink rounded-[2px]">
             <CalendarDays className="w-3.5 h-3.5" />
             <span>EVENTS &amp; PROGRAMMES</span>
           </div>
           <h2 id="events-manage-title" className="font-heading text-3xl font-bold uppercase tracking-tight leading-none mt-2">
             Events
           </h2>
-          <p className="text-xs text-[#111111]/75 mt-1">
+          <p className="text-xs text-ink/75 mt-1">
             Conferences, workshops and programmes on the public site. Every change waits for approval before it appears.
           </p>
         </div>
         <div className="flex flex-wrap gap-2">
-          <button type="button" onClick={refresh} disabled={loading || busy} className={`${BUTTON_CLASS} bg-[#F6F2EB] text-[#111111]`}>
+          <button type="button" onClick={refresh} disabled={loading || busy} className={`${BUTTON_CLASS} bg-paper-50 text-ink`}>
             <RefreshCw className="w-3.5 h-3.5" />
             <span>Refresh</span>
           </button>
-          <button type="button" onClick={startAdd} disabled={busy || Boolean(editor)} className={`${BUTTON_CLASS} bg-[#102D69] text-[#F6F2EB]`}>
+          <button type="button" onClick={startAdd} disabled={busy || Boolean(editor)} className={`${BUTTON_CLASS} bg-cobalt text-paper-50`}>
             <Plus className="w-3.5 h-3.5" />
             <span>New event</span>
           </button>
@@ -254,13 +254,13 @@ export default function EventsPanel({ token, onSessionExpired, onPasswordChangeR
       </div>
 
       {errorMessage && (
-        <div role="alert" className="p-3 border-2 border-[#111111] rounded-[2px] bg-[#FEF2F2] text-xs text-[#991B1B] font-medium flex items-start gap-2">
+        <div role="alert" className="p-3 border-2 border-ink rounded-[2px] bg-danger-bg-soft text-xs text-danger font-medium flex items-start gap-2">
           <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" />
           <span className="break-words">{errorMessage}</span>
         </div>
       )}
       {notice && (
-        <div role="status" className="p-3 border-2 border-[#111111] rounded-[2px] bg-[#F0FDF4] text-xs text-[#166534] font-medium">
+        <div role="status" className="p-3 border-2 border-ink rounded-[2px] bg-success-bg text-xs text-success font-medium">
           {notice}
         </div>
       )}
@@ -276,13 +276,13 @@ export default function EventsPanel({ token, onSessionExpired, onPasswordChangeR
         <form
           onSubmit={handleSave}
           aria-label={editor.mode === 'add' ? 'New event' : 'Edit event'}
-          className="border-2 border-[#111111] rounded-[2px] bg-[#E6DED4] p-3 sm:p-4 space-y-3 min-w-0"
+          className="border-2 border-ink rounded-[2px] bg-paper p-3 sm:p-4 space-y-3 min-w-0"
         >
           <div className="flex items-center justify-between gap-2">
             <h3 className="font-tech text-sm font-bold uppercase tracking-wider">
               {editor.mode === 'add' ? 'New event' : 'Edit event'}
             </h3>
-            <button type="button" onClick={() => setEditor(null)} aria-label="Close form" className="p-0.5 hover:bg-[#111111]/10 rounded-[2px] cursor-pointer">
+            <button type="button" onClick={() => setEditor(null)} aria-label="Close form" className="p-0.5 hover:bg-ink/10 rounded-[2px] cursor-pointer">
               <X className="w-4 h-4" />
             </button>
           </div>
@@ -311,7 +311,7 @@ export default function EventsPanel({ token, onSessionExpired, onPasswordChangeR
             <div className="space-y-1 min-w-0">
               <label htmlFor="event-end" className={LABEL_CLASS}>End date</label>
               <input id="event-end" type="date" value={editor.form.endDate} onChange={(e) => updateForm('endDate', e.target.value)} className={FIELD_CLASS} />
-              <p className="text-[11px] text-[#111111]/70">Leave empty for a one-day event.</p>
+              <p className="text-xs text-ink/70">Leave empty for a one-day event.</p>
             </div>
             <div className="space-y-1 md:col-span-2 min-w-0">
               <label htmlFor="event-description" className={LABEL_CLASS}>Description</label>
@@ -324,7 +324,7 @@ export default function EventsPanel({ token, onSessionExpired, onPasswordChangeR
                 <option value="open">Open: students can register</option>
                 <option value="closed">Closed: no new registrations</option>
               </select>
-              <p className="text-[11px] text-[#111111]/70">Students register on their own with their USN, until the start date.</p>
+              <p className="text-xs text-ink/70">Students register on their own with their USN, until the start date.</p>
             </div>
             <div className="space-y-1 min-w-0">
               <label htmlFor="event-capacity" className={LABEL_CLASS}>Places (optional)</label>
@@ -337,31 +337,31 @@ export default function EventsPanel({ token, onSessionExpired, onPasswordChangeR
           </div>
 
           <div className="flex flex-wrap gap-2">
-            <button type="submit" disabled={busy} className={`${BUTTON_CLASS} bg-[#102D69] text-[#F6F2EB]`}>
+            <button type="submit" disabled={busy} className={`${BUTTON_CLASS} bg-cobalt text-paper-50`}>
               <Save className="w-3.5 h-3.5" />
               <span>{busy ? 'Submitting...' : 'Submit for approval'}</span>
             </button>
-            <button type="button" onClick={() => setEditor(null)} className={`${BUTTON_CLASS} bg-[#F6F2EB] text-[#111111]`}>
+            <button type="button" onClick={() => setEditor(null)} className={`${BUTTON_CLASS} bg-paper-50 text-ink`}>
               <span>Cancel</span>
             </button>
           </div>
         </form>
       )}
 
-      {loading && <p className="font-tech text-xs font-bold uppercase tracking-widest text-[#102D69]">Loading events...</p>}
+      {loading && <p className="font-tech text-xs font-bold uppercase tracking-widest text-cobalt">Loading events...</p>}
 
-      {!loading && events.length === 0 && <p className="text-xs text-[#111111]/70">No events yet.</p>}
+      {!loading && events.length === 0 && <p className="text-xs text-ink/70">No events yet.</p>}
 
       {!loading && groupBlocks.map((group) => (
         (group.items.length > 0 || group.key !== 'undated') && (
           <div key={group.key} className="space-y-2 min-w-0">
             <h3 className="font-tech text-sm font-bold uppercase tracking-wider">
-              {group.title} <span className="text-[#111111]/60">({group.items.length})</span>
+              {group.title} <span className="text-ink/65">({group.items.length})</span>
             </h3>
             {group.items.length > 0 ? (
               <ul className="space-y-3 min-w-0">{group.items.map(renderEvent)}</ul>
             ) : (
-              <p className="text-xs text-[#111111]/70">{group.empty}</p>
+              <p className="text-xs text-ink/70">{group.empty}</p>
             )}
           </div>
         )

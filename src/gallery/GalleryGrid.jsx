@@ -1,12 +1,12 @@
 import React, { useEffect, useRef, useState } from 'react';
 
 // Print Brutalist geometry shared by the gallery pieces.
-const SECTION_CLASS = 'py-12 border-t-2 border-[#111111] bg-[#E6DED4]';
-const CARD_CLASS = 'rounded-[2px] border-2 border-[#111111] bg-[#F6F2EB] shadow-print';
+const SECTION_CLASS = 'py-12 border-t-2 border-ink bg-paper';
+const CARD_CLASS = 'rounded-[2px] border-2 border-ink bg-paper-50 shadow-print';
 const THUMB_BTN_CLASS =
-  'block w-full p-2 rounded-[2px] border-2 border-[#111111] bg-[#F6F2EB] shadow-print-sm cursor-pointer transition-transform hover:-translate-x-px hover:-translate-y-px hover:shadow-print active:translate-x-0.5 active:translate-y-0.5 active:shadow-print-sm';
+  'block w-full p-2 rounded-[2px] border-2 border-ink bg-paper-50 shadow-print-sm cursor-pointer transition-transform hover:-translate-x-px hover:-translate-y-px hover:shadow-print active:translate-x-0.5 active:translate-y-0.5 active:shadow-print-sm';
 const THUMB_IMG_CLASS =
-  'w-full h-40 object-cover border-2 border-[#111111] rounded-[2px] bg-[#DCD2C6]';
+  'w-full h-40 object-cover border-2 border-ink rounded-[2px] bg-paper-200';
 
 // Groups albums and flattens photos in display order.
 function groupPhotos(albums) {
@@ -78,14 +78,14 @@ export default function GalleryGrid({ albums }) {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
         <header className="flex flex-wrap items-end justify-between gap-3">
           <div>
-            <span className="font-tech text-xs font-bold uppercase tracking-widest text-[#102D69]">
+            <span className="font-tech text-xs font-bold uppercase tracking-widest text-cobalt">
               DEPARTMENT LIFE
             </span>
-            <h2 className="font-heading text-3xl sm:text-5xl font-bold uppercase tracking-wide text-[#111111] leading-none mt-1">
+            <h2 className="font-heading text-3xl sm:text-5xl font-bold uppercase tracking-wide text-ink leading-none mt-1">
               EVENT GALLERY
             </h2>
           </div>
-          <p className="font-sans text-xs sm:text-sm text-[#111111]/70 max-w-xl">
+          <p className="font-sans text-xs sm:text-sm text-ink/70 max-w-xl">
             Photos from department events and programmes.
           </p>
         </header>
@@ -97,16 +97,16 @@ export default function GalleryGrid({ albums }) {
         ) : (
           groups.map(({ album, photos, indices }) => (
             <div key={album.id} className="mt-10 space-y-4">
-              <div className="flex flex-wrap items-baseline justify-between gap-2 border-b-2 border-[#111111] pb-2">
-                <h3 className="font-heading text-xl sm:text-2xl font-bold uppercase text-[#111111] leading-none tracking-wide">
+              <div className="flex flex-wrap items-baseline justify-between gap-2 border-b-2 border-ink pb-2">
+                <h3 className="font-heading text-xl sm:text-2xl font-bold uppercase text-ink leading-none tracking-wide">
                   {album.title || 'Untitled album'}
                 </h3>
-                <span className="font-tech text-xs font-bold uppercase tracking-wider text-[#111111]/70">
+                <span className="font-tech text-xs font-bold uppercase tracking-wider text-ink/70">
                   {album.date || ''}
                 </span>
               </div>
               {photos.length === 0 ? (
-                <div className={`${CARD_CLASS} p-4 font-mono text-xs text-[#111111]/70`}>
+                <div className={`${CARD_CLASS} p-4 font-mono text-xs text-ink/70`}>
                   NO PHOTOS IN THIS ALBUM
                 </div>
               ) : (
@@ -139,7 +139,7 @@ export default function GalleryGrid({ albums }) {
 
         {active && (
           <div
-            className="fixed inset-0 z-50 flex items-center justify-center bg-[#111111] p-4"
+            className="fixed inset-0 z-50 flex items-center justify-center bg-ink p-4"
             role="dialog"
             aria-modal="true"
             aria-label={active.photo.caption || active.photo.id}
@@ -150,14 +150,14 @@ export default function GalleryGrid({ albums }) {
               onClick={(event) => event.stopPropagation()}
             >
               <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
-                <span className="font-tech text-xs font-bold uppercase tracking-wider text-[#102D69]">
+                <span className="font-tech text-xs font-bold uppercase tracking-wider text-cobalt">
                   {active.album.title || 'Album'} · {active.album.date || ''}
                 </span>
                 <button
                   type="button"
                   onClick={closeLightbox}
                   aria-label="Close lightbox"
-                  className="px-2.5 py-1 rounded-[2px] border-2 border-[#111111] bg-[#F6F2EB] shadow-print-sm font-tech text-xs font-bold uppercase tracking-wider cursor-pointer"
+                  className="px-2.5 py-1 rounded-[2px] border-2 border-ink bg-paper-50 shadow-print-sm font-tech text-xs font-bold uppercase tracking-wider cursor-pointer"
                 >
                   CLOSE
                 </button>
@@ -165,9 +165,9 @@ export default function GalleryGrid({ albums }) {
               <img
                 src={active.photo.url}
                 alt={active.photo.caption || active.photo.id}
-                className="max-w-full max-h-[60vh] object-contain border-2 border-[#111111] rounded-[2px] bg-[#E6DED4]"
+                className="max-w-full max-h-[60vh] object-contain border-2 border-ink rounded-[2px] bg-paper"
               />
-              <p className="mt-3 font-sans text-sm text-[#111111]">
+              <p className="mt-3 font-sans text-sm text-ink">
                 {active.photo.caption || active.photo.id}
               </p>
               <div className="flex items-center justify-between gap-2 mt-3">
@@ -176,14 +176,14 @@ export default function GalleryGrid({ albums }) {
                   onClick={() => step(-1)}
                   disabled={openIndex === 0}
                   aria-label="Previous photo"
-                  className="px-2.5 py-1 rounded-[2px] border-2 border-[#111111] bg-[#E6DED4] shadow-print-sm font-tech text-xs font-bold uppercase tracking-wider cursor-pointer disabled:opacity-40 disabled:cursor-default"
+                  className="px-2.5 py-1 rounded-[2px] border-2 border-ink bg-paper shadow-print-sm font-tech text-xs font-bold uppercase tracking-wider cursor-pointer disabled:opacity-40 disabled:cursor-default"
                 >
                   &#8249;
                 </button>
                 <button
                   type="button"
                   onClick={closeLightbox}
-                  className="px-2.5 py-1 rounded-[2px] border-2 border-[#111111] bg-[#F6F2EB] shadow-print-sm font-tech text-xs font-bold uppercase tracking-wider cursor-pointer"
+                  className="px-2.5 py-1 rounded-[2px] border-2 border-ink bg-paper-50 shadow-print-sm font-tech text-xs font-bold uppercase tracking-wider cursor-pointer"
                 >
                   CLOSE
                 </button>
@@ -192,7 +192,7 @@ export default function GalleryGrid({ albums }) {
                   onClick={() => step(1)}
                   disabled={openIndex === flat.length - 1}
                   aria-label="Next photo"
-                  className="px-2.5 py-1 rounded-[2px] border-2 border-[#111111] bg-[#E6DED4] shadow-print-sm font-tech text-xs font-bold uppercase tracking-wider cursor-pointer disabled:opacity-40 disabled:cursor-default"
+                  className="px-2.5 py-1 rounded-[2px] border-2 border-ink bg-paper shadow-print-sm font-tech text-xs font-bold uppercase tracking-wider cursor-pointer disabled:opacity-40 disabled:cursor-default"
                 >
                   &#8250;
                 </button>

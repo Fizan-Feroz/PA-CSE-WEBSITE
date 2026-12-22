@@ -63,32 +63,32 @@ export default function CurriculumSection({
   }, [courses, selectedSemester, selectedType, query]);
 
   return (
-    <section id="curriculum-section" className="py-12 sm:py-16 border-t-2 border-[#111111] bg-[#E6DED4]">
+    <section id="curriculum-section" className="py-12 sm:py-16 border-t-2 border-ink bg-paper">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
 
         {/* Section Header */}
         <div className="flex flex-col md:flex-row md:items-end justify-between mb-6 gap-4">
           <div>
-            <span className="font-tech text-xs font-bold tracking-widest text-[#102D69] uppercase flex items-center gap-1.5">
-              <BookOpen className="w-4 h-4 text-[#102D69]" />
+            <span className="font-tech text-xs font-bold tracking-widest text-cobalt uppercase flex items-center gap-1.5">
+              <BookOpen className="w-4 h-4 text-cobalt" />
               SEMESTER 1–8 COURSE MATERIALS VAULT
             </span>
-            <h2 className="font-heading text-3xl sm:text-5xl font-bold text-[#111111] tracking-wide uppercase mt-1 leading-none">
+            <h2 className="font-heading text-3xl sm:text-5xl font-bold text-ink tracking-wide uppercase mt-1 leading-none">
               SYLLABI, NOTES, LAB MANUALS &amp; PYQS
             </h2>
-            <p className="font-sans text-xs sm:text-sm text-[#111111]/75 max-w-2xl mt-2 font-medium">
+            <p className="font-sans text-xs sm:text-sm text-ink/75 max-w-2xl mt-2 font-medium">
               View study guides, lab programs, and previous year question papers directly in-browser or download them offline in one click.
             </p>
           </div>
 
           <div className="relative w-full sm:w-80">
-            <Search className="w-4 h-4 text-[#111111]/60 absolute left-3 top-1/2 -translate-y-1/2" />
+            <Search className="w-4 h-4 text-ink/65 absolute left-3 top-1/2 -translate-y-1/2" />
             <input
               type="text"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Filter subject code, e.g. 'BCS304' or 'Lab'..."
-              className="w-full pl-9 pr-3 py-2 rounded-[2px] bg-[#F6F2EB] border-2 border-[#111111] font-tech text-sm text-[#111111] placeholder-[#111111]/45 focus:outline-none shadow-print-sm"
+              className="w-full pl-9 pr-3 py-2 rounded-[2px] bg-paper-50 border-2 border-ink font-tech text-sm text-ink placeholder-ink/65 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cobalt shadow-print-sm"
             />
           </div>
         </div>
@@ -103,8 +103,8 @@ export default function CurriculumSection({
                 onClick={() => setSelectedSemester(sem)}
                 className={`px-3 py-1.5 rounded-[2px] font-tech text-xs font-bold uppercase tracking-wider transition-all shrink-0 cursor-pointer border-2 ${
                   isSelected
-                    ? 'bg-[#102D69] text-[#F6F2EB] border-[#111111] shadow-print-sm -translate-x-px -translate-y-px'
-                    : 'bg-[#F6F2EB] border-[#111111] text-[#111111] hover:bg-[#DCD2C6]'
+                    ? 'bg-cobalt text-paper-50 border-ink shadow-print-sm -translate-x-px -translate-y-px'
+                    : 'bg-paper-50 border-ink text-ink hover:bg-paper-200'
                 }`}
               >
                 {sem}
@@ -114,8 +114,8 @@ export default function CurriculumSection({
         </div>
 
         {/* Material Type Filter Pills */}
-        <div className="flex flex-wrap items-center gap-2 mb-8 pb-4 border-b-2 border-[#111111]/20">
-          <span className="font-tech text-xs font-bold uppercase tracking-wider text-[#111111]/70 mr-1">
+        <div className="flex flex-wrap items-center gap-2 mb-8 pb-4 border-b-2 border-ink/20">
+          <span className="font-tech text-xs font-bold uppercase tracking-wider text-ink/70 mr-1">
             RESOURCE TYPE:
           </span>
           {RESOURCE_TYPES.map((type) => {
@@ -124,10 +124,10 @@ export default function CurriculumSection({
               <button
                 key={type}
                 onClick={() => setSelectedType(type)}
-                className={`px-2.5 py-1 rounded-[2px] font-mono text-[11px] font-bold uppercase transition-all cursor-pointer border ${
+                className={`px-2.5 py-1 rounded-[2px] font-mono text-xs font-bold uppercase transition-all cursor-pointer border ${
                   isSelected
-                    ? 'bg-[#F5B700] text-[#111111] border-[#111111] shadow-print-sm'
-                    : 'bg-[#F6F2EB]/70 text-[#111111]/80 border-[#111111]/40 hover:border-[#111111]'
+                    ? 'bg-saffron text-ink border-ink shadow-print-sm'
+                    : 'bg-paper-50/70 text-ink/80 border-ink/40 hover:border-ink'
                 }`}
               >
                 {type}
@@ -138,8 +138,8 @@ export default function CurriculumSection({
 
         {/* Course Cards Grid */}
         {filteredCourses.length === 0 ? (
-          <div className="bg-[#F6F2EB] border-2 border-[#111111] shadow-print rounded-[2px] p-8 text-center">
-            <p className="font-tech text-base font-bold uppercase text-[#111111]">
+          <div className="bg-paper-50 border-2 border-ink shadow-print rounded-[2px] p-8 text-center">
+            <p className="font-tech text-base font-bold uppercase text-ink">
               No matching courses found for the selected filters.
             </p>
             <button
@@ -148,7 +148,7 @@ export default function CurriculumSection({
                 setSelectedType('All');
                 setQuery('');
               }}
-              className="mt-3 px-4 py-1.5 rounded-[2px] bg-[#102D69] text-[#F6F2EB] border-2 border-[#111111] font-tech text-xs font-bold uppercase cursor-pointer"
+              className="mt-3 px-4 py-1.5 rounded-[2px] bg-cobalt text-paper-50 border-2 border-ink font-tech text-xs font-bold uppercase cursor-pointer"
             >
               RESET FILTERS
             </button>
@@ -160,40 +160,40 @@ export default function CurriculumSection({
               return (
                 <div
                   key={course.code}
-                  className="bg-[#F6F2EB] border-2 border-[#111111] shadow-print rounded-[2px] p-5 transition-transform hover:-translate-x-px hover:-translate-y-px flex flex-col justify-between"
+                  className="bg-paper-50 border-2 border-ink shadow-print rounded-[2px] p-5 transition-transform hover:-translate-x-px hover:-translate-y-px flex flex-col justify-between"
                 >
                   <div>
-                    <div className="flex items-center justify-between mb-2 pb-2 border-b-2 border-[#111111]">
-                      <span className="font-mono text-xs font-black px-2 py-0.5 rounded-[2px] bg-[#102D69] text-[#F6F2EB] border border-[#111111]">
+                    <div className="flex items-center justify-between mb-2 pb-2 border-b-2 border-ink">
+                      <span className="font-mono text-xs font-black px-2 py-0.5 rounded-[2px] bg-cobalt text-paper-50 border border-ink">
                         {course.code}
                       </span>
                       <div className="flex items-center gap-1.5 font-tech text-xs font-bold uppercase">
                         <span>{course.semester}</span>
-                        <span className="text-[#102D69] bg-[#F5B700] px-1.5 py-0.2 rounded-[2px] border border-[#111111]">
+                        <span className="text-cobalt bg-saffron px-1.5 py-0.2 rounded-[2px] border border-ink">
                           {course.credits} CR
                         </span>
                       </div>
                     </div>
 
-                    <h4 className="font-tech text-lg font-bold uppercase tracking-wide text-[#111111] mb-1 leading-snug">
+                    <h4 className="font-tech text-lg font-bold uppercase tracking-wide text-ink mb-1 leading-snug">
                       {course.title}
                     </h4>
 
                     {code2025For(course.code) && (
-                      <p className="font-mono text-[11px] font-bold text-[#111111]/70 mb-3">
+                      <p className="font-mono text-xs font-bold text-ink/70 mb-3">
                         2025 SCHEME: {code2025For(course.code)}
                       </p>
                     )}
 
                     <div className={course.topics?.length ? 'mb-4' : 'hidden'}>
-                      <span className="font-tech text-xs uppercase tracking-wider text-[#111111]/70 font-bold block mb-1.5">
+                      <span className="font-tech text-xs uppercase tracking-wider text-ink/70 font-bold block mb-1.5">
                         KEY SYLLABUS TOPICS
                       </span>
                       <div className="flex flex-wrap gap-1.5">
                         {course.topics.map((t, idx) => (
                           <span
                             key={idx}
-                            className="font-tech text-xs font-semibold px-2 py-0.5 rounded-[2px] bg-[#E6DED4] text-[#111111] border border-[#111111]/30"
+                            className="font-tech text-xs font-semibold px-2 py-0.5 rounded-[2px] bg-paper text-ink border border-ink/30"
                           >
                             {t}
                           </span>
@@ -208,9 +208,9 @@ export default function CurriculumSection({
                       {mats.map((m) => (
                         <span
                           key={m.id}
-                          className="font-mono text-[10px] font-bold uppercase px-1.5 py-0.5 rounded-[2px] bg-[#DCD2C6] text-[#111111] border border-[#111111]/50 flex items-center gap-1"
+                          className="font-mono text-xs font-bold uppercase px-1.5 py-0.5 rounded-[2px] bg-paper-200 text-ink border border-ink/50 flex items-center gap-1"
                         >
-                          <FileText className="w-3 h-3 text-[#102D69]" />
+                          <FileText className="w-3 h-3 text-cobalt" />
                           {m.type}
                         </span>
                       ))}
@@ -220,10 +220,10 @@ export default function CurriculumSection({
                       <button
                         onClick={() => openCourseModal(course)}
                         disabled={mats.length === 0}
-                        className="disabled:opacity-50 disabled:cursor-not-allowed flex-1 py-2.5 px-3 rounded-[2px] bg-[#102D69] hover:bg-[#163A96] text-[#F6F2EB] border-2 border-[#111111] shadow-print-sm font-tech text-xs font-bold uppercase tracking-wider flex items-center justify-between cursor-pointer transition-all"
+                        className="disabled:opacity-50 disabled:cursor-not-allowed flex-1 py-2.5 px-3 rounded-[2px] bg-cobalt hover:bg-cobalt-light text-paper-50 border-2 border-ink shadow-print-sm font-tech text-xs font-bold uppercase tracking-wider flex items-center justify-between cursor-pointer transition-all"
                       >
                         <span className="flex items-center gap-1.5">
-                          <Eye className="w-3.5 h-3.5 text-[#F5B700]" />
+                          <Eye className="w-3.5 h-3.5 text-saffron" />
                           {mats.length ? `VIEW & DOWNLOAD (${mats.length})` : 'NO MATERIAL YET'}
                         </span>
                         <Download className="w-3.5 h-3.5" />
@@ -232,7 +232,7 @@ export default function CurriculumSection({
                         <button
                           onClick={() => onOpenAssistant(course)}
                           title={`Ask VTU AI Tutor about ${course.code}`}
-                          className="py-2.5 px-2.5 rounded-[2px] bg-[#F5B700] hover:bg-[#e0a800] text-[#111111] border-2 border-[#111111] shadow-print-sm font-tech text-xs font-bold uppercase flex items-center gap-1 cursor-pointer transition-all shrink-0"
+                          className="py-2.5 px-2.5 rounded-[2px] bg-saffron hover:bg-saffron-dark text-ink border-2 border-ink shadow-print-sm font-tech text-xs font-bold uppercase flex items-center gap-1 cursor-pointer transition-all shrink-0"
                         >
                           <Bot className="w-3.5 h-3.5" />
                           <span>AI</span>

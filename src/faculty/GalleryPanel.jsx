@@ -14,7 +14,7 @@ import GalleryAlbumForm from './GalleryAlbumForm';
 import { albumFields, albumToForm, emptyAlbum } from './galleryUtils';
 
 const BUTTON_CLASS =
-  'btn-print inline-flex items-center gap-1.5 px-3 py-2 rounded-[2px] border-2 border-[#111111] font-tech text-xs font-bold uppercase tracking-wider cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed';
+  'btn-print inline-flex items-center gap-1.5 px-3 py-2 rounded-[2px] border-2 border-ink font-tech text-xs font-bold uppercase tracking-wider cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed';
 
 export default function GalleryPanel({ token, me, onSessionExpired, onPasswordChangeRequired }) {
   const [albums, setAlbums] = useState([]);
@@ -154,35 +154,35 @@ export default function GalleryPanel({ token, me, onSessionExpired, onPasswordCh
     const cover = photos[0];
     const event = eventName(album.eventId);
     return (
-      <li key={album.id} className="border-2 border-[#111111] rounded-[2px] bg-[#F6F2EB] p-3 min-w-0">
+      <li key={album.id} className="border-2 border-ink rounded-[2px] bg-paper-50 p-3 min-w-0">
         <div className="flex flex-col sm:flex-row sm:items-start gap-3 min-w-0">
           {cover ? (
             <img
               src={cover.thumbUrl}
               alt={`Cover photo of ${album.title}`}
               loading="lazy"
-              className="w-full sm:w-32 h-28 object-cover border-2 border-[#111111] rounded-[2px] bg-[#DCD2C6] shrink-0"
+              className="w-full sm:w-32 h-28 object-cover border-2 border-ink rounded-[2px] bg-paper-200 shrink-0"
             />
           ) : (
-            <div className="w-full sm:w-32 h-28 border-2 border-dashed border-[#111111] rounded-[2px] flex items-center justify-center text-xs text-[#111111]/70 shrink-0">
+            <div className="w-full sm:w-32 h-28 border-2 border-dashed border-ink rounded-[2px] flex items-center justify-center text-xs text-ink/70 shrink-0">
               No photos
             </div>
           )}
           <div className="min-w-0 flex-1 space-y-1">
             <h3 className="font-semibold text-sm break-words">{album.title}</h3>
-            <p className="text-xs text-[#111111]/75 break-words">
+            <p className="text-xs text-ink/75 break-words">
               {album.date}
               {' · '}
               {photos.length} photo{photos.length === 1 ? '' : 's'}
               {event ? ` · ${event}` : ''}
             </p>
-            {album.description && <p className="text-xs text-[#111111]/80 break-words">{album.description}</p>}
+            {album.description && <p className="text-xs text-ink/80 break-words">{album.description}</p>}
             <div className="flex flex-wrap gap-2 pt-1">
-              <button type="button" onClick={() => startEdit(album)} disabled={busy} aria-label={`Edit album ${album.title}`} className={`${BUTTON_CLASS} bg-[#F6F2EB] text-[#111111]`}>
+              <button type="button" onClick={() => startEdit(album)} disabled={busy} aria-label={`Edit album ${album.title}`} className={`${BUTTON_CLASS} bg-paper-50 text-ink`}>
                 <Pencil className="w-3.5 h-3.5" />
                 <span>Edit</span>
               </button>
-              <button type="button" onClick={() => handleRemove(album)} disabled={busy} aria-label={`Remove album ${album.title}`} className={`${BUTTON_CLASS} bg-[#F6F2EB] text-[#991B1B]`}>
+              <button type="button" onClick={() => handleRemove(album)} disabled={busy} aria-label={`Remove album ${album.title}`} className={`${BUTTON_CLASS} bg-paper-50 text-danger`}>
                 <Trash2 className="w-3.5 h-3.5" />
                 <span>Remove album</span>
               </button>
@@ -198,27 +198,27 @@ export default function GalleryPanel({ token, me, onSessionExpired, onPasswordCh
   return (
     <section
       aria-labelledby="gallery-manage-title"
-      className="border-2 border-[#111111] rounded-[2px] bg-[#F6F2EB] shadow-print p-4 sm:p-5 space-y-5 min-w-0"
+      className="border-2 border-ink rounded-[2px] bg-paper-50 shadow-print p-4 sm:p-5 space-y-5 min-w-0"
     >
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
-          <div className="inline-flex items-center gap-1.5 font-tech text-[11px] font-bold uppercase tracking-widest px-2 py-0.5 bg-[#F5B700] border border-[#111111] rounded-[2px]">
+          <div className="inline-flex items-center gap-1.5 font-tech text-xs font-bold uppercase tracking-widest px-2 py-0.5 bg-saffron border border-ink rounded-[2px]">
             <Images className="w-3.5 h-3.5" />
             <span>EVENT PHOTOS</span>
           </div>
           <h2 id="gallery-manage-title" className="font-heading text-3xl font-bold uppercase tracking-tight leading-none mt-2">
             Gallery
           </h2>
-          <p className="text-xs text-[#111111]/75 mt-1">
+          <p className="text-xs text-ink/75 mt-1">
             Albums of event photos for the public gallery. Every change waits for HOD approval before it appears.
           </p>
         </div>
         <div className="flex flex-wrap gap-2">
-          <button type="button" onClick={refresh} disabled={loading || busy} className={`${BUTTON_CLASS} bg-[#F6F2EB] text-[#111111]`}>
+          <button type="button" onClick={refresh} disabled={loading || busy} className={`${BUTTON_CLASS} bg-paper-50 text-ink`}>
             <RefreshCw className="w-3.5 h-3.5" />
             <span>Refresh</span>
           </button>
-          <button type="button" onClick={startAdd} disabled={busy || Boolean(editor)} className={`${BUTTON_CLASS} bg-[#102D69] text-[#F6F2EB]`}>
+          <button type="button" onClick={startAdd} disabled={busy || Boolean(editor)} className={`${BUTTON_CLASS} bg-cobalt text-paper-50`}>
             <Plus className="w-3.5 h-3.5" />
             <span>New album</span>
           </button>
@@ -226,13 +226,13 @@ export default function GalleryPanel({ token, me, onSessionExpired, onPasswordCh
       </div>
 
       {errorMessage && (
-        <div role="alert" className="p-3 border-2 border-[#111111] rounded-[2px] bg-[#FEF2F2] text-xs text-[#991B1B] font-medium flex items-start gap-2">
+        <div role="alert" className="p-3 border-2 border-ink rounded-[2px] bg-danger-bg-soft text-xs text-danger font-medium flex items-start gap-2">
           <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" />
           <span className="break-words">{errorMessage}</span>
         </div>
       )}
       {notice && (
-        <div role="status" className="p-3 border-2 border-[#111111] rounded-[2px] bg-[#F0FDF4] text-xs text-[#166534] font-medium flex items-start gap-2">
+        <div role="status" className="p-3 border-2 border-ink rounded-[2px] bg-success-bg text-xs text-success font-medium flex items-start gap-2">
           <CheckCircle2 className="w-4 h-4 shrink-0 mt-0.5" />
           <span className="break-words">{notice}</span>
         </div>
@@ -262,14 +262,14 @@ export default function GalleryPanel({ token, me, onSessionExpired, onPasswordCh
         />
       )}
 
-      {loading && <p className="font-tech text-xs font-bold uppercase tracking-widest text-[#102D69]">Loading gallery...</p>}
+      {loading && <p className="font-tech text-xs font-bold uppercase tracking-widest text-cobalt">Loading gallery...</p>}
 
-      {!loading && albumList.length === 0 && <p className="text-xs text-[#111111]/70">No albums yet.</p>}
+      {!loading && albumList.length === 0 && <p className="text-xs text-ink/70">No albums yet.</p>}
 
       {!loading && albumList.length > 0 && (
         <div className="space-y-2 min-w-0">
           <h3 className="font-tech text-sm font-bold uppercase tracking-wider">
-            Albums <span className="text-[#111111]/60">({albumList.length})</span>
+            Albums <span className="text-ink/65">({albumList.length})</span>
           </h3>
           <ul className="space-y-3 min-w-0">{albumList.map(renderAlbum)}</ul>
         </div>

@@ -26,11 +26,11 @@ import {
   worstFit
 } from './os2.js';
 
-const CARD = 'rounded-[2px] border-2 border-[#111111] bg-[#F6F2EB] shadow-print p-4';
-const WELL = 'rounded-[2px] border-2 border-[#111111] bg-[#E6DED4] p-3';
-const BTN = 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[2px] border-2 border-[#111111] shadow-print-sm font-tech text-xs font-bold uppercase tracking-wider cursor-pointer disabled:opacity-40 disabled:cursor-default';
-const INPUT = 'w-full rounded-[2px] border-2 border-[#111111] bg-[#F6F2EB] px-2.5 py-1.5 font-mono text-xs outline-none focus:bg-white';
-const LABEL = 'block font-tech text-[11px] font-bold uppercase tracking-wider text-[#102D69] mb-1';
+const CARD = 'rounded-[2px] border-2 border-ink bg-paper-50 shadow-print p-4';
+const WELL = 'rounded-[2px] border-2 border-ink bg-paper p-3';
+const BTN = 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[2px] border-2 border-ink shadow-print-sm font-tech text-xs font-bold uppercase tracking-wider cursor-pointer disabled:opacity-40 disabled:cursor-default';
+const INPUT = 'w-full rounded-[2px] border-2 border-ink bg-paper-50 px-2.5 py-1.5 font-mono text-xs outline-none focus:bg-white';
+const LABEL = 'block font-tech text-xs font-bold uppercase tracking-wider text-cobalt mb-1';
 
 const BANKER_PRESETS = [
   {
@@ -348,7 +348,7 @@ function ErrorBanner({ error }) {
   return (
     <div
       role="alert"
-      className="mt-3 flex items-center gap-2 rounded-[2px] border-2 border-[#111111] bg-[#FEE2E2] px-3 py-2 font-sans text-xs font-semibold text-[#991B1B]"
+      className="mt-3 flex items-center gap-2 rounded-[2px] border-2 border-ink bg-danger-bg px-3 py-2 font-sans text-xs font-semibold text-danger"
     >
       <AlertTriangle className="w-4 h-4 shrink-0" />
       <span>{error}</span>
@@ -451,7 +451,7 @@ function BankersPanel() {
   return (
     <div className="space-y-4">
       <div className={CARD}>
-        <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b-2 border-[#111111]">
+        <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b-2 border-ink">
           <div className="flex flex-wrap gap-2">
             {[
               { id: 'safety', label: 'Safety Check' },
@@ -464,7 +464,7 @@ function BankersPanel() {
                   setMode(m.id);
                   runWith(m.id, numResources, rows, available, reqProc, reqVec);
                 }}
-                className={`${BTN} ${mode === m.id ? 'bg-[#102D69] text-[#F6F2EB]' : 'bg-[#E6DED4] hover:bg-[#F5B700]'}`}
+                className={`${BTN} ${mode === m.id ? 'bg-cobalt text-paper-50' : 'bg-paper hover:bg-saffron'}`}
               >
                 {m.label}
               </button>
@@ -472,7 +472,7 @@ function BankersPanel() {
           </div>
 
           <div className="flex items-center gap-2">
-            <span className="font-tech text-[11px] font-bold uppercase tracking-wider text-[#102D69]">
+            <span className="font-tech text-xs font-bold uppercase tracking-wider text-cobalt">
               Resources:
             </span>
             {[2, 3, 4].map((cnt) => (
@@ -481,7 +481,7 @@ function BankersPanel() {
                 type="button"
                 onClick={() => changeResourceCount(cnt)}
                 className={`${BTN} py-1 px-2.5 ${
-                  numResources === cnt ? 'bg-[#F5B700]' : 'bg-[#F6F2EB] hover:bg-[#DCD2C6]'
+                  numResources === cnt ? 'bg-saffron' : 'bg-paper-50 hover:bg-paper-200'
                 }`}
               >
                 {cnt}
@@ -491,7 +491,7 @@ function BankersPanel() {
         </div>
 
         <div className="flex flex-wrap items-center gap-2 pt-3">
-          <span className="font-tech text-[11px] font-bold uppercase tracking-wider text-[#102D69]">
+          <span className="font-tech text-xs font-bold uppercase tracking-wider text-cobalt">
             Presets:
           </span>
           {BANKER_PRESETS.map((p) => (
@@ -499,7 +499,7 @@ function BankersPanel() {
               key={p.id}
               type="button"
               onClick={() => applyPreset(p)}
-              className={`${BTN} bg-[#F6F2EB] hover:bg-[#F5B700] py-1 px-2.5`}
+              className={`${BTN} bg-paper-50 hover:bg-saffron py-1 px-2.5`}
             >
               {p.label}
             </button>
@@ -509,7 +509,7 @@ function BankersPanel() {
         <div className="mt-4 overflow-x-auto">
           <table className="w-full border-collapse text-left">
             <thead>
-              <tr className="border-b-2 border-[#111111] font-tech text-xs font-bold uppercase tracking-wider text-[#102D69]">
+              <tr className="border-b-2 border-ink font-tech text-xs font-bold uppercase tracking-wider text-cobalt">
                 <th className="py-1.5 pr-2">Process</th>
                 <th className="py-1.5 px-2">Allocation ({resLabels.join(' · ')})</th>
                 <th className="py-1.5 px-2">Max ({resLabels.join(' · ')})</th>
@@ -518,7 +518,7 @@ function BankersPanel() {
             </thead>
             <tbody>
               {rows.map((row, rIdx) => (
-                <tr key={rIdx} className="border-b border-[#111111]/20">
+                <tr key={rIdx} className="border-b border-ink/20">
                   <td className="py-1.5 pr-2 w-24">
                     <input
                       type="text"
@@ -568,7 +568,7 @@ function BankersPanel() {
                       onClick={() => removeProcess(rIdx)}
                       disabled={rows.length <= 1}
                       aria-label={`Remove ${row.id}`}
-                      className={`${BTN} bg-[#E6DED4] hover:bg-[#FEE2E2] px-2 py-1.5`}
+                      className={`${BTN} bg-paper hover:bg-danger-bg px-2 py-1.5`}
                     >
                       <Trash2 className="w-3.5 h-3.5" />
                     </button>
@@ -584,7 +584,7 @@ function BankersPanel() {
             type="button"
             onClick={addProcess}
             disabled={rows.length >= 8}
-            className={`${BTN} bg-[#E6DED4] hover:bg-[#F5B700]`}
+            className={`${BTN} bg-paper hover:bg-saffron`}
           >
             <Plus className="w-3.5 h-3.5" /> Add Process
           </button>
@@ -653,7 +653,7 @@ function BankersPanel() {
           <button
             type="button"
             onClick={() => runWith(mode, numResources, rows, available, reqProc, reqVec)}
-            className={`${BTN} bg-[#F5B700] hover:bg-[#102D69] hover:text-[#F6F2EB]`}
+            className={`${BTN} bg-saffron hover:bg-cobalt hover:text-paper-50`}
           >
             <Play className="w-3.5 h-3.5" /> Run Banker&apos;s
           </button>
@@ -663,7 +663,7 @@ function BankersPanel() {
       </div>
 
       <div className={CARD}>
-        <h3 className="font-tech text-xs font-bold uppercase tracking-wider text-[#102D69] mb-3">
+        <h3 className="font-tech text-xs font-bold uppercase tracking-wider text-cobalt mb-3">
           Safety &amp; Request Trace ({sim.mode === 'request' ? 'Resource-Request' : 'Safety Algorithm'})
         </h3>
         <StepPlayer
@@ -671,14 +671,14 @@ function BankersPanel() {
           steps={sim.steps}
           render={(step) => {
             let statusLabel = 'CHECKING';
-            let statusCls = 'bg-[#F5B700] text-[#111111]';
+            let statusCls = 'bg-saffron text-ink';
             if (step.done) {
               if (step.granted === true || step.safe === true) {
                 statusLabel = step.granted === true ? 'GRANTED · SAFE' : 'SAFE STATE';
-                statusCls = 'bg-[#DCFCE7] text-[#166534]';
+                statusCls = 'bg-success-bg-strong text-success';
               } else {
                 statusLabel = step.granted === false ? 'DENIED' : 'UNSAFE';
-                statusCls = 'bg-[#FEE2E2] text-[#991B1B]';
+                statusCls = 'bg-danger-bg text-danger';
               }
             }
 
@@ -687,7 +687,7 @@ function BankersPanel() {
                 <div className={`${WELL} flex flex-wrap items-center justify-between gap-2`}>
                   <span className="font-mono text-xs font-bold">{step.note}</span>
                   <span
-                    className={`px-2 py-0.5 rounded-[2px] border-2 border-[#111111] font-tech text-xs font-bold uppercase ${statusCls}`}
+                    className={`px-2 py-0.5 rounded-[2px] border-2 border-ink font-tech text-xs font-bold uppercase ${statusCls}`}
                   >
                     {statusLabel}
                   </span>
@@ -700,7 +700,7 @@ function BankersPanel() {
                       {step.resourceNames.map((rn, j) => (
                         <div
                           key={rn}
-                          className="px-2.5 py-1 rounded-[2px] border-2 border-[#111111] bg-[#F6F2EB] font-mono text-xs font-bold"
+                          className="px-2.5 py-1 rounded-[2px] border-2 border-ink bg-paper-50 font-mono text-xs font-bold"
                         >
                           {rn}: {step.work[j]}
                         </div>
@@ -714,13 +714,13 @@ function BankersPanel() {
                         step.safeSequence.map((pid, idx) => (
                           <span
                             key={`${pid}-${idx}`}
-                            className="px-2 py-0.5 rounded-[2px] border-2 border-[#111111] bg-[#102D69] text-[#F6F2EB] font-mono text-xs font-bold"
+                            className="px-2 py-0.5 rounded-[2px] border-2 border-ink bg-cobalt text-paper-50 font-mono text-xs font-bold"
                           >
                             {pid}
                           </span>
                         ))
                       ) : (
-                        <span className="font-mono text-xs text-[#111111]/60">(none yet)</span>
+                        <span className="font-mono text-xs text-ink/65">(none yet)</span>
                       )}
                     </div>
                   </div>
@@ -729,35 +729,35 @@ function BankersPanel() {
                 <div className="overflow-x-auto">
                   <table className="w-full border-collapse font-mono text-xs text-left">
                     <thead>
-                      <tr className="border-b-2 border-[#111111] font-tech uppercase tracking-wider text-[#102D69]">
-                        <th className="p-2 border-2 border-[#111111] bg-[#E6DED4]">Process</th>
-                        <th className="p-2 border-2 border-[#111111] bg-[#E6DED4]">
+                      <tr className="border-b-2 border-ink font-tech uppercase tracking-wider text-cobalt">
+                        <th className="p-2 border-2 border-ink bg-paper">Process</th>
+                        <th className="p-2 border-2 border-ink bg-paper">
                           Allocation ({step.resourceNames.join(' ')})
                         </th>
-                        <th className="p-2 border-2 border-[#111111] bg-[#E6DED4]">
+                        <th className="p-2 border-2 border-ink bg-paper">
                           Max ({step.resourceNames.join(' ')})
                         </th>
-                        <th className="p-2 border-2 border-[#111111] bg-[#E6DED4]">
+                        <th className="p-2 border-2 border-ink bg-paper">
                           Need = Max - Alloc
                         </th>
-                        <th className="p-2 border-2 border-[#111111] bg-[#E6DED4]">Finish</th>
+                        <th className="p-2 border-2 border-ink bg-paper">Finish</th>
                       </tr>
                     </thead>
                     <tbody>
                       {step.processNames.map((pName, i) => {
                         const isChecked = step.checkingProcess === i;
                         const finished = step.finish[i];
-                        let rowBg = 'bg-[#F6F2EB]';
-                        if (isChecked && step.canAllocate === true) rowBg = 'bg-[#F5B700] font-bold';
-                        else if (isChecked && step.canAllocate === false) rowBg = 'bg-[#FEE2E2]';
-                        else if (finished) rowBg = 'bg-[#DCFCE7]';
+                        let rowBg = 'bg-paper-50';
+                        if (isChecked && step.canAllocate === true) rowBg = 'bg-saffron font-bold';
+                        else if (isChecked && step.canAllocate === false) rowBg = 'bg-danger-bg';
+                        else if (finished) rowBg = 'bg-success-bg-strong';
                         return (
                           <tr key={pName} className={rowBg}>
-                            <td className="p-2 border-2 border-[#111111] font-bold">{pName}</td>
-                            <td className="p-2 border-2 border-[#111111]">{step.allocation[i].join('  ')}</td>
-                            <td className="p-2 border-2 border-[#111111]">{step.max[i].join('  ')}</td>
-                            <td className="p-2 border-2 border-[#111111] font-bold">{step.need[i].join('  ')}</td>
-                            <td className="p-2 border-2 border-[#111111] uppercase font-tech font-bold">
+                            <td className="p-2 border-2 border-ink font-bold">{pName}</td>
+                            <td className="p-2 border-2 border-ink">{step.allocation[i].join('  ')}</td>
+                            <td className="p-2 border-2 border-ink">{step.max[i].join('  ')}</td>
+                            <td className="p-2 border-2 border-ink font-bold">{step.need[i].join('  ')}</td>
+                            <td className="p-2 border-2 border-ink uppercase font-tech font-bold">
                               {finished ? 'True' : 'False'}
                             </td>
                           </tr>
@@ -775,7 +775,7 @@ function BankersPanel() {
       <div className={CARD}>
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
           <div className={`${WELL} text-center`}>
-            <div className="font-tech text-[11px] font-bold uppercase tracking-wider text-[#102D69]">
+            <div className="font-tech text-xs font-bold uppercase tracking-wider text-cobalt">
               Final Verdict
             </div>
             <div className="font-heading text-2xl font-bold leading-tight uppercase">
@@ -789,7 +789,7 @@ function BankersPanel() {
             </div>
           </div>
           <div className={`${WELL} text-center`}>
-            <div className="font-tech text-[11px] font-bold uppercase tracking-wider text-[#102D69]">
+            <div className="font-tech text-xs font-bold uppercase tracking-wider text-cobalt">
               Safe Sequence
             </div>
             <div className="font-mono text-sm font-bold leading-tight mt-1">
@@ -799,7 +799,7 @@ function BankersPanel() {
             </div>
           </div>
           <div className={`${WELL} text-center`}>
-            <div className="font-tech text-[11px] font-bold uppercase tracking-wider text-[#102D69]">
+            <div className="font-tech text-xs font-bold uppercase tracking-wider text-cobalt">
               Total Resources ({finalStep.resourceNames.join(', ')})
             </div>
             <div className="font-mono text-sm font-bold leading-tight mt-1">
@@ -850,7 +850,7 @@ function MemoryPanel() {
   return (
     <div className="space-y-4">
       <div className={CARD}>
-        <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b-2 border-[#111111]">
+        <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b-2 border-ink">
           <div className="flex flex-wrap gap-2">
             {MEMORY_ALGOS.map((a) => (
               <button
@@ -860,20 +860,20 @@ function MemoryPanel() {
                   setAlgo(a.id);
                   runWith(blocksText, procsText, a.id, mode);
                 }}
-                className={`${BTN} ${algo === a.id ? 'bg-[#102D69] text-[#F6F2EB]' : 'bg-[#E6DED4] hover:bg-[#F5B700]'}`}
+                className={`${BTN} ${algo === a.id ? 'bg-cobalt text-paper-50' : 'bg-paper hover:bg-saffron'}`}
               >
                 {a.label}
               </button>
             ))}
           </div>
-          <span className="font-tech text-xs font-bold uppercase tracking-wider text-[#111111]/75">
+          <span className="font-tech text-xs font-bold uppercase tracking-wider text-ink/75">
             {activeMeta.hint}
           </span>
         </div>
 
         <div className="flex flex-wrap items-center justify-between gap-2 pt-3">
           <div className="flex flex-wrap items-center gap-2">
-            <span className="font-tech text-[11px] font-bold uppercase tracking-wider text-[#102D69]">
+            <span className="font-tech text-xs font-bold uppercase tracking-wider text-cobalt">
               Presets:
             </span>
             {MEMORY_PRESETS.map((p) => (
@@ -881,7 +881,7 @@ function MemoryPanel() {
                 key={p.id}
                 type="button"
                 onClick={() => applyPreset(p)}
-                className={`${BTN} bg-[#F6F2EB] hover:bg-[#F5B700] py-1 px-2.5`}
+                className={`${BTN} bg-paper-50 hover:bg-saffron py-1 px-2.5`}
               >
                 {p.label}
               </button>
@@ -889,7 +889,7 @@ function MemoryPanel() {
           </div>
 
           <div className="flex items-center gap-2">
-            <span className="font-tech text-[11px] font-bold uppercase tracking-wider text-[#102D69]">
+            <span className="font-tech text-xs font-bold uppercase tracking-wider text-cobalt">
               Partitioning:
             </span>
             {[
@@ -904,7 +904,7 @@ function MemoryPanel() {
                   runWith(blocksText, procsText, algo, m.id);
                 }}
                 className={`${BTN} py-1 px-2.5 ${
-                  mode === m.id ? 'bg-[#F5B700]' : 'bg-[#E6DED4] hover:bg-[#DCD2C6]'
+                  mode === m.id ? 'bg-saffron' : 'bg-paper hover:bg-paper-200'
                 }`}
               >
                 {m.label}
@@ -940,7 +940,7 @@ function MemoryPanel() {
           <button
             type="button"
             onClick={() => runWith(blocksText, procsText, algo, mode)}
-            className={`${BTN} bg-[#F5B700] hover:bg-[#102D69] hover:text-[#F6F2EB]`}
+            className={`${BTN} bg-saffron hover:bg-cobalt hover:text-paper-50`}
           >
             <Play className="w-3.5 h-3.5" /> Allocate Memory
           </button>
@@ -950,7 +950,7 @@ function MemoryPanel() {
       </div>
 
       <div className={CARD}>
-        <h3 className="font-tech text-xs font-bold uppercase tracking-wider text-[#102D69] mb-3">
+        <h3 className="font-tech text-xs font-bold uppercase tracking-wider text-cobalt mb-3">
           Memory Map &amp; Fragmentation Trace ({MEMORY_ALGOS.find((a) => a.id === sim.algo)?.label})
         </h3>
         <StepPlayer
@@ -960,7 +960,7 @@ function MemoryPanel() {
             <div className="space-y-3">
               <div className={`${WELL} flex flex-wrap items-center justify-between gap-2`}>
                 <span className="font-mono text-xs font-bold">{step.note}</span>
-                <span className="px-2 py-0.5 rounded-[2px] border-2 border-[#111111] bg-[#F6F2EB] font-mono text-xs font-bold">
+                <span className="px-2 py-0.5 rounded-[2px] border-2 border-ink bg-paper-50 font-mono text-xs font-bold">
                   Int Frag: {step.internalFragmentation} KB · Ext Frag: {step.externalFragmentation} KB
                 </span>
               </div>
@@ -974,19 +974,19 @@ function MemoryPanel() {
                     return (
                       <div
                         key={`${blk.id}-${idx}`}
-                        className={`rounded-[2px] border-2 border-[#111111] p-2 shadow-print-sm ${
-                          isActive ? 'bg-[#F5B700]' : blk.free ? 'bg-[#F6F2EB]' : 'bg-[#DCD2C6]'
+                        className={`rounded-[2px] border-2 border-ink p-2 shadow-print-sm ${
+                          isActive ? 'bg-saffron' : blk.free ? 'bg-paper-50' : 'bg-paper-200'
                         }`}
                       >
-                        <div className="flex items-center justify-between font-tech text-[11px] font-bold uppercase">
+                        <div className="flex items-center justify-between font-tech text-xs font-bold uppercase">
                           <span>{blk.id}</span>
                           <span>{blk.size} KB</span>
                         </div>
-                        <div className="mt-1.5 h-5 w-full rounded-[2px] border-2 border-[#111111] bg-[#F6F2EB] flex overflow-hidden">
+                        <div className="mt-1.5 h-5 w-full rounded-[2px] border-2 border-ink bg-paper-50 flex overflow-hidden">
                           {!blk.free && (
                             <div
                               style={{ width: `${usedPct}%` }}
-                              className="bg-[#102D69] text-[#F6F2EB] font-mono text-[10px] font-bold flex items-center justify-center truncate px-1"
+                              className="bg-cobalt text-paper-50 font-mono text-xs font-bold flex items-center justify-center truncate px-1"
                             >
                               {blk.processId}
                             </div>
@@ -994,14 +994,14 @@ function MemoryPanel() {
                           {!blk.free && blk.internalFrag > 0 && (
                             <div
                               style={{ width: `${100 - usedPct}%` }}
-                              className="bg-[#F5B700] text-[#111111] font-mono text-[9px] font-bold flex items-center justify-center truncate"
+                              className="bg-saffron text-ink font-mono text-xs font-bold flex items-center justify-center truncate"
                               title={`Internal fragmentation: ${blk.internalFrag} KB`}
                             >
                               {blk.internalFrag}
                             </div>
                           )}
                         </div>
-                        <div className="mt-1 font-mono text-[11px]">
+                        <div className="mt-1 font-mono text-xs">
                           {blk.free
                             ? 'FREE HOLE'
                             : `${blk.processId}: ${blk.requestedSize} KB${
@@ -1018,7 +1018,7 @@ function MemoryPanel() {
                 <div className="overflow-x-auto">
                   <table className="w-full border-collapse font-mono text-xs text-left">
                     <thead>
-                      <tr className="border-b-2 border-[#111111] font-tech uppercase tracking-wider text-[#102D69]">
+                      <tr className="border-b-2 border-ink font-tech uppercase tracking-wider text-cobalt">
                         <th className="py-1.5 pr-3">Process</th>
                         <th className="py-1.5 px-2">Size (KB)</th>
                         <th className="py-1.5 px-2">Block</th>
@@ -1029,7 +1029,7 @@ function MemoryPanel() {
                     </thead>
                     <tbody>
                       {step.allocations.map((a) => (
-                        <tr key={a.id} className="border-b border-[#111111]/20">
+                        <tr key={a.id} className="border-b border-ink/20">
                           <td className="py-1.5 pr-3 font-bold">{a.id}</td>
                           <td className="py-1.5 px-2">{a.size}</td>
                           <td className="py-1.5 px-2">{a.allocated ? a.blockId : '—'}</td>
@@ -1037,8 +1037,8 @@ function MemoryPanel() {
                           <td className="py-1.5 px-2">{a.allocated ? `${a.internalFrag} KB` : '—'}</td>
                           <td className="py-1.5 pl-2">
                             <span
-                              className={`px-1.5 py-0.5 rounded-[2px] border border-[#111111] font-tech text-[10px] font-bold uppercase ${
-                                a.allocated ? 'bg-[#DCFCE7] text-[#166534]' : 'bg-[#FEE2E2] text-[#991B1B]'
+                              className={`px-1.5 py-0.5 rounded-[2px] border border-ink font-tech text-xs font-bold uppercase ${
+                                a.allocated ? 'bg-success-bg-strong text-success' : 'bg-danger-bg text-danger'
                               }`}
                             >
                               {a.allocated ? 'Allocated' : 'Not Allocated'}
@@ -1066,7 +1066,7 @@ function MemoryPanel() {
             ['Largest Hole', `${finalStep.largestFreeHole} KB`]
           ].map(([k, v]) => (
             <div key={k} className={`${WELL} text-center`}>
-              <div className="font-tech text-[11px] font-bold uppercase tracking-wider text-[#102D69]">{k}</div>
+              <div className="font-tech text-xs font-bold uppercase tracking-wider text-cobalt">{k}</div>
               <div className="font-heading text-2xl font-bold leading-tight">{v}</div>
             </div>
           ))}
@@ -1103,7 +1103,7 @@ function DiskMovementSvg({ step, fullPath }) {
       <span className={LABEL}>Head Movement Chart (Cylinders {minC}–{maxC})</span>
       <svg
         viewBox={`0 0 ${width} ${height}`}
-        className="w-full h-auto rounded-[2px] border-2 border-[#111111] bg-[#F6F2EB]"
+        className="w-full h-auto rounded-[2px] border-2 border-ink bg-paper-50"
         role="img"
         aria-label="Disk head movement trajectory chart"
       >
@@ -1240,7 +1240,7 @@ function DiskPanel() {
   return (
     <div className="space-y-4">
       <div className={CARD}>
-        <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b-2 border-[#111111]">
+        <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b-2 border-ink">
           <div className="flex flex-wrap gap-2">
             {DISK_ALGOS.map((a) => (
               <button
@@ -1250,20 +1250,20 @@ function DiskPanel() {
                   setAlgo(a.id);
                   runWith(requestsText, headText, maxCylText, a.id, direction);
                 }}
-                className={`${BTN} ${algo === a.id ? 'bg-[#102D69] text-[#F6F2EB]' : 'bg-[#E6DED4] hover:bg-[#F5B700]'}`}
+                className={`${BTN} ${algo === a.id ? 'bg-cobalt text-paper-50' : 'bg-paper hover:bg-saffron'}`}
               >
                 {a.label}
               </button>
             ))}
           </div>
-          <span className="font-tech text-xs font-bold uppercase tracking-wider text-[#111111]/75">
+          <span className="font-tech text-xs font-bold uppercase tracking-wider text-ink/75">
             {activeMeta.hint}
           </span>
         </div>
 
         <div className="flex flex-wrap items-center justify-between gap-2 pt-3">
           <div className="flex flex-wrap items-center gap-2">
-            <span className="font-tech text-[11px] font-bold uppercase tracking-wider text-[#102D69]">
+            <span className="font-tech text-xs font-bold uppercase tracking-wider text-cobalt">
               Presets:
             </span>
             {DISK_PRESETS.map((p) => (
@@ -1271,7 +1271,7 @@ function DiskPanel() {
                 key={p.id}
                 type="button"
                 onClick={() => applyPreset(p)}
-                className={`${BTN} bg-[#F6F2EB] hover:bg-[#F5B700] py-1 px-2.5`}
+                className={`${BTN} bg-paper-50 hover:bg-saffron py-1 px-2.5`}
               >
                 {p.label}
               </button>
@@ -1279,7 +1279,7 @@ function DiskPanel() {
           </div>
 
           <div className="flex items-center gap-2">
-            <span className="font-tech text-[11px] font-bold uppercase tracking-wider text-[#102D69]">
+            <span className="font-tech text-xs font-bold uppercase tracking-wider text-cobalt">
               Direction:
             </span>
             {[
@@ -1295,7 +1295,7 @@ function DiskPanel() {
                   runWith(requestsText, headText, maxCylText, algo, d.id);
                 }}
                 className={`${BTN} py-1 px-2.5 ${
-                  direction === d.id && activeMeta.usesDir ? 'bg-[#F5B700]' : 'bg-[#E6DED4] hover:bg-[#DCD2C6]'
+                  direction === d.id && activeMeta.usesDir ? 'bg-saffron' : 'bg-paper hover:bg-paper-200'
                 }`}
               >
                 {d.label}
@@ -1345,7 +1345,7 @@ function DiskPanel() {
           <button
             type="button"
             onClick={() => runWith(requestsText, headText, maxCylText, algo, direction)}
-            className={`${BTN} bg-[#F5B700] hover:bg-[#102D69] hover:text-[#F6F2EB]`}
+            className={`${BTN} bg-saffron hover:bg-cobalt hover:text-paper-50`}
           >
             <Play className="w-3.5 h-3.5" /> Schedule Disk
           </button>
@@ -1355,7 +1355,7 @@ function DiskPanel() {
       </div>
 
       <div className={CARD}>
-        <h3 className="font-tech text-xs font-bold uppercase tracking-wider text-[#102D69] mb-3">
+        <h3 className="font-tech text-xs font-bold uppercase tracking-wider text-cobalt mb-3">
           Disk Head Trajectory ({DISK_ALGOS.find((a) => a.id === sim.algo)?.label})
         </h3>
         <StepPlayer
@@ -1366,10 +1366,10 @@ function DiskPanel() {
               <div className={`${WELL} flex flex-wrap items-center justify-between gap-2`}>
                 <span className="font-mono text-xs font-bold">{step.note}</span>
                 <div className="flex items-center gap-2">
-                  <span className="px-2 py-0.5 rounded-[2px] border-2 border-[#111111] bg-[#F5B700] font-mono text-xs font-bold">
+                  <span className="px-2 py-0.5 rounded-[2px] border-2 border-ink bg-saffron font-mono text-xs font-bold">
                     Head: {step.currentHead}
                   </span>
-                  <span className="px-2 py-0.5 rounded-[2px] border-2 border-[#111111] bg-[#102D69] text-[#F6F2EB] font-mono text-xs font-bold">
+                  <span className="px-2 py-0.5 rounded-[2px] border-2 border-ink bg-cobalt text-paper-50 font-mono text-xs font-bold">
                     Total Seek: {step.totalSeek}
                   </span>
                 </div>
@@ -1382,14 +1382,14 @@ function DiskPanel() {
                 <div className="flex flex-wrap items-center gap-1.5 font-mono text-xs font-bold">
                   {step.path.map((cyl, idx) => (
                     <React.Fragment key={`seq-${idx}`}>
-                      {idx > 0 && <span className="text-[#111111]/60">→</span>}
+                      {idx > 0 && <span className="text-ink/65">→</span>}
                       <span
-                        className={`px-2 py-0.5 rounded-[2px] border-2 border-[#111111] ${
+                        className={`px-2 py-0.5 rounded-[2px] border-2 border-ink ${
                           idx === step.path.length - 1
-                            ? 'bg-[#F5B700]'
+                            ? 'bg-saffron'
                             : idx === 0
-                              ? 'bg-[#F6F2EB]'
-                              : 'bg-[#102D69] text-[#F6F2EB]'
+                              ? 'bg-paper-50'
+                              : 'bg-cobalt text-paper-50'
                         }`}
                       >
                         {cyl}
@@ -1414,7 +1414,7 @@ function DiskPanel() {
               : ['Direction', finalStep.direction.toUpperCase()]
           ].map(([k, v]) => (
             <div key={k} className={`${WELL} text-center`}>
-              <div className="font-tech text-[11px] font-bold uppercase tracking-wider text-[#102D69]">{k}</div>
+              <div className="font-tech text-xs font-bold uppercase tracking-wider text-cobalt">{k}</div>
               <div className="font-heading text-2xl font-bold leading-tight">{v}</div>
             </div>
           ))}
@@ -1466,8 +1466,8 @@ function ProducerConsumerPanel() {
   return (
     <div className="space-y-4">
       <div className={CARD}>
-        <div className="flex flex-wrap items-center gap-2 pb-3 border-b-2 border-[#111111]">
-          <span className="font-tech text-[11px] font-bold uppercase tracking-wider text-[#102D69]">
+        <div className="flex flex-wrap items-center gap-2 pb-3 border-b-2 border-ink">
+          <span className="font-tech text-xs font-bold uppercase tracking-wider text-cobalt">
             Presets:
           </span>
           {PRODCON_PRESETS.map((p) => (
@@ -1475,7 +1475,7 @@ function ProducerConsumerPanel() {
               key={p.id}
               type="button"
               onClick={() => applyPreset(p)}
-              className={`${BTN} bg-[#F6F2EB] hover:bg-[#F5B700] py-1 px-2.5`}
+              className={`${BTN} bg-paper-50 hover:bg-saffron py-1 px-2.5`}
             >
               {p.label}
             </button>
@@ -1511,21 +1511,21 @@ function ProducerConsumerPanel() {
           <button
             type="button"
             onClick={() => appendOp('P')}
-            className={`${BTN} bg-[#E6DED4] hover:bg-[#F5B700]`}
+            className={`${BTN} bg-paper hover:bg-saffron`}
           >
             <Plus className="w-3.5 h-3.5" /> Add Produce (P)
           </button>
           <button
             type="button"
             onClick={() => appendOp('C')}
-            className={`${BTN} bg-[#E6DED4] hover:bg-[#F5B700]`}
+            className={`${BTN} bg-paper hover:bg-saffron`}
           >
             <Plus className="w-3.5 h-3.5" /> Add Consume (C)
           </button>
           <button
             type="button"
             onClick={() => setOpsText('')}
-            className={`${BTN} bg-[#F6F2EB] hover:bg-[#FEE2E2]`}
+            className={`${BTN} bg-paper-50 hover:bg-danger-bg`}
           >
             <RotateCcw className="w-3.5 h-3.5" /> Clear
           </button>
@@ -1535,7 +1535,7 @@ function ProducerConsumerPanel() {
           <button
             type="button"
             onClick={() => runWith(capacityText, opsText)}
-            className={`${BTN} bg-[#F5B700] hover:bg-[#102D69] hover:text-[#F6F2EB]`}
+            className={`${BTN} bg-saffron hover:bg-cobalt hover:text-paper-50`}
           >
             <Play className="w-3.5 h-3.5" /> Simulate Trace
           </button>
@@ -1545,7 +1545,7 @@ function ProducerConsumerPanel() {
       </div>
 
       <div className={CARD}>
-        <h3 className="font-tech text-xs font-bold uppercase tracking-wider text-[#102D69] mb-3">
+        <h3 className="font-tech text-xs font-bold uppercase tracking-wider text-cobalt mb-3">
           Semaphore Trace (mutex / empty / full)
         </h3>
         <StepPlayer
@@ -1558,12 +1558,12 @@ function ProducerConsumerPanel() {
                 <div className={`${WELL} flex flex-wrap items-center justify-between gap-2`}>
                   <span className="font-mono text-xs font-bold">{step.note}</span>
                   <span
-                    className={`px-2 py-0.5 rounded-[2px] border-2 border-[#111111] font-mono text-xs font-bold uppercase ${
+                    className={`px-2 py-0.5 rounded-[2px] border-2 border-ink font-mono text-xs font-bold uppercase ${
                       step.blocked
-                        ? 'bg-[#FEE2E2] text-[#991B1B]'
+                        ? 'bg-danger-bg text-danger'
                         : step.mutex === 0
-                          ? 'bg-[#F5B700] text-[#111111]'
-                          : 'bg-[#102D69] text-[#F6F2EB]'
+                          ? 'bg-saffron text-ink'
+                          : 'bg-cobalt text-paper-50'
                     }`}
                   >
                     {step.semaphoreOp}
@@ -1593,15 +1593,15 @@ function ProducerConsumerPanel() {
                   ].map((sem) => (
                     <div
                       key={sem.name}
-                      className={`rounded-[2px] border-2 border-[#111111] p-3 text-center shadow-print-sm ${
-                        sem.hot ? 'bg-[#F5B700]' : 'bg-[#F6F2EB]'
+                      className={`rounded-[2px] border-2 border-ink p-3 text-center shadow-print-sm ${
+                        sem.hot ? 'bg-saffron' : 'bg-paper-50'
                       }`}
                     >
-                      <div className="font-tech text-xs font-bold uppercase tracking-wider text-[#102D69]">
+                      <div className="font-tech text-xs font-bold uppercase tracking-wider text-cobalt">
                         Semaphore: {sem.name}
                       </div>
                       <div className="font-heading text-3xl font-bold leading-none my-1">{sem.val}</div>
-                      <div className="font-mono text-[11px]">{sem.desc}</div>
+                      <div className="font-mono text-xs">{sem.desc}</div>
                     </div>
                   ))}
                 </div>
@@ -1620,11 +1620,11 @@ function ProducerConsumerPanel() {
                       return (
                         <div
                           key={sIdx}
-                          className={`rounded-[2px] border-2 border-[#111111] p-2 text-center ${
-                            slot ? 'bg-[#102D69] text-[#F6F2EB]' : 'bg-[#F6F2EB]'
+                          className={`rounded-[2px] border-2 border-ink p-2 text-center ${
+                            slot ? 'bg-cobalt text-paper-50' : 'bg-paper-50'
                           }`}
                         >
-                          <div className="flex items-center justify-between font-mono text-[10px] opacity-85">
+                          <div className="flex items-center justify-between font-mono text-xs opacity-85">
                             <span>Slot {sIdx}</span>
                             <span>
                               {isIn ? 'IN ' : ''}
@@ -1634,7 +1634,7 @@ function ProducerConsumerPanel() {
                           <div className="font-mono text-sm font-bold mt-1">
                             {slot ? slot.item : '— empty —'}
                           </div>
-                          {slot && <div className="font-mono text-[10px] opacity-80">by {slot.producer}</div>}
+                          {slot && <div className="font-mono text-xs opacity-80">by {slot.producer}</div>}
                         </div>
                       );
                     })}
@@ -1670,10 +1670,10 @@ function ProducerConsumerPanel() {
                   </div>
                 </div>
 
-                <div className="overflow-x-auto max-h-56 overflow-y-auto border-2 border-[#111111] rounded-[2px]">
+                <div className="overflow-x-auto max-h-56 overflow-y-auto border-2 border-ink rounded-[2px]">
                   <table className="w-full border-collapse font-mono text-xs text-left">
                     <thead>
-                      <tr className="border-b-2 border-[#111111] bg-[#E6DED4] font-tech uppercase tracking-wider text-[#102D69]">
+                      <tr className="border-b-2 border-ink bg-paper font-tech uppercase tracking-wider text-cobalt">
                         <th className="p-1.5">#</th>
                         <th className="p-1.5">Actor</th>
                         <th className="p-1.5">Semaphore Step</th>
@@ -1687,12 +1687,12 @@ function ProducerConsumerPanel() {
                       {history.map((h, hIdx) => (
                         <tr
                           key={hIdx}
-                          className={`border-b border-[#111111]/20 ${
+                          className={`border-b border-ink/20 ${
                             hIdx === idx
                               ? h.blocked
-                                ? 'bg-[#FEE2E2] font-bold'
-                                : 'bg-[#F5B700] font-bold'
-                              : 'bg-[#F6F2EB]'
+                                ? 'bg-danger-bg font-bold'
+                                : 'bg-saffron font-bold'
+                              : 'bg-paper-50'
                           }`}
                         >
                           <td className="p-1.5">{hIdx + 1}</td>
@@ -1722,7 +1722,7 @@ function ProducerConsumerPanel() {
             ['Still Blocked', String(finalStep.blockedOnEmpty.length + finalStep.blockedOnFull.length)]
           ].map(([k, v]) => (
             <div key={k} className={`${WELL} text-center`}>
-              <div className="font-tech text-[11px] font-bold uppercase tracking-wider text-[#102D69]">{k}</div>
+              <div className="font-tech text-xs font-bold uppercase tracking-wider text-cobalt">{k}</div>
               <div className="font-heading text-2xl font-bold leading-tight">{v}</div>
             </div>
           ))}
@@ -1754,11 +1754,11 @@ export default function Os2Sim() {
             <h2 className="font-heading text-2xl sm:text-3xl font-bold uppercase leading-none tracking-wide">
               OS Part 2 Simulator
             </h2>
-            <span className="inline-flex items-center px-2 py-0.5 rounded-[2px] border-2 border-[#111111] bg-[#F5B700] font-mono text-xs font-bold">
+            <span className="inline-flex items-center px-2 py-0.5 rounded-[2px] border-2 border-ink bg-saffron font-mono text-xs font-bold">
               VTU BCS303
             </span>
           </div>
-          <p className="font-sans text-xs text-[#111111]/80 mt-1">
+          <p className="font-sans text-xs text-ink/80 mt-1">
             Deadlock avoidance (Banker&apos;s), contiguous memory allocation, disk arm scheduling, and semaphore synchronization.
           </p>
         </div>
@@ -1769,7 +1769,7 @@ export default function Os2Sim() {
               key={id}
               type="button"
               onClick={() => setSection(id)}
-              className={`${BTN} ${section === id ? 'bg-[#102D69] text-[#F6F2EB]' : 'bg-[#E6DED4] hover:bg-[#F5B700]'}`}
+              className={`${BTN} ${section === id ? 'bg-cobalt text-paper-50' : 'bg-paper hover:bg-saffron'}`}
             >
               <Icon className="w-3.5 h-3.5" /> {label}
             </button>

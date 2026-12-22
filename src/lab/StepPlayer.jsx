@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { ChevronLeft, ChevronRight, Pause, Play, RotateCcw } from 'lucide-react';
 
-const BUTTON = 'inline-flex items-center gap-1 px-2.5 py-1.5 rounded-[2px] border-2 border-[#111111] bg-[#F6F2EB] hover:bg-[#F5B700] shadow-print-sm font-tech text-xs font-bold uppercase tracking-wider cursor-pointer disabled:opacity-40 disabled:cursor-default';
+const BUTTON = 'inline-flex items-center gap-1 px-2.5 py-1.5 rounded-[2px] border-2 border-ink bg-paper-50 hover:bg-saffron shadow-print-sm font-tech text-xs font-bold uppercase tracking-wider cursor-pointer disabled:opacity-40 disabled:cursor-default';
 
 // Plays a list of precomputed states. `render(step, index)` draws one state.
 // Give it a new `key` when `steps` changes so playback restarts.
@@ -53,7 +53,7 @@ export default function StepPlayer({ steps, render, delay = 700 }) {
           value={current}
           onChange={(e) => move(Number(e.target.value))}
           aria-label="Step"
-          className="flex-1 min-w-32 accent-[#102D69]"
+          className="flex-1 min-w-32 accent-cobalt"
         />
         <span className="font-mono text-xs font-bold">{current + 1}/{steps.length}</span>
       </div>

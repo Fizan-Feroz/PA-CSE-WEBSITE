@@ -4,13 +4,13 @@ import { AlertTriangle, Backpack, Crown, GitBranch, Network, Play, Route, Sigma,
 import StepPlayer from '../StepPlayer.jsx';
 import { floydWarshall, huffman, knapsack, lcs, nQueens, subsetSum, topoDfs, topoKahn } from './algo2.js';
 
-const CARD = 'rounded-[2px] border-2 border-[#111111] bg-[#F6F2EB] shadow-print p-4';
-const WELL = 'rounded-[2px] border-2 border-[#111111] bg-[#E6DED4] p-3';
+const CARD = 'rounded-[2px] border-2 border-ink bg-paper-50 shadow-print p-4';
+const WELL = 'rounded-[2px] border-2 border-ink bg-paper p-3';
 const BTN =
-  'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[2px] border-2 border-[#111111] shadow-print-sm font-tech text-xs font-bold uppercase tracking-wider cursor-pointer disabled:opacity-40 disabled:cursor-default';
+  'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[2px] border-2 border-ink shadow-print-sm font-tech text-xs font-bold uppercase tracking-wider cursor-pointer disabled:opacity-40 disabled:cursor-default';
 const INPUT =
-  'w-full rounded-[2px] border-2 border-[#111111] bg-[#F6F2EB] px-2.5 py-1.5 font-mono text-xs outline-none focus:bg-white';
-const LABEL = 'block font-tech text-[11px] font-bold uppercase tracking-wider text-[#102D69] mb-1';
+  'w-full rounded-[2px] border-2 border-ink bg-paper-50 px-2.5 py-1.5 font-mono text-xs outline-none focus:bg-white';
+const LABEL = 'block font-tech text-xs font-bold uppercase tracking-wider text-cobalt mb-1';
 
 const FEATURES = [
   { id: 'knapsack', label: '0/1 Knapsack', hint: 'Dynamic programming table', icon: Backpack },
@@ -89,7 +89,7 @@ function ErrorBanner({ message }) {
   return (
     <div
       role="alert"
-      className="mt-3 flex items-start gap-2 rounded-[2px] border-2 border-[#111111] bg-[#F5B700] px-3 py-2 font-sans text-xs font-bold"
+      className="mt-3 flex items-start gap-2 rounded-[2px] border-2 border-ink bg-saffron px-3 py-2 font-sans text-xs font-bold"
     >
       <AlertTriangle className="w-4 h-4 shrink-0 mt-px" />
       <span>{message}</span>
@@ -99,7 +99,7 @@ function ErrorBanner({ message }) {
 
 function Note({ children }) {
   return (
-    <p className="rounded-[2px] border-2 border-[#111111] bg-[#F6F2EB] border-l-8 border-l-[#102D69] px-3 py-2 font-sans text-xs sm:text-sm">
+    <p className="rounded-[2px] border-2 border-ink bg-paper-50 border-l-8 border-l-cobalt px-3 py-2 font-sans text-xs sm:text-sm">
       {children}
     </p>
   );
@@ -139,7 +139,7 @@ function Panel({ prefix, title, presets, fields, compute, render }) {
         <div className="flex flex-wrap items-center gap-2 mb-3">
           <span className={`${LABEL} mb-0`}>Presets</span>
           {presets.map((p) => (
-            <button key={p.label} type="button" onClick={() => applyPreset(p)} className={`${BTN} bg-[#E6DED4] hover:bg-[#F5B700]`}>
+            <button key={p.label} type="button" onClick={() => applyPreset(p)} className={`${BTN} bg-paper hover:bg-saffron`}>
               {p.label}
             </button>
           ))}
@@ -166,12 +166,12 @@ function Panel({ prefix, title, presets, fields, compute, render }) {
                   spellCheck={false}
                 />
               )}
-              {f.help && <p className="font-sans text-[11px] text-[#111111]/70 mt-1">{f.help}</p>}
+              {f.help && <p className="font-sans text-xs text-ink/70 mt-1">{f.help}</p>}
             </div>
           ))}
         </div>
         <div className="mt-3">
-          <button type="button" onClick={() => execute(values)} className={`${BTN} bg-[#102D69] text-[#F6F2EB] hover:bg-[#F5B700] hover:text-[#111111]`}>
+          <button type="button" onClick={() => execute(values)} className={`${BTN} bg-cobalt text-paper-50 hover:bg-saffron hover:text-ink`}>
             <Play className="w-3.5 h-3.5" /> Run
           </button>
         </div>
@@ -196,9 +196,9 @@ function Panel({ prefix, title, presets, fields, compute, render }) {
 }
 
 function Cell({ children, active, hit, head, className = '' }) {
-  const bg = active ? 'bg-[#F5B700]' : hit ? 'bg-[#102D69] text-[#F6F2EB]' : head ? 'bg-[#E6DED4] text-[#102D69]' : 'bg-[#F6F2EB]';
+  const bg = active ? 'bg-saffron' : hit ? 'bg-cobalt text-paper-50' : head ? 'bg-paper text-cobalt' : 'bg-paper-50';
   return (
-    <td className={`border-2 border-[#111111] px-2 py-1 text-center font-mono text-xs font-bold min-w-9 ${bg} ${className}`}>
+    <td className={`border-2 border-ink px-2 py-1 text-center font-mono text-xs font-bold min-w-9 ${bg} ${className}`}>
       {children}
     </td>
   );
@@ -349,7 +349,7 @@ function FloydPanel() {
                     const changed = step.changed.some(([ci, cj]) => ci === i && cj === j);
                     const pivot = step.k !== null && (i === step.k || j === step.k);
                     return (
-                      <Cell key={j} active={changed} className={pivot && !changed ? 'bg-[#E6DED4]' : ''}>
+                      <Cell key={j} active={changed} className={pivot && !changed ? 'bg-paper' : ''}>
                         {val === null ? '∞' : val}
                       </Cell>
                     );
@@ -388,22 +388,22 @@ function QueensPanel() {
   );
 }
 
-const EVENT_COLOR = { place: 'bg-[#F5B700]', conflict: 'bg-[#C0392B] text-[#F6F2EB]', backtrack: 'bg-[#102D69] text-[#F6F2EB]', solution: 'bg-[#F5B700]' };
+const EVENT_COLOR = { place: 'bg-saffron', conflict: 'bg-[#C0392B] text-paper-50', backtrack: 'bg-cobalt text-paper-50', solution: 'bg-saffron' };
 
 function QueensBoard({ step, n }) {
   const cell = n > 6 ? 'w-8 h-8 sm:w-10 sm:h-10' : 'w-10 h-10 sm:w-12 sm:h-12';
   return (
     <div className={`${WELL} flex flex-col items-center gap-2`}>
-      <div className="grid border-2 border-[#111111]" style={{ gridTemplateColumns: `repeat(${n}, auto)` }}>
+      <div className="grid border-2 border-ink" style={{ gridTemplateColumns: `repeat(${n}, auto)` }}>
         {Array.from({ length: n * n }, (_, idx) => {
           const r = Math.floor(idx / n);
           const c = idx % n;
           const queen = step.queens[r] === c;
           const marked = step.row === r && step.col === c;
           const dark = (r + c) % 2 === 1;
-          const bg = marked && EVENT_COLOR[step.event] ? EVENT_COLOR[step.event] : dark ? 'bg-[#E6DED4]' : 'bg-[#F6F2EB]';
+          const bg = marked && EVENT_COLOR[step.event] ? EVENT_COLOR[step.event] : dark ? 'bg-paper' : 'bg-paper-50';
           return (
-            <div key={idx} className={`${cell} ${bg} flex items-center justify-center text-lg sm:text-xl font-bold border border-[#111111]/30`}>
+            <div key={idx} className={`${cell} ${bg} flex items-center justify-center text-lg sm:text-xl font-bold border border-ink/30`}>
               {queen ? '♛' : marked && step.event === 'conflict' ? '✕' : ''}
             </div>
           );
@@ -446,8 +446,8 @@ function SubsetPanel() {
               return (
                 <span
                   key={i}
-                  className={`min-w-10 px-2 py-1.5 text-center rounded-[2px] border-2 border-[#111111] font-mono text-sm font-bold ${
-                    current ? 'bg-[#F5B700]' : inSet && step.chosen.includes(v) ? 'bg-[#102D69] text-[#F6F2EB]' : 'bg-[#F6F2EB]'
+                  className={`min-w-10 px-2 py-1.5 text-center rounded-[2px] border-2 border-ink font-mono text-sm font-bold ${
+                    current ? 'bg-saffron' : inSet && step.chosen.includes(v) ? 'bg-cobalt text-paper-50' : 'bg-paper-50'
                   }`}
                 >
                   {v}
@@ -639,7 +639,7 @@ function TopoPanel() {
             type="button"
             aria-pressed={mode === id}
             onClick={() => setMode(id)}
-            className={`${BTN} ${mode === id ? 'bg-[#102D69] text-[#F6F2EB]' : 'bg-[#E6DED4] hover:bg-[#F5B700]'}`}
+            className={`${BTN} ${mode === id ? 'bg-cobalt text-paper-50' : 'bg-paper hover:bg-saffron'}`}
           >
             {name}
           </button>
@@ -682,9 +682,9 @@ function Chips({ title, items, empty = 'empty' }) {
     <div>
       <span className={LABEL}>{title}</span>
       <div className="flex flex-wrap gap-1.5 min-h-8">
-        {items.length === 0 && <span className="font-mono text-xs text-[#111111]/60">{empty}</span>}
+        {items.length === 0 && <span className="font-mono text-xs text-ink/65">{empty}</span>}
         {items.map((v, i) => (
-          <span key={i} className="min-w-8 px-2 py-1 text-center rounded-[2px] border-2 border-[#111111] bg-[#F5B700] font-mono text-xs font-bold">{v}</span>
+          <span key={i} className="min-w-8 px-2 py-1 text-center rounded-[2px] border-2 border-ink bg-saffron font-mono text-xs font-bold">{v}</span>
         ))}
       </div>
     </div>
@@ -724,7 +724,7 @@ function DfsView({ step, graph }) {
             step.finished.includes(v) ? { bg: '#102D69', fg: '#F6F2EB' } : step.visiting.includes(v) ? { bg: '#F5B700', fg: '#111111' } : { bg: '#F6F2EB', fg: '#111111' }
           }
         />
-        <p className="font-sans text-[11px] mt-1">White = unvisited · yellow = on the DFS stack · blue = finished</p>
+        <p className="font-sans text-xs mt-1">White = unvisited · yellow = on the DFS stack · blue = finished</p>
       </div>
       <div className={`${WELL} space-y-3`}>
         <Chips title="Finish list" items={step.finished} empty="none yet" />
@@ -744,21 +744,21 @@ export default function Algo2Sim() {
   return (
     <section className="space-y-4">
       <div className={CARD}>
-        <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b-2 border-[#111111]">
+        <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b-2 border-ink">
           <div>
             <div className="flex flex-wrap items-center gap-2">
               <h2 className="font-heading text-2xl sm:text-3xl font-bold uppercase leading-none tracking-wide">
                 Algorithm Design Part 2
               </h2>
-              <span className="inline-flex items-center px-2 py-0.5 rounded-[2px] border-2 border-[#111111] bg-[#F5B700] font-mono text-xs font-bold">
+              <span className="inline-flex items-center px-2 py-0.5 rounded-[2px] border-2 border-ink bg-saffron font-mono text-xs font-bold">
                 BCS401
               </span>
             </div>
-            <p className="font-sans text-xs text-[#111111]/80 mt-1">
+            <p className="font-sans text-xs text-ink/80 mt-1">
               Dynamic programming, backtracking, greedy codes and graph orderings, one step at a time.
             </p>
           </div>
-          <span className="px-2.5 py-1 rounded-[2px] border-2 border-[#111111] bg-[#E6DED4] font-tech text-xs font-bold uppercase tracking-wider text-[#102D69]">
+          <span className="px-2.5 py-1 rounded-[2px] border-2 border-ink bg-paper font-tech text-xs font-bold uppercase tracking-wider text-cobalt">
             {meta.hint}
           </span>
         </div>
@@ -772,7 +772,7 @@ export default function Algo2Sim() {
                 type="button"
                 aria-pressed={active}
                 onClick={() => setSection(item.id)}
-                className={`${BTN} ${active ? 'bg-[#102D69] text-[#F6F2EB]' : 'bg-[#E6DED4] hover:bg-[#F5B700]'}`}
+                className={`${BTN} ${active ? 'bg-cobalt text-paper-50' : 'bg-paper hover:bg-saffron'}`}
               >
                 <Icon className="w-3.5 h-3.5" />
                 {item.label}

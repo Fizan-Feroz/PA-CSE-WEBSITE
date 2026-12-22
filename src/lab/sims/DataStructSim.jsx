@@ -57,13 +57,13 @@ import {
   stackRun
 } from './ds.js';
 
-const CARD = 'rounded-[2px] border-2 border-[#111111] bg-[#F6F2EB] shadow-print p-4';
-const WELL = 'rounded-[2px] border-2 border-[#111111] bg-[#E6DED4] p-3';
+const CARD = 'rounded-[2px] border-2 border-ink bg-paper-50 shadow-print p-4';
+const WELL = 'rounded-[2px] border-2 border-ink bg-paper p-3';
 const BTN =
-  'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[2px] border-2 border-[#111111] shadow-print-sm font-tech text-xs font-bold uppercase tracking-wider cursor-pointer disabled:opacity-40 disabled:cursor-default';
+  'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[2px] border-2 border-ink shadow-print-sm font-tech text-xs font-bold uppercase tracking-wider cursor-pointer disabled:opacity-40 disabled:cursor-default';
 const INPUT =
-  'w-full rounded-[2px] border-2 border-[#111111] bg-[#F6F2EB] px-2.5 py-1.5 font-mono text-xs outline-none focus:bg-white';
-const LABEL = 'block font-tech text-[11px] font-bold uppercase tracking-wider text-[#102D69] mb-1';
+  'w-full rounded-[2px] border-2 border-ink bg-paper-50 px-2.5 py-1.5 font-mono text-xs outline-none focus:bg-white';
+const LABEL = 'block font-tech text-xs font-bold uppercase tracking-wider text-cobalt mb-1';
 
 const STRUCTURES = [
   { id: 'stack', label: 'Stack', hint: 'LIFO · Push / Pop', icon: Layers },
@@ -116,7 +116,7 @@ function ErrorBanner({ message }) {
   return (
     <div
       role="alert"
-      className="mt-3 flex items-center gap-2 rounded-[2px] border-2 border-[#111111] bg-[#FEE2E2] px-3 py-2 font-sans text-xs font-semibold text-[#991B1B]"
+      className="mt-3 flex items-center gap-2 rounded-[2px] border-2 border-ink bg-danger-bg px-3 py-2 font-sans text-xs font-semibold text-danger"
     >
       <AlertTriangle className="w-4 h-4 shrink-0" />
       <span>{message}</span>
@@ -129,12 +129,12 @@ function StepNoteBanner({ step }) {
   return (
     <div
       role="status"
-      className={`rounded-[2px] border-2 border-[#111111] px-3 py-2 font-mono text-xs font-bold ${
+      className={`rounded-[2px] border-2 border-ink px-3 py-2 font-mono text-xs font-bold ${
         isErr
-          ? 'bg-[#FEE2E2] text-[#991B1B]'
+          ? 'bg-danger-bg text-danger'
           : step.done
-            ? 'bg-[#F5B700] text-[#111111]'
-            : 'bg-[#DCD2C6] text-[#111111]'
+            ? 'bg-saffron text-ink'
+            : 'bg-paper-200 text-ink'
       }`}
     >
       {step.note}
@@ -243,8 +243,8 @@ function StackPanel() {
   return (
     <div className="space-y-4">
       <div className={CARD}>
-        <div className="flex flex-wrap items-center gap-2 pb-3 border-b-2 border-[#111111]">
-          <span className="font-tech text-[11px] font-bold uppercase tracking-wider text-[#102D69]">
+        <div className="flex flex-wrap items-center gap-2 pb-3 border-b-2 border-ink">
+          <span className="font-tech text-xs font-bold uppercase tracking-wider text-cobalt">
             Presets:
           </span>
           {STACK_PRESETS.map((p) => (
@@ -252,7 +252,7 @@ function StackPanel() {
               key={p.id}
               type="button"
               onClick={() => applyPreset(p)}
-              className={`${BTN} bg-[#F6F2EB] hover:bg-[#F5B700] py-1 px-2.5`}
+              className={`${BTN} bg-paper-50 hover:bg-saffron py-1 px-2.5`}
             >
               {p.label}
             </button>
@@ -286,18 +286,18 @@ function StackPanel() {
             <button
               type="button"
               onClick={handlePush}
-              className={`${BTN} bg-[#F5B700] hover:bg-[#102D69] hover:text-[#F6F2EB]`}
+              className={`${BTN} bg-saffron hover:bg-cobalt hover:text-paper-50`}
             >
               <Plus className="w-3.5 h-3.5" /> Push
             </button>
             <button
               type="button"
               onClick={() => applyOp(() => stackPop(sim.current))}
-              className={`${BTN} bg-[#102D69] text-[#F6F2EB] hover:bg-[#F5B700] hover:text-[#111111]`}
+              className={`${BTN} bg-cobalt text-paper-50 hover:bg-saffron hover:text-ink`}
             >
               <Trash2 className="w-3.5 h-3.5" /> Pop
             </button>
-            <button type="button" onClick={resetEmpty} className={`${BTN} bg-[#E6DED4] hover:bg-[#F5B700]`}>
+            <button type="button" onClick={resetEmpty} className={`${BTN} bg-paper hover:bg-saffron`}>
               <RotateCcw className="w-3.5 h-3.5" /> Clear
             </button>
           </div>
@@ -323,23 +323,23 @@ function StackPanel() {
                         const isActive = idx === step.activeIndex;
                         return (
                           <div key={idx} className="flex items-center gap-2">
-                            <span className="w-10 font-mono text-[11px] font-bold text-[#102D69] text-right">
+                            <span className="w-10 font-mono text-xs font-bold text-cobalt text-right">
                               [{idx}]
                             </span>
                             <div
-                              className={`flex-1 h-9 rounded-[2px] border-2 border-[#111111] px-3 flex items-center justify-between font-mono text-xs font-bold ${
+                              className={`flex-1 h-9 rounded-[2px] border-2 border-ink px-3 flex items-center justify-between font-mono text-xs font-bold ${
                                 isActive
                                   ? step.overflow
-                                    ? 'bg-[#FEE2E2] text-[#991B1B]'
-                                    : 'bg-[#F5B700] text-[#111111]'
+                                    ? 'bg-danger-bg text-danger'
+                                    : 'bg-saffron text-ink'
                                   : filled
-                                    ? 'bg-[#102D69] text-[#F6F2EB]'
-                                    : 'bg-[#F6F2EB] text-[#111111]/40 border-dashed'
+                                    ? 'bg-cobalt text-paper-50'
+                                    : 'bg-paper-50 text-ink/65 border-dashed'
                               }`}
                             >
                               <span>{filled ? step.items[idx] : 'EMPTY'}</span>
                               {isTop && (
-                                <span className="px-1.5 py-0.5 rounded-[2px] border border-[#111111] bg-[#F6F2EB] text-[#111111] font-tech text-[10px] uppercase">
+                                <span className="px-1.5 py-0.5 rounded-[2px] border border-ink bg-paper-50 text-ink font-tech text-xs uppercase">
                                   TOP
                                 </span>
                               )}
@@ -358,7 +358,7 @@ function StackPanel() {
                       ['Last Popped', step.popped !== null ? String(step.popped) : '—']
                     ].map(([k, v]) => (
                       <div key={k} className={`${WELL} text-center`}>
-                        <div className="font-tech text-[11px] font-bold uppercase tracking-wider text-[#102D69]">
+                        <div className="font-tech text-xs font-bold uppercase tracking-wider text-cobalt">
                           {k}
                         </div>
                         <div className="font-heading text-2xl font-bold leading-tight">{v}</div>
@@ -425,15 +425,15 @@ function CircularQueueDiagram({ step }) {
   return (
     <svg
       viewBox="0 0 280 240"
-      className="w-full max-w-[280px] mx-auto block rounded-[2px] border-2 border-[#111111] bg-[#F6F2EB]"
+      className="w-full max-w-[280px] mx-auto block rounded-[2px] border-2 border-ink bg-paper-50"
       role="img"
       aria-label="Circular queue ring buffer"
     >
       <circle cx={cx} cy={cy} r={radius} fill="none" stroke="#111111" strokeWidth="1.5" strokeDasharray="4 3" />
-      <text x={cx} y={cy - 4} textAnchor="middle" className="font-tech text-[10px] font-bold uppercase fill-[#102D69]">
+      <text x={cx} y={cy - 4} textAnchor="middle" className="font-tech text-xs font-bold uppercase fill-cobalt">
         F={step.front} · R={step.rear}
       </text>
-      <text x={cx} y={cy + 12} textAnchor="middle" className="font-mono text-[11px] font-bold fill-[#111111]">
+      <text x={cx} y={cy + 12} textAnchor="middle" className="font-mono text-xs font-bold fill-ink">
         Count: {step.count}/{n}
       </text>
       {step.slots.map((val, idx) => {
@@ -476,7 +476,7 @@ function CircularQueueDiagram({ step }) {
               x={x + Math.cos(angle) * 28}
               y={y + Math.sin(angle) * 24 + 3}
               textAnchor="middle"
-              className="font-mono text-[9px] font-bold fill-[#102D69]"
+              className="font-mono text-xs font-bold fill-cobalt"
             >
               [{idx}]{tag ? ` ${tag}` : ''}
             </text>
@@ -561,8 +561,8 @@ function CircularQueuePanel() {
   return (
     <div className="space-y-4">
       <div className={CARD}>
-        <div className="flex flex-wrap items-center gap-2 pb-3 border-b-2 border-[#111111]">
-          <span className="font-tech text-[11px] font-bold uppercase tracking-wider text-[#102D69]">
+        <div className="flex flex-wrap items-center gap-2 pb-3 border-b-2 border-ink">
+          <span className="font-tech text-xs font-bold uppercase tracking-wider text-cobalt">
             Presets:
           </span>
           {CQUEUE_PRESETS.map((p) => (
@@ -570,7 +570,7 @@ function CircularQueuePanel() {
               key={p.id}
               type="button"
               onClick={() => applyPreset(p)}
-              className={`${BTN} bg-[#F6F2EB] hover:bg-[#F5B700] py-1 px-2.5`}
+              className={`${BTN} bg-paper-50 hover:bg-saffron py-1 px-2.5`}
             >
               {p.label}
             </button>
@@ -604,18 +604,18 @@ function CircularQueuePanel() {
             <button
               type="button"
               onClick={handleEnqueue}
-              className={`${BTN} bg-[#F5B700] hover:bg-[#102D69] hover:text-[#F6F2EB]`}
+              className={`${BTN} bg-saffron hover:bg-cobalt hover:text-paper-50`}
             >
               <Plus className="w-3.5 h-3.5" /> Enqueue
             </button>
             <button
               type="button"
               onClick={() => applyOp(() => cqueueDequeue(sim.current))}
-              className={`${BTN} bg-[#102D69] text-[#F6F2EB] hover:bg-[#F5B700] hover:text-[#111111]`}
+              className={`${BTN} bg-cobalt text-paper-50 hover:bg-saffron hover:text-ink`}
             >
               <Trash2 className="w-3.5 h-3.5" /> Dequeue
             </button>
-            <button type="button" onClick={resetEmpty} className={`${BTN} bg-[#E6DED4] hover:bg-[#F5B700]`}>
+            <button type="button" onClick={resetEmpty} className={`${BTN} bg-paper hover:bg-saffron`}>
               <RotateCcw className="w-3.5 h-3.5" /> Reset Size
             </button>
           </div>
@@ -644,17 +644,17 @@ function CircularQueuePanel() {
                         return (
                           <div
                             key={idx}
-                            className={`w-16 rounded-[2px] border-2 border-[#111111] p-1.5 text-center ${
+                            className={`w-16 rounded-[2px] border-2 border-ink p-1.5 text-center ${
                               isActive
-                                ? 'bg-[#F5B700] text-[#111111]'
+                                ? 'bg-saffron text-ink'
                                 : val !== null
-                                  ? 'bg-[#102D69] text-[#F6F2EB]'
-                                  : 'bg-[#F6F2EB] text-[#111111]/45'
+                                  ? 'bg-cobalt text-paper-50'
+                                  : 'bg-paper-50 text-ink/65'
                             }`}
                           >
-                            <div className="font-mono text-[10px] opacity-80">[{idx}]</div>
+                            <div className="font-mono text-xs opacity-80">[{idx}]</div>
                             <div className="font-mono text-sm font-bold">{val === null ? '—' : val}</div>
-                            <div className="font-tech text-[10px] font-bold h-3.5">
+                            <div className="font-tech text-xs font-bold h-3.5">
                               {isFront && isRear ? 'F · R' : isFront ? 'FRONT' : isRear ? 'REAR' : ''}
                             </div>
                           </div>
@@ -669,7 +669,7 @@ function CircularQueuePanel() {
                       ['Dequeued', step.dequeued !== null ? String(step.dequeued) : '—']
                     ].map(([k, v]) => (
                       <div key={k} className={`${WELL} text-center`}>
-                        <div className="font-tech text-[11px] font-bold uppercase text-[#102D69]">{k}</div>
+                        <div className="font-tech text-xs font-bold uppercase text-cobalt">{k}</div>
                         <div className="font-heading text-2xl font-bold leading-tight">{v}</div>
                       </div>
                     ))}
@@ -760,14 +760,14 @@ function LinkedListPanel({ kind }) {
   return (
     <div className="space-y-4">
       <div className={CARD}>
-        <div className="flex flex-wrap items-center gap-2 pb-3 border-b-2 border-[#111111]">
-          <span className="font-tech text-[11px] font-bold uppercase tracking-wider text-[#102D69]">
+        <div className="flex flex-wrap items-center gap-2 pb-3 border-b-2 border-ink">
+          <span className="font-tech text-xs font-bold uppercase tracking-wider text-cobalt">
             Presets:
           </span>
           <button
             type="button"
             onClick={() => loadPreset([10, 20, 30], LL_PRESET_OPS)}
-            className={`${BTN} bg-[#F6F2EB] hover:bg-[#F5B700] py-1 px-2.5`}
+            className={`${BTN} bg-paper-50 hover:bg-saffron py-1 px-2.5`}
           >
             Front / End / Pos Sequence
           </button>
@@ -776,14 +776,14 @@ function LinkedListPanel({ kind }) {
             onClick={() =>
               loadPreset([12, 24], [{ op: 'deleteFront' }, { op: 'deleteEnd' }, { op: 'deleteFront' }])
             }
-            className={`${BTN} bg-[#F6F2EB] hover:bg-[#F5B700] py-1 px-2.5`}
+            className={`${BTN} bg-paper-50 hover:bg-saffron py-1 px-2.5`}
           >
             Drain to Underflow
           </button>
           <button
             type="button"
             onClick={() => loadPreset([], [])}
-            className={`${BTN} bg-[#E6DED4] hover:bg-[#F5B700] py-1 px-2.5`}
+            className={`${BTN} bg-paper hover:bg-saffron py-1 px-2.5`}
           >
             <RotateCcw className="w-3 h-3" /> Empty List
           </button>
@@ -812,22 +812,22 @@ function LinkedListPanel({ kind }) {
             />
           </label>
           <div className="md:col-span-8 flex flex-wrap gap-2">
-            <button type="button" onClick={() => runInsert('front')} className={`${BTN} bg-[#F5B700]`}>
+            <button type="button" onClick={() => runInsert('front')} className={`${BTN} bg-saffron`}>
               + Front
             </button>
-            <button type="button" onClick={() => runInsert('end')} className={`${BTN} bg-[#F5B700]`}>
+            <button type="button" onClick={() => runInsert('end')} className={`${BTN} bg-saffron`}>
               + End
             </button>
-            <button type="button" onClick={() => runInsert('pos')} className={`${BTN} bg-[#F5B700]`}>
+            <button type="button" onClick={() => runInsert('pos')} className={`${BTN} bg-saffron`}>
               + Pos
             </button>
-            <button type="button" onClick={() => runDelete('front')} className={`${BTN} bg-[#102D69] text-[#F6F2EB]`}>
+            <button type="button" onClick={() => runDelete('front')} className={`${BTN} bg-cobalt text-paper-50`}>
               - Front
             </button>
-            <button type="button" onClick={() => runDelete('end')} className={`${BTN} bg-[#102D69] text-[#F6F2EB]`}>
+            <button type="button" onClick={() => runDelete('end')} className={`${BTN} bg-cobalt text-paper-50`}>
               - End
             </button>
-            <button type="button" onClick={() => runDelete('pos')} className={`${BTN} bg-[#102D69] text-[#F6F2EB]`}>
+            <button type="button" onClick={() => runDelete('pos')} className={`${BTN} bg-cobalt text-paper-50`}>
               - Pos
             </button>
           </div>
@@ -853,16 +853,16 @@ function LinkedListPanel({ kind }) {
                 </div>
 
                 {step.nodes.length === 0 ? (
-                  <div className="py-6 text-center font-mono text-xs font-bold text-[#111111]/70">
+                  <div className="py-6 text-center font-mono text-xs font-bold text-ink/70">
                     HEAD → NULL {isDll ? '← TAIL' : ''} (Empty List)
                   </div>
                 ) : (
                   <div className="flex flex-wrap items-center gap-y-4 py-2">
-                    <span className="px-2 py-1 rounded-[2px] border-2 border-[#111111] bg-[#102D69] text-[#F6F2EB] font-tech text-xs font-bold mr-1">
+                    <span className="px-2 py-1 rounded-[2px] border-2 border-ink bg-cobalt text-paper-50 font-tech text-xs font-bold mr-1">
                       HEAD →
                     </span>
                     {isDll && (
-                      <span className="px-1.5 py-1 font-mono text-[11px] font-bold text-[#111111]/70 mr-1">
+                      <span className="px-1.5 py-1 font-mono text-xs font-bold text-ink/70 mr-1">
                         NULL ←
                       </span>
                     )}
@@ -873,39 +873,39 @@ function LinkedListPanel({ kind }) {
                       return (
                         <React.Fragment key={node.id}>
                           <div className="flex flex-col items-center">
-                            <span className="font-mono text-[10px] font-bold text-[#102D69] mb-0.5">
+                            <span className="font-mono text-xs font-bold text-cobalt mb-0.5">
                               pos {idx + 1}
                               {isDll && idx === step.nodes.length - 1 ? ' · TAIL' : ''}
                             </span>
                             <div
-                              className={`inline-flex items-stretch rounded-[2px] border-2 border-[#111111] shadow-print-sm font-mono text-xs font-bold ${
+                              className={`inline-flex items-stretch rounded-[2px] border-2 border-ink shadow-print-sm font-mono text-xs font-bold ${
                                 isActive || isInserted
-                                  ? 'bg-[#F5B700] text-[#111111]'
+                                  ? 'bg-saffron text-ink'
                                   : isVisited
-                                    ? 'bg-[#102D69] text-[#F6F2EB]'
-                                    : 'bg-[#F6F2EB] text-[#111111]'
+                                    ? 'bg-cobalt text-paper-50'
+                                    : 'bg-paper-50 text-ink'
                               }`}
                             >
                               {isDll && (
-                                <span className="px-1.5 py-2 border-r-2 border-[#111111] text-[10px] opacity-75">
+                                <span className="px-1.5 py-2 border-r-2 border-ink text-xs opacity-75">
                                   prev
                                 </span>
                               )}
                               <span className="px-3 py-2 text-sm">{node.value}</span>
-                              <span className="px-1.5 py-2 border-l-2 border-[#111111] text-[10px] opacity-75">
+                              <span className="px-1.5 py-2 border-l-2 border-ink text-xs opacity-75">
                                 next
                               </span>
                             </div>
                           </div>
                           {idx < step.nodes.length - 1 && (
-                            <span className="px-1.5 font-mono text-sm font-bold text-[#111111] mt-4">
+                            <span className="px-1.5 font-mono text-sm font-bold text-ink mt-4">
                               {isDll ? '⇄' : '→'}
                             </span>
                           )}
                         </React.Fragment>
                       );
                     })}
-                    <span className="px-2 py-1 ml-1 mt-4 rounded-[2px] border-2 border-[#111111] bg-[#DCD2C6] font-mono text-xs font-bold">
+                    <span className="px-2 py-1 ml-1 mt-4 rounded-[2px] border-2 border-ink bg-paper-200 font-mono text-xs font-bold">
                       → NULL
                     </span>
                   </div>
@@ -979,14 +979,14 @@ function BinaryTreeSvg({ step, showBalance = false }) {
 
   if (!step.tree) {
     return (
-      <div className="h-44 rounded-[2px] border-2 border-[#111111] bg-[#E6DED4] flex items-center justify-center font-mono text-xs font-bold text-[#111111]/70">
+      <div className="h-44 rounded-[2px] border-2 border-ink bg-paper flex items-center justify-center font-mono text-xs font-bold text-ink/70">
         Empty Tree (root = NULL)
       </div>
     );
   }
 
   return (
-    <div className="rounded-[2px] border-2 border-[#111111] bg-[#E6DED4] p-2">
+    <div className="rounded-[2px] border-2 border-ink bg-paper p-2">
       <svg
         viewBox={`0 0 ${layout.width} ${layout.height}`}
         className="w-full h-auto block"
@@ -1051,8 +1051,8 @@ function BinaryTreeSvg({ step, showBalance = false }) {
                     x={0}
                     y={3}
                     textAnchor="middle"
-                    className={`font-mono text-[9px] font-bold ${
-                      Math.abs(node.bf) > 1 ? 'fill-[#991B1B]' : 'fill-[#102D69]'
+                    className={`font-mono text-xs font-bold ${
+                      Math.abs(node.bf) > 1 ? 'fill-danger' : 'fill-cobalt'
                     }`}
                   >
                     h{node.height} bf{node.bf >= 0 ? `+${node.bf}` : node.bf}
@@ -1160,8 +1160,8 @@ function BstPanel() {
   return (
     <div className="space-y-4">
       <div className={CARD}>
-        <div className="flex flex-wrap items-center gap-2 pb-3 border-b-2 border-[#111111]">
-          <span className="font-tech text-[11px] font-bold uppercase tracking-wider text-[#102D69]">
+        <div className="flex flex-wrap items-center gap-2 pb-3 border-b-2 border-ink">
+          <span className="font-tech text-xs font-bold uppercase tracking-wider text-cobalt">
             Presets:
           </span>
           {BST_PRESETS.map((p) => (
@@ -1169,7 +1169,7 @@ function BstPanel() {
               key={p.id}
               type="button"
               onClick={() => applyPreset(p)}
-              className={`${BTN} bg-[#F6F2EB] hover:bg-[#F5B700] py-1 px-2.5`}
+              className={`${BTN} bg-paper-50 hover:bg-saffron py-1 px-2.5`}
             >
               {p.label}
             </button>
@@ -1180,7 +1180,7 @@ function BstPanel() {
               setError('');
               runSteps(bstRun([], []));
             }}
-            className={`${BTN} bg-[#E6DED4] hover:bg-[#F5B700] py-1 px-2.5`}
+            className={`${BTN} bg-paper hover:bg-saffron py-1 px-2.5`}
           >
             <RotateCcw className="w-3 h-3" /> Clear Tree
           </button>
@@ -1197,7 +1197,7 @@ function BstPanel() {
                 aria-label="BST build sequence"
                 className={INPUT}
               />
-              <button type="button" onClick={handleBuildBatch} className={`${BTN} bg-[#E6DED4] shrink-0`}>
+              <button type="button" onClick={handleBuildBatch} className={`${BTN} bg-paper shrink-0`}>
                 <Play className="w-3.5 h-3.5" /> Build
               </button>
             </div>
@@ -1215,23 +1215,23 @@ function BstPanel() {
           </label>
 
           <div className="lg:col-span-5 flex flex-wrap gap-2">
-            <button type="button" onClick={() => handleSingleOp('insert')} className={`${BTN} bg-[#F5B700]`}>
+            <button type="button" onClick={() => handleSingleOp('insert')} className={`${BTN} bg-saffron`}>
               <Plus className="w-3.5 h-3.5" /> Insert
             </button>
             <button
               type="button"
               onClick={() => handleSingleOp('delete')}
-              className={`${BTN} bg-[#102D69] text-[#F6F2EB]`}
+              className={`${BTN} bg-cobalt text-paper-50`}
             >
               <Trash2 className="w-3.5 h-3.5" /> Delete
             </button>
-            <button type="button" onClick={() => handleSingleOp('traverse', 'inorder')} className={`${BTN} bg-[#E6DED4]`}>
+            <button type="button" onClick={() => handleSingleOp('traverse', 'inorder')} className={`${BTN} bg-paper`}>
               Inorder
             </button>
-            <button type="button" onClick={() => handleSingleOp('traverse', 'preorder')} className={`${BTN} bg-[#E6DED4]`}>
+            <button type="button" onClick={() => handleSingleOp('traverse', 'preorder')} className={`${BTN} bg-paper`}>
               Preorder
             </button>
-            <button type="button" onClick={() => handleSingleOp('traverse', 'postorder')} className={`${BTN} bg-[#E6DED4]`}>
+            <button type="button" onClick={() => handleSingleOp('traverse', 'postorder')} className={`${BTN} bg-paper`}>
               Postorder
             </button>
           </div>
@@ -1253,7 +1253,7 @@ function BstPanel() {
                     {step.traversal.map((v, i) => (
                       <span
                         key={`${v}-${i}`}
-                        className="px-2 py-0.5 rounded-[2px] border-2 border-[#111111] bg-[#102D69] text-[#F6F2EB]"
+                        className="px-2 py-0.5 rounded-[2px] border-2 border-ink bg-cobalt text-paper-50"
                       >
                         {v}
                       </span>
@@ -1328,8 +1328,8 @@ function AvlPanel() {
   return (
     <div className="space-y-4">
       <div className={CARD}>
-        <div className="flex flex-wrap items-center gap-2 pb-3 border-b-2 border-[#111111]">
-          <span className="font-tech text-[11px] font-bold uppercase tracking-wider text-[#102D69]">
+        <div className="flex flex-wrap items-center gap-2 pb-3 border-b-2 border-ink">
+          <span className="font-tech text-xs font-bold uppercase tracking-wider text-cobalt">
             Rotation Presets:
           </span>
           {AVL_PRESETS.map((p) => (
@@ -1337,7 +1337,7 @@ function AvlPanel() {
               key={p.id}
               type="button"
               onClick={() => applyPreset(p)}
-              className={`${BTN} bg-[#F6F2EB] hover:bg-[#F5B700] py-1 px-2.5`}
+              className={`${BTN} bg-paper-50 hover:bg-saffron py-1 px-2.5`}
             >
               {p.label}
             </button>
@@ -1348,7 +1348,7 @@ function AvlPanel() {
               setError('');
               runSteps(avlRun([]));
             }}
-            className={`${BTN} bg-[#E6DED4] hover:bg-[#F5B700] py-1 px-2.5`}
+            className={`${BTN} bg-paper hover:bg-saffron py-1 px-2.5`}
           >
             <RotateCcw className="w-3 h-3" /> Clear
           </button>
@@ -1365,7 +1365,7 @@ function AvlPanel() {
                 aria-label="AVL insertion sequence"
                 className={INPUT}
               />
-              <button type="button" onClick={handleBuild} className={`${BTN} bg-[#102D69] text-[#F6F2EB] shrink-0`}>
+              <button type="button" onClick={handleBuild} className={`${BTN} bg-cobalt text-paper-50 shrink-0`}>
                 <Play className="w-3.5 h-3.5" /> Animate All
               </button>
             </div>
@@ -1381,7 +1381,7 @@ function AvlPanel() {
             />
           </label>
           <div className="md:col-span-3 flex gap-2">
-            <button type="button" onClick={handleInsertOne} className={`${BTN} bg-[#F5B700] w-full justify-center`}>
+            <button type="button" onClick={handleInsertOne} className={`${BTN} bg-saffron w-full justify-center`}>
               <Plus className="w-3.5 h-3.5" /> Insert Key
             </button>
           </div>
@@ -1396,16 +1396,16 @@ function AvlPanel() {
           render={(step) => (
             <div className="space-y-3">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <span className="font-tech text-xs font-bold uppercase tracking-wider text-[#102D69]">
+                <span className="font-tech text-xs font-bold uppercase tracking-wider text-cobalt">
                   Balance Factor = height(Left) − height(Right) ∈ &#123;-1, 0, +1&#125;
                 </span>
                 <div className="flex flex-wrap gap-2">
                   {step.rotation && (
-                    <span className="px-2 py-0.5 rounded-[2px] border-2 border-[#111111] bg-[#F5B700] font-tech text-xs font-bold uppercase">
+                    <span className="px-2 py-0.5 rounded-[2px] border-2 border-ink bg-saffron font-tech text-xs font-bold uppercase">
                       Active Rotation: {step.rotation}
                     </span>
                   )}
-                  <span className="px-2 py-0.5 rounded-[2px] border-2 border-[#111111] bg-[#E6DED4] font-mono text-xs font-bold">
+                  <span className="px-2 py-0.5 rounded-[2px] border-2 border-ink bg-paper font-mono text-xs font-bold">
                     Rotations: {step.rotationsApplied?.length ? step.rotationsApplied.join(', ') : 'none'}
                   </span>
                 </div>
@@ -1433,7 +1433,7 @@ function HeapTreeSvg({ step }) {
   const items = step.items;
   if (items.length === 0) {
     return (
-      <div className="h-40 rounded-[2px] border-2 border-[#111111] bg-[#E6DED4] flex items-center justify-center font-mono text-xs font-bold text-[#111111]/70">
+      <div className="h-40 rounded-[2px] border-2 border-ink bg-paper flex items-center justify-center font-mono text-xs font-bold text-ink/70">
         Empty {step.mode === 'min' ? 'Min' : 'Max'}-Heap
       </div>
     );
@@ -1459,7 +1459,7 @@ function HeapTreeSvg({ step }) {
   const swapSet = new Set(step.swapped ?? []);
 
   return (
-    <div className="rounded-[2px] border-2 border-[#111111] bg-[#E6DED4] p-2">
+    <div className="rounded-[2px] border-2 border-ink bg-paper p-2">
       <svg viewBox={`0 0 ${width} ${height}`} className="w-full h-auto block" role="img" aria-label="Binary heap tree">
         {items.map((_, i) => {
           if (i === 0) return null;
@@ -1496,7 +1496,7 @@ function HeapTreeSvg({ step }) {
               <text x={x} y={y + 4} textAnchor="middle" fill={textFill} className="font-mono text-xs font-bold">
                 {val}
               </text>
-              <text x={x} y={y + 30} textAnchor="middle" className="font-mono text-[9px] font-bold fill-[#102D69]">
+              <text x={x} y={y + 30} textAnchor="middle" className="font-mono text-xs font-bold fill-cobalt">
                 [{i}]
               </text>
             </g>
@@ -1576,21 +1576,21 @@ function HeapPanel() {
   return (
     <div className="space-y-4">
       <div className={CARD}>
-        <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b-2 border-[#111111]">
+        <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b-2 border-ink">
           <div className="flex flex-wrap gap-2">
             {['min', 'max'].map((m) => (
               <button
                 key={m}
                 type="button"
                 onClick={() => handleModeSwitch(m)}
-                className={`${BTN} ${mode === m ? 'bg-[#102D69] text-[#F6F2EB]' : 'bg-[#E6DED4] hover:bg-[#F5B700]'}`}
+                className={`${BTN} ${mode === m ? 'bg-cobalt text-paper-50' : 'bg-paper hover:bg-saffron'}`}
               >
                 {m === 'min' ? 'Min-Heap' : 'Max-Heap'}
               </button>
             ))}
           </div>
           <div className="flex flex-wrap items-center gap-2">
-            <span className="font-tech text-[11px] font-bold uppercase tracking-wider text-[#102D69]">
+            <span className="font-tech text-xs font-bold uppercase tracking-wider text-cobalt">
               Presets:
             </span>
             {HEAP_PRESETS.map((p) => (
@@ -1598,7 +1598,7 @@ function HeapPanel() {
                 key={p.id}
                 type="button"
                 onClick={() => applyPreset(p)}
-                className={`${BTN} bg-[#F6F2EB] hover:bg-[#F5B700] py-1 px-2.5`}
+                className={`${BTN} bg-paper-50 hover:bg-saffron py-1 px-2.5`}
               >
                 {p.label}
               </button>
@@ -1617,7 +1617,7 @@ function HeapPanel() {
                 aria-label="Heap build array"
                 className={INPUT}
               />
-              <button type="button" onClick={handleBuild} className={`${BTN} bg-[#E6DED4] shrink-0`}>
+              <button type="button" onClick={handleBuild} className={`${BTN} bg-paper shrink-0`}>
                 <Play className="w-3.5 h-3.5" /> Build
               </button>
             </div>
@@ -1633,10 +1633,10 @@ function HeapPanel() {
             />
           </label>
           <div className="lg:col-span-5 flex flex-wrap gap-2">
-            <button type="button" onClick={handleInsert} className={`${BTN} bg-[#F5B700]`}>
+            <button type="button" onClick={handleInsert} className={`${BTN} bg-saffron`}>
               <Plus className="w-3.5 h-3.5" /> Insert
             </button>
-            <button type="button" onClick={handleExtract} className={`${BTN} bg-[#102D69] text-[#F6F2EB]`}>
+            <button type="button" onClick={handleExtract} className={`${BTN} bg-cobalt text-paper-50`}>
               <Trash2 className="w-3.5 h-3.5" /> Extract {mode === 'min' ? 'Min' : 'Max'}
             </button>
             <button
@@ -1645,7 +1645,7 @@ function HeapPanel() {
                 setError('');
                 applySteps(heapRun([], mode, []));
               }}
-              className={`${BTN} bg-[#E6DED4]`}
+              className={`${BTN} bg-paper`}
             >
               <RotateCcw className="w-3.5 h-3.5" /> Clear
             </button>
@@ -1666,7 +1666,7 @@ function HeapPanel() {
                   <span className={LABEL}>Array Representation (0-indexed)</span>
                   <div className="flex flex-wrap gap-1.5">
                     {step.items.length === 0 ? (
-                      <span className="font-mono text-xs text-[#111111]/60">[empty]</span>
+                      <span className="font-mono text-xs text-ink/65">[empty]</span>
                     ) : (
                       step.items.map((v, idx) => {
                         const isSwap = step.swapped.includes(idx);
@@ -1674,15 +1674,15 @@ function HeapPanel() {
                         return (
                           <div
                             key={idx}
-                            className={`min-w-11 px-2 py-1 rounded-[2px] border-2 border-[#111111] text-center font-mono ${
+                            className={`min-w-11 px-2 py-1 rounded-[2px] border-2 border-ink text-center font-mono ${
                               isSwap
-                                ? 'bg-[#102D69] text-[#F6F2EB]'
+                                ? 'bg-cobalt text-paper-50'
                                 : isCmp
-                                  ? 'bg-[#F5B700] text-[#111111]'
-                                  : 'bg-[#F6F2EB] text-[#111111]'
+                                  ? 'bg-saffron text-ink'
+                                  : 'bg-paper-50 text-ink'
                             }`}
                           >
-                            <div className="text-[9px] opacity-75">[{idx}]</div>
+                            <div className="text-xs opacity-75">[{idx}]</div>
                             <div className="text-xs font-bold">{v}</div>
                           </div>
                         );
@@ -1691,7 +1691,7 @@ function HeapPanel() {
                   </div>
                 </div>
                 <div className={`${WELL} md:col-span-3 text-center flex flex-col justify-center`}>
-                  <div className="font-tech text-[11px] font-bold uppercase text-[#102D69]">Last Extracted</div>
+                  <div className="font-tech text-xs font-bold uppercase text-cobalt">Last Extracted</div>
                   <div className="font-heading text-2xl font-bold leading-tight">
                     {step.extracted !== null ? step.extracted : '—'}
                   </div>
@@ -1796,7 +1796,7 @@ function HashingPanel() {
   return (
     <div className="space-y-4">
       <div className={CARD}>
-        <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b-2 border-[#111111]">
+        <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b-2 border-ink">
           <div className="flex flex-wrap gap-2">
             {[
               ['linear', 'Linear Probing'],
@@ -1806,14 +1806,14 @@ function HashingPanel() {
                 key={id}
                 type="button"
                 onClick={() => handleModeSwitch(id)}
-                className={`${BTN} ${mode === id ? 'bg-[#102D69] text-[#F6F2EB]' : 'bg-[#E6DED4] hover:bg-[#F5B700]'}`}
+                className={`${BTN} ${mode === id ? 'bg-cobalt text-paper-50' : 'bg-paper hover:bg-saffron'}`}
               >
                 {label}
               </button>
             ))}
           </div>
           <div className="flex flex-wrap items-center gap-2">
-            <span className="font-tech text-[11px] font-bold uppercase tracking-wider text-[#102D69]">
+            <span className="font-tech text-xs font-bold uppercase tracking-wider text-cobalt">
               Presets:
             </span>
             {HASH_PRESETS.map((p) => (
@@ -1821,7 +1821,7 @@ function HashingPanel() {
                 key={p.id}
                 type="button"
                 onClick={() => applyPreset(p)}
-                className={`${BTN} bg-[#F6F2EB] hover:bg-[#F5B700] py-1 px-2.5`}
+                className={`${BTN} bg-paper-50 hover:bg-saffron py-1 px-2.5`}
               >
                 {p.label}
               </button>
@@ -1853,16 +1853,16 @@ function HashingPanel() {
             />
           </label>
           <div className="sm:col-span-7 flex flex-wrap gap-2">
-            <button type="button" onClick={() => handleKeyOp('insert')} className={`${BTN} bg-[#F5B700]`}>
+            <button type="button" onClick={() => handleKeyOp('insert')} className={`${BTN} bg-saffron`}>
               <Plus className="w-3.5 h-3.5" /> Insert
             </button>
-            <button type="button" onClick={() => handleKeyOp('search')} className={`${BTN} bg-[#102D69] text-[#F6F2EB]`}>
+            <button type="button" onClick={() => handleKeyOp('search')} className={`${BTN} bg-cobalt text-paper-50`}>
               <Search className="w-3.5 h-3.5" /> Search
             </button>
-            <button type="button" onClick={() => handleKeyOp('delete')} className={`${BTN} bg-[#E6DED4] hover:bg-[#FEE2E2]`}>
+            <button type="button" onClick={() => handleKeyOp('delete')} className={`${BTN} bg-paper hover:bg-danger-bg`}>
               <Trash2 className="w-3.5 h-3.5" /> Delete
             </button>
-            <button type="button" onClick={resetTable} className={`${BTN} bg-[#E6DED4]`}>
+            <button type="button" onClick={resetTable} className={`${BTN} bg-paper`}>
               <RotateCcw className="w-3.5 h-3.5" /> Reset Size
             </button>
           </div>
@@ -1886,7 +1886,7 @@ function HashingPanel() {
                     ['Probe Sequence', step.probeSequence.length ? step.probeSequence.join(' → ') : '—']
                   ].map(([k, v]) => (
                     <div key={k} className={`${WELL} text-center`}>
-                      <div className="font-tech text-[11px] font-bold uppercase text-[#102D69]">{k}</div>
+                      <div className="font-tech text-xs font-bold uppercase text-cobalt">{k}</div>
                       <div className="font-mono text-sm font-bold leading-tight mt-0.5">{v}</div>
                     </div>
                   ))}
@@ -1905,8 +1905,8 @@ function HashingPanel() {
                         return (
                           <div key={idx} className="flex items-center gap-2">
                             <span
-                              className={`w-12 py-1 text-center rounded-[2px] border-2 border-[#111111] font-mono text-xs font-bold ${
-                                isActive ? 'bg-[#F5B700] text-[#111111]' : 'bg-[#102D69] text-[#F6F2EB]'
+                              className={`w-12 py-1 text-center rounded-[2px] border-2 border-ink font-mono text-xs font-bold ${
+                                isActive ? 'bg-saffron text-ink' : 'bg-cobalt text-paper-50'
                               }`}
                             >
                               [{idx}]
@@ -1914,11 +1914,11 @@ function HashingPanel() {
                             <span className="font-mono text-xs font-bold">→</span>
                             <div className="flex flex-wrap items-center gap-1.5">
                               {slotVal.length === 0 ? (
-                                <span className="font-mono text-xs text-[#111111]/55">NULL</span>
+                                <span className="font-mono text-xs text-ink/65">NULL</span>
                               ) : (
                                 slotVal.map((k, cIdx) => (
                                   <React.Fragment key={`${k}-${cIdx}`}>
-                                    <span className="px-2.5 py-1 rounded-[2px] border-2 border-[#111111] bg-[#F6F2EB] font-mono text-xs font-bold">
+                                    <span className="px-2.5 py-1 rounded-[2px] border-2 border-ink bg-paper-50 font-mono text-xs font-bold">
                                       {k}
                                     </span>
                                     <span className="font-mono text-xs">→</span>
@@ -1926,7 +1926,7 @@ function HashingPanel() {
                                 ))
                               )}
                               {slotVal.length > 0 && (
-                                <span className="font-mono text-[11px] text-[#111111]/60">NULL</span>
+                                <span className="font-mono text-xs text-ink/65">NULL</span>
                               )}
                             </div>
                           </div>
@@ -1938,30 +1938,30 @@ function HashingPanel() {
                       return (
                         <div key={idx} className="flex items-center gap-2">
                           <span
-                            className={`w-12 py-1 text-center rounded-[2px] border-2 border-[#111111] font-mono text-xs font-bold ${
+                            className={`w-12 py-1 text-center rounded-[2px] border-2 border-ink font-mono text-xs font-bold ${
                               isActive
-                                ? 'bg-[#F5B700] text-[#111111]'
+                                ? 'bg-saffron text-ink'
                                 : wasProbed
-                                  ? 'bg-[#102D69] text-[#F6F2EB]'
-                                  : 'bg-[#DCD2C6] text-[#111111]'
+                                  ? 'bg-cobalt text-paper-50'
+                                  : 'bg-paper-200 text-ink'
                             }`}
                           >
                             [{idx}]
                           </span>
                           <div
-                            className={`flex-1 px-3 py-1 rounded-[2px] border-2 border-[#111111] font-mono text-xs font-bold flex items-center justify-between ${
+                            className={`flex-1 px-3 py-1 rounded-[2px] border-2 border-ink font-mono text-xs font-bold flex items-center justify-between ${
                               isActive
-                                ? 'bg-[#F5B700] text-[#111111]'
+                                ? 'bg-saffron text-ink'
                                 : isTomb
-                                  ? 'bg-[#FEE2E2] text-[#991B1B]'
+                                  ? 'bg-danger-bg text-danger'
                                   : isEmpty
-                                    ? 'bg-[#F6F2EB] text-[#111111]/45'
-                                    : 'bg-[#102D69] text-[#F6F2EB]'
+                                    ? 'bg-paper-50 text-ink/65'
+                                    : 'bg-cobalt text-paper-50'
                             }`}
                           >
                             <span>{isEmpty ? 'EMPTY' : slotVal}</span>
                             {wasProbed && (
-                              <span className="font-tech text-[10px] uppercase">
+                              <span className="font-tech text-xs uppercase">
                                 {isActive ? 'ACTIVE' : 'PROBED'}
                               </span>
                             )}
@@ -2049,7 +2049,7 @@ function ExpressionPanel() {
   return (
     <div className="space-y-4">
       <div className={CARD}>
-        <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b-2 border-[#111111]">
+        <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b-2 border-ink">
           <div className="flex flex-wrap gap-2">
             {[
               ['infix', 'Infix → Postfix'],
@@ -2059,19 +2059,19 @@ function ExpressionPanel() {
                 key={id}
                 type="button"
                 onClick={() => switchSubMode(id)}
-                className={`${BTN} ${subMode === id ? 'bg-[#102D69] text-[#F6F2EB]' : 'bg-[#E6DED4] hover:bg-[#F5B700]'}`}
+                className={`${BTN} ${subMode === id ? 'bg-cobalt text-paper-50' : 'bg-paper hover:bg-saffron'}`}
               >
                 {label}
               </button>
             ))}
           </div>
-          <span className="font-tech text-xs font-bold uppercase tracking-wider text-[#111111]/75">
+          <span className="font-tech text-xs font-bold uppercase tracking-wider text-ink/75">
             Precedence: ^ (R) &gt; * / % (L) &gt; + - (L)
           </span>
         </div>
 
         <div className="flex flex-wrap items-center gap-2 pt-3">
-          <span className="font-tech text-[11px] font-bold uppercase tracking-wider text-[#102D69]">
+          <span className="font-tech text-xs font-bold uppercase tracking-wider text-cobalt">
             Presets:
           </span>
           {(subMode === 'infix' ? INFIX_PRESETS : POSTFIX_PRESETS).map((p) => (
@@ -2087,7 +2087,7 @@ function ExpressionPanel() {
                   runPostfix(p.expr);
                 }
               }}
-              className={`${BTN} bg-[#F6F2EB] hover:bg-[#F5B700] py-1 px-2.5`}
+              className={`${BTN} bg-paper-50 hover:bg-saffron py-1 px-2.5`}
             >
               {p.label}
             </button>
@@ -2119,7 +2119,7 @@ function ExpressionPanel() {
               spellCheck={false}
             />
           </label>
-          <button type="submit" className={`${BTN} bg-[#F5B700] hover:bg-[#102D69] hover:text-[#F6F2EB]`}>
+          <button type="submit" className={`${BTN} bg-saffron hover:bg-cobalt hover:text-paper-50`}>
             <Play className="w-3.5 h-3.5" /> {subMode === 'infix' ? 'Convert' : 'Evaluate'}
           </button>
           {subMode === 'infix' && canEvaluateFinal && (
@@ -2129,7 +2129,7 @@ function ExpressionPanel() {
                 setPostfixText(finalInfixOutput);
                 runPostfix(finalInfixOutput);
               }}
-              className={`${BTN} bg-[#102D69] text-[#F6F2EB] hover:bg-[#F5B700] hover:text-[#111111]`}
+              className={`${BTN} bg-cobalt text-paper-50 hover:bg-saffron hover:text-ink`}
             >
               <Calculator className="w-3.5 h-3.5" /> Evaluate Output
             </button>
@@ -2156,12 +2156,12 @@ function ExpressionPanel() {
                       return (
                         <span
                           key={tIdx}
-                          className={`px-2.5 py-1 rounded-[2px] border-2 border-[#111111] font-mono text-xs font-bold ${
+                          className={`px-2.5 py-1 rounded-[2px] border-2 border-ink font-mono text-xs font-bold ${
                             isCur
-                              ? 'bg-[#F5B700] text-[#111111]'
+                              ? 'bg-saffron text-ink'
                               : isPast
-                                ? 'bg-[#DCD2C6] text-[#111111]/60'
-                                : 'bg-[#F6F2EB] text-[#111111]'
+                                ? 'bg-paper-200 text-ink/65'
+                                : 'bg-paper-50 text-ink'
                           }`}
                         >
                           {tok}
@@ -2169,7 +2169,7 @@ function ExpressionPanel() {
                       );
                     })}
                     {step.token === 'END' && (
-                      <span className="px-2.5 py-1 rounded-[2px] border-2 border-[#111111] bg-[#102D69] text-[#F6F2EB] font-tech text-xs font-bold">
+                      <span className="px-2.5 py-1 rounded-[2px] border-2 border-ink bg-cobalt text-paper-50 font-tech text-xs font-bold">
                         END
                       </span>
                     )}
@@ -2182,19 +2182,19 @@ function ExpressionPanel() {
                       {sim.mode === 'infix' ? 'Operator Stack (Top First)' : 'Operand Stack (Top First)'}
                     </span>
                     {stackTopToBottom.length === 0 ? (
-                      <div className="py-6 text-center font-mono text-xs text-[#111111]/55">[empty stack]</div>
+                      <div className="py-6 text-center font-mono text-xs text-ink/65">[empty stack]</div>
                     ) : (
                       <div className="space-y-1 my-1">
                         {stackTopToBottom.map((item, sIdx) => (
                           <div
                             key={`${item}-${sIdx}`}
-                            className={`px-3 py-1.5 rounded-[2px] border-2 border-[#111111] font-mono text-xs font-bold flex items-center justify-between ${
-                              sIdx === 0 ? 'bg-[#F5B700] text-[#111111]' : 'bg-[#102D69] text-[#F6F2EB]'
+                            className={`px-3 py-1.5 rounded-[2px] border-2 border-ink font-mono text-xs font-bold flex items-center justify-between ${
+                              sIdx === 0 ? 'bg-saffron text-ink' : 'bg-cobalt text-paper-50'
                             }`}
                           >
                             <span>{item}</span>
                             {sIdx === 0 && (
-                              <span className="font-tech text-[10px] uppercase px-1 rounded-[2px] border border-[#111111] bg-[#F6F2EB] text-[#111111]">
+                              <span className="font-tech text-xs uppercase px-1 rounded-[2px] border border-ink bg-paper-50 text-ink">
                                 TOP
                               </span>
                             )}
@@ -2208,7 +2208,7 @@ function ExpressionPanel() {
                     {sim.mode === 'infix' ? (
                       <div>
                         <span className={LABEL}>Postfix Output Built So Far</span>
-                        <div className="min-h-10 rounded-[2px] border-2 border-[#111111] bg-[#F6F2EB] px-3 py-2 font-mono text-sm font-bold">
+                        <div className="min-h-10 rounded-[2px] border-2 border-ink bg-paper-50 px-3 py-2 font-mono text-sm font-bold">
                           {step.postfix || '—'}
                         </div>
                       </div>
@@ -2216,23 +2216,23 @@ function ExpressionPanel() {
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                         <div>
                           <span className={LABEL}>Current Computation</span>
-                          <div className="min-h-10 rounded-[2px] border-2 border-[#111111] bg-[#F6F2EB] px-3 py-2 font-mono text-sm font-bold">
+                          <div className="min-h-10 rounded-[2px] border-2 border-ink bg-paper-50 px-3 py-2 font-mono text-sm font-bold">
                             {step.evaluation || '—'}
                           </div>
                         </div>
                         <div>
                           <span className={LABEL}>Final Result</span>
-                          <div className="min-h-10 rounded-[2px] border-2 border-[#111111] bg-[#F5B700] px-3 py-2 font-heading text-2xl font-bold leading-none flex items-center">
+                          <div className="min-h-10 rounded-[2px] border-2 border-ink bg-saffron px-3 py-2 font-heading text-2xl font-bold leading-none flex items-center">
                             {step.result !== null ? step.result : '—'}
                           </div>
                         </div>
                       </div>
                     )}
 
-                    <div className="max-h-44 overflow-y-auto rounded-[2px] border-2 border-[#111111] bg-[#F6F2EB]">
-                      <table className="w-full border-collapse text-left font-mono text-[11px]">
+                    <div className="max-h-44 overflow-y-auto rounded-[2px] border-2 border-ink bg-paper-50">
+                      <table className="w-full border-collapse text-left font-mono text-xs">
                         <thead>
-                          <tr className="border-b-2 border-[#111111] bg-[#DCD2C6] font-tech uppercase text-[#102D69]">
+                          <tr className="border-b-2 border-ink bg-paper-200 font-tech uppercase text-cobalt">
                             <th className="p-1.5">Token</th>
                             <th className="p-1.5">Stack</th>
                             <th className="p-1.5">{sim.mode === 'infix' ? 'Postfix' : 'Eval'}</th>
@@ -2242,7 +2242,7 @@ function ExpressionPanel() {
                           {history.map((h, hIdx) => (
                             <tr
                               key={hIdx}
-                              className={`border-b border-[#111111]/20 ${hIdx === idx ? 'bg-[#F5B700]/45 font-bold' : ''}`}
+                              className={`border-b border-ink/20 ${hIdx === idx ? 'bg-saffron/45 font-bold' : ''}`}
                             >
                               <td className="p-1.5">{h.token ?? 'START'}</td>
                               <td className="p-1.5">[{h.stack.join(', ')}]</td>
@@ -2276,21 +2276,21 @@ export default function DataStructSim() {
   return (
     <section className="space-y-4">
       <div className={CARD}>
-        <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b-2 border-[#111111]">
+        <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b-2 border-ink">
           <div>
             <div className="flex flex-wrap items-center gap-2">
               <h2 className="font-heading text-2xl sm:text-3xl font-bold uppercase leading-none tracking-wide">
                 Data Structures Simulator
               </h2>
-              <span className="inline-flex items-center px-2 py-0.5 rounded-[2px] border-2 border-[#111111] bg-[#F5B700] font-mono text-xs font-bold">
+              <span className="inline-flex items-center px-2 py-0.5 rounded-[2px] border-2 border-ink bg-saffron font-mono text-xs font-bold">
                 BCS304
               </span>
             </div>
-            <p className="font-sans text-xs text-[#111111]/80 mt-1">
+            <p className="font-sans text-xs text-ink/80 mt-1">
               Step-by-step linear structures, trees, heaps, hashing, and expression stack animations.
             </p>
           </div>
-          <span className="px-2.5 py-1 rounded-[2px] border-2 border-[#111111] bg-[#E6DED4] font-tech text-xs font-bold uppercase tracking-wider text-[#102D69]">
+          <span className="px-2.5 py-1 rounded-[2px] border-2 border-ink bg-paper font-tech text-xs font-bold uppercase tracking-wider text-cobalt">
             {activeMeta.hint}
           </span>
         </div>
@@ -2306,7 +2306,7 @@ export default function DataStructSim() {
                 aria-pressed={active}
                 onClick={() => setSection(item.id)}
                 className={`${BTN} ${
-                  active ? 'bg-[#102D69] text-[#F6F2EB]' : 'bg-[#E6DED4] hover:bg-[#F5B700]'
+                  active ? 'bg-cobalt text-paper-50' : 'bg-paper hover:bg-saffron'
                 }`}
               >
                 <Icon className="w-3.5 h-3.5" />

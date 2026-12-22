@@ -47,17 +47,17 @@ import {
 } from '../../feedback/feedbackUtils';
 
 const FIELD_CLASS =
-  'w-full px-3 py-2 bg-[#E6DED4] border-2 border-[#111111] rounded-[2px] text-sm font-sans focus:outline-none focus:bg-[#F6F2EB]';
-const LABEL_CLASS = 'block font-tech text-[11px] font-bold uppercase tracking-wider';
+  'w-full px-3 py-2 bg-paper border-2 border-ink rounded-[2px] text-sm font-sans focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cobalt focus:bg-paper-50';
+const LABEL_CLASS = 'block font-tech text-xs font-bold uppercase tracking-wider';
 const BUTTON_CLASS =
-  'btn-print inline-flex items-center gap-1.5 px-3 py-2 rounded-[2px] border-2 border-[#111111] font-tech text-xs font-bold uppercase tracking-wider cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed';
+  'btn-print inline-flex items-center gap-1.5 px-3 py-2 rounded-[2px] border-2 border-ink font-tech text-xs font-bold uppercase tracking-wider cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed';
 const SMALL_BUTTON_CLASS =
-  'inline-flex items-center gap-1 px-2 py-1 rounded-[2px] border-2 border-[#111111] shadow-print-sm bg-[#F6F2EB] font-tech text-[11px] font-bold uppercase tracking-wider cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed';
+  'inline-flex items-center gap-1 px-2 py-1 rounded-[2px] border-2 border-ink shadow-print-sm bg-paper-50 font-tech text-xs font-bold uppercase tracking-wider cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed';
 
 const STATUS_STYLES = {
-  open: 'bg-[#102D69] text-[#F6F2EB]',
-  upcoming: 'bg-[#F5B700] text-[#111111]',
-  closed: 'bg-[#DCD2C6] text-[#111111]'
+  open: 'bg-cobalt text-paper-50',
+  upcoming: 'bg-saffron text-ink',
+  closed: 'bg-paper-200 text-ink'
 };
 // Rating fills, low to high, in the print palette, with the ink that reads on each.
 const SCALE_FILLS = {
@@ -77,7 +77,7 @@ const SCALE_FILLS = {
 
 function Badge({ className, children }) {
   return (
-    <span className={`px-1.5 py-0.5 border border-[#111111] rounded-[2px] font-tech text-[10px] font-bold uppercase tracking-wider ${className}`}>
+    <span className={`px-1.5 py-0.5 border border-ink rounded-[2px] font-tech text-xs font-bold uppercase tracking-wider ${className}`}>
       {children}
     </span>
   );
@@ -88,7 +88,7 @@ function DistributionBar({ distribution, scale }) {
   const total = scale.reduce((sum, s) => sum + (distribution?.[s.value] || 0), 0);
   const label = scale.map((s) => `${s.label}: ${distribution?.[s.value] || 0}`).join(', ');
   return (
-    <div role="img" aria-label={label} className="flex h-5 w-full border-2 border-[#111111] rounded-[2px] bg-[#F6F2EB] overflow-hidden">
+    <div role="img" aria-label={label} className="flex h-5 w-full border-2 border-ink rounded-[2px] bg-paper-50 overflow-hidden">
       {total > 0 &&
         scale.map((s, i) => {
           const count = distribution?.[s.value] || 0;
@@ -97,7 +97,7 @@ function DistributionBar({ distribution, scale }) {
             <div
               key={s.value}
               title={`${s.value} · ${s.label}: ${count}`}
-              className="h-full border-r border-[#111111] last:border-r-0 flex items-center justify-center font-tech text-[10px] font-bold"
+              className="h-full border-r border-ink last:border-r-0 flex items-center justify-center font-tech text-xs font-bold"
               style={{ width: `${(count / total) * 100}%`, backgroundColor: fills[i][0], color: fills[i][1] }}
             >
               {count}
@@ -111,10 +111,10 @@ function DistributionBar({ distribution, scale }) {
 function ScaleLegend({ scale }) {
   const fills = SCALE_FILLS[scale.length];
   return (
-    <div className="flex flex-wrap gap-x-3 gap-y-1 font-tech text-[10px] font-bold uppercase tracking-wider">
+    <div className="flex flex-wrap gap-x-3 gap-y-1 font-tech text-xs font-bold uppercase tracking-wider">
       {scale.map((s, i) => (
         <span key={s.value} className="inline-flex items-center gap-1">
-          <span className="inline-block w-3 h-3 border border-[#111111]" style={{ backgroundColor: fills[i][0] }} />
+          <span className="inline-block w-3 h-3 border border-ink" style={{ backgroundColor: fills[i][0] }} />
           {s.value} {s.label}
         </span>
       ))}
@@ -148,26 +148,26 @@ function ResultsView({ form, results, onBack }) {
             <ArrowLeft className="w-3 h-3" /> All forms
           </button>
           <h3 className="font-heading text-2xl font-bold uppercase tracking-tight leading-none break-words">{form.title}</h3>
-          <p className="text-xs text-[#111111]/75 mt-1 break-words">{describeForm(form)}</p>
+          <p className="text-xs text-ink/75 mt-1 break-words">{describeForm(form)}</p>
         </div>
-        <button type="button" onClick={exportCsv} disabled={!results.visible} className={`${BUTTON_CLASS} bg-[#F6F2EB] text-[#111111]`}>
+        <button type="button" onClick={exportCsv} disabled={!results.visible} className={`${BUTTON_CLASS} bg-paper-50 text-ink`}>
           <Download className="w-3.5 h-3.5" /> Export CSV
         </button>
       </div>
 
-      <div className="grid grid-cols-2 gap-px border-2 border-[#111111] bg-[#111111] max-w-sm">
-        <div className="bg-[#F6F2EB] px-3 py-2">
-          <div className="font-tech text-[10px] font-bold uppercase tracking-wider text-[#111111]/60">Answers</div>
+      <div className="grid grid-cols-2 gap-px border-2 border-ink bg-ink max-w-sm">
+        <div className="bg-paper-50 px-3 py-2">
+          <div className="font-tech text-xs font-bold uppercase tracking-wider text-ink/65">Answers</div>
           <div className="font-heading text-4xl font-bold leading-none">{results.responseCount}</div>
         </div>
-        <div className="bg-[#F6F2EB] px-3 py-2">
-          <div className="font-tech text-[10px] font-bold uppercase tracking-wider text-[#111111]/60">Status</div>
+        <div className="bg-paper-50 px-3 py-2">
+          <div className="font-tech text-xs font-bold uppercase tracking-wider text-ink/65">Status</div>
           <div className="font-heading text-4xl font-bold leading-none uppercase">{STATUS_LABELS[results.status] || results.status}</div>
         </div>
       </div>
 
       {!results.visible ? (
-        <div className="p-3 border-2 border-[#111111] rounded-[2px] bg-[#E6DED4] text-sm flex items-start gap-2">
+        <div className="p-3 border-2 border-ink rounded-[2px] bg-paper text-sm flex items-start gap-2">
           <Lock className="w-4 h-4 shrink-0 mt-0.5" />
           <span>
             Results show once {results.minResponses || MIN_RESPONSES} people have answered or the form is closed. In a small class a
@@ -181,7 +181,7 @@ function ResultsView({ form, results, onBack }) {
             {items.map((item, index) => (
               <li
                 key={item.id || index}
-                className="border-2 border-[#111111] rounded-[2px] bg-[#F6F2EB] p-3 grid gap-3 sm:grid-cols-[1fr_auto] items-center min-w-0"
+                className="border-2 border-ink rounded-[2px] bg-paper-50 p-3 grid gap-3 sm:grid-cols-[1fr_auto] items-center min-w-0"
               >
                 <div className="min-w-0 space-y-2">
                   <p className="text-sm break-words">
@@ -193,7 +193,7 @@ function ResultsView({ form, results, onBack }) {
                 <div className="text-right sm:min-w-[5.5rem]">
                   <span className="font-heading text-4xl font-bold leading-none">{item.average ?? '—'}</span>
                   <span className="font-tech text-xs font-bold"> / {scale.length}</span>
-                  <div className="font-tech text-[10px] font-bold uppercase tracking-wider text-[#111111]/60">{item.count} ratings</div>
+                  <div className="font-tech text-xs font-bold uppercase tracking-wider text-ink/65">{item.count} ratings</div>
                 </div>
               </li>
             ))}
@@ -203,13 +203,13 @@ function ResultsView({ form, results, onBack }) {
               Comments ({results.comments?.length || 0})
             </h4>
             {results.comments?.length ? (
-              <ul className="divide-y divide-[#111111]/20 border-2 border-[#111111] rounded-[2px] bg-[#F6F2EB] text-sm">
+              <ul className="divide-y divide-ink/20 border-2 border-ink rounded-[2px] bg-paper-50 text-sm">
                 {results.comments.map((comment, index) => (
                   <li key={index} className="px-3 py-2 whitespace-pre-line break-words">{comment}</li>
                 ))}
               </ul>
             ) : (
-              <p className="text-xs text-[#111111]/70">No comments.</p>
+              <p className="text-xs text-ink/70">No comments.</p>
             )}
           </section>
         </>
@@ -244,13 +244,13 @@ function Editor({ editor, myCourses, busy, onChange, onSave, onCancel }) {
     <form
       onSubmit={onSave}
       aria-label={editor.mode === 'add' ? `New ${KIND_LABELS[data.kind]} form` : 'Edit form'}
-      className="border-2 border-[#111111] rounded-[2px] bg-[#E6DED4] p-3 sm:p-4 space-y-3 min-w-0"
+      className="border-2 border-ink rounded-[2px] bg-paper p-3 sm:p-4 space-y-3 min-w-0"
     >
       <div className="flex items-center justify-between gap-2">
         <h3 className="font-tech text-sm font-bold uppercase tracking-wider">
           {editor.mode === 'add' ? `New ${isExit ? 'course exit survey' : 'stakeholder form'}` : 'Edit form'}
         </h3>
-        <button type="button" onClick={onCancel} aria-label="Close form" className="p-0.5 hover:bg-[#111111]/10 rounded-[2px] cursor-pointer">
+        <button type="button" onClick={onCancel} aria-label="Close form" className="p-0.5 hover:bg-ink/10 rounded-[2px] cursor-pointer">
           <X className="w-4 h-4" />
         </button>
       </div>
@@ -283,7 +283,7 @@ function Editor({ editor, myCourses, busy, onChange, onSave, onCancel }) {
                   <option key={c.code} value={c.code}>{`${c.title} (${c.scheme} scheme)`}</option>
                 ))}
               </datalist>
-              <p className="text-[11px] text-[#111111]/70">
+              <p className="text-xs text-ink/70">
                 {courses.length ? 'Pick one of the semester’s VTU courses or type an elective code.' : 'Enter the section first to see its courses.'}
               </p>
             </div>
@@ -323,7 +323,7 @@ function Editor({ editor, myCourses, busy, onChange, onSave, onCancel }) {
       {isExit ? (
         <fieldset className="space-y-2 min-w-0">
           <legend className={LABEL_CLASS}>Course outcomes</legend>
-          <p className="text-[11px] text-[#111111]/70">
+          <p className="text-xs text-ink/70">
             Students rate each CO 1 (low) to 3 (high): “How well did this course help you achieve …”. Empty rows are left out.
           </p>
           {data.cos.map((co, index) => (
@@ -342,7 +342,7 @@ function Editor({ editor, myCourses, busy, onChange, onSave, onCancel }) {
       ) : (
         <fieldset className="space-y-2 min-w-0">
           <legend className={LABEL_CLASS}>Statements (up to {MAX_QUESTIONS})</legend>
-          <p className="text-[11px] text-[#111111]/70">
+          <p className="text-xs text-ink/70">
             Each is rated 1 (strongly disagree) to 5 (strongly agree). A comment box is always added at the end.
           </p>
           {data.questions.map((question, index) => (
@@ -361,11 +361,11 @@ function Editor({ editor, myCourses, busy, onChange, onSave, onCancel }) {
       )}
 
       <div className="flex flex-wrap gap-2">
-        <button type="submit" disabled={busy} className={`${BUTTON_CLASS} bg-[#102D69] text-[#F6F2EB]`}>
+        <button type="submit" disabled={busy} className={`${BUTTON_CLASS} bg-cobalt text-paper-50`}>
           <Save className="w-3.5 h-3.5" />
           <span>{busy ? 'Saving...' : editor.mode === 'add' ? 'Create form' : 'Save changes'}</span>
         </button>
-        <button type="button" onClick={onCancel} className={`${BUTTON_CLASS} bg-[#F6F2EB] text-[#111111]`}>
+        <button type="button" onClick={onCancel} className={`${BUTTON_CLASS} bg-paper-50 text-ink`}>
           Cancel
         </button>
       </div>
@@ -534,17 +534,17 @@ export default function FeedbackPanel({ token, me, onSessionExpired, onPasswordC
   function renderForm(form) {
     const link = form.kind === 'stakeholder' ? shareLink(window.location.origin, form.id) : '';
     return (
-      <li key={form.id} className="border-2 border-[#111111] rounded-[2px] bg-[#F6F2EB] p-3 space-y-2 min-w-0">
+      <li key={form.id} className="border-2 border-ink rounded-[2px] bg-paper-50 p-3 space-y-2 min-w-0">
         <div className="flex flex-wrap items-start justify-between gap-2 min-w-0">
           <div className="min-w-0 space-y-1">
             <div className="flex flex-wrap gap-1.5">
-              <Badge className={STATUS_STYLES[form.status] || 'bg-[#E6DED4]'}>{STATUS_LABELS[form.status] || form.status}</Badge>
-              <Badge className="bg-[#E6DED4]">
+              <Badge className={STATUS_STYLES[form.status] || 'bg-paper'}>{STATUS_LABELS[form.status] || form.status}</Badge>
+              <Badge className="bg-paper">
                 {form.responseCount} {form.responseCount === 1 ? 'answer' : 'answers'}
               </Badge>
             </div>
             <h4 className="font-semibold text-sm break-words">{form.title}</h4>
-            <p className="text-xs text-[#111111]/75 break-words">
+            <p className="text-xs text-ink/75 break-words">
               {describeForm(form)} · {form.opensAt} to {form.closesAt}
               {isHod && form.ownerName ? ` · by ${form.ownerName}` : ''}
             </p>
@@ -564,7 +564,7 @@ export default function FeedbackPanel({ token, me, onSessionExpired, onPasswordC
               </button>
             )}
             {form.responseCount === 0 && (
-              <button type="button" onClick={() => handleDelete(form)} disabled={busy} className={`${SMALL_BUTTON_CLASS} text-[#991B1B]`} aria-label={`Delete ${form.title}`}>
+              <button type="button" onClick={() => handleDelete(form)} disabled={busy} className={`${SMALL_BUTTON_CLASS} text-danger`} aria-label={`Delete ${form.title}`}>
                 <Trash2 className="w-3 h-3" /> Delete
               </button>
             )}
@@ -572,7 +572,7 @@ export default function FeedbackPanel({ token, me, onSessionExpired, onPasswordC
         </div>
         {link && form.status !== 'closed' && (
           <div className="flex flex-wrap items-center gap-2 min-w-0">
-            <code className="flex-1 min-w-0 px-2 py-1 border-2 border-[#111111] rounded-[2px] bg-[#E6DED4] font-mono text-xs break-all select-all">{link}</code>
+            <code className="flex-1 min-w-0 px-2 py-1 border-2 border-ink rounded-[2px] bg-paper font-mono text-xs break-all select-all">{link}</code>
             <button type="button" onClick={() => copyLink(form)} className={SMALL_BUTTON_CLASS} aria-label={`Copy link to ${form.title}`}>
               <Copy className="w-3 h-3" /> {copiedId === form.id ? 'Copied' : 'Copy'}
             </button>
@@ -585,31 +585,31 @@ export default function FeedbackPanel({ token, me, onSessionExpired, onPasswordC
   return (
     <section
       aria-labelledby="feedback-title"
-      className="border-2 border-[#111111] rounded-[2px] bg-[#F6F2EB] shadow-print p-4 sm:p-5 space-y-5 min-w-0"
+      className="border-2 border-ink rounded-[2px] bg-paper-50 shadow-print p-4 sm:p-5 space-y-5 min-w-0"
     >
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
-          <div className="inline-flex items-center gap-1.5 font-tech text-[11px] font-bold uppercase tracking-widest px-2 py-0.5 bg-[#F5B700] border border-[#111111] rounded-[2px]">
+          <div className="inline-flex items-center gap-1.5 font-tech text-xs font-bold uppercase tracking-widest px-2 py-0.5 bg-saffron border border-ink rounded-[2px]">
             <MessageSquareText className="w-3.5 h-3.5" />
             <span>NBA · INDIRECT ASSESSMENT</span>
           </div>
           <h2 id="feedback-title" className="font-heading text-3xl font-bold uppercase tracking-tight leading-none mt-2">
             Feedback
           </h2>
-          <p className="text-xs text-[#111111]/75 mt-1">
+          <p className="text-xs text-ink/75 mt-1">
             Course exit survey results feed the CO-PO attainment tool as indirect attainment. Every answer is anonymous.
             {isHod ? ' You see every faculty member’s forms.' : ''}
           </p>
         </div>
         {!results && (
           <div className="flex flex-wrap gap-2">
-            <button type="button" onClick={refresh} disabled={loading || busy} className={`${BUTTON_CLASS} bg-[#F6F2EB] text-[#111111]`}>
+            <button type="button" onClick={refresh} disabled={loading || busy} className={`${BUTTON_CLASS} bg-paper-50 text-ink`}>
               <RefreshCw className="w-3.5 h-3.5" /> Refresh
             </button>
-            <button type="button" onClick={() => startAdd('course-exit')} disabled={busy || Boolean(editor)} className={`${BUTTON_CLASS} bg-[#102D69] text-[#F6F2EB]`}>
+            <button type="button" onClick={() => startAdd('course-exit')} disabled={busy || Boolean(editor)} className={`${BUTTON_CLASS} bg-cobalt text-paper-50`}>
               <Plus className="w-3.5 h-3.5" /> Course exit survey
             </button>
-            <button type="button" onClick={() => startAdd('stakeholder')} disabled={busy || Boolean(editor)} className={`${BUTTON_CLASS} bg-[#F6F2EB] text-[#111111]`}>
+            <button type="button" onClick={() => startAdd('stakeholder')} disabled={busy || Boolean(editor)} className={`${BUTTON_CLASS} bg-paper-50 text-ink`}>
               <Plus className="w-3.5 h-3.5" /> Stakeholder form
             </button>
           </div>
@@ -617,13 +617,13 @@ export default function FeedbackPanel({ token, me, onSessionExpired, onPasswordC
       </div>
 
       {errorMessage && (
-        <div role="alert" className="p-3 border-2 border-[#111111] rounded-[2px] bg-[#FEF2F2] text-xs text-[#991B1B] font-medium flex items-start gap-2">
+        <div role="alert" className="p-3 border-2 border-ink rounded-[2px] bg-danger-bg-soft text-xs text-danger font-medium flex items-start gap-2">
           <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" />
           <span className="break-words">{errorMessage}</span>
         </div>
       )}
       {notice && (
-        <div role="status" className="p-3 border-2 border-[#111111] rounded-[2px] bg-[#F0FDF4] text-xs text-[#166534] font-medium">
+        <div role="status" className="p-3 border-2 border-ink rounded-[2px] bg-success-bg text-xs text-success font-medium">
           {notice}
         </div>
       )}
@@ -643,7 +643,7 @@ export default function FeedbackPanel({ token, me, onSessionExpired, onPasswordC
             />
           )}
 
-          {loading && <p className="font-tech text-xs font-bold uppercase tracking-widest text-[#102D69]">Loading forms...</p>}
+          {loading && <p className="font-tech text-xs font-bold uppercase tracking-widest text-cobalt">Loading forms...</p>}
 
           {!loading && (
             <>
@@ -652,7 +652,7 @@ export default function FeedbackPanel({ token, me, onSessionExpired, onPasswordC
                 {courseExit.length ? (
                   <ul className="space-y-3 min-w-0">{courseExit.map(renderForm)}</ul>
                 ) : (
-                  <p className="text-xs text-[#111111]/70">
+                  <p className="text-xs text-ink/70">
                     None yet. While it is open, a course exit survey appears in the college profile of every student in its section.
                   </p>
                 )}
@@ -662,7 +662,7 @@ export default function FeedbackPanel({ token, me, onSessionExpired, onPasswordC
                 {stakeholder.length ? (
                   <ul className="space-y-3 min-w-0">{stakeholder.map(renderForm)}</ul>
                 ) : (
-                  <p className="text-xs text-[#111111]/70">
+                  <p className="text-xs text-ink/70">
                     None yet. Stakeholder forms collect feedback from alumni, employers and parents through a public link, with no sign-in.
                   </p>
                 )}

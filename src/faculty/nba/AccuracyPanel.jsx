@@ -4,11 +4,11 @@ import { routeApiError, formatDateTime } from '../portalUtils';
 import { fetchContentReview, setContentReview } from './dashboardApi';
 
 const BUTTON_CLASS =
-  'btn-print inline-flex items-center gap-1.5 px-3 py-2 rounded-[2px] border-2 border-[#111111] font-tech text-xs font-bold uppercase tracking-wider cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed';
+  'btn-print inline-flex items-center gap-1.5 px-3 py-2 rounded-[2px] border-2 border-ink font-tech text-xs font-bold uppercase tracking-wider cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed';
 const SMALL_BUTTON_CLASS =
-  'btn-print inline-flex items-center gap-1 px-2 py-1 rounded-[2px] border-2 border-[#111111] font-tech text-[11px] font-bold uppercase tracking-wider cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed';
+  'btn-print inline-flex items-center gap-1 px-2 py-1 rounded-[2px] border-2 border-ink font-tech text-xs font-bold uppercase tracking-wider cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed';
 const FIELD_CLASS =
-  'w-full px-3 py-2 bg-[#E6DED4] border-2 border-[#111111] rounded-[2px] text-sm font-sans focus:outline-none focus:bg-[#F6F2EB]';
+  'w-full px-3 py-2 bg-paper border-2 border-ink rounded-[2px] text-sm font-sans focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cobalt focus:bg-paper-50';
 
 const MAX_NOTE = 500;
 
@@ -33,9 +33,9 @@ const FILTERS = [
 ];
 
 const STATUS_STYLE = {
-  unchecked: { label: 'Unchecked', className: 'bg-[#DCD2C6] text-[#111111]' },
-  confirmed: { label: 'Confirmed', className: 'bg-[#102D69] text-[#F6F2EB]' },
-  flagged: { label: 'Flagged', className: 'bg-[#F5B700] text-[#111111]' }
+  unchecked: { label: 'Unchecked', className: 'bg-paper-200 text-ink' },
+  confirmed: { label: 'Confirmed', className: 'bg-cobalt text-paper-50' },
+  flagged: { label: 'Flagged', className: 'bg-saffron text-ink' }
 };
 
 const EMPTY_COUNTS = { unchecked: 0, confirmed: 0, flagged: 0 };
@@ -129,30 +129,30 @@ export default function AccuracyPanel({ token, onSessionExpired, onPasswordChang
   return (
     <section
       aria-labelledby="accuracy-title"
-      className="border-2 border-[#111111] rounded-[2px] bg-[#F6F2EB] shadow-print p-4 sm:p-5 space-y-5 min-w-0"
+      className="border-2 border-ink rounded-[2px] bg-paper-50 shadow-print p-4 sm:p-5 space-y-5 min-w-0"
     >
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
-          <div className="inline-flex items-center gap-1.5 font-tech text-[11px] font-bold uppercase tracking-widest px-2 py-0.5 bg-[#F5B700] border border-[#111111] rounded-[2px]">
+          <div className="inline-flex items-center gap-1.5 font-tech text-xs font-bold uppercase tracking-widest px-2 py-0.5 bg-saffron border border-ink rounded-[2px]">
             <ClipboardCheck className="w-3.5 h-3.5" />
             <span>NBA READINESS</span>
           </div>
           <h2 id="accuracy-title" className="font-heading text-3xl font-bold uppercase tracking-tight leading-none mt-2">
             Accuracy check
           </h2>
-          <p className="text-xs text-[#111111]/75 mt-1 max-w-2xl">
+          <p className="text-xs text-ink/75 mt-1 max-w-2xl">
             Confirm each claim on the public site, or flag it with a note. A mark is cleared automatically when the
             record changes. This page never changes the content; use the Edit links to correct it.
           </p>
         </div>
-        <button type="button" onClick={refresh} disabled={loading} className={`${BUTTON_CLASS} bg-[#F6F2EB] text-[#111111]`}>
+        <button type="button" onClick={refresh} disabled={loading} className={`${BUTTON_CLASS} bg-paper-50 text-ink`}>
           <RefreshCw className="w-3.5 h-3.5" />
           <span>Refresh</span>
         </button>
       </div>
 
       {errorMessage && (
-        <div role="alert" className="p-3 border-2 border-[#111111] rounded-[2px] bg-[#FEF2F2] text-xs text-[#991B1B] font-medium flex items-start gap-2">
+        <div role="alert" className="p-3 border-2 border-ink rounded-[2px] bg-danger-bg-soft text-xs text-danger font-medium flex items-start gap-2">
           <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" />
           <span className="break-words">{errorMessage}</span>
         </div>
@@ -165,12 +165,12 @@ export default function AccuracyPanel({ token, onSessionExpired, onPasswordChang
             type="button"
             onClick={() => setFilter(status)}
             aria-pressed={filter === status}
-            className={`btn-print text-left border-2 border-[#111111] rounded-[2px] p-2 sm:p-3 cursor-pointer ${
-              filter === status ? 'bg-[#E6DED4] shadow-print-sm' : 'bg-[#F6F2EB]'
+            className={`btn-print text-left border-2 border-ink rounded-[2px] p-2 sm:p-3 cursor-pointer ${
+              filter === status ? 'bg-paper shadow-print-sm' : 'bg-paper-50'
             }`}
           >
             <span className="block font-heading text-4xl sm:text-5xl font-bold leading-none">{counts[status]}</span>
-            <span className="block font-tech text-[11px] font-bold uppercase tracking-wider mt-1">
+            <span className="block font-tech text-xs font-bold uppercase tracking-wider mt-1">
               {STATUS_STYLE[status].label}
             </span>
           </button>
@@ -178,9 +178,9 @@ export default function AccuracyPanel({ token, onSessionExpired, onPasswordChang
       </div>
 
       {total > 0 && (
-        <div aria-hidden="true" className="h-3 border-2 border-[#111111] rounded-[2px] bg-[#DCD2C6] flex overflow-hidden">
-          <div className="bg-[#102D69]" style={{ width: `${(counts.confirmed / total) * 100}%` }} />
-          <div className="bg-[#F5B700]" style={{ width: `${(counts.flagged / total) * 100}%` }} />
+        <div aria-hidden="true" className="h-3 border-2 border-ink rounded-[2px] bg-paper-200 flex overflow-hidden">
+          <div className="bg-cobalt" style={{ width: `${(counts.confirmed / total) * 100}%` }} />
+          <div className="bg-saffron" style={{ width: `${(counts.flagged / total) * 100}%` }} />
         </div>
       )}
 
@@ -192,7 +192,7 @@ export default function AccuracyPanel({ token, onSessionExpired, onPasswordChang
             onClick={() => setFilter(option.value)}
             aria-pressed={filter === option.value}
             className={`${SMALL_BUTTON_CLASS} ${
-              filter === option.value ? 'bg-[#102D69] text-[#F6F2EB]' : 'bg-[#DCD2C6] text-[#111111]'
+              filter === option.value ? 'bg-cobalt text-paper-50' : 'bg-paper-200 text-ink'
             }`}
           >
             <span>{option.label}</span>
@@ -201,13 +201,13 @@ export default function AccuracyPanel({ token, onSessionExpired, onPasswordChang
         ))}
       </div>
 
-      {loading && <p className="font-tech text-xs font-bold uppercase tracking-widest text-[#102D69]">Loading checklist...</p>}
+      {loading && <p className="font-tech text-xs font-bold uppercase tracking-widest text-cobalt">Loading checklist...</p>}
 
       {!loading && total === 0 && !errorMessage && (
-        <p className="text-xs text-[#111111]/70">Nothing to check yet.</p>
+        <p className="text-xs text-ink/70">Nothing to check yet.</p>
       )}
       {!loading && total > 0 && groups.length === 0 && (
-        <p className="text-xs text-[#111111]/70">No {filter} items.</p>
+        <p className="text-xs text-ink/70">No {filter} items.</p>
       )}
 
       <div className="space-y-5 min-w-0">
@@ -215,21 +215,21 @@ export default function AccuracyPanel({ token, onSessionExpired, onPasswordChang
           const confirmed = group.all.filter((item) => item.status === 'confirmed').length;
           return (
             <div key={group.collection} className="space-y-2 min-w-0">
-              <div className="flex flex-wrap items-end justify-between gap-2 border-b-2 border-[#111111] pb-1">
+              <div className="flex flex-wrap items-end justify-between gap-2 border-b-2 border-ink pb-1">
                 <div className="min-w-0">
                   <h3 className="font-heading text-2xl font-bold uppercase tracking-tight leading-none">{group.title}</h3>
-                  <p className="font-tech text-[11px] font-bold uppercase tracking-wider text-[#111111]/70">
+                  <p className="font-tech text-xs font-bold uppercase tracking-wider text-ink/70">
                     {confirmed} of {group.all.length} confirmed
                   </p>
                 </div>
                 <div className="flex flex-wrap items-center gap-2">
                   {group.edit.viaChat && (
-                    <span className="text-[11px] text-[#111111]/75">Changed through the Updates chat</span>
+                    <span className="text-xs text-ink/75">Changed through the Updates chat</span>
                   )}
                   <button
                     type="button"
                     onClick={() => onNavigate?.(group.edit.section)}
-                    className={`${SMALL_BUTTON_CLASS} bg-[#F6F2EB] text-[#111111]`}
+                    className={`${SMALL_BUTTON_CLASS} bg-paper-50 text-ink`}
                   >
                     <span>{group.edit.viaChat ? 'Open Updates' : `Edit in ${group.edit.label}`}</span>
                     <ArrowRight className="w-3 h-3" />
@@ -244,28 +244,28 @@ export default function AccuracyPanel({ token, onSessionExpired, onPasswordChang
                   const style = STATUS_STYLE[item.status] || STATUS_STYLE.unchecked;
                   const isFlagging = flagging?.key === key;
                   return (
-                    <li key={key} className="border-2 border-[#111111] rounded-[2px] bg-[#F6F2EB] p-3 min-w-0 space-y-2">
+                    <li key={key} className="border-2 border-ink rounded-[2px] bg-paper-50 p-3 min-w-0 space-y-2">
                       <div className="flex flex-wrap items-start justify-between gap-2 min-w-0">
                         <div className="min-w-0 space-y-1 flex-1">
                           <div className="flex flex-wrap items-center gap-1.5">
-                            <span className={`font-tech text-[10px] font-bold uppercase tracking-wider px-1.5 py-0.5 border border-[#111111] rounded-[2px] ${style.className}`}>
+                            <span className={`font-tech text-xs font-bold uppercase tracking-wider px-1.5 py-0.5 border border-ink rounded-[2px] ${style.className}`}>
                               {style.label}
                             </span>
                             {item.changedSinceReview && (
-                              <span className="font-tech text-[10px] font-bold uppercase tracking-wider px-1.5 py-0.5 border border-[#111111] rounded-[2px] bg-[#E6DED4]">
+                              <span className="font-tech text-xs font-bold uppercase tracking-wider px-1.5 py-0.5 border border-ink rounded-[2px] bg-paper">
                                 Changed since last check
                               </span>
                             )}
                           </div>
                           <h4 className="font-semibold text-sm break-words">{item.label}</h4>
-                          {item.text && <p className="text-xs text-[#111111]/80 break-words">{item.text}</p>}
+                          {item.text && <p className="text-xs text-ink/80 break-words">{item.text}</p>}
                           {item.status !== 'unchecked' && (
-                            <p className="font-tech text-[11px] font-bold uppercase tracking-wider text-[#111111]/70">
+                            <p className="font-tech text-xs font-bold uppercase tracking-wider text-ink/70">
                               {style.label} by {item.by || 'unknown'} · {formatDateTime(item.at)}
                             </p>
                           )}
                           {item.note && (
-                            <p className="text-xs border-l-4 border-[#F5B700] pl-2 break-words whitespace-pre-line">{item.note}</p>
+                            <p className="text-xs border-l-4 border-saffron pl-2 break-words whitespace-pre-line">{item.note}</p>
                           )}
                         </div>
                         <div className="flex flex-wrap gap-2 shrink-0">
@@ -275,7 +275,7 @@ export default function AccuracyPanel({ token, onSessionExpired, onPasswordChang
                               onClick={() => mark(item, 'confirmed')}
                               disabled={busy}
                               aria-label={`Confirm ${item.label}`}
-                              className={`${SMALL_BUTTON_CLASS} bg-[#102D69] text-[#F6F2EB]`}
+                              className={`${SMALL_BUTTON_CLASS} bg-cobalt text-paper-50`}
                             >
                               <Check className="w-3 h-3" />
                               <span>Confirm</span>
@@ -286,7 +286,7 @@ export default function AccuracyPanel({ token, onSessionExpired, onPasswordChang
                             onClick={() => setFlagging({ key, note: item.status === 'flagged' ? item.note : '' })}
                             disabled={busy || isFlagging}
                             aria-label={`${item.status === 'flagged' ? 'Edit flag note for' : 'Flag'} ${item.label}`}
-                            className={`${SMALL_BUTTON_CLASS} bg-[#F5B700] text-[#111111]`}
+                            className={`${SMALL_BUTTON_CLASS} bg-saffron text-ink`}
                           >
                             <Flag className="w-3 h-3" />
                             <span>{item.status === 'flagged' ? 'Edit note' : 'Flag'}</span>
@@ -297,7 +297,7 @@ export default function AccuracyPanel({ token, onSessionExpired, onPasswordChang
                               onClick={() => mark(item, 'unchecked')}
                               disabled={busy}
                               aria-label={`Clear mark on ${item.label}`}
-                              className={`${SMALL_BUTTON_CLASS} bg-[#F6F2EB] text-[#111111]`}
+                              className={`${SMALL_BUTTON_CLASS} bg-paper-50 text-ink`}
                             >
                               <RotateCcw className="w-3 h-3" />
                               <span>Clear</span>
@@ -309,17 +309,17 @@ export default function AccuracyPanel({ token, onSessionExpired, onPasswordChang
                       {isFlagging && (
                         <form
                           onSubmit={(event) => saveFlag(event, item)}
-                          className="border-2 border-[#111111] rounded-[2px] bg-[#E6DED4] p-2 space-y-2"
+                          className="border-2 border-ink rounded-[2px] bg-paper p-2 space-y-2"
                         >
                           <div className="flex items-center justify-between gap-2">
-                            <label htmlFor={`flag-note-${key}`} className="font-tech text-[11px] font-bold uppercase tracking-wider">
+                            <label htmlFor={`flag-note-${key}`} className="font-tech text-xs font-bold uppercase tracking-wider">
                               What is wrong or unproven?
                             </label>
                             <button
                               type="button"
                               onClick={() => setFlagging(null)}
                               aria-label="Close flag form"
-                              className="p-0.5 hover:bg-[#111111]/10 rounded-[2px] cursor-pointer"
+                              className="p-0.5 hover:bg-ink/10 rounded-[2px] cursor-pointer"
                             >
                               <X className="w-4 h-4" />
                             </button>
@@ -333,14 +333,14 @@ export default function AccuracyPanel({ token, onSessionExpired, onPasswordChang
                             className={FIELD_CLASS}
                           />
                           <div className="flex flex-wrap items-center justify-between gap-2">
-                            <span className="font-mono text-[11px] text-[#111111]/70">
+                            <span className="font-mono text-xs text-ink/70">
                               {flagging.note.length}/{MAX_NOTE}
                             </span>
                             <div className="flex gap-2">
                               <button
                                 type="submit"
                                 disabled={busy || !flagging.note.trim()}
-                                className={`${SMALL_BUTTON_CLASS} bg-[#F5B700] text-[#111111]`}
+                                className={`${SMALL_BUTTON_CLASS} bg-saffron text-ink`}
                               >
                                 <Flag className="w-3 h-3" />
                                 <span>{busy ? 'Saving...' : 'Save flag'}</span>
@@ -348,7 +348,7 @@ export default function AccuracyPanel({ token, onSessionExpired, onPasswordChang
                               <button
                                 type="button"
                                 onClick={() => setFlagging(null)}
-                                className={`${SMALL_BUTTON_CLASS} bg-[#F6F2EB] text-[#111111]`}
+                                className={`${SMALL_BUTTON_CLASS} bg-paper-50 text-ink`}
                               >
                                 Cancel
                               </button>

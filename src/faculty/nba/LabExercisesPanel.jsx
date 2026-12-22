@@ -9,10 +9,10 @@ import ContentReviewCard from '../ContentReviewCard';
 import { addOp, newRecordId, removeOp, summarizeFields, updateOp } from '../contentUtils';
 
 const FIELD_CLASS =
-  'w-full px-3 py-2 bg-[#E6DED4] border-2 border-[#111111] rounded-[2px] text-sm font-sans focus:outline-none focus:bg-[#F6F2EB]';
-const LABEL_CLASS = 'block font-tech text-[11px] font-bold uppercase tracking-wider';
+  'w-full px-3 py-2 bg-paper border-2 border-ink rounded-[2px] text-sm font-sans focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cobalt focus:bg-paper-50';
+const LABEL_CLASS = 'block font-tech text-xs font-bold uppercase tracking-wider';
 const BUTTON_CLASS =
-  'btn-print inline-flex items-center gap-1.5 px-3 py-2 rounded-[2px] border-2 border-[#111111] font-tech text-xs font-bold uppercase tracking-wider cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed';
+  'btn-print inline-flex items-center gap-1.5 px-3 py-2 rounded-[2px] border-2 border-ink font-tech text-xs font-bold uppercase tracking-wider cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed';
 
 const LABELS = {
   title: 'Title',
@@ -201,32 +201,32 @@ export default function LabExercisesPanel({ token, onSessionExpired, onPasswordC
   return (
     <section
       aria-labelledby="lab-exercises-title"
-      className="border-2 border-[#111111] rounded-[2px] bg-[#F6F2EB] shadow-print p-4 sm:p-5 space-y-5 min-w-0"
+      className="border-2 border-ink rounded-[2px] bg-paper-50 shadow-print p-4 sm:p-5 space-y-5 min-w-0"
     >
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
-          <div className="inline-flex items-center gap-1.5 font-tech text-[11px] font-bold uppercase tracking-widest px-2 py-0.5 bg-[#F5B700] border border-[#111111] rounded-[2px]">
+          <div className="inline-flex items-center gap-1.5 font-tech text-xs font-bold uppercase tracking-widest px-2 py-0.5 bg-saffron border border-ink rounded-[2px]">
             <FlaskConical className="w-3.5 h-3.5" />
             <span>LAB EXERCISES</span>
           </div>
           <h2 id="lab-exercises-title" className="font-heading text-3xl font-bold uppercase tracking-tight leading-none mt-2">
             Simulator exercises
           </h2>
-          <p className="text-xs text-[#111111]/75 mt-1 max-w-2xl">
+          <p className="text-xs text-ink/75 mt-1 max-w-2xl">
             Set up a simulator on /lab, press Copy exercise link, and paste the link here. Students open the
             exercise from the Exercises tab with your inputs already filled in. Every change waits for approval.
           </p>
         </div>
         <div className="flex flex-wrap gap-2">
-          <a href="/lab?tab=sims" target="_blank" rel="noopener noreferrer" className={`${BUTTON_CLASS} bg-[#F6F2EB] text-[#111111]`}>
+          <a href="/lab?tab=sims" target="_blank" rel="noopener noreferrer" className={`${BUTTON_CLASS} bg-paper-50 text-ink`}>
             <ExternalLink className="w-3.5 h-3.5" />
             <span>Open simulators</span>
           </a>
-          <button type="button" onClick={refresh} disabled={loading || busy} className={`${BUTTON_CLASS} bg-[#F6F2EB] text-[#111111]`}>
+          <button type="button" onClick={refresh} disabled={loading || busy} className={`${BUTTON_CLASS} bg-paper-50 text-ink`}>
             <RefreshCw className="w-3.5 h-3.5" />
             <span>Refresh</span>
           </button>
-          <button type="button" onClick={startAdd} disabled={busy || Boolean(editor)} className={`${BUTTON_CLASS} bg-[#102D69] text-[#F6F2EB]`}>
+          <button type="button" onClick={startAdd} disabled={busy || Boolean(editor)} className={`${BUTTON_CLASS} bg-cobalt text-paper-50`}>
             <Plus className="w-3.5 h-3.5" />
             <span>New exercise</span>
           </button>
@@ -234,13 +234,13 @@ export default function LabExercisesPanel({ token, onSessionExpired, onPasswordC
       </div>
 
       {errorMessage && (
-        <div role="alert" className="p-3 border-2 border-[#111111] rounded-[2px] bg-[#FEF2F2] text-xs text-[#991B1B] font-medium flex items-start gap-2">
+        <div role="alert" className="p-3 border-2 border-ink rounded-[2px] bg-danger-bg-soft text-xs text-danger font-medium flex items-start gap-2">
           <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" />
           <span className="break-words">{errorMessage}</span>
         </div>
       )}
       {notice && (
-        <div role="status" className="p-3 border-2 border-[#111111] rounded-[2px] bg-[#F0FDF4] text-xs text-[#166534] font-medium">
+        <div role="status" className="p-3 border-2 border-ink rounded-[2px] bg-success-bg text-xs text-success font-medium">
           {notice}
         </div>
       )}
@@ -251,13 +251,13 @@ export default function LabExercisesPanel({ token, onSessionExpired, onPasswordC
         <form
           onSubmit={handleSave}
           aria-label={editor.mode === 'add' ? 'New lab exercise' : 'Edit lab exercise'}
-          className="border-2 border-[#111111] rounded-[2px] bg-[#E6DED4] p-3 sm:p-4 space-y-3 min-w-0"
+          className="border-2 border-ink rounded-[2px] bg-paper p-3 sm:p-4 space-y-3 min-w-0"
         >
           <div className="flex items-center justify-between gap-2">
             <h3 className="font-tech text-sm font-bold uppercase tracking-wider">
               {editor.mode === 'add' ? 'New exercise' : 'Edit exercise'}
             </h3>
-            <button type="button" onClick={() => setEditor(null)} aria-label="Close form" className="p-0.5 hover:bg-[#111111]/10 rounded-[2px] cursor-pointer">
+            <button type="button" onClick={() => setEditor(null)} aria-label="Close form" className="p-0.5 hover:bg-ink/10 rounded-[2px] cursor-pointer">
               <X className="w-4 h-4" />
             </button>
           </div>
@@ -322,57 +322,57 @@ export default function LabExercisesPanel({ token, onSessionExpired, onPasswordC
           )}
 
           <div className="flex flex-wrap gap-2">
-            <button type="submit" disabled={busy} className={`${BUTTON_CLASS} bg-[#102D69] text-[#F6F2EB]`}>
+            <button type="submit" disabled={busy} className={`${BUTTON_CLASS} bg-cobalt text-paper-50`}>
               <Save className="w-3.5 h-3.5" />
               <span>{busy ? 'Submitting...' : 'Submit for approval'}</span>
             </button>
-            <button type="button" onClick={() => setEditor(null)} className={`${BUTTON_CLASS} bg-[#F6F2EB] text-[#111111]`}>
+            <button type="button" onClick={() => setEditor(null)} className={`${BUTTON_CLASS} bg-paper-50 text-ink`}>
               <span>Cancel</span>
             </button>
           </div>
         </form>
       )}
 
-      {loading && <p className="font-tech text-xs font-bold uppercase tracking-widest text-[#102D69]">Loading exercises...</p>}
+      {loading && <p className="font-tech text-xs font-bold uppercase tracking-widest text-cobalt">Loading exercises...</p>}
 
       {!loading && (
         <div className="space-y-3 min-w-0">
           <h3 className="font-tech text-sm font-bold uppercase tracking-wider">
-            Published exercises <span className="text-[#111111]/60">({list.length})</span>
+            Published exercises <span className="text-ink/65">({list.length})</span>
           </h3>
           {list.length === 0 ? (
-            <p className="text-xs text-[#111111]/70">None yet. Add one with New exercise.</p>
+            <p className="text-xs text-ink/70">None yet. Add one with New exercise.</p>
           ) : (
             <ul className="space-y-3 min-w-0">
               {list.map((item) => {
                 const href = exerciseHref(item);
                 return (
-                  <li key={item.id} className="border-2 border-[#111111] rounded-[2px] bg-[#F6F2EB] p-3 min-w-0">
+                  <li key={item.id} className="border-2 border-ink rounded-[2px] bg-paper-50 p-3 min-w-0">
                     <div className="flex flex-wrap items-start justify-between gap-2 min-w-0">
                       <div className="min-w-0 space-y-1">
                         <div className="flex flex-wrap items-center gap-2">
                           {item.course && (
-                            <span className="px-1.5 py-0.5 border border-[#111111] rounded-[2px] bg-[#102D69] text-[#F6F2EB] font-mono text-[10px] font-bold">
+                            <span className="px-1.5 py-0.5 border border-ink rounded-[2px] bg-cobalt text-paper-50 font-mono text-xs font-bold">
                               {item.course}
                             </span>
                           )}
-                          <span className="font-tech text-[10px] font-bold uppercase tracking-wider text-[#102D69]">{simLabel(item.sim)}</span>
+                          <span className="font-tech text-xs font-bold uppercase tracking-wider text-cobalt">{simLabel(item.sim)}</span>
                         </div>
                         <h4 className="font-semibold text-sm break-words">{item.title}</h4>
-                        {item.dueDate && <p className="text-xs text-[#111111]/75">Due {formatEventRange(item.dueDate) || item.dueDate}</p>}
+                        {item.dueDate && <p className="text-xs text-ink/75">Due {formatEventRange(item.dueDate) || item.dueDate}</p>}
                       </div>
                       <div className="flex flex-wrap gap-2 shrink-0">
                         {href && (
-                          <a href={href} target="_blank" rel="noopener noreferrer" className={`${BUTTON_CLASS} bg-[#F6F2EB] text-[#111111]`}>
+                          <a href={href} target="_blank" rel="noopener noreferrer" className={`${BUTTON_CLASS} bg-paper-50 text-ink`}>
                             <ExternalLink className="w-3.5 h-3.5" />
                             <span>Try</span>
                           </a>
                         )}
-                        <button type="button" onClick={() => startEdit(item)} disabled={busy} aria-label={`Edit ${item.title}`} className={`${BUTTON_CLASS} bg-[#F6F2EB] text-[#111111]`}>
+                        <button type="button" onClick={() => startEdit(item)} disabled={busy} aria-label={`Edit ${item.title}`} className={`${BUTTON_CLASS} bg-paper-50 text-ink`}>
                           <Pencil className="w-3.5 h-3.5" />
                           <span>Edit</span>
                         </button>
-                        <button type="button" onClick={() => handleRemove(item)} disabled={busy} aria-label={`Remove ${item.title}`} className={`${BUTTON_CLASS} bg-[#F6F2EB] text-[#991B1B]`}>
+                        <button type="button" onClick={() => handleRemove(item)} disabled={busy} aria-label={`Remove ${item.title}`} className={`${BUTTON_CLASS} bg-paper-50 text-danger`}>
                           <Trash2 className="w-3.5 h-3.5" />
                           <span>Remove</span>
                         </button>

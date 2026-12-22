@@ -17,7 +17,7 @@ const INLINE_PATTERN = /(`[^`]+`|\*\*[^*]+\*\*|\[[^\]]+\]\([^)\s]+\)|(?<![\w*])\
 
 // Renders `code`, **bold**, *italic* and [text](url) as React elements.
 // Everything else is passed through as text, so React escapes it.
-export function renderInlineMarkdown(text, codeClassName = 'px-1 py-0.5 mx-0.5 rounded-[2px] bg-[#E6DED4] border border-[#111111]/30 font-mono text-[11px] sm:text-xs font-bold text-[#102D69]') {
+export function renderInlineMarkdown(text, codeClassName = 'px-1 py-0.5 mx-0.5 rounded-[2px] bg-paper border border-ink/30 font-mono text-xs sm:text-xs font-bold text-cobalt') {
   const parts = String(text ?? '').split(INLINE_PATTERN);
   return parts.map((part, i) => {
     if (!part) return null;
@@ -30,7 +30,7 @@ export function renderInlineMarkdown(text, codeClassName = 'px-1 py-0.5 mx-0.5 r
     const link = part.match(/^\[([^\]]+)\]\(([^)\s]+)\)$/);
     if (link) {
       return isSafeHttpUrl(link[2]) ? (
-        <a key={i} href={link[2]} target="_blank" rel="noopener noreferrer" className="underline font-semibold text-[#102D69] hover:text-[#111111]">
+        <a key={i} href={link[2]} target="_blank" rel="noopener noreferrer" className="underline font-semibold text-cobalt hover:text-ink">
           {link[1]}
         </a>
       ) : (

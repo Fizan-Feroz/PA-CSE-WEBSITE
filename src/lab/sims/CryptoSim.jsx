@@ -6,11 +6,11 @@ import {
   caesar, diffieHellman, hill2, modPow, playfair, rsaDecrypt, rsaEncrypt, rsaKeygen, sdes, vigenere
 } from './crypto.js';
 
-const CARD = 'rounded-[2px] border-2 border-[#111111] bg-[#F6F2EB] shadow-print p-4';
-const WELL = 'rounded-[2px] border-2 border-[#111111] bg-[#E6DED4] p-3';
-const BTN = 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[2px] border-2 border-[#111111] shadow-print-sm font-tech text-xs font-bold uppercase tracking-wider cursor-pointer disabled:opacity-40 disabled:cursor-default';
-const INPUT = 'w-full rounded-[2px] border-2 border-[#111111] bg-[#F6F2EB] px-2.5 py-1.5 font-mono text-xs outline-none focus:bg-white';
-const LABEL = 'block font-tech text-[11px] font-bold uppercase tracking-wider text-[#102D69] mb-1';
+const CARD = 'rounded-[2px] border-2 border-ink bg-paper-50 shadow-print p-4';
+const WELL = 'rounded-[2px] border-2 border-ink bg-paper p-3';
+const BTN = 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[2px] border-2 border-ink shadow-print-sm font-tech text-xs font-bold uppercase tracking-wider cursor-pointer disabled:opacity-40 disabled:cursor-default';
+const INPUT = 'w-full rounded-[2px] border-2 border-ink bg-paper-50 px-2.5 py-1.5 font-mono text-xs outline-none focus:bg-white';
+const LABEL = 'block font-tech text-xs font-bold uppercase tracking-wider text-cobalt mb-1';
 
 const FEATURES = [
   { id: 'caesar', label: 'Caesar', hint: 'Shift every letter by a fixed amount mod 26.' },
@@ -67,7 +67,7 @@ function Field({ label, value, onChange, hint, mono = true, className = '' }) {
     <label className={`block ${className}`}>
       <span className={LABEL}>{label}</span>
       <input className={`${INPUT} ${mono ? '' : 'font-body'}`} value={value} onChange={(e) => onChange(e.target.value)} spellCheck={false} />
-      {hint ? <span className="block mt-1 text-[11px] text-[#111111]/70">{hint}</span> : null}
+      {hint ? <span className="block mt-1 text-xs text-ink/70">{hint}</span> : null}
     </label>
   );
 }
@@ -81,7 +81,7 @@ function ModeToggle({ dec, setDec }) {
           type="button"
           aria-pressed={dec === v}
           onClick={() => setDec(v)}
-          className={`${BTN} ${dec === v ? 'bg-[#102D69] text-[#F6F2EB]' : 'bg-[#F6F2EB] hover:bg-[#F5B700]'}`}
+          className={`${BTN} ${dec === v ? 'bg-cobalt text-paper-50' : 'bg-paper-50 hover:bg-saffron'}`}
         >
           {label}
         </button>
@@ -94,7 +94,7 @@ function Presets({ items, onPick }) {
   return (
     <div className="flex flex-wrap gap-2">
       {items.map((p) => (
-        <button key={p.label} type="button" onClick={() => onPick(p)} className={`${BTN} bg-[#F5B700] hover:bg-[#F6F2EB]`}>
+        <button key={p.label} type="button" onClick={() => onPick(p)} className={`${BTN} bg-saffron hover:bg-paper-50`}>
           {p.label}
         </button>
       ))}
@@ -104,7 +104,7 @@ function Presets({ items, onPick }) {
 
 function ErrorBox({ message }) {
   return (
-    <div role="alert" className="flex items-start gap-2 rounded-[2px] border-2 border-[#111111] bg-[#F5B700] p-3 text-xs font-bold">
+    <div role="alert" className="flex items-start gap-2 rounded-[2px] border-2 border-ink bg-saffron p-3 text-xs font-bold">
       <AlertTriangle className="w-4 h-4 shrink-0 mt-px" />
       <span>{message}</span>
     </div>
@@ -112,7 +112,7 @@ function ErrorBox({ message }) {
 }
 
 function NoteBox({ note }) {
-  return <p className="rounded-[2px] border-2 border-[#111111] bg-[#F6F2EB] p-3 text-xs leading-relaxed break-words">{note}</p>;
+  return <p className="rounded-[2px] border-2 border-ink bg-paper-50 p-3 text-xs leading-relaxed break-words">{note}</p>;
 }
 
 // Shows the error or a StepPlayer for a step list. `sig` restarts playback.
@@ -135,7 +135,7 @@ function Stage({ steps, sig, render }) {
 
 // A row of letter / bit tiles; `active` highlights one index, `upto` fills tiles before a count.
 function Tiles({ label, items, active = -1, tone = 'paper', size = 'w-7 h-8' }) {
-  const toneCls = tone === 'out' ? 'bg-[#102D69] text-[#F6F2EB]' : 'bg-[#F6F2EB]';
+  const toneCls = tone === 'out' ? 'bg-cobalt text-paper-50' : 'bg-paper-50';
   return (
     <div>
       <span className={LABEL}>{label}</span>
@@ -143,12 +143,12 @@ function Tiles({ label, items, active = -1, tone = 'paper', size = 'w-7 h-8' }) 
         {items.map((c, i) => (
           <span
             key={`${i}-${c}`}
-            className={`${size} inline-flex items-center justify-center rounded-[2px] border-2 border-[#111111] font-mono text-xs font-bold ${i === active ? 'bg-[#F5B700]' : toneCls}`}
+            className={`${size} inline-flex items-center justify-center rounded-[2px] border-2 border-ink font-mono text-xs font-bold ${i === active ? 'bg-saffron' : toneCls}`}
           >
             {c}
           </span>
         ))}
-        {items.length === 0 ? <span className="font-mono text-xs text-[#111111]/60">-</span> : null}
+        {items.length === 0 ? <span className="font-mono text-xs text-ink/65">-</span> : null}
       </div>
     </div>
   );
@@ -269,13 +269,13 @@ function PlayfairView() {
                 {s.square.flat().map((c, i) => (
                   <span
                     key={i}
-                    className={`w-8 h-8 inline-flex items-center justify-center rounded-[2px] border-2 border-[#111111] font-mono text-sm font-bold ${s.pair.includes(c) ? 'bg-[#F5B700]' : s.output.includes(c) ? 'bg-[#102D69] text-[#F6F2EB]' : 'bg-[#F6F2EB]'}`}
+                    className={`w-8 h-8 inline-flex items-center justify-center rounded-[2px] border-2 border-ink font-mono text-sm font-bold ${s.pair.includes(c) ? 'bg-saffron' : s.output.includes(c) ? 'bg-cobalt text-paper-50' : 'bg-paper-50'}`}
                   >
                     {c}
                   </span>
                 ))}
               </div>
-              <p className="mt-2 text-[11px]">Yellow = input pair, blue = output pair.</p>
+              <p className="mt-2 text-xs">Yellow = input pair, blue = output pair.</p>
             </div>
             <div className="space-y-3">
               <Tiles label={`Pair (${s.rule})`} items={[...s.pair]} />
@@ -394,7 +394,7 @@ function RsaView() {
       <Presets items={PRESETS.rsa} onPick={setF} />
       <div className="flex flex-wrap gap-2" role="group" aria-label="RSA operation">
         {MODES.map(([id, label]) => (
-          <button key={id} type="button" aria-pressed={mode === id} onClick={() => setMode(id)} className={`${BTN} ${mode === id ? 'bg-[#102D69] text-[#F6F2EB]' : 'bg-[#F6F2EB] hover:bg-[#F5B700]'}`}>
+          <button key={id} type="button" aria-pressed={mode === id} onClick={() => setMode(id)} className={`${BTN} ${mode === id ? 'bg-cobalt text-paper-50' : 'bg-paper-50 hover:bg-saffron'}`}>
             {label}
           </button>
         ))}
@@ -411,7 +411,7 @@ function RsaView() {
             return (
               <div className="grid grid-cols-3 sm:grid-cols-6 gap-2">
                 {rows.map(([k, v]) => (
-                  <div key={k} className={`${WELL} ${v !== undefined && ((k === 'p' && i === 0) || (k === 'n' && i === 1) || (k === 'phi' && i === 2) || (k === 'e' && i === 3) || (k === 'd' && i === 4)) ? '!bg-[#F5B700]' : ''}`}>
+                  <div key={k} className={`${WELL} ${v !== undefined && ((k === 'p' && i === 0) || (k === 'n' && i === 1) || (k === 'phi' && i === 2) || (k === 'e' && i === 3) || (k === 'd' && i === 4)) ? '!bg-saffron' : ''}`}>
                     <span className={LABEL}>{k}</span>
                     <span className="font-tech text-2xl font-bold">{v ?? '?'}</span>
                   </div>
@@ -423,7 +423,7 @@ function RsaView() {
       ) : (
         <ModPowStage steps={steps} sig={sigOf('r', mode, f)} />
       )}
-      <p className="flex items-center gap-1.5 text-[11px]"><ShieldAlert className="w-3.5 h-3.5" /> Tiny primes only (up to 1000). {ENC_NOTE}</p>
+      <p className="flex items-center gap-1.5 text-xs"><ShieldAlert className="w-3.5 h-3.5" /> Tiny primes only (up to 1000). {ENC_NOTE}</p>
     </div>
   );
 }
@@ -482,7 +482,7 @@ function DhView() {
           );
         }}
       />
-      <p className="flex items-center gap-1.5 text-[11px]"><ShieldAlert className="w-3.5 h-3.5" /> {ENC_NOTE}</p>
+      <p className="flex items-center gap-1.5 text-xs"><ShieldAlert className="w-3.5 h-3.5" /> {ENC_NOTE}</p>
     </div>
   );
 }
@@ -509,7 +509,7 @@ function SdesView() {
             <div className="space-y-3">
               <div className="flex flex-wrap gap-1" aria-label="Pipeline">
                 {stages.map((st, j) => (
-                  <span key={st} className={`px-2 py-1 rounded-[2px] border-2 border-[#111111] font-tech text-[11px] font-bold uppercase ${j === i ? 'bg-[#F5B700]' : j < i ? 'bg-[#102D69] text-[#F6F2EB]' : 'bg-[#F6F2EB]'}`}>
+                  <span key={st} className={`px-2 py-1 rounded-[2px] border-2 border-ink font-tech text-xs font-bold uppercase ${j === i ? 'bg-saffron' : j < i ? 'bg-cobalt text-paper-50' : 'bg-paper-50'}`}>
                     {st}
                   </span>
                 ))}
@@ -532,7 +532,7 @@ function SdesView() {
           );
         }}
       />
-      <p className="flex items-center gap-1.5 text-[11px]"><ShieldAlert className="w-3.5 h-3.5" /> {ENC_NOTE}</p>
+      <p className="flex items-center gap-1.5 text-xs"><ShieldAlert className="w-3.5 h-3.5" /> {ENC_NOTE}</p>
     </div>
   );
 }
@@ -546,9 +546,9 @@ export default function CryptoSim() {
   return (
     <section className={CARD} aria-label="Cryptography simulator">
       <div className="flex items-center gap-2 mb-1">
-        <KeyRound className="w-5 h-5 text-[#102D69]" />
+        <KeyRound className="w-5 h-5 text-cobalt" />
         <h3 className="font-display text-2xl font-bold uppercase leading-none">Cryptography</h3>
-        <span className="font-tech text-[11px] font-bold uppercase tracking-wider text-[#102D69]">VTU BCS703</span>
+        <span className="font-tech text-xs font-bold uppercase tracking-wider text-cobalt">VTU BCS703</span>
       </div>
       <p className="text-xs mb-3">{info.hint}</p>
       <div className="flex flex-wrap gap-2 mb-4" role="tablist" aria-label="Cryptography features">
@@ -559,7 +559,7 @@ export default function CryptoSim() {
             role="tab"
             aria-selected={feature === x.id}
             onClick={() => setFeature(x.id)}
-            className={`${BTN} ${feature === x.id ? 'bg-[#102D69] text-[#F6F2EB]' : 'bg-[#F6F2EB] hover:bg-[#F5B700]'}`}
+            className={`${BTN} ${feature === x.id ? 'bg-cobalt text-paper-50' : 'bg-paper-50 hover:bg-saffron'}`}
           >
             {x.label}
           </button>

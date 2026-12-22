@@ -68,7 +68,7 @@ export default function SimulatorsTab() {
       <div className="space-y-2">
         {groups.map((group) => (
           <div key={group} className="flex flex-wrap items-center gap-2">
-            <span className="w-44 shrink-0 font-tech text-[11px] font-bold uppercase tracking-wider text-[#102D69]">
+            <span className="w-44 shrink-0 font-tech text-xs font-bold uppercase tracking-wider text-cobalt">
               {group}
             </span>
             {SIMS.filter((s) => s.group === group).map((s) => (
@@ -77,8 +77,8 @@ export default function SimulatorsTab() {
                 type="button"
                 onClick={() => choose(s.id)}
                 aria-pressed={s.id === active.id}
-                className={`px-3 py-1.5 rounded-[2px] border-2 border-[#111111] shadow-print-sm font-tech text-xs font-bold uppercase tracking-wider cursor-pointer ${
-                  s.id === active.id ? 'bg-[#102D69] text-[#F6F2EB]' : 'bg-[#F6F2EB] hover:bg-[#F5B700]'
+                className={`px-3 py-1.5 rounded-[2px] border-2 border-ink shadow-print-sm font-tech text-xs font-bold uppercase tracking-wider cursor-pointer ${
+                  s.id === active.id ? 'bg-cobalt text-paper-50' : 'bg-paper-50 hover:bg-saffron'
                 }`}
               >
                 {s.label}
@@ -91,13 +91,13 @@ export default function SimulatorsTab() {
         <button
           type="button"
           onClick={copyLink}
-          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[2px] border-2 border-[#111111] shadow-print-sm bg-[#F6F2EB] hover:bg-[#F5B700] font-tech text-xs font-bold uppercase tracking-wider cursor-pointer"
+          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[2px] border-2 border-ink shadow-print-sm bg-paper-50 hover:bg-saffron font-tech text-xs font-bold uppercase tracking-wider cursor-pointer"
         >
           {copied ? <Check className="w-3.5 h-3.5" /> : <Link2 className="w-3.5 h-3.5" />} Copy exercise link
         </button>
-        <span className="text-[11px] text-[#111111]/70">Opens this simulator with the inputs on screen.</span>
+        <span className="text-xs text-ink/70">Opens this simulator with the inputs on screen.</span>
         {copied && (
-          <p role="status" className="basis-full font-mono text-[11px] break-all">
+          <p role="status" className="basis-full font-mono text-xs break-all">
             {copied}
           </p>
         )}

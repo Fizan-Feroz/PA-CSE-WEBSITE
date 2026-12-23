@@ -1,8 +1,10 @@
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
+import { createBatch } from './batch.js';
 
-// Building blocks for the machine scenes, in the same silkscreen style as HeroStage3D:
-// toon shading, ink outlines, flat signs. Everything made here is freed by dispose().
+// Building blocks for the machine scenes: lit metal and plastic, thin ink outlines, painted signs.
+// Small detail goes through batch(), which merges it into one or two meshes per part.
+// Everything made here is freed by dispose().
 export const INK = '#111111';
 export const PAPER = '#F6F2EB';
 export const COBALT = '#102D69';
@@ -15,22 +17,32 @@ export function createKit() {
     return resource;
   };
 
-  const gradientMap = track(new THREE.DataTexture(new Uint8Array([120, 195, 255]), 3, 1, THREE.RedFormat));
-  gradientMap.needsUpdate = true;
-  const toon = (hex, extra) => track(new THREE.MeshToonMaterial({ color: new THREE.Color(hex), gradientMap, ...extra }));
+  const surface = (hex, roughness, metalness, extra) => track(new THREE.MeshStandardMaterial({ color: new THREE.Color(hex), roughness, metalness, ...extra }));
+  const plastic = (hex, extra) => surface(hex, 0.62, 0, extra);
+  const metal = (hex, extra) => surface(hex, 0.36, 0.85, extra);
   const flat = (hex, extra) => track(new THREE.MeshBasicMaterial({ color: new THREE.Color(hex), ...extra }));
 
   const mats = {
-    paper: toon(PAPER),
-    paperDark: toon('#CFC4B6'),
-    steel: toon('#A9A9A5'),
-    cobalt: toon(COBALT),
-    cobaltLight: toon('#3A62B8'),
-    saffron: toon(SAFFRON),
-    dark: toon('#3A3A3A'),
-    red: toon('#B3261E'),
+    paper: plastic(PAPER),
+    paperDark: plastic('#CFC4B6'),
+    steel: metal('#C2C5C8'),
+    cast: surface('#A7ABAF', 0.55, 0.6),
+    darkMetal: metal('#5A5D61'),
+    copper: metal('#C98350'),
+    gold: metal('#D9AE52'),
+    cobalt: plastic(COBALT),
+    cobaltLight: plastic('#3A62B8'),
+    saffron: plastic(SAFFRON),
+    dark: plastic('#2E2F31'),
+    rubber: surface('#232426', 0.9, 0),
+    red: plastic('#B3261E'),
     ink: flat(INK),
     glow: flat(SAFFRON)
+  };
+  // Shared by every batch: the colour is stored on the vertices.
+  const finishes = {
+    plastic: surface('#ffffff', 0.6, 0, { vertexColors: true, side: THREE.DoubleSide }),
+    metal: surface('#ffffff', 0.34, 0.85, { vertexColors: true, side: THREE.DoubleSide })
   };
 
   const outline = (hex, thickness) => track(new THREE.ShaderMaterial({
@@ -39,13 +51,14 @@ export function createKit() {
     fragmentShader: 'uniform vec3 tint; void main() { gl_FragColor = vec4(tint, 1.0); }',
     side: THREE.BackSide
   }));
-  const hullInk = outline(INK, 0.03);
-  const hullActive = outline('#E08A00', 0.1);
+  const hullInk = outline(INK, 0.014);
+  const hullActive = outline('#E08A00', 0.07);
 
   function solid(geometry, material, { hull = true, shadow = true } = {}) {
     track(geometry);
     const mesh = new THREE.Mesh(geometry, material);
     mesh.castShadow = shadow;
+    mesh.receiveShadow = true;
     if (hull) {
       const shell = new THREE.Mesh(geometry, hullInk);
       shell.userData.hull = true;
@@ -59,8 +72,8 @@ export function createKit() {
     object.position.set(x, y, z);
     return object;
   };
-  const box = (w, h, d, material, options) =>
-    solid(new RoundedBoxGeometry(w, h, d, 2, Math.min(w, h, d) * 0.18), material, options);
+  const box = (w, h, d, material, options = {}) =>
+    solid(new RoundedBoxGeometry(w, h, d, 2, options.radius ?? Math.min(0.06, Math.min(w, h, d) * 0.18)), material, options);
   const cylinder = (r, h, material, options = {}) =>
     solid(new THREE.CylinderGeometry(r, r, h, options.segments || 40), material, options);
 
@@ -73,7 +86,7 @@ export function createKit() {
   }
 
   // Flat rectangle painted with a canvas. paint(draw) redraws it.
-  function panel(w, h, { px = 128, material = {} } = {}) {
+  function panel(w, h, { px = 128, lit = false, material = {} } = {}) {
     const canvas = document.createElement('canvas');
     canvas.width = Math.round(w * px);
     canvas.height = Math.round(h * px);
@@ -83,8 +96,11 @@ export function createKit() {
     texture.anisotropy = 4;
     const mesh = new THREE.Mesh(
       track(new THREE.PlaneGeometry(w, h)),
-      track(new THREE.MeshBasicMaterial({ map: texture, transparent: true, ...material }))
+      track(lit
+        ? new THREE.MeshStandardMaterial({ map: texture, roughness: 0.55, metalness: 0.1, ...material })
+        : new THREE.MeshBasicMaterial({ map: texture, transparent: true, ...material }))
     );
+    mesh.receiveShadow = lit;
     return {
       mesh,
       texture,
@@ -138,8 +154,76 @@ export function createKit() {
     return s;
   }
 
+  // Decoration that never takes a tap: the part behind it gets it instead.
+  function ignoreTaps(object) {
+    object.traverse((o) => { o.raycast = () => {}; });
+    return object;
+  }
+
+  const batch = () => createBatch({ track, finishes });
+
+  // Fan facing +z. Turn `rotor` about z to spin it.
+  function fan(radius, { blades = 9, color = '#33363B', frame = '#1E1F21', depth = 0.18 } = {}) {
+    const group = new THREE.Group();
+    if (frame) {
+      const b = batch();
+      b.fanFrame(radius, depth, frame);
+      group.add(b.mesh());
+    }
+    const rotor = batch();
+    for (let i = 0; i < blades; i += 1) rotor.blade(radius * 0.3, radius * 0.93, (Math.PI * 2 * 0.8) / blades, depth * 0.55, (i / blades) * Math.PI * 2, color);
+    rotor.cyl(radius * 0.33, depth * 0.7, [0, 0, 0], color, { axis: 'z' });
+    rotor.cyl(radius * 0.22, 0.01, [0, 0, depth * 0.36], SAFFRON, { axis: 'z' });
+    const spinner = rotor.mesh();
+    group.add(spinner);
+    return { group, rotor: spinner };
+  }
+
+  // Circuit board artwork: bent copper tracks, drill holes and white part outlines.
+  function paintBoard(ctx, w, h, { base = '#12306B', copper = '#3560AE', seed = 7, tracks = 60 } = {}) {
+    let state = seed;
+    const random = () => {
+      state = (state * 16807) % 2147483647;
+      return state / 2147483647;
+    };
+    ctx.fillStyle = base;
+    ctx.fillRect(0, 0, w, h);
+    ctx.strokeStyle = copper;
+    ctx.lineWidth = Math.max(1, w / 420);
+    for (let i = 0; i < tracks; i += 1) {
+      let x = random() * w;
+      let y = random() * h;
+      const lines = 2 + Math.floor(random() * 5);
+      const across = random() > 0.5;
+      const run = (0.1 + random() * 0.25) * w;
+      const bend = (random() - 0.5) * 0.16 * w;
+      const gap = w / 130;
+      for (let n = 0; n < lines; n += 1) {
+        ctx.beginPath();
+        ctx.moveTo(x, y);
+        if (across) {
+          ctx.lineTo(x + run, y);
+          ctx.lineTo(x + run + Math.abs(bend), y + bend);
+          ctx.lineTo(x + run * 1.6 + Math.abs(bend), y + bend);
+        } else {
+          ctx.lineTo(x, y + run);
+          ctx.lineTo(x + bend, y + run + Math.abs(bend));
+          ctx.lineTo(x + bend, y + run * 1.6 + Math.abs(bend));
+        }
+        ctx.stroke();
+        if (across) y += gap; else x += gap;
+      }
+    }
+    for (let i = 0; i < tracks * 3; i += 1) {
+      ctx.fillStyle = '#C9A24B';
+      ctx.beginPath();
+      ctx.arc(random() * w, random() * h, w / 300, 0, 7);
+      ctx.fill();
+    }
+  }
+
   return {
-    track, mats, toon, flat, solid, box, cylinder, part, panel, sign, floorSign, at, hullInk, hullActive,
+    track, mats, plastic, metal, surface, batch, fan, paintBoard, ignoreTaps, flat, solid, box, cylinder, part, panel, sign, floorSign, at, hullInk, hullActive,
     dispose: () => disposables.forEach((d) => d.dispose())
   };
 }

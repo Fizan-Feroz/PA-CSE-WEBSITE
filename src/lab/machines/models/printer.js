@@ -5,9 +5,11 @@ export const PRINTER_PARTS = [
   { id: 'drum', name: 'Drum', text: 'A light-sensitive cylinder. It holds charge in the dark and loses it where light falls.' },
   { id: 'charge', name: 'Charge roller', text: 'Gives the whole drum surface an even negative charge.' },
   { id: 'laser', name: 'Laser', text: 'Switches on and off as it sweeps across the drum, one row of dots at a time.' },
+  { id: 'mirror', name: 'Spinning mirror', text: 'A many-sided mirror. Each face sweeps the laser dot once across the drum.' },
   { id: 'toner', name: 'Toner and developer roller', text: 'Toner is fine plastic powder with colour in it. The developer roller brings it, negatively charged, to the drum.' },
   { id: 'transfer', name: 'Transfer roller', text: 'Sits behind the paper with a positive charge and pulls toner off the drum.' },
   { id: 'paper', name: 'Paper', text: 'Moves at the same speed as the drum surface so the picture is not stretched.' },
+  { id: 'tray', name: 'Tray and pick-up roller', text: 'A rubber roller grips the top sheet and starts it on its way.' },
   { id: 'fuser', name: 'Fuser', text: 'A hot roller and a pressure roller, about 200 °C, that melt the toner into the paper.' },
   { id: 'cleaner', name: 'Cleaning blade', text: 'Scrapes leftover toner off the drum before the next turn.' }
 ];
@@ -29,7 +31,7 @@ export function printSteps(rawText, faultId = 'none') {
   const fault = FAULTS.some((f) => f.id === faultId) ? faultId : 'none';
   const steps = [];
   const add = (title, body, active, drum, page, paper, extra = {}) =>
-    steps.push({ title, text: body, active, drum, page, paper, print: text, beam: false, outcome: '', ...extra });
+    steps.push({ title, text: body, active, drum, page, paper, print: text, beam: false, empty: fault === 'toner', cold: fault === 'fuser', outcome: '', ...extra });
   const dots = Math.round((210 / 25.4) * 600);
 
   add('Turn the page into dots', `The printer works out which dots are black. At 600 dots per inch, one row across an A4 page has about ${dots} dots.`, ['laser'], 'clean', 'blank', 0);

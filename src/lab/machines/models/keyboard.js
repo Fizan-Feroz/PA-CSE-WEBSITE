@@ -3,6 +3,7 @@
 
 export const KEYBOARD_PARTS = [
   { id: 'keys', name: 'Keys and switches', text: 'Each key sits where one column wire crosses one row wire. Pressing it joins the two.' },
+  { id: 'switch', name: 'Switch, cut open', text: 'One switch made bigger. Pressing the key lets two metal contacts touch.' },
   { id: 'columns', name: 'Column wires', text: 'The controller sends a signal down one column at a time.' },
   { id: 'rows', name: 'Row wires', text: 'The controller checks which rows the signal comes back on.' },
   { id: 'controller', name: 'Keyboard controller', text: 'A small processor inside the keyboard that scans the wires and looks up key codes.' },

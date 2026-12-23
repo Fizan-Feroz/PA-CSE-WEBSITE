@@ -1,5 +1,6 @@
 import React, { useEffect, useRef } from 'react';
 import * as THREE from 'three';
+import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import { Minus, Plus, RotateCcw, RotateCw, Undo2 } from 'lucide-react';
 import { createKit } from './scenes/kit.js';
 import { SCENES } from './scenes/index.js';
@@ -8,6 +9,7 @@ const VIEW_BUTTON = 'inline-flex h-11 w-11 items-center justify-center rounded-[
 const PITCH_MIN = 0.05;
 const PITCH_MAX = 1.45;
 const MAX_LABELS = 4;
+const ZOOM_MAX = 6;
 const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
 
 const isShown = (object) => !object || (object.visible && isShown(object.parent));
@@ -37,6 +39,8 @@ export default function MachineStage({ machine, frame, selected, still, names, o
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = THREE.PCFShadowMap;
+    // Redrawn only when the model moves, not when the student only turns the view.
+    renderer.shadowMap.autoUpdate = false;
     const canvas = renderer.domElement;
     canvas.style.cssText = 'display:block;width:100%;height:100%;touch-action:pan-y;cursor:grab';
     canvas.setAttribute('aria-hidden', 'true');
@@ -44,13 +48,22 @@ export default function MachineStage({ machine, frame, selected, still, names, o
 
     const scene = new THREE.Scene();
     const camera = new THREE.PerspectiveCamera(28, 1, 0.1, 200);
-    scene.add(new THREE.AmbientLight(0xffffff, 1.5));
-    const key = new THREE.DirectionalLight(0xffffff, 1.8);
+    // A soft indoor room for metal parts to reflect.
+    const room = new RoomEnvironment();
+    const baker = new THREE.PMREMGenerator(renderer);
+    const reflections = baker.fromScene(room, 0.04);
+    room.dispose();
+    baker.dispose();
+    scene.environment = reflections.texture;
+    scene.environmentIntensity = 0.34;
+    scene.add(new THREE.HemisphereLight(0xffffff, 0xcfc4b6, 0.55));
+    const key = new THREE.DirectionalLight(0xffffff, 1.75);
     key.position.set(-5, 13, 9);
     key.castShadow = true;
-    key.shadow.mapSize.set(1024, 1024);
+    key.shadow.mapSize.set(2048, 2048);
     Object.assign(key.shadow.camera, { left: -9, right: 9, top: 9, bottom: -9, near: 1, far: 40 });
-    key.shadow.bias = -0.0008;
+    key.shadow.bias = -0.0006;
+    key.shadow.normalBias = 0.02;
     scene.add(key);
     const floorGeometry = new THREE.PlaneGeometry(60, 60);
     const floorMaterial = new THREE.ShadowMaterial({ color: 0x111111, opacity: 0.28 });
@@ -61,8 +74,15 @@ export default function MachineStage({ machine, frame, selected, still, names, o
 
     let kit = null;
     let model = null;
-    const view = { yaw: 0, pitch: 0.4, zoom: 1 };
-    const goal = { yaw: 0, pitch: 0.4, zoom: 1 };
+    const AXES = ['yaw', 'pitch', 'zoom', 'x', 'y', 'z'];
+    const view = { yaw: 0, pitch: 0.4, zoom: 1, x: 0, y: 0, z: 0 };
+    const goal = { ...view };
+    const WHOLE = { zoom: 1, x: 0, y: 0, z: 0 };
+    let focused = '';
+    let follows = false;
+    let angled = false;
+    let lastState = null;
+    let wasBusy = false;
     let size = { w: 0, h: 0 };
     let frameId = 0;
     let visible = false;
@@ -84,9 +104,13 @@ export default function MachineStage({ machine, frame, selected, still, names, o
       model.id = id;
       scene.add(model.root);
       floor.position.y = model.floor;
-      Object.assign(goal, model.view, { zoom: 1 });
+      Object.assign(goal, model.view, WHOLE);
       Object.assign(view, goal);
       marked = '';
+      focused = '';
+      follows = false;
+      angled = false;
+      lastState = null;
       wake();
     }
 
@@ -96,11 +120,11 @@ export default function MachineStage({ machine, frame, selected, still, names, o
       const dist = Math.max(model.fit.h / 2 / tan, model.fit.w / 2 / (tan * aspect)) * 1.12 / view.zoom;
       camera.aspect = aspect;
       camera.position.set(
-        Math.sin(view.yaw) * Math.cos(view.pitch) * dist,
-        Math.sin(view.pitch) * dist,
-        Math.cos(view.yaw) * Math.cos(view.pitch) * dist
+        view.x + Math.sin(view.yaw) * Math.cos(view.pitch) * dist,
+        view.y + Math.sin(view.pitch) * dist,
+        view.z + Math.cos(view.yaw) * Math.cos(view.pitch) * dist
       );
-      camera.lookAt(0, 0, 0);
+      camera.lookAt(view.x, view.y, view.z);
       camera.updateProjectionMatrix();
     }
 
@@ -119,12 +143,38 @@ export default function MachineStage({ machine, frame, selected, still, names, o
 
     const bounds = new THREE.Box3();
     const point = new THREE.Vector3();
+
+    const objectFor = (id) => model.anchors?.[id]?.() || model.parts[id];
+    // Choosing a part brings the camera to it; choosing nothing goes back to the whole machine.
+    function focusOn(id) {
+      const next = id && objectFor(id) ? id : '';
+      // `follow` models move whole parts about, so keep the chosen one in the middle.
+      if (next === focused && !(next && follows)) return;
+      const fresh = next !== focused;
+      focused = next;
+      follows = Boolean(next && model.follow);
+      // Some parts are best seen from a set angle; put the view back afterwards.
+      const angle = model.closeUp?.[next];
+      if (fresh && (angle || angled)) Object.assign(goal, model.view, angle);
+      if (fresh) angled = Boolean(angle);
+      if (!next) {
+        Object.assign(goal, WHOLE);
+        return;
+      }
+      bounds.setFromObject(objectFor(next));
+      bounds.getCenter(point);
+      const span = bounds.getSize(new THREE.Vector3());
+      const across = Math.hypot(span.x, span.z);
+      const up = Math.hypot(span.y, span.z);
+      if (fresh) goal.zoom = clamp(0.6 * Math.min(model.fit.w / across, model.fit.h / up), 1, 3.4);
+      Object.assign(goal, { x: point.x, y: point.y, z: point.z });
+    }
     function placeLabels(ids) {
       const taken = [];
       labelRefs.current.forEach((element, i) => {
         if (!element) return;
         const id = ids[i];
-        const object = id && (model.anchors?.[id]?.() || model.parts[id]);
+        const object = id && objectFor(id);
         if (!object) {
           element.style.opacity = '0';
           return;
@@ -161,10 +211,17 @@ export default function MachineStage({ machine, frame, selected, still, names, o
         // The panel for a new machine reports its first frame just after the swap.
         const state = current?.machine === model.id ? current : {};
         const busy = model.update(state, dt, noMotion);
-        for (const k of ['yaw', 'pitch', 'zoom']) view[k] = noMotion ? goal[k] : view[k] + (goal[k] - view[k]) * Math.min(1, dt * 10);
+        focusOn(chosen);
+        for (const k of AXES) view[k] = noMotion ? goal[k] : view[k] + (goal[k] - view[k]) * Math.min(1, dt * 7);
         placeCamera();
+        if (busy || wasBusy || state !== lastState) renderer.shadowMap.needsUpdate = true;
+        wasBusy = busy;
+        lastState = state;
         const ids = [...new Set([...(chosen ? [chosen] : []), ...(state.active || [])])].filter((id) => model.parts[id]);
         mark(ids);
+        // Keep outlines about the same width on screen however close the camera is.
+        kit.hullActive.uniforms.thickness.value = 0.075 / view.zoom;
+        kit.hullInk.uniforms.thickness.value = 0.018 / view.zoom;
         renderer.render(scene, camera);
         // Models with names painted on them only need a label for the part being asked about.
         placeLabels(model.labelled ? ids.filter((id) => id === chosen) : ids);
@@ -224,7 +281,7 @@ export default function MachineStage({ machine, frame, selected, still, names, o
       // Skip grid lines and hidden shapes, which three.js also reports.
       const hit = caster.intersectObject(model.root, true).find((h) => h.object.isMesh && isShown(h.object));
       let object = hit?.object;
-      let pressed = null;
+      let pressed = hit?.object.userData.key || null;
       while (object && !object.userData.part) {
         pressed = pressed || object.userData.key || null;
         object = object.parent;
@@ -255,6 +312,7 @@ export default function MachineStage({ machine, frame, selected, still, names, o
       });
     }
 
+    if (import.meta.env.DEV) window.machineStage = { renderer, scene, camera, get model() { return model; } };
     api.current = {
       show,
       wake,
@@ -264,11 +322,12 @@ export default function MachineStage({ machine, frame, selected, still, names, o
         wake();
       },
       zoom(by) {
-        goal.zoom = clamp(goal.zoom * by, 0.7, 3);
+        goal.zoom = clamp(goal.zoom * by, 0.7, ZOOM_MAX);
         wake();
       },
       reset() {
-        if (model) Object.assign(goal, model.view, { zoom: 1 });
+        if (model) Object.assign(goal, model.view, WHOLE);
+        follows = false;
         wake();
       }
     };
@@ -291,6 +350,7 @@ export default function MachineStage({ machine, frame, selected, still, names, o
       floorGeometry.dispose();
       floorMaterial.dispose();
       key.dispose();
+      reflections.dispose();
       canvas.remove();
       renderer.dispose();
       renderer.forceContextLoss();

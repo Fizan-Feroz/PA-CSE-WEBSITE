@@ -9,6 +9,7 @@ export const PC_PARTS = [
   { id: 'ram', name: 'RAM', removable: true, text: 'Fast working memory for running programs. It is emptied when power goes off.' },
   { id: 'gpu', name: 'Graphics card', removable: true, text: 'Draws the picture and sends it to the monitor.' },
   { id: 'ssd', name: 'SSD', removable: true, text: 'Keeps files and the operating system, even without power.' },
+  { id: 'fans', name: 'Case fans', text: 'Pull cool air in at the front and push warm air out at the back.' },
   { id: 'monitor', name: 'Monitor', text: 'Shows the picture sent by the graphics card.' }
 ];
 

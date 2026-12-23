@@ -11,6 +11,8 @@ export const HDD_PARTS = [
   { id: 'arm', name: 'Actuator arm', text: 'Swings the head across the platter to the right track.' },
   { id: 'head', name: 'Read/write head', text: 'Floats nanometres above the surface and senses the magnetised spots passing under it.' },
   { id: 'coil', name: 'Voice coil', text: 'A coil between strong magnets. Changing its current moves the arm.' },
+  { id: 'magnet', name: 'Magnets', text: 'Strong permanent magnets below and above the coil. The top one is cut away here.' },
+  { id: 'ramp', name: 'Parking ramp', text: 'Where the head rests, off the platter, when the drive is not in use.' },
   { id: 'sector', name: 'Target sector', text: 'The piece of a track being asked for. A sector is the smallest block a drive reads or writes.' },
   { id: 'board', name: 'Controller', text: 'Takes requests from the computer, moves the arm and sends the data back.' }
 ];

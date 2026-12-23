@@ -43,7 +43,7 @@ const PRESETS = [
   },
   {
     id: 'nfa-eps',
-    label: 'NFA-ε: a*b*',
+    label: 'NFA with empty moves: a*b*',
     states: ['q0', 'q1', 'q2'],
     alphabet: ['a', 'b'],
     start: 'q0',
@@ -265,11 +265,11 @@ export default function AutomataSim() {
               BCS503
             </span>
             <span className="font-tech text-xs font-bold uppercase tracking-wider text-ink/75">
-              Theory of Computation · Finite Automata with ε-Moves
+              Theory of Computation · Finite Automata with <span className="normal-case">ε</span>-Moves
             </span>
           </div>
           <h2 className="font-heading text-3xl font-bold uppercase leading-none tracking-tight">
-            DFA / NFA-ε Simulator
+            DFA / NFA-<span className="normal-case">ε</span> Simulator
           </h2>
         </div>
 
@@ -301,7 +301,7 @@ export default function AutomataSim() {
             }}
             className="space-y-2"
           >
-            <span className={LABEL}>Input String (leave empty for ε)</span>
+            <span className={LABEL}>Input String (leave empty for <span className="normal-case">ε</span>)</span>
             <div className="flex gap-2">
               <input
                 type="text"
@@ -374,7 +374,7 @@ export default function AutomataSim() {
                     <th className="p-1.5 text-center border-r border-ink">Start</th>
                     <th className="p-1.5 text-center border-r border-ink">Accept</th>
                     {[...alphabet, 'ε'].map((sym) => (
-                      <th key={sym} className="p-1.5 text-center border-r border-ink font-mono">
+                      <th key={sym} className="p-1.5 text-center border-r border-ink font-mono normal-case">
                         {sym}
                       </th>
                     ))}

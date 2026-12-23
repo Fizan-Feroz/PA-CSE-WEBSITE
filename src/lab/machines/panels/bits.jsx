@@ -49,7 +49,7 @@ export function Choice({ active, className, ...props }) {
       type="button"
       aria-pressed={active}
       className={clsx(
-        'min-h-11 min-w-11 cursor-pointer rounded-[2px] border-2 border-ink px-3 font-tech text-sm font-bold shadow-print-sm',
+        'min-h-11 min-w-11 cursor-pointer rounded-[2px] border-2 border-ink px-3 font-tech text-sm font-bold',
         active ? 'bg-cobalt text-paper-50' : 'bg-paper-50 hover:bg-saffron',
         className
       )}

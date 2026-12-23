@@ -2,7 +2,6 @@ import React, { useEffect, useRef, useState } from 'react';
 import {
   ArrowLeft,
   ArrowRight,
-  BookOpen,
   Check,
   Clock,
   Copy,
@@ -14,7 +13,7 @@ import { useDepartmentData } from '../../context/DepartmentContextCore';
 const STORAGE_KEY = 'pace-cse-guide-progress';
 const SAFE_LINK_RE = /^(https?:\/\/\S+|mailto:\S+|#[\w-]*|\/api\/files\/(?!\.+$)[\w.-]+)$/i;
 const BTN_BASE =
-  'btn-print inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[2px] font-tech text-xs font-bold uppercase tracking-wider cursor-pointer';
+  'inline-flex items-center gap-1.5 border-2 border-ink px-3 py-1.5 rounded-[2px] font-tech text-xs font-bold uppercase tracking-wider cursor-pointer';
 
 function loadProgress() {
   try {
@@ -140,7 +139,7 @@ export default function GuidesTab() {
     const pct = totalSteps > 0 ? Math.round((doneCount / totalSteps) * 100) : 0;
 
     return (
-      <div className="space-y-5">
+      <section className="lab-desk space-y-8" aria-label={selectedGuide.title}>
         <div className="flex flex-wrap items-center justify-between gap-3">
           <button
             type="button"
@@ -152,7 +151,7 @@ export default function GuidesTab() {
           </button>
 
           <div className="flex flex-wrap items-center gap-2">
-            <span className="inline-flex items-center gap-2 px-3 py-1.5 rounded-[2px] border-2 border-ink bg-paper-50 shadow-print-sm font-mono text-xs font-bold text-ink">
+            <span className="inline-flex items-center gap-2 font-mono text-sm font-bold text-ink">
               <span>{doneCount}/{totalSteps} STEPS DONE</span>
               <span className="px-1.5 py-0.5 rounded-[2px] bg-saffron border border-ink text-xs">
                 {pct}%
@@ -171,8 +170,8 @@ export default function GuidesTab() {
           </div>
         </div>
 
-        <header className="bg-paper-50 border-2 border-ink shadow-print rounded-[2px] p-5 space-y-4">
-          <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b-2 border-ink">
+        <header className="space-y-5">
+          <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex flex-wrap items-center gap-2">
               <span className="font-tech text-xs font-bold uppercase tracking-wider px-2 py-0.5 rounded-[2px] bg-cobalt text-paper-50 border border-ink">
                 {selectedGuide.domain}
@@ -196,8 +195,8 @@ export default function GuidesTab() {
             </p>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-3 border-t-2 border-ink">
-            <div className="bg-paper border-2 border-ink rounded-[2px] p-3.5">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div className="bg-paper rounded-[2px] p-4">
               <h3 className="font-tech text-xs font-bold uppercase tracking-widest text-cobalt mb-2">
                 Prerequisites
               </h3>
@@ -211,7 +210,7 @@ export default function GuidesTab() {
               </ul>
             </div>
 
-            <div className="bg-paper border-2 border-ink rounded-[2px] p-3.5">
+            <div className="bg-paper rounded-[2px] p-4">
               <h3 className="font-tech text-xs font-bold uppercase tracking-widest text-cobalt mb-2">
                 Tech Stack
               </h3>
@@ -229,7 +228,7 @@ export default function GuidesTab() {
           </div>
         </header>
 
-        <ol className="space-y-4">
+        <ol className="space-y-8">
           {steps.map((step, idx) => {
             const isDone = completed.has(idx);
             const hasCode = typeof step?.code === 'string' && step.code.trim().length > 0;
@@ -239,9 +238,7 @@ export default function GuidesTab() {
             return (
               <li
                 key={idx}
-                className={`border-2 border-ink shadow-print-sm rounded-[2px] p-4 sm:p-5 transition-colors ${
-                  isDone ? 'bg-paper-200' : 'bg-paper-50'
-                }`}
+                className="lab-rule pt-6"
               >
                 <div className="flex flex-wrap items-start justify-between gap-3">
                   <div className="flex flex-wrap items-center gap-2.5 min-w-0 flex-1">
@@ -296,7 +293,7 @@ export default function GuidesTab() {
         </ol>
 
         {resources.length > 0 && (
-          <section className="bg-paper-50 border-2 border-ink shadow-print-sm rounded-[2px] p-5">
+          <section className="lab-rule pt-6">
             <h3 className="font-tech text-sm font-bold uppercase tracking-widest text-cobalt mb-3">
               Reference Resources
             </h3>
@@ -313,7 +310,7 @@ export default function GuidesTab() {
                         href={rawUrl}
                         target={isHttp ? '_blank' : undefined}
                         rel={isHttp ? 'noopener noreferrer' : undefined}
-                        className="flex items-center justify-between gap-2 px-3 py-2 rounded-[2px] border-2 border-ink bg-paper hover:bg-saffron shadow-print-sm font-tech text-xs font-bold uppercase tracking-wider text-ink"
+                        className="flex items-center justify-between gap-2 px-3 py-2 rounded-[2px] border-2 border-ink bg-paper hover:bg-saffron font-tech text-xs font-bold uppercase tracking-wider text-ink"
                       >
                         <span className="truncate">{res.label}</span>
                         <ExternalLink className="w-3.5 h-3.5 shrink-0 text-cobalt" />
@@ -329,31 +326,23 @@ export default function GuidesTab() {
             </ul>
           </section>
         )}
-      </div>
+      </section>
     );
   }
 
   return (
-    <div className="space-y-6">
-      <div className="bg-paper-50 border-2 border-ink shadow-print-sm rounded-[2px] p-5">
-        <span className="font-tech text-xs font-bold tracking-widest text-cobalt uppercase flex items-center gap-1.5">
-          <BookOpen className="w-4 h-4 text-cobalt" />
-          START A PROJECT FROM SCRATCH
-        </span>
-        <h2 className="font-heading text-3xl sm:text-4xl font-bold uppercase text-ink leading-none mt-1">
-          PROJECT STARTER GUIDES
-        </h2>
-        <p className="font-sans text-xs sm:text-sm text-ink/75 max-w-2xl mt-2">
-          Pick a starter guide below to walk through setup, core code snippets, and verification steps. Step checkboxes save automatically in your browser.
+    <section className="lab-desk space-y-8" aria-labelledby="guides-title">
+      <div>
+        <h2 id="guides-title" className="font-heading font-bold uppercase">Project starter guides</h2>
+        <p className="mt-2 max-w-2xl text-sm text-ink/75">
+          Pick a guide for the setup, the core code and a way to check that it works. Your ticked steps are saved in this browser.
         </p>
       </div>
 
       {guideList.length === 0 ? (
-        <div className="bg-paper-50 border-2 border-ink shadow-print-sm rounded-[2px] p-6 font-tech text-sm font-bold uppercase">
-          No project guides available yet.
-        </div>
+        <p className="lab-rule pt-6 text-sm">No project guides available yet.</p>
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-x-10 gap-y-8">
           {guideList.map((guide) => {
             const steps = Array.isArray(guide.steps) ? guide.steps : [];
             const stack = Array.isArray(guide.stack) ? guide.stack : [];
@@ -364,10 +353,10 @@ export default function GuidesTab() {
             return (
               <article
                 key={guide.id}
-                className="bg-paper-50 border-2 border-ink shadow-print rounded-[2px] p-5 flex flex-col justify-between gap-4"
+                className="lab-rule flex min-w-0 flex-col justify-between gap-5 pt-6"
               >
                 <div className="space-y-3">
-                  <div className="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b-2 border-ink">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
                     <div className="flex flex-wrap items-center gap-1.5">
                       <span className="font-tech text-xs font-bold uppercase tracking-wider px-2 py-0.5 rounded-[2px] bg-cobalt text-paper-50 border border-ink">
                         {guide.domain}
@@ -403,7 +392,7 @@ export default function GuidesTab() {
                   </div>
                 </div>
 
-                <div className="pt-3 border-t-2 border-ink flex flex-wrap items-center justify-between gap-3">
+                <div className="flex flex-wrap items-center justify-between gap-3">
                   <div className="space-y-1">
                     <span className="block font-mono text-xs font-bold text-ink">
                       {doneCount}/{totalSteps} steps done
@@ -436,6 +425,6 @@ export default function GuidesTab() {
           })}
         </div>
       )}
-    </div>
+    </section>
   );
 }

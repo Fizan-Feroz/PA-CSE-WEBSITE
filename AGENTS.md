@@ -78,6 +78,7 @@ src/
 │   ├── LabTeaser.jsx                 # Home-page teaser section (#lab-section) linking to /lab
 │   ├── CodeTab.jsx                   # Browser C, Python, JS & Java runner and step-through visualizer
 │   ├── StepPlayer.jsx                # Reusable step-through player for execution traces & simulators
+│   ├── FolderTabs.jsx                # Folder tabs that sit on a `.lab-desk` sheet (index.css); every lab tab uses that sheet
 │   ├── draft.js                      # localStorage handoff for study-pack snippets into CodeTab
 │   ├── runners/                      # Sandboxed workers & runners (C, Python, JS, Java)
 │   ├── sims/                         # SimulatorsTab + OsSim, SortSim, GraphSim, AutomataSim, NetSim

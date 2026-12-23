@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { CalendarClock, Check, ClipboardList, ExternalLink } from 'lucide-react';
+import { CalendarClock, Check, ExternalLink } from 'lucide-react';
 import { useDepartmentData } from '../context/DepartmentContextCore';
 import { exerciseHref, simLabel } from '../../shared/labSims.js';
 import { formatEventRange } from '../../shared/events.js';
@@ -41,32 +41,27 @@ export default function ExercisesTab() {
   }
 
   return (
-    <section className="space-y-4" aria-labelledby="lab-exercises-title">
-      <header className="rounded-[2px] border-2 border-ink bg-paper-50 shadow-print p-4">
-        <div className="inline-flex items-center gap-1.5 font-tech text-xs font-bold uppercase tracking-widest px-2 py-0.5 bg-saffron border border-ink rounded-[2px]">
-          <ClipboardList className="w-3.5 h-3.5" /> Simulator exercises
-        </div>
-        <h2 id="lab-exercises-title" className="font-heading text-3xl font-bold uppercase leading-none tracking-tight mt-2">
-          Exercises from your teachers
-        </h2>
-        <p className="text-xs text-ink/75 mt-1">
+    <section className="lab-desk space-y-8" aria-labelledby="lab-exercises-title">
+      <header>
+        <h2 id="lab-exercises-title" className="font-heading font-bold uppercase">Exercises from your teachers</h2>
+        <p className="mt-2 max-w-2xl text-sm text-ink/75">
           Each exercise opens a simulator with the inputs your teacher chose. The Done tick is saved on this device only.
         </p>
       </header>
 
       {list.length === 0 ? (
-        <div className="rounded-[2px] border-2 border-dashed border-ink bg-paper-50 p-6 text-center">
-          <p className="font-tech text-sm font-bold uppercase tracking-wider">No exercises published yet</p>
-          <p className="text-xs text-ink/70 mt-1">When faculty publish a simulator exercise it appears here.</p>
+        <div className="lab-rule pt-6">
+          <p className="font-semibold">No exercises published yet</p>
+          <p className="mt-1 text-sm text-ink/75">When a teacher publishes one it appears here. Until then, every simulator is open in the Simulators tab.</p>
         </div>
       ) : (
-        <ul className="grid gap-4 md:grid-cols-2">
+        <ul className="grid gap-x-10 gap-y-8 md:grid-cols-2">
           {list.map((ex) => {
             const isDone = done.includes(ex.id);
             return (
               <li
                 key={ex.id}
-                className={`rounded-[2px] border-2 border-ink shadow-print p-4 space-y-3 min-w-0 ${isDone ? 'bg-paper' : 'bg-paper-50'}`}
+                className="lab-rule min-w-0 space-y-3 pt-6"
               >
                 <div className="flex flex-wrap items-center gap-2">
                   {ex.course && (
@@ -88,7 +83,7 @@ export default function ExercisesTab() {
                 <div className="flex flex-wrap gap-2">
                   <a
                     href={exerciseHref(ex)}
-                    className="btn-print inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[2px] border-2 border-ink bg-saffron font-tech text-xs font-bold uppercase tracking-wider"
+                    className="btn-print inline-flex min-h-11 items-center gap-1.5 px-3.5 py-1.5 rounded-[2px] border-2 border-ink bg-saffron font-tech text-xs font-bold uppercase tracking-wider"
                   >
                     <ExternalLink className="w-3.5 h-3.5" /> Open
                   </a>
@@ -96,7 +91,7 @@ export default function ExercisesTab() {
                     type="button"
                     onClick={() => toggle(ex.id)}
                     aria-pressed={isDone}
-                    className={`btn-print inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[2px] border-2 border-ink font-tech text-xs font-bold uppercase tracking-wider cursor-pointer ${
+                    className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[2px] border-2 border-ink font-tech text-xs font-bold uppercase tracking-wider cursor-pointer ${
                       isDone ? 'bg-success-bright text-paper-50' : 'bg-paper-50'
                     }`}
                   >

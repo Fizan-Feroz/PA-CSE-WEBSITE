@@ -40,7 +40,7 @@ export default function LabPage() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 pb-3 flex items-start justify-between gap-3">
           <div>
             <h1 className="font-heading text-5xl sm:text-6xl font-bold uppercase leading-[0.85] tracking-tight">CSE Lab</h1>
-<p className="mt-1 text-sm text-ink/75">Run code, step through it and simulate how it works.</p>
+            <p className="mt-1 text-sm text-ink/75">Run code, step through it and simulate how it works.</p>
           </div>
           <a href="/" className="inline-flex min-h-11 items-center gap-1.5 px-3 rounded-[2px] border-2 border-ink bg-paper shadow-print-sm font-tech text-xs font-bold uppercase tracking-wider">
             <ArrowLeft className="w-3.5 h-3.5" /> Portal

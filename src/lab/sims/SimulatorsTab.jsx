@@ -1,5 +1,6 @@
 import React, { Suspense, lazy, useEffect, useRef, useState } from 'react';
 import { Check, Link2 } from 'lucide-react';
+import FolderTabs from '../FolderTabs.jsx';
 import { LAB_SIMS } from '../../../shared/labSims.js';
 import { clearInputs, exerciseLink, setActiveSim } from './simInputs.js';
 
@@ -46,16 +47,14 @@ export default function SimulatorsTab() {
     setActiveSim(active.id);
   }, [active.id]);
 
-  // On a phone both rows scroll sideways: keep the chosen subject and simulator in sight.
+  // On a phone the row scrolls sideways: keep the chosen subject in sight.
   const subjects = useRef(null);
-  const tabs = useRef(null);
   useEffect(() => {
-    for (const row of [subjects.current, tabs.current]) {
-      const chosen = row?.querySelector('[aria-pressed="true"], [aria-current]');
-      if (!chosen) continue;
-      const offset = chosen.getBoundingClientRect().left - row.getBoundingClientRect().left;
-      row.scrollLeft += offset - (row.clientWidth - chosen.clientWidth) / 2;
-    }
+    const row = subjects.current;
+    const chosen = row?.querySelector('[aria-pressed="true"]');
+    if (!chosen) return;
+    const offset = chosen.getBoundingClientRect().left - row.getBoundingClientRect().left;
+    row.scrollLeft += offset - (row.clientWidth - chosen.clientWidth) / 2;
   }, [active.id]);
 
   const choose = (id) => {
@@ -64,13 +63,6 @@ export default function SimulatorsTab() {
     const url = clearInputs(new URL(window.location.href));
     url.searchParams.set('sim', id);
     window.history.replaceState(null, '', url);
-  };
-
-  // Each simulator is a real link (copy it, open it in a new tab). A plain click switches in place.
-  const pick = (event, id) => {
-    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) return;
-    event.preventDefault();
-    choose(id);
   };
 
   async function copyLink() {
@@ -115,26 +107,13 @@ export default function SimulatorsTab() {
         ))}
       </div>
 
-      {/* Folder tabs: the open simulator's tab joins the sheet below it */}
-      <div className="relative z-10 -mb-[2px] mt-8 flex items-end gap-3">
-        <div ref={tabs} role="group" aria-label={`${active.group} simulators`} className="scroll-row flex min-w-0 flex-1 items-end gap-1.5">
-          {inGroup.map((s) => (
-            <a
-              key={s.id}
-              href={simHref(s.id)}
-              onClick={(e) => pick(e, s.id)}
-              aria-current={s.id === active.id ? 'true' : undefined}
-              title={`Direct link: ${simHref(s.id)}`}
-              className={`inline-flex shrink-0 cursor-pointer items-center whitespace-nowrap rounded-t-[2px] border-2 border-ink px-5 font-tech text-sm font-bold uppercase tracking-wide transition-colors ${
-                s.id === active.id
-                  ? 'min-h-12 border-b-paper-50 bg-paper-50 text-ink'
-                  : 'min-h-11 bg-paper-200 text-ink/75 hover:bg-saffron hover:text-ink'
-              }`}
-            >
-              {s.label}
-            </a>
-          ))}
-        </div>
+      <FolderTabs
+        className="mt-8"
+        label={`${active.group} simulators`}
+        items={inGroup.map((s) => ({ id: s.id, label: s.label, href: simHref(s.id) }))}
+        active={active.id}
+        onPick={choose}
+      >
         <button
           type="button"
           onClick={copyLink}
@@ -144,7 +123,7 @@ export default function SimulatorsTab() {
           {copied ? <Check className="h-4 w-4" aria-hidden="true" /> : <Link2 className="h-4 w-4" aria-hidden="true" />}
           <span className="sr-only sm:not-sr-only">Copy exercise link</span>
         </button>
-      </div>
+      </FolderTabs>
       <section className="lab-desk" aria-label={active.label}>
         {copied && (
           <p role="status" className="mb-4 break-all bg-paper-200 px-3 py-2 text-sm">

@@ -1,10 +1,11 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Database, Play, RotateCcw, Square } from 'lucide-react';
+import { Play, RotateCcw, Square } from 'lucide-react';
 import { createRunner } from '../runners/sandbox.js';
 import workerSource from './sqlWorker.js?raw';
 
-const BUTTON = 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[2px] border-2 border-ink shadow-print-sm font-tech text-xs font-bold uppercase tracking-wider cursor-pointer disabled:opacity-40 disabled:cursor-default';
+const BUTTON = 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[2px] border-2 border-ink font-tech text-xs font-bold uppercase tracking-wider cursor-pointer disabled:opacity-40 disabled:cursor-default';
 const LABEL = 'block font-tech text-xs font-bold uppercase tracking-wider text-cobalt mb-1';
+const PICK = 'lab-rule flex min-h-11 w-full cursor-pointer items-center justify-between gap-3 py-2 text-left text-sm font-medium hover:text-cobalt hover:underline underline-offset-4 disabled:opacity-40 disabled:cursor-default';
 const BOX = 'rounded-[2px] border-2 border-ink font-mono text-xs leading-5';
 const RUN_TIMEOUT_MS = 10000;
 
@@ -76,7 +77,7 @@ function cellText(value) {
 
 function ResultCard({ result }) {
   return (
-    <div className="rounded-[2px] border-2 border-ink bg-paper-50 shadow-print-sm p-2 space-y-2">
+    <div className="lab-rule space-y-3 pt-4">
       <div>
         <span className={LABEL}>Statement {result.index}</span>
         <pre className="font-mono text-xs leading-5 whitespace-pre-wrap break-words">{result.statement}</pre>
@@ -85,7 +86,7 @@ function ResultCard({ result }) {
         <pre className={`${BOX} bg-paper-50 text-danger p-2 whitespace-pre-wrap`}>{result.error}</pre>
       ) : result.columns.length > 0 ? (
         <>
-          <div className="overflow-auto max-h-80 border-t-2 border-ink">
+          <div className="overflow-auto max-h-80 rounded-[2px] border-2 border-ink">
             <table className="w-full border-collapse text-left font-mono text-xs">
               <thead>
                 <tr className="bg-paper">
@@ -112,16 +113,16 @@ function ResultCard({ result }) {
               </tbody>
             </table>
           </div>
-          <p className="font-tech text-xs font-bold uppercase tracking-wider">
+          <p className="text-sm text-ink/75">
             {result.truncated
-              ? `More than ${result.rows.length} rows — showing the first ${result.rows.length}`
+              ? `More than ${result.rows.length} rows, showing the first ${result.rows.length}`
               : `${result.rows.length} row${result.rows.length === 1 ? '' : 's'}`}
-            {` · ${result.durationMs} ms`}
+            {`, ${result.durationMs} ms`}
           </p>
         </>
       ) : (
-        <p className="font-tech text-xs font-bold uppercase tracking-wider">
-          Statement ran — {result.modified} row{result.modified === 1 ? '' : 's'} changed · {result.durationMs} ms
+        <p className="text-sm text-ink/75">
+          Statement ran: {result.modified} row{result.modified === 1 ? '' : 's'} changed, {result.durationMs} ms
         </p>
       )}
     </div>
@@ -274,94 +275,83 @@ export default function SqlTab() {
   }
 
   return (
-    <div className="space-y-4">
-      <div className="flex flex-wrap items-center gap-2">
-        <button type="button" className={`${BUTTON} bg-saffron`} onClick={run} disabled={running}>
-          <Play className="w-3.5 h-3.5" /> Run
-        </button>
-        <button type="button" className={`${BUTTON} bg-paper-50`} onClick={stop} disabled={!running}>
-          <Square className="w-3.5 h-3.5" /> Stop
-        </button>
-        <button type="button" className={`${BUTTON} bg-paper-50`} onClick={reset} disabled={running}>
-          <RotateCcw className="w-3.5 h-3.5" /> Reset database
-        </button>
-        <span className="flex-1" />
-        <span className="font-tech text-xs font-bold uppercase tracking-wider text-cobalt">
-          <Database className="mr-1 inline w-3.5 h-3.5" /> SQLite via sql.js · sandboxed worker
-        </span>
+    <section className="lab-desk space-y-6" aria-labelledby="sql-title">
+      <div>
+        <h2 id="sql-title" className="font-heading font-bold uppercase">SQL playground</h2>
+        <p className="mt-2 max-w-2xl text-sm text-ink/75">
+          Query a small student database in your browser. Changes last until you reset it, stop a run, hit the 10 second limit or reload the page.
+        </p>
       </div>
 
-      <div className="flex rounded-[2px] border-2 border-ink shadow-print bg-paper-50">
-        <pre ref={gutterRef} aria-hidden="true" className="h-64 overflow-hidden select-none text-right py-3 px-2 border-r-2 border-ink bg-paper font-mono text-xs leading-5 text-ink/65">
-          {sql.split('\n').map((_, i) => i + 1).join('\n')}
-        </pre>
-        <textarea
-          value={sql}
-          onChange={(e) => setSql(e.target.value)}
-          onKeyDown={handleKeyDown}
-          onScroll={(e) => { if (gutterRef.current) gutterRef.current.scrollTop = e.currentTarget.scrollTop; }}
-          aria-label="SQL statements"
-          spellCheck={false}
-          wrap="off"
-          className="flex-1 min-w-0 h-64 resize-none py-3 px-3 bg-transparent font-mono text-xs leading-5 whitespace-pre outline-none"
-        />
+      <div className="lab-rule grid gap-8 pt-6 lg:grid-cols-[minmax(0,1.9fr)_minmax(0,1fr)] lg:gap-10">
+        <div className="min-w-0">
+          <div className="mb-4 flex flex-wrap items-center gap-2">
+            <button type="button" className={`${BUTTON} bg-saffron hover:bg-saffron-dark`} onClick={run} disabled={running}>
+              <Play className="w-3.5 h-3.5" /> Run
+            </button>
+            <button type="button" className={`${BUTTON} bg-paper-50 hover:bg-saffron`} onClick={stop} disabled={!running}>
+              <Square className="w-3.5 h-3.5" /> Stop
+            </button>
+            <button type="button" className={`${BUTTON} bg-paper-50 hover:bg-saffron`} onClick={reset} disabled={running}>
+              <RotateCcw className="w-3.5 h-3.5" /> Reset database
+            </button>
+            <p role="status" className="text-sm font-medium text-ink/75">{status}</p>
+          </div>
+          <div className="flex rounded-[2px] border-2 border-ink bg-paper-50">
+            <pre ref={gutterRef} aria-hidden="true" className="h-80 overflow-hidden select-none text-right py-3 px-3 bg-paper font-mono text-sm leading-6 text-ink/65">
+              {sql.split('\n').map((_, i) => i + 1).join('\n')}
+            </pre>
+            <textarea
+              value={sql}
+              onChange={(e) => setSql(e.target.value)}
+              onKeyDown={handleKeyDown}
+              onScroll={(e) => { if (gutterRef.current) gutterRef.current.scrollTop = e.currentTarget.scrollTop; }}
+              aria-label="SQL statements"
+              spellCheck={false}
+              wrap="off"
+              className="flex-1 min-w-0 h-80 resize-none py-3 px-3 bg-transparent font-mono text-sm leading-6 whitespace-pre"
+            />
+          </div>
+          <p className="mt-2 text-sm text-ink/75">
+            Ctrl+Enter also runs. End each statement with a semicolon. Up to 500 rows are shown per statement.
+          </p>
+        </div>
+
+        <div className="grid min-w-0 content-start gap-6 sm:grid-cols-2 lg:grid-cols-1">
+          <div>
+            <h3 className={LABEL}>Sample tables</h3>
+            {tables.length === 0 && <p className="text-sm text-ink/75">No tables</p>}
+            {tables.map((table) => (
+              <button key={table.name} type="button" disabled={running} onClick={() => loadQuery(`SELECT * FROM "${table.name}";`)} className={PICK}>
+                <span className="min-w-0 break-all font-mono">{table.name}</span>
+                <span className="shrink-0 text-ink/75">{table.rows} row{table.rows === 1 ? '' : 's'}</span>
+              </button>
+            ))}
+          </div>
+          <div>
+            <h3 className={LABEL}>Example queries</h3>
+            {EXAMPLES.map((example) => (
+              <button key={example.label} type="button" disabled={running} onClick={() => loadQuery(example.sql)} className={PICK}>
+                {example.label}
+              </button>
+            ))}
+          </div>
+        </div>
       </div>
-
-      <p className="font-tech text-xs font-bold uppercase tracking-wider text-ink/70">
-        Ctrl+Enter runs · separate statements with semicolons · at most 500 rows are shown per statement · only Run executes SQL
-      </p>
-
-      <div className="flex flex-wrap items-center gap-2">
-        <span className={LABEL}>Examples</span>
-        {EXAMPLES.map((example) => (
-          <button
-            key={example.label}
-            type="button"
-            disabled={running}
-            onClick={() => loadQuery(example.sql)}
-            className={`${BUTTON} bg-paper-50 normal-case tracking-normal`}
-          >
-            {example.label}
-          </button>
-        ))}
-      </div>
-
-      <div className="flex flex-wrap items-center gap-2">
-        <span className={LABEL}>Sample tables</span>
-        {tables.length === 0 && <span className="font-tech text-xs font-bold uppercase text-ink/65">No tables</span>}
-        {tables.map((table) => (
-          <button
-            key={table.name}
-            type="button"
-            disabled={running}
-            onClick={() => loadQuery(`SELECT * FROM "${table.name}";`)}
-            className={`${BUTTON} bg-paper-50 normal-case tracking-normal`}
-          >
-            {table.name} · {table.rows} row{table.rows === 1 ? '' : 's'}
-          </button>
-        ))}
-      </div>
-
-      <p role="status" className="font-tech text-xs font-bold uppercase">{status}</p>
 
       {fatal && (
-        <pre className={`${BOX} bg-paper-50 text-danger p-2 whitespace-pre-wrap`}>{fatal}</pre>
+        <pre className={`${BOX} bg-paper-50 text-danger p-3 whitespace-pre-wrap`}>{fatal}</pre>
       )}
 
       {results.length > 0 && (
-        <div className="space-y-3">
-          <span className={LABEL}>Results</span>
+        <div className="space-y-6">
           {results.map((result) => (
             result.note
-              ? <pre key={result.key} className={`${BOX} bg-paper-50 p-2 whitespace-pre-wrap`}>{result.note}</pre>
+              ? <pre key={result.key} className={`${BOX} bg-paper-50 p-3 whitespace-pre-wrap`}>{result.note}</pre>
               : <ResultCard key={result.key} result={result} />
           ))}
         </div>
       )}
-
-      <p className="font-tech text-xs font-bold uppercase tracking-wider text-ink/70">
-        The sample database lives in memory. Stop, the 10 second timeout, and page reload throw it away.
-      </p>
-    </div>
+    </section>
   );
 }

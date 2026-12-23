@@ -322,8 +322,14 @@ html[data-motion='reduce'] .ticker-track {
 /* ---- CSE Lab ----
    A simulator is one raised sheet. Its panels are set apart by space and a light rule, not by boxes of
    their own, so a shadow or a strong colour always means "selected" or "main action". */
+:root {
+  --desk-rule: color-mix(in srgb, var(--ink) 15%, transparent);
+}
+html[data-contrast='high'] {
+  --desk-rule: var(--ink);
+}
 .lab-index > * {
-  box-shadow: 2px 2px 0 0 color-mix(in srgb, var(--ink) 15%, transparent);
+  box-shadow: 2px 2px 0 0 var(--desk-rule);
 }
 .lab-index {
   overflow-y: hidden;
@@ -346,7 +352,7 @@ html[data-motion='reduce'] .ticker-track {
 }
 .lab-desk .bg-paper-50.shadow-print:not(button, a) {
   background: none;
-  border: 0 solid color-mix(in srgb, var(--ink) 15%, transparent);
+  border: 0 solid var(--desk-rule);
   border-top-width: 2px;
   border-radius: 0;
   padding: 1.5rem 0 0.5rem;
@@ -367,8 +373,7 @@ html[data-motion='reduce'] .ticker-track {
 
 /* Options are filled chips; the chosen one and the main action carry the colour */
 .lab-desk button.border-2 {
-  min-height: 2.5rem;
-  padding-inline: 0.875rem;
+  min-height: 2.75rem;
   font-size: 0.875rem;
   letter-spacing: 0.03em;
   transition: background-color 0.15s ease, transform 0.1s ease, box-shadow 0.1s ease;
@@ -379,6 +384,9 @@ html[data-motion='reduce'] .ticker-track {
 .lab-desk button.border-2:not(.bg-saffron) {
   border-color: transparent;
 }
+.lab-desk button.border-2:not(.px-1) {
+  padding-inline: 0.875rem;
+}
 .lab-desk button.border-2.bg-saffron {
   box-shadow: 3px 3px 0 0 var(--ink);
 }
@@ -386,7 +394,7 @@ html[data-motion='reduce'] .ticker-track {
   transform: translate(2px, 2px);
   box-shadow: 1px 1px 0 0 var(--ink);
 }
-html[data-contrast='high'] .lab-desk button.border-2 {
+html[data-contrast='high'] .lab-desk :is(button, span).border-2 {
   border-color: var(--ink);
 }
 /* Course tags sit quietly above the title */
@@ -400,12 +408,22 @@ html[data-contrast='high'] .lab-desk button.border-2 {
   padding-top: 1rem;
 }
 .lab-desk :is(input[type='text'], input[type='number'], input:not([type]), select).border-2 {
-  min-height: 2.5rem;
+  min-height: 2.75rem;
 }
 .lab-desk div:is(.border-t-2, .border-b-2) {
-  border-color: color-mix(in srgb, var(--ink) 15%, transparent);
+  border-color: var(--desk-rule);
 }
 .lab-desk > section.shadow-print:first-child {
   border-top-width: 0;
   padding-top: 0;
+}
+.lab-desk .btn-print {
+  box-shadow: 3px 3px 0 0 var(--ink);
+}
+.lab-desk hr {
+  border: 0;
+  border-top: 2px solid var(--desk-rule);
+}
+.lab-rule {
+  border-top: 2px solid var(--desk-rule);
 }

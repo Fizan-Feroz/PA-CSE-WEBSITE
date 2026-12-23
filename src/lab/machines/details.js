@@ -168,7 +168,7 @@ export const DETAILS = {
     },
     toner: {
       how: 'Toner is mostly plastic, ground to a fine powder with colour added. A stirrer stops it clumping, and a blade leaves a thin, even, charged layer on the developer roller. That layer jumps to the drum wherever the laser has been.',
-      look: 'The open end shows the black powder, the white stirrer and the steel blade over the roller. Choose "Toner is empty" and the powder is gone.'
+      look: 'The open end shows the black powder, the white stirrer and the steel blade over the roller. Choose "Toner is empty", press Print, and the powder is gone.'
     },
     transfer: {
       how: 'Opposite charges attract. The roller charges the back of the paper positive, which pulls the negative toner off the drum. Damp paper leaks charge, so it often prints faintly.',

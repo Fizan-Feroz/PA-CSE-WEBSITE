@@ -38,14 +38,15 @@ export default defineConfig({
     }
   },
   build: {
-    // three-vendor is ~548 kB minified but is loaded on demand by the lazy
-    // observatory, never on first paint. 600 kB keeps the warning meaningful
+    // three-vendor is ~593 kB minified but is loaded on demand by the lazy
+    // 3D views, never on first paint. 600 kB keeps the warning meaningful
     // for the initial bundle without flagging the deferred engine.
     chunkSizeWarningLimit: 600,
     rolldownOptions: {
       output: {
         // Keep the 3D engine out of the initial bundle and out of the
         // observatory component chunk so neither crosses 500 kB.
+        // three/examples helpers go with the scenes that use them.
         manualChunks(id) {
           if (id.includes('node_modules/three') && !id.includes('three/examples')) return 'three-vendor'
           if (id.includes('node_modules/react') || id.includes('node_modules/scheduler')) return 'react-vendor'

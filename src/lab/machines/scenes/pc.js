@@ -151,7 +151,13 @@ function buildRam(kit) {
   const ram = part('ram');
   for (let n = 0; n < 2; n += 1) {
     const stick = new THREE.Group();
-    stick.add(box(0.028, 1.25, 0.4, kit.plastic('#1F5C43'), { radius: 0.006 }));
+    // Drawn from the side: the notch is off-centre on the contact edge.
+    const outline = new THREE.Shape([[-0.625, -0.2], [0.06, -0.2], [0.06, -0.13], [0.12, -0.13], [0.12, -0.2], [0.625, -0.2], [0.625, 0.2], [-0.625, 0.2]].map(([y, z]) => new THREE.Vector2(y, z)));
+    const slab = kit.solid(new THREE.ExtrudeGeometry(outline, { depth: 0.028, bevelEnabled: false }), kit.plastic('#1F5C43'), { hull: false });
+    slab.setRotationFromMatrix(new THREE.Matrix4().makeBasis(new THREE.Vector3(0, 1, 0), new THREE.Vector3(0, 0, 1), new THREE.Vector3(1, 0, 0)));
+    slab.position.x = -0.014;
+    // The rounded core above the notch carries the highlight outline.
+    stick.add(slab, at(box(0.03, 1.25, 0.32, slab.material, { radius: 0.006 }), 0, 0, 0.04));
     const b = batch();
     for (let i = 0; i < 8; i += 1) {
       const y = -0.52 + i * 0.13 + (i > 3 ? 0.1 : 0);
@@ -162,7 +168,7 @@ function buildRam(kit) {
     b.box([0.02, 0.05, 0.05], [0.022, 0, 0.06], '#3A3D42');
     for (let i = 0; i < 44; i += 1) {
       const y = -0.59 + i * 0.0275;
-      if (Math.abs(y - 0.09) < 0.03) continue;
+      if (Math.abs(y - 0.09) < 0.04) continue;
       b.box([0.034, 0.016, 0.06], [0, y, -0.17], GOLD, { metal: true });
     }
     stick.add(b.mesh());

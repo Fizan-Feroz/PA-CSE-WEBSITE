@@ -5,6 +5,7 @@ import { KEYBOARD_PARTS } from './models/keyboard.js';
 import { PRINTER_PARTS } from './models/printer.js';
 
 // Every machine in the 3D Machines tab. To add one: a model in models/, a scene in scenes/index.js,
+// an explanation for every part in details.js,
 // a panel in panels/ (listed in MachinesTab.jsx) and a line here.
 export const MACHINES = [
   { id: 'pc', label: 'Desktop PC', task: 'Take parts out, press power and see how far it gets.', parts: PC_PARTS, note: 'Simplified: a real start-up has many more checks, and many CPUs can show a picture without a graphics card.' },

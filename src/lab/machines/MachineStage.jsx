@@ -313,7 +313,6 @@ export default function MachineStage({ machine, frame, selected, still, names, o
       });
     }
 
-    if (import.meta.env.DEV) window.machineStage = { renderer, scene, camera, get model() { return model; } };
     api.current = {
       show,
       wake,

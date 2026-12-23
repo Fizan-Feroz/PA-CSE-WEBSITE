@@ -81,7 +81,7 @@ src/
 │   ├── draft.js                      # localStorage handoff for study-pack snippets into CodeTab
 │   ├── runners/                      # Sandboxed workers & runners (C, Python, JS, Java)
 │   ├── sims/                         # SimulatorsTab + OsSim, SortSim, GraphSim, AutomataSim, NetSim
-│   ├── machines/                     # 3D Machines tab: models/ (pure logic, tested), scenes/ (three.js), panels/ (controls), MachineStage (one shared renderer)
+│   ├── machines/                     # 3D Machines tab: models/ (pure logic, tested), details.js (how each part works), scenes/ (three.js; small detail is merged through batch.js), panels/ (controls), MachineStage (one shared renderer)
 │   ├── sql/                          # SqlTab + sqlWorker (in-browser SQLite via sql.js)
 │   └── guides/                       # GuidesTab: starter project guides with saved step checklists
 └── faculty/

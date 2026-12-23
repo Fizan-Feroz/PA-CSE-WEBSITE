@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { useSimForm, useSimInput } from './simInputs.js';
-import { AlertTriangle, KeyRound, ShieldAlert } from 'lucide-react';
+import { AlertTriangle, ShieldAlert } from 'lucide-react';
 import StepPlayer from '../StepPlayer.jsx';
 import {
   caesar, diffieHellman, hill2, modPow, playfair, rsaDecrypt, rsaEncrypt, rsaKeygen, sdes, vigenere
@@ -94,7 +94,7 @@ function Presets({ items, onPick }) {
   return (
     <div className="flex flex-wrap gap-2">
       {items.map((p) => (
-        <button key={p.label} type="button" onClick={() => onPick(p)} className={`${BTN} bg-saffron hover:bg-paper-50`}>
+        <button key={p.label} type="button" onClick={() => onPick(p)} className={`${BTN} bg-paper-200 hover:bg-saffron`}>
           {p.label}
         </button>
       ))}
@@ -545,10 +545,9 @@ export default function CryptoSim() {
   const info = FEATURES.find((x) => x.id === feature);
   return (
     <section className={CARD} aria-label="Cryptography simulator">
-      <div className="flex items-center gap-2 mb-1">
-        <KeyRound className="w-5 h-5 text-cobalt" />
-        <h3 className="font-display text-2xl font-bold uppercase leading-none">Cryptography</h3>
-        <span className="font-tech text-xs font-bold uppercase tracking-wider text-cobalt">VTU BCS703</span>
+      <div className="mb-1 flex flex-wrap items-center gap-2">
+        <h2 className="font-heading text-3xl font-bold uppercase leading-none">Cryptography Simulator</h2>
+        <span className="rounded-[2px] border-2 border-ink bg-saffron px-2 py-0.5 font-mono text-xs font-bold">BCS703</span>
       </div>
       <p className="text-xs mb-3">{info.hint}</p>
       <div className="flex flex-wrap gap-2 mb-4" role="tablist" aria-label="Cryptography features">

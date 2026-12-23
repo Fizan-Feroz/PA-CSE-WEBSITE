@@ -638,6 +638,7 @@ export default function DiscreteSim() {
   return (
     <div className="space-y-4">
       <div className={CARD}>
+        <h2 className="mb-4 font-heading text-3xl font-bold uppercase leading-none">Discrete Maths Simulator</h2>
         <div className="flex flex-wrap gap-2" role="tablist" aria-label="Discrete maths feature">
           {FEATURES.map((f) => (
             <button
@@ -646,7 +647,7 @@ export default function DiscreteSim() {
               role="tab"
               aria-selected={feature === f.id}
               onClick={() => setFeature(f.id)}
-              className={`${BTN} ${feature === f.id ? 'bg-saffron' : 'bg-paper-50 hover:bg-paper-200'}`}
+              className={`${BTN} ${feature === f.id ? 'bg-cobalt text-paper-50' : 'bg-paper-50 hover:bg-saffron'}`}
             >
               {f.label}
             </button>

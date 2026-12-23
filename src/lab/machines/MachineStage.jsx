@@ -161,6 +161,7 @@ export default function MachineStage({ machine, frame, selected, still, names, o
         Object.assign(goal, WHOLE);
         return;
       }
+      model.root.updateMatrixWorld(true); // the first frame may not be drawn yet
       bounds.setFromObject(objectFor(next));
       bounds.getCenter(point);
       const span = bounds.getSize(new THREE.Vector3());

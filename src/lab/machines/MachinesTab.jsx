@@ -2,6 +2,7 @@ import React, { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useStat
 import { ArrowRight } from 'lucide-react';
 import { SETTINGS_EVENT, motionReduced } from '../../settings/displayPrefs.js';
 import { MACHINES, MACHINE_IDS } from './machines.js';
+import { DETAILS } from './details.js';
 import { Choice, LABEL } from './panels/bits.jsx';
 import PcPanel from './panels/PcPanel.jsx';
 import CpuPanel from './panels/CpuPanel.jsx';
@@ -61,6 +62,7 @@ export default function MachinesTab() {
   const Panel = PANELS[id];
   const names = useMemo(() => Object.fromEntries(machine.parts.map((p) => [p.id, p.name])), [machine]);
   const chosen = machine.parts.find((p) => p.id === selected);
+  const detail = chosen && DETAILS[id][chosen.id];
 
   function choose(next) {
     setId(next);
@@ -96,18 +98,36 @@ export default function MachinesTab() {
             </StageBoundary>
           )}
           <p aria-live="polite" className="px-3 pb-2 text-xs leading-snug sm:text-sm">
-            {chosen ? <><strong>{chosen.name}:</strong> {chosen.text}</> : 'Drag to turn. Tap a part to see what it does.'}
+            {chosen ? <><strong>{chosen.name}:</strong> {chosen.text} <a href="#part-details" className="font-bold text-cobalt underline underline-offset-2">More</a></> : 'Drag to turn. Tap a part to go to it.'}
           </p>
         </div>
         <div className="min-w-0">
           <Panel key={id} onFrame={setFrame} still={still} pressRef={pressRef} />
         </div>
         <section aria-label="Parts" className="lg:col-span-2 rounded-[2px] border-2 border-ink bg-paper-50 p-3">
-          <p className={LABEL}>Parts: tap one to find it in the model</p>
+          <p className={LABEL}>Parts: tap one to go to it and read how it works</p>
           <div className="mt-2 flex flex-wrap gap-2">
             {machine.parts.map((p) => (
               <Choice key={p.id} active={p.id === selected} onClick={() => setSelected(p.id === selected ? '' : p.id)}>{p.name}</Choice>
             ))}
+          </div>
+          <div id="part-details" className="scroll-mt-96 lg:scroll-mt-4">
+            {detail && (
+              <div className="mt-3 border-t-2 border-ink pt-3">
+                <h3 className="font-heading text-2xl font-bold uppercase leading-none">{chosen.name}</h3>
+                <p className="mt-1 text-sm font-medium">{chosen.text}</p>
+                <div className="mt-3 grid gap-3 md:grid-cols-2">
+                  <div>
+                    <p className={LABEL}>How it works</p>
+                    <p className="mt-1 text-sm leading-relaxed">{detail.how}</p>
+                  </div>
+                  <div>
+                    <p className={LABEL}>Look for</p>
+                    <p className="mt-1 text-sm leading-relaxed">{detail.look}</p>
+                  </div>
+                </div>
+              </div>
+            )}
           </div>
           <p className="mt-3 border-t border-ink pt-2 text-xs text-ink/70">{machine.note}</p>
           {machine.more && (

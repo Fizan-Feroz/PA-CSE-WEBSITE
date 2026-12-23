@@ -39,7 +39,7 @@ export function pressSteps(id, shift, text) {
   const down = shift ? ['shift', id] : [id];
   const base = { down, column: null, rows: [], report: null, screenText: text, outcome: '' };
   const steps = [
-    { ...base, title: `${key.label} goes down`, text: `Its switch joins column ${key.col + 1} to row ${key.row + 1}.${shift ? ' Shift is held too, joining column 1 to row 4.' : ''} The controller does not know yet.`, active: ['keys'] }
+    { ...base, title: `${key.label} goes down`, text: `Its switch joins column ${key.col + 1} to row ${key.row + 1}.${shift ? ' Shift is held too, joining column 1 to row 4.' : ''} The controller does not know yet.`, active: ['keys', 'switch'] }
   ];
   for (let col = 0; col < 4; col += 1) {
     const hits = down.map(findKey).filter((k) => k.col === col);

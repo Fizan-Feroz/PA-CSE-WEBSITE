@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { MACHINES } from '../src/lab/machines/machines.js';
+import { DETAILS } from '../src/lab/machines/details.js';
 import { REMOVABLE, bootSteps, togglePart } from '../src/lab/machines/models/pc.js';
 import { PROGRAMS, runProgram } from '../src/lab/machines/models/cpu.js';
 import { RPMS, SECTORS, averageLatencyMs, readSector } from '../src/lab/machines/models/hdd.js';
@@ -22,6 +23,13 @@ function checkSteps(machine, steps) {
   assert.ok(last(steps).outcome, 'last step has an outcome');
   assert.ok(steps.slice(0, -1).every((s) => !s.outcome), 'only the last step has an outcome');
 }
+
+test('every part has a longer explanation, and no explanation is left over', () => {
+  for (const m of MACHINES) {
+    assert.deepEqual(Object.keys(DETAILS[m.id]).sort(), m.parts.map((p) => p.id).sort(), m.id);
+    for (const [id, d] of Object.entries(DETAILS[m.id])) assert.ok(d.how.length > 80 && d.look.length > 30, `${m.id} ${id}`);
+  }
+});
 
 test('pc: every combination of parts ends in one outcome, and only the full PC boots', () => {
   for (let mask = 0; mask < 2 ** REMOVABLE.length; mask += 1) {

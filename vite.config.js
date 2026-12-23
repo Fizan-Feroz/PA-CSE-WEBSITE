@@ -47,7 +47,7 @@ export default defineConfig({
         // Keep the 3D engine out of the initial bundle and out of the
         // observatory component chunk so neither crosses 500 kB.
         manualChunks(id) {
-          if (id.includes('node_modules/three')) return 'three-vendor'
+          if (id.includes('node_modules/three') && !id.includes('three/examples')) return 'three-vendor'
           if (id.includes('node_modules/react') || id.includes('node_modules/scheduler')) return 'react-vendor'
           return undefined
         }

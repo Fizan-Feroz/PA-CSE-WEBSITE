@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import { Button } from '../../../ui';
 import { RPMS, SECTORS, TRACKS, averageLatencyMs, readSector } from '../models/hdd.js';
 import { Choice, INPUT, LABEL, MachineSteps } from './bits.jsx';
@@ -13,8 +13,10 @@ function makeRun(id, rpm, from, track, sector) {
 
 // Before the first read: head parked over track 0.
 const PARKED = { id: 0, head: 0, angle: 0, active: [] };
-function Parked({ onFrame }) {
-  useStageFrame(onFrame, 'hdd', PARKED);
+function Parked({ track, sector, onFrame }) {
+  // Show the chosen sector before the first read too.
+  const frame = useMemo(() => ({ ...PARKED, target: { track, sector } }), [track, sector]);
+  useStageFrame(onFrame, 'hdd', frame);
   return <p className="text-sm">The head is over track 0. Choose a track and sector, then press Read it.</p>;
 }
 
@@ -63,7 +65,7 @@ export default function HddPanel({ onFrame, still }) {
         <MachineSteps steps={run.steps} runId={run.id} machine="hdd" onFrame={onFrame} still={still} autoPlay delay={2200}>
           {(step) => <p className="font-mono text-sm font-bold">Real time so far: {ms(step.clock)} ms</p>}
         </MachineSteps>
-      ) : <Parked onFrame={onFrame} />}
+      ) : <Parked track={track} sector={sector} onFrame={onFrame} />}
       {runs.length > 0 && <div className="overflow-x-auto">
         <table className="w-full border-2 border-ink bg-paper-50 text-right font-mono text-xs">
           <caption className="pb-1 text-left font-sans text-xs">Your last reads, in milliseconds. Compare &quot;Next sector&quot; with &quot;Random&quot;.</caption>

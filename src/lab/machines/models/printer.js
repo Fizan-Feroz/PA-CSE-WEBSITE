@@ -41,7 +41,7 @@ export function printSteps(rawText, faultId = 'none') {
 
   const lit = fault !== 'laser';
   const latent = charged && lit ? 'latent' : charged ? 'charged' : 'clean';
-  add('2. Expose', !lit ? 'The laser is dead, so no spot on the drum loses its charge.' : charged ? 'The laser lights each dot that should be black. Those spots lose their charge, leaving an invisible picture.' : 'The laser draws the page, but there is no charge to remove, so no picture is made.', ['laser', 'drum'], latent, 'blank', 0.1, { beam: lit });
+  add('2. Expose', !lit ? 'The laser is dead, so no spot on the drum loses its charge.' : charged ? 'The laser lights each dot that should be black. Those spots lose their charge, leaving an invisible picture.' : 'The laser draws the page, but there is no charge to remove, so no picture is made.', ['laser', 'mirror', 'drum'], latent, 'blank', 0.1, { beam: lit });
 
   const hasToner = fault !== 'toner';
   const toned = !hasToner ? latent : !charged ? 'black' : lit ? 'toned' : 'charged';
